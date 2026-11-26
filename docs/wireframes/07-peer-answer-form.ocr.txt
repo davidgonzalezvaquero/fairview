@@ -1,0 +1,115 @@
+My reviews | Lucia Martin
+
+(F | Fairview
+
+Review of Lucia Martin
+
+You review as: Peer
+
+Anonymous to Lucia
+
+Due Jan 15
+
+Insights
+
+Reviews
+
+Quastion 1of 5 - Execution
+
+HZ 2026 - Jul 1= Dec 31
+
+ME
+
+Suggested by Rovo
+
+from Teamwork Graph
+
+My reviews
+
+Delivers quality work on time
+
+Think about what Lucia delivered in this period: quality, deadlines and how reliable her
+
+Evidence for this question
+
+work was for others.
+
+Luca's work between Jul 1 and Dec 31 ralatad to
+
+delivery. Tick what supports your rating. Open
+
+Your rating
+
+any iter to check it
+
+Jira - DLV-482
+
+Migrate billing exports to new
+
+[£4
+
+Far below
+
+Below
+
+Meets
+
+Above
+
+Far above
+
+API
+
+Done Sep 14 - 2 weeks before due date -
+
+assignees
+
++ AS needs evidence. 2 items attached — you can submit this answer.
+
+Confluence page
+
+Comment
+
+Norvik rollout runbook
+
+Author - reused by 4 teammates in 3
+
+rollouts
+
+She led the billing export migration end to end and shipped it two weeks early. The
+
+Morvik runbook she wrote is now what the whole team uses for rollouts.
+
+Bitbucket - PR #219
+
+FE]
+
+Retry logic for sync jobs ©
+
+Merged Oct 2 - approved by 3 reviewers
+
+Previous
+
+ (
+
+Goal
+
+Cut client onboarding time by
+
+[£4
+
+30%
+
+Contributor - on track {24% so far)
+
+fim + DLV-511
+
+Client escalation: Norvik data
+
+©
+
+gaps
+
+Resolved in 2 days - reopened once
+
++ Add evidence by link

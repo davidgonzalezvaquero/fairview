@@ -1,0 +1,36 @@
+{
+  "name": "fairview-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fairview Forge backend and shared contracts, organised by business entity",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:forge": "forge lint",
+    "test": "jest --runInBand",
+    "validate": "npm run typecheck && npm run lint && npm test && npm --prefix static/frontend run validate",
+    "build:frontend": "npm --prefix static/frontend run build",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,html}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,html}\""
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.11"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@forge/cli": "^16.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.1",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+coverage/
+.forge/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# Forge Custom UI build output is generated locally before deploy.
+static/**/build/
+
+# Editors
+.vscode/
+.idea/

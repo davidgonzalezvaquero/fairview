@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      },
+      "ads": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/ads/public/mcp"
+      },
+      "forge": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v1/forge/mcp"
+      }
+    }
+  }
+}

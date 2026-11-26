@@ -1,0 +1,42 @@
+{
+  "name": "fairview-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fairview Forge Custom UI frontend",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "validate": "npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@atlaskit/button": "^25.8.3",
+    "@atlaskit/checkbox": "^19.3.4",
+    "@atlaskit/css": "^1.1.10",
+    "@atlaskit/form": "^18.3.4",
+    "@atlaskit/heading": "^8.0.0",
+    "@atlaskit/icon": "^38.2.0",
+    "@atlaskit/primitives": "^22.9.0",
+    "@atlaskit/progress-bar": "^5.3.7",
+    "@atlaskit/section-message": "^10.3.0",
+    "@atlaskit/select": "^23.2.7",
+    "@atlaskit/spinner": "^20.4.4",
+    "@atlaskit/tabs": "^21.3.1",
+    "@atlaskit/tag": "^17.1.4",
+    "@atlaskit/textfield": "^11.0.0",
+    "@atlaskit/tokens": "^20.15.0",
+    "@forge/bridge": "^7.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8"
+  }
+}

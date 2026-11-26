@@ -1,0 +1,36 @@
+# Decisiones abiertas
+
+> No resolverlas inventando. Si un slice las necesita, añade un `TODO` en el código con `D-xx` y pregunta al producto antes de continuar. Una decisión puede cerrarse con una respuesta en el comentario de la [Definición](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) o en [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26).
+
+| ID | Decisión | Bloquea | Estado |
+| --- | --- | --- | --- |
+| D-01 | **Invitaciones al lanzar:** ¿cómo se envían (notificación Jira, enlace copiado, otro mecanismo) y con qué texto? La Definición dice solo "se envían las invitaciones". | FV-2 | Abierta |
+| D-02 | **Cierre automático en `windowCloses`:** `scheduledTrigger` (sin contexto de usuario) vs evento con contexto e impersonación explícita. | FV-5 | Abierta |
+| D-03 | **Calibración vs anonimato:** la pantalla de Open/Closed incluye "calibración de evaluadores (solo HR admin)", pero las respuestas de compañeros son anónimas. ¿Qué se muestra exactamente al HR sin revelar autores? | FV-5, FV-6 | Regla cerrada: anonimato absoluto; presentación pendiente |
+| D-04 | **Origen de `managerAccountId`:** campo del usuario en Jira, Teamwork Graph o selección manual en el wizard. La Definición lo da por existente pero no dice de dónde sale. | FV-1, FV-2 | Abierta |
+| D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Abierta |
+| D-06 | **Grupo HR y origen de equipos:** la Definición dice "grupo configurado (por defecto administradores del sitio)" y "Jira Teams o grupos". ¿Qué grupo se usa en la demo y qué origen de equipos es canon? | FV-1 | Parcial: HR configurable por jira-admin (FV-0); origen de equipos pendiente |
+| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. | FV-7 | Abierta |
+| D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Abierta |
+
+## Decisiones cerradas
+
+### D-03 — Anonimato absoluto de evaluaciones peer
+
+A ningún evaluador —incluido HR admin y manager— se le puede decir qué personas escribieron una evaluación de compañero. Es una regla absoluta: ningún resolver, DTO, log de UI, export ni pantalla puede incluir el `accountId` (ni otro identificador equivalente) del autor de una respuesta peer. Las respuestas peer se identifican solo con etiquetas estables `Peer A/B/C` generadas en backend. La calibración de evaluadores, cuando se implemente en FV-5/FV-6, solo puede mostrar agregados, nunca autores.
+
+### D-06 — Grupo HR configurable por jira-admin
+
+El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. Por defecto se usa `administrators`, que es el grupo de administradores del sitio verificado en `one-atlas-aklz` (no `jira-administrators`; este site usa `jira-admins-one-atlas-aklz` para permisos de Jira, pero la Definición dice «administradores del sitio»). Solo los administradores del sitio pueden cambiar el nombre del grupo mediante el resolver `setHrGroup`; la configuración se persiste en Forge SQL y el backend la consulta en cada resolución de identidad. La UI de configuración no se inventa: no aparece en los wireframes y queda fuera del MVP. El origen de equipos (`Jira Teams` vs grupos) sigue pendiente para FV-1.
+
+## Contexto adicional
+
+El comentario abierto en la Definición (2026-11-25) pide validar con Elena Bastida y Leo Díaz si falta o sobra algo del alcance. Trátalo como una invitación a confirmar, no como una decisión ya tomada.
+
+## Cómo documentar un TODO
+
+```ts
+// TODO(D-04): origen del manager sin definir; no inventar. Ver docs/DECISIONS.md.
+```
+
+En el reporte del slice, incluye siempre una línea `Decisiones pendientes: D-xx, ...` o `Decisiones pendientes: ninguna`.

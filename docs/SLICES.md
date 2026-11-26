@@ -1,0 +1,137 @@
+# Slices verticales de Fairview
+
+> **Regla:** trabaja solo en el slice activo. No toques los siguientes. Al terminar, enumera qué criterios de aceptación cumples, cuáles no y qué decisión abierta te bloquea.
+
+Orden acordado con el producto. Los criterios son copia o paráfrasis directa de la [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n). Las decisiones abiertas están en [`DECISIONS.md`](DECISIONS.md).
+
+| ID | Slice | Estado | Bloqueado por |
+| --- | --- | --- | --- |
+| FV-0 | App instalable y esqueleto por rol | Implementado y desplegado; verificación visual pendiente | D-07 (datos para roles no-HR) |
+| FV-1 | HR crea una review en Draft | Pendiente | D-04, D-06 |
+| FV-2 | Asignación 360 y lanzamiento | Pendiente | D-01, D-04 |
+| FV-3 | Autoevaluación del participante | Pendiente | D-08 |
+| FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Pendiente | D-05, D-08 |
+| FV-5 | Cierre e Insights por review | Pendiente | D-02, D-03, D-05 |
+| FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Pendiente | D-03, D-08 |
+| FV-7 | Packaging de demo | Pendiente | D-07 |
+| FV-8 | My results + person answers page (nice to have) | Pendiente | D-05 |
+| FV-9 | Insights entre periodos (nice to have) | Pendiente | — |
+
+## FV-0 — App instalable y esqueleto por rol
+
+**Incluye:** `manifest.yml` válido, Custom UI que arranca, resolver `health`, migraciones SQL base, esqueleto hexagonal y menú con solo los elementos permitidos para el rol.
+
+**Criterios de aceptación**
+
+- [x] `forge lint` pasa después de `forge register` (sin `app.id` escrito a mano).
+- [x] La full page carga sin errores en consola — verificado en Jira; solo aparece el aviso CSP `report-only` del host al enmarcar el iframe de Forge, que no bloquea la carga y no es corregible desde la app.
+- [x] El resolver `health` devuelve `Result` y no lanza excepciones (test incluido).
+- [x] Las tablas del modelo de datos se crean con DDL idempotente mediante un único `migrationRunner` (8 tablas, incluida `app_config`).
+- [x] Los elementos de menú que el usuario no puede usar no se muestran: decididos en backend, cubiertos por tests y verificado el menú completo de HR admin en Jira. Manager/participante pendientes de datos semilla (D-07).
+
+**Salida:** app desplegable en `development` e instalable en el demo site.
+
+## FV-1 — HR crea una review en Draft
+
+**Incluye:** lista de reviews, wizard vertical (Details, People, Questions) y detalle Draft en pestañas Insights / People / Details.
+
+**Criterios de aceptación**
+
+- [ ] Una review Draft abre el detalle en la pestaña People (editable).
+- [ ] Completed = respuestas enviadas / respuestas esperadas (autoevaluaciones + evaluaciones a compañeros); guion en Draft.
+- [ ] Validación: `periodFrom < periodTo`, `windowOpens < windowCloses`, al menos 1 equipo y 1 pregunta.
+- [ ] Se puede saltar entre pasos ya visitados con clic en el paso.
+- [ ] Questions parte de la plantilla de 5 competencias, escala 1–5, y permite añadir, editar, reordenar y quitar.
+- [ ] **Save review** guarda como Draft, calcula la asignación de compañeros y lleva al detalle.
+- [ ] Editar una Draft vuelve a calcular la asignación solo si cambian el periodo o los equipos (D-04).
+- [ ] RRHH puede quitar compañeros; no puede añadirlos manualmente en el MVP.
+
+## FV-2 — Asignación 360 y lanzamiento
+
+**Incluye:** cálculo en backend desde Teamwork Graph, motivo legible, ajuste en Draft,invitaciones al lanzar.
+
+**Criterios de aceptación**
+
+- [ ] Candidatos: personas de la misma review, excluyendo a la propia persona y a su manager.
+- [ ] `score = 3·workItemsCompartidos + 1·comentariosCruzados + 2·páginasCoeditadas + 2·objetivosCompartidos` en el periodo evaluado.
+- [ ] Se asignan los 3 candidatos con mayor score, en orden descendente de score total de la persona evaluada.
+- [ ] Límite: un evaluador recibe como máximo 3 evaluaciones a compañeros; si está en el límite, se toma el siguiente.
+- [ ] Si no hay 3 candidatos con score > 0, se completa con personas del mismo equipo con menos carga.
+- [ ] Cada asignación guarda su motivo legible (p. ej. `"14 shared work items · 22 comments"`).
+- [ ] **Launch review** pide confirmación, pasa de Draft a Open y envía las invitaciones (D-01).
+- [ ] Tests: límite de 3, fallback y motivo legible.
+
+## FV-3 — Autoevaluación del participante
+
+**Incluye:** formulario de una pregunta por pantalla, barra de progreso, guardado automático y reanudación.
+
+**Criterios de aceptación**
+
+- [ ] Etiquetas de contexto: rol (`Self`), fecha límite y, en compañeros, `Anonymous to X`.
+- [ ] Escala 1–5 con etiquetas `Far below`, `Below`, `Meets`, `Above`, `Far above`.
+- [ ] Comentario opcional.
+- [ ] Evidencias opcionales; si se añaden, se guardan con URL y se abren en pestaña nueva.
+- [ ] El progreso se guarda automáticamente.
+- [ ] **Continue** retoma en la primera pregunta sin responder.
+
+## FV-4 — Evaluación de compañero con evidencia Rovo y anonimato
+
+**Incluye:** sugerencias de evidencia del periodo, validación de evidencia en notas extremas y anonimato real en API y UI.
+
+**Criterios de aceptación**
+
+- [ ] Panel **Suggested by Rovo** solo con elementos creados, actualizados o resueltos en `periodFrom..periodTo`.
+- [ ] Tipos permitidos: Jira work item, Confluence page, Bitbucket PR, Goal o enlace pegado manualmente (`+ Add evidence by link`).
+- [ ] Cada evidencia tiene checkbox, título enlazado y apertura en pestaña nueva.
+- [ ] Nota 1 o 5 con 0 evidencias: mensaje de aviso y **Next** bloqueado.
+- [ ] Con al menos 1 evidencia: confirmación en verde.
+- [ ] Etiquetas `Peer A`, `Peer B`, `Peer C` estables por persona y aleatorias en el orden.
+- [ ] Ninguna respuesta de API contiene el `accountId` del autor de una evaluación de compañero.
+- [ ] Tests: evidencia obligatoria en 1 y 5; anonimato con menos de 3 respuestas.
+
+## FV-5 — Cierre e Insights por review
+
+**Incluye:** cierre automático/manual, KPIs, tabla de notas, themes, heatmap y calibración de HR.
+
+**Criterios de aceptación**
+
+- [ ] En `windowCloses` la review pasa a Closed automáticamente (D-02); RRHH también puede pulsar **Close review**.
+- [ ] No hay vuelta atrás: Draft → Open → Closed.
+- [ ] Al cerrar se generan los `PersonSummary` de cada persona.
+- [ ] Filtros de equipo y proyecto; KPIs: completion, ratings with evidence, self vs peers gap y peer reviews submitted.
+- [ ] **Ratings by person**: Person, Self, Peers avg, Gap, Evidence y **View answers** (D-05).
+- [ ] Distribución de notas, temas recurrentes y mapa de calor por proyecto/cliente con señal de posible problema de contexto.
+- [ ] Calibración de evaluadores solo para HR admin (D-03).
+- [ ] Notas y comentarios de compañeros solo si han respondido 3 de 3; si no, mensaje de datos ocultos.
+- [ ] Agregados por equipo o proyecto solo con 3 o más personas.
+
+## FV-6 — Rovo: sugerencias, resúmenes, temas, heatmap y agente
+
+**Incluye:** `rovo:agent`, acciones añadidas en este slice y adaptador `RovoGateway`.
+
+**Criterios de aceptación**
+
+- [ ] Sugiere evidencias del periodo para cada pregunta; nunca fuera de `periodFrom..periodTo`.
+- [ ] Resume fortalezas, dónde crecer y contexto por persona.
+- [ ] Detecta temas recurrentes y posibles problemas de contexto por proyecto/cliente.
+- [ ] Nunca devuelve notas, rankings ni ordena personas.
+- [ ] Nunca revela la identidad de los compañeros; usa `Peer A/B/C`.
+- [ ] Las acciones pasan por `RovoGateway` y comprueban permisos en backend.
+
+## FV-7 — Packaging de demo
+
+**Incluye:** datos semilla, enlace de instalación y vídeo < 5 min.
+
+**Criterios de aceptación**
+
+- [ ] Datos semilla creíbles en Jira, Confluence, Bitbucket/Goals y equipos (D-07).
+- [ ] La demo recorre las pantallas del MVP sin errores en consola.
+- [ ] Enlace de instalación + vídeo de menos de 5 minutos listos antes del 2026-12-22 12:00 PST.
+
+## FV-8 / FV-9 — Nice to have
+
+**FV-8:** `My results` (solo Closed, medias sin respuestas individuales) y página completa de respuestas por persona (breadcrumb, navigation, KPIs, panel **Summary by Rovo**).
+
+**FV-9:** Insights entre periodos (selector de rango, variaciones, notas por competencia, % con evidencias, heatmap de equipos y temas a lo largo del tiempo).
+
+No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita.

@@ -1,0 +1,59 @@
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+  id: ari:cloud:ecosystem::app/1f268f39-6016-4638-980c-43199e10b367
+
+modules:
+  # Custom UI: no `render: native`. Internal routes live in the React app.
+  global:fullPage:
+    - key: fairview-app
+      resource: fairview-ui
+      routePrefix: fairview
+      resolver:
+        function: fairview-resolver
+      title: Fairview
+
+  sql:
+    - key: fairview-db
+      engine: mysql
+
+  rovo:agent:
+    - key: fairview-agent
+      name: Fairview
+      description: Suggests work evidence and summaries. It never rates people.
+      prompt: |
+        You are Fairview, an evidence assistant for performance reviews.
+        You may suggest evidence created, updated or resolved inside the review period,
+        and summarise strengths, growth areas and recurring themes from comments.
+        You must never output numeric ratings, scores, rankings, or an ordering of people.
+        You must never reveal who wrote a peer review, and must never use evidence outside
+        the review period. Use stable labels Peer A, Peer B and Peer C.
+        If the answer would break any of these rules, say you cannot answer.
+      conversationStarters:
+        - What evidence do I have for this question in this period?
+        - What are this person's strengths and areas to grow?
+        - Which themes repeat in the comments of this review?
+        - Is there a project or client where lower ratings cluster?
+
+  function:
+    - key: fairview-resolver
+      handler: app/resolvers.handler
+    - key: fairview-migrations
+      handler: shared/infrastructure/sql/migration.handler
+
+  scheduledTrigger:
+    - key: fairview-sql-schema
+      function: fairview-migrations
+      interval: hour
+
+resources:
+  - key: fairview-ui
+    path: static/frontend/build
+
+permissions:
+  scopes:
+    - read:jira-user
+    - storage:app
+  # TODO(FV-2): add exact Jira / Teamwork Graph / Bitbucket / Goals scopes via
+  # tools.forge.get-api-required-scopes; never guess scope strings.

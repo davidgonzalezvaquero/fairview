@@ -1,0 +1,58 @@
+import { migrationRunner } from '@forge/sql';
+import {
+  CREATE_ANSWERS_TABLE,
+  CREATE_APP_CONFIG_TABLE,
+  CREATE_ASSIGNMENTS_TABLE,
+  CREATE_EVIDENCE_TABLE,
+  CREATE_PARTICIPANTS_TABLE,
+  CREATE_PERSON_SUMMARIES_TABLE,
+  CREATE_QUESTIONS_TABLE,
+  CREATE_REVIEWS_TABLE,
+} from './schema';
+
+/** Exactly one migrationRunner invocation for the whole app. */
+const migrations = migrationRunner
+  .enqueue('v001_create_reviews_table', CREATE_REVIEWS_TABLE)
+  .enqueue('v002_create_questions_table', CREATE_QUESTIONS_TABLE)
+  .enqueue('v003_create_participants_table', CREATE_PARTICIPANTS_TABLE)
+  .enqueue('v004_create_assignments_table', CREATE_ASSIGNMENTS_TABLE)
+  .enqueue('v005_create_answers_table', CREATE_ANSWERS_TABLE)
+  .enqueue('v006_create_evidence_table', CREATE_EVIDENCE_TABLE)
+  .enqueue('v007_create_person_summaries_table', CREATE_PERSON_SUMMARIES_TABLE)
+  .enqueue('v008_create_app_config_table', CREATE_APP_CONFIG_TABLE);
+
+let migrationsPromise: Promise<void> | undefined;
+
+const applyMigrations = async (): Promise<void> => {
+  await migrations.run();
+};
+
+/**
+ * Safe to call from the scheduled trigger and from resolvers: the DDL is
+ * idempotent, so a fresh installation can serve its first invoke without
+ * waiting for the next hourly trigger. Failures are not cached.
+ */
+export const runMigrations = (): Promise<void> => {
+  if (!migrationsPromise) {
+    migrationsPromise = applyMigrations().catch((error: unknown) => {
+      migrationsPromise = undefined;
+      throw error;
+    });
+  }
+  return migrationsPromise;
+};
+
+interface ScheduledResponse {
+  readonly statusCode: 204 | 500;
+}
+
+/** Wired to the hourly `fairview-sql-schema` scheduledTrigger in manifest.yml. */
+export const handler = async (): Promise<ScheduledResponse> => {
+  try {
+    await runMigrations();
+    return { statusCode: 204 };
+  } catch (error) {
+    console.error('Fairview SQL migration failed', error);
+    return { statusCode: 500 };
+  }
+};
