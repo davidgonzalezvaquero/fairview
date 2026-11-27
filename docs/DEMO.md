@@ -16,9 +16,10 @@
 
 ### FV-1 — Creación de reviews en Draft
 
-- Deploy en `david-dev`: **v4.2.0** (corrección del bundle de Compiled; ver abajo).
+- Deploy en `david-dev`: **v4.3.0** (correcciones del bundle de Compiled y de los nombres de operación de Teamwork Graph).
 - El equipo `Fairview Demo Team` está creado y verificado en Teamwork Graph con los 6 miembros de [`SEED_DATA.md`](SEED_DATA.md).
-- **Incidente resuelto:** al abrir la full page aparecía una pantalla en blanco y el navegador lanzaba `Uncaught Error: @compiled/react — Code was executed when it shouldn't have`. Causa: `DataTable` usa `cssMap` de `@atlaskit/css` y Vite no transformaba Compiled, así que el stub de runtime se ejecutaba en el navegador. Solución: registrar `@compiled/vite-plugin` antes de `@vitejs/plugin-react` en `static/frontend/vite.config.ts`, con `@atlaskit/tokens/babel-plugin` y un post-proceso para dejar relativa la hoja `compiled-extracted-*.css`.
+- **Incidente 1 resuelto (v4.2.0):** al abrir la full page aparecía una pantalla en blanco y el navegador lanzaba `Uncaught Error: @compiled/react — Code was executed when it shouldn't have`. Causa: `DataTable` usa `cssMap` de `@atlaskit/css` y Vite no transformaba Compiled, así que el stub de runtime se ejecutaba en el navegador. Solución: registrar `@compiled/vite-plugin` antes de `@vitejs/plugin-react` en `static/frontend/vite.config.ts`, con `@atlaskit/tokens/babel-plugin` y un post-proceso para dejar relativa la hoja `compiled-extracted-*.css`.
+- **Incidente 2 resuelto (v4.3.0):** el wizard mostraba `Unable to list teams`. `forge logs` mostró `You must set an operation name of the shape [company]_[operation]`. Las consultas se llamaban `FairviewTeams`, `FairviewTeamMembers` y `FairviewManager`; ahora son `Fairview_ListTeams`, `Fairview_ListTeamMembers` y `Fairview_GetManager`. Añadido test que valida el formato.
 - **Pendiente de confirmación en navegador:** recargar la URL de abajo y comprobar **Reviews → + Create review → Details → Next → People**.
 
 ### URL de la full page

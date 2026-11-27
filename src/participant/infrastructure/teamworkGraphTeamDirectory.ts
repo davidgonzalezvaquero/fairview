@@ -9,7 +9,7 @@ import type {
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
 
 const TEAMS_QUERY = `
-query FairviewTeams($userId: ID!) {
+query Fairview_ListTeams($userId: ID!) {
   atlassianUserInTeams(userId: $userId, first: 25) {
     edges {
       node {
@@ -21,7 +21,7 @@ query FairviewTeams($userId: ID!) {
 }`;
 
 const MEMBERS_QUERY = `
-query FairviewTeamMembers($teamAri: ID!) {
+query Fairview_ListTeamMembers($teamAri: ID!) {
   atlassianTeamMembers(teamAri: $teamAri, first: 25) {
     edges {
       node {
@@ -35,7 +35,7 @@ query FairviewTeamMembers($teamAri: ID!) {
 /** Persisted Cypher query registered by the site admin (see docs/DECISIONS.md D-04). */
 const MANAGER_QUERY_KEY = 'fairview-user-manager-reports-to';
 const MANAGER_QUERY = `
-query FairviewManager($queryKey: String!, $queryParams: CypherRequestParams) {
+query Fairview_GetManager($queryKey: String!, $queryParams: CypherRequestParams) {
   customQuery(queryKey: $queryKey, queryParams: $queryParams, first: 25) {
     edges {
       node {
