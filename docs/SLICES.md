@@ -7,7 +7,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | ID | Slice | Estado | Bloqueado por |
 | --- | --- | --- | --- |
 | FV-0 | App instalable y esqueleto por rol | Implementado y desplegado; verificación visual pendiente | D-07 (datos para roles no-HR) |
-| FV-1 | HR crea una review en Draft | Implementado y desplegado; verificación visual pendiente | D-07 (datos semilla), registro de la consulta persistida de D-04 |
+| FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador | Registro de la consulta persistida de D-04 (columna Manager) |
 | FV-2 | Asignación 360 y lanzamiento | Pendiente | D-01 |
 | FV-3 | Autoevaluación del participante | Pendiente | D-08 |
 | FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Pendiente | D-05, D-08 |
@@ -46,7 +46,9 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 - [x] Editar una Draft vuelve a calcular la asignación solo si cambian el periodo o los equipos (D-04).
 - [x] RRHH puede quitar compañeros; no puede añadirlos manualmente en el MVP.
 
-**Pendiente para demo:** sin los datos semilla de D-07 el usuario actual no tiene Jira Teams en Teamwork Graph, por lo que el paso People queda vacío y no se puede crear una review en el sitio de prueba. El plan concreto (usuarios, equipo y fechas) está en [`SEED_DATA.md`](SEED_DATA.md); crear el Jira Team requiere un administrador del sitio. La columna `Manager` también queda sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04 (payload en `SEED_DATA.md`), y el site no tiene relaciones de mando cargadas. El contenido del acordeón `Review rules` sigue vacío por D-11.
+**Verificado en navegador (2026-11-27, `docs/images/`):** el wizard abre en Details con las fechas de la review `Test 2`; el paso People muestra `Fairview Demo Team (6)`; **Save review** crea la Draft y el detalle abre en People con 6 personas y peers anónimos (`Peer A/B/C`). No hay mensajes de error en pantalla. El contenido del acordeón `Review rules` sigue vacío por D-11 y **Launch review** permanece deshabilitado hasta FV-2.
+
+**Pendiente para la demo:** la columna `Manager` sigue sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04 (payload en [`SEED_DATA.md`](SEED_DATA.md)); además, el site no tiene relaciones de mando cargadas. El plan de usuarios, equipo y fechas está en `SEED_DATA.md`.
 
 ## FV-2 — Asignación 360 y lanzamiento
 

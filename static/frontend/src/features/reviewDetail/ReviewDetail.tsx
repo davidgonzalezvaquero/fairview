@@ -65,8 +65,8 @@ export const ReviewDetail = ({
         <Text weight="bold">{statusLabel(review.status)}</Text>
       </Inline>
       <Inline space="space.100">
-        {/* TODO(FV-2): Launch review changes the status to Open and sends invitations. */}
-        <Button isDisabled={!isDraft}>Launch review</Button>
+        {/* TODO(FV-2): enable when launch changes the status to Open and sends invitations. */}
+        <Button isDisabled>Launch review</Button>
         <Button onClick={share}>Share</Button>
       </Inline>
       <Tabs id={`review-${review.id}`} selected={selected} onChange={(index) => setSelected(index)}>
