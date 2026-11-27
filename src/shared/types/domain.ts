@@ -60,7 +60,8 @@ export interface Participant {
   readonly reviewId: string;
   readonly accountId: string;
   readonly teamId: string;
-  readonly managerAccountId: string;
+  /** Unresolved when the Teamwork Graph reports-to path is unavailable (D-04). */
+  readonly managerAccountId?: string;
 }
 
 export interface Assignment {
@@ -102,4 +103,48 @@ export interface PersonSummary {
   readonly whereToGrow: string;
   readonly context: string;
   readonly generatedAt: IsoDateTime;
+}
+
+/** Jira Team from the Teamwork Graph, with the member count shown in the People step. */
+export interface TeamView {
+  readonly id: string;
+  readonly name: string;
+  readonly memberCount: number;
+}
+
+/** Completion is always calculated in the backend. Draft reviews show no percentage. */
+export interface ReviewCompletionView {
+  readonly submitted: number;
+  readonly expected: number;
+  readonly submittedSelf: number;
+  readonly expectedSelf: number;
+  readonly submittedPeers: number;
+  readonly expectedPeers: number;
+  readonly percentage: number | null;
+}
+
+/**
+ * Peer reviewers are identified only by a stable opaque assignment id and a
+ * display name. No `accountId` of a peer reviewer ever reaches the UI (D-03).
+ */
+export interface ReviewPeerView {
+  readonly assignmentId: string;
+  readonly displayName: string;
+}
+
+export interface ReviewPersonView {
+  readonly displayName: string;
+  readonly managerName?: string;
+  readonly peers: readonly ReviewPeerView[];
+}
+
+export interface ReviewSummaryView extends Review {
+  readonly peopleCount: number;
+  readonly completion: ReviewCompletionView;
+}
+
+export interface ReviewDetailView extends Review {
+  readonly questions: readonly Question[];
+  readonly people: readonly ReviewPersonView[];
+  readonly completion: ReviewCompletionView;
 }

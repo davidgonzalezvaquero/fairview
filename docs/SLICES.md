@@ -7,8 +7,8 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | ID | Slice | Estado | Bloqueado por |
 | --- | --- | --- | --- |
 | FV-0 | App instalable y esqueleto por rol | Implementado y desplegado; verificación visual pendiente | D-07 (datos para roles no-HR) |
-| FV-1 | HR crea una review en Draft | Pendiente | D-04, D-06 |
-| FV-2 | Asignación 360 y lanzamiento | Pendiente | D-01, D-04 |
+| FV-1 | HR crea una review en Draft | Implementado y desplegado; verificación visual pendiente | D-07 (datos semilla), registro de la consulta persistida de D-04 |
+| FV-2 | Asignación 360 y lanzamiento | Pendiente | D-01 |
 | FV-3 | Autoevaluación del participante | Pendiente | D-08 |
 | FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Pendiente | D-05, D-08 |
 | FV-5 | Cierre e Insights por review | Pendiente | D-02, D-03, D-05 |
@@ -37,14 +37,16 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **Criterios de aceptación**
 
-- [ ] Una review Draft abre el detalle en la pestaña People (editable).
-- [ ] Completed = respuestas enviadas / respuestas esperadas (autoevaluaciones + evaluaciones a compañeros); guion en Draft.
-- [ ] Validación: `periodFrom < periodTo`, `windowOpens < windowCloses`, al menos 1 equipo y 1 pregunta.
-- [ ] Se puede saltar entre pasos ya visitados con clic en el paso.
-- [ ] Questions parte de la plantilla de 5 competencias, escala 1–5, y permite añadir, editar, reordenar y quitar.
-- [ ] **Save review** guarda como Draft, calcula la asignación de compañeros y lleva al detalle.
-- [ ] Editar una Draft vuelve a calcular la asignación solo si cambian el periodo o los equipos (D-04).
-- [ ] RRHH puede quitar compañeros; no puede añadirlos manualmente en el MVP.
+- [x] Una review Draft abre el detalle en la pestaña People (editable).
+- [x] Completed = respuestas enviadas / respuestas esperadas (autoevaluaciones + evaluaciones a compañeros); guion en Draft.
+- [x] Validación: `periodFrom < periodTo`, `windowOpens < windowCloses`, al menos 1 equipo y 1 pregunta.
+- [x] Se puede saltar entre pasos ya visitados con clic en el paso.
+- [x] Questions parte de la plantilla de 5 competencias, escala 1–5, y permite añadir, editar, reordenar y quitar.
+- [x] **Save review** guarda como Draft, calcula la asignación de compañeros y lleva al detalle.
+- [x] Editar una Draft vuelve a calcular la asignación solo si cambian el periodo o los equipos (D-04).
+- [x] RRHH puede quitar compañeros; no puede añadirlos manualmente en el MVP.
+
+**Pendiente para demo:** sin los datos semilla de D-07 el usuario actual no tiene Jira Teams en Teamwork Graph, por lo que el paso People queda vacío y no se puede crear una review en el sitio de prueba. La columna `Manager` también queda sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04. El contenido del acordeón `Review rules` sigue vacío por D-11.
 
 ## FV-2 — Asignación 360 y lanzamiento
 

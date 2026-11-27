@@ -1,0 +1,125 @@
+import Button from '@atlaskit/button/default/button';
+import Heading from '@atlaskit/heading/heading';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
+import ProgressBar from '@atlaskit/progress-bar/progress-bar';
+import SectionMessage from '@atlaskit/section-message/message';
+import Spinner from '@atlaskit/spinner/spinner';
+import type { ReactElement } from 'react';
+import { useState } from 'react';
+import { DataTable, TableRow } from '../components/DataTable';
+import { ReviewDetail } from '../features/reviewDetail/ReviewDetail';
+import { useReviews } from '../features/reviews/hooks/useReviews';
+import { formatPeriod, statusLabel } from '../features/reviews/utils/format';
+import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
+import type { FairviewApi } from '../ports/FairviewApi';
+
+type View =
+  | { readonly kind: 'list' }
+  | { readonly kind: 'new' }
+  | { readonly kind: 'edit'; readonly id: string }
+  | { readonly kind: 'detail'; readonly id: string };
+
+export interface ReviewsPageProps {
+  readonly api: FairviewApi;
+}
+
+export const ReviewsPage = ({ api }: ReviewsPageProps): ReactElement => {
+  const [view, setView] = useState<View>({ kind: 'list' });
+  const { reviews, error, isLoading, reload } = useReviews(api);
+
+  if (view.kind === 'new') {
+    return (
+      <ReviewWizard
+        api={api}
+        onCancel={() => setView({ kind: 'list' })}
+        onSaved={(id) => {
+          reload();
+          setView({ kind: 'detail', id });
+        }}
+      />
+    );
+  }
+
+  if (view.kind === 'edit') {
+    return (
+      <ReviewWizard
+        api={api}
+        reviewId={view.id}
+        onCancel={() => setView({ kind: 'detail', id: view.id })}
+        onSaved={(id) => {
+          reload();
+          setView({ kind: 'detail', id });
+        }}
+      />
+    );
+  }
+
+  if (view.kind === 'detail') {
+    return (
+      <ReviewDetail
+        api={api}
+        reviewId={view.id}
+        onBack={() => {
+          reload();
+          setView({ kind: 'list' });
+        }}
+        onEdit={(id) => setView({ kind: 'edit', id })}
+      />
+    );
+  }
+
+  return (
+    <Stack space="space.300">
+      <Inline space="space.200">
+        <Heading as="h2" size="large">
+          Reviews
+        </Heading>
+        <Button appearance="primary" onClick={() => setView({ kind: 'new' })}>
+          + Create review
+        </Button>
+      </Inline>
+      {isLoading && <Spinner label="Loading reviews" />}
+      {error && <SectionMessage appearance="error">{error}</SectionMessage>}
+      {!isLoading && !error && (
+        <DataTable label="Reviews" headers={['Review', 'Period', 'People', 'Completed', 'Status']}>
+          {reviews.map((review) => (
+            <TableRow
+              key={review.id}
+              cells={[
+                <Button
+                  key="name"
+                  appearance="subtle"
+                  onClick={() => setView({ kind: 'detail', id: review.id })}
+                >
+                  {review.name}
+                </Button>,
+                <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,
+                <Text key="people">{review.peopleCount}</Text>,
+                <Box key="completed">
+                  <Stack space="space.050">
+                    {review.completion.percentage === null ? (
+                      <Text>—</Text>
+                    ) : (
+                      <>
+                        <ProgressBar
+                          value={review.completion.percentage / 100}
+                          ariaLabel={`${review.name} completed`}
+                        />
+                        <Text size="small">{review.completion.percentage}%</Text>
+                      </>
+                    )}
+                  </Stack>
+                </Box>,
+                <Text key="status">{statusLabel(review.status)}</Text>,
+              ]}
+            />
+          ))}
+        </DataTable>
+      )}
+    </Stack>
+  );
+};
+

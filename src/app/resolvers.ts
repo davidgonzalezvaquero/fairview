@@ -3,6 +3,11 @@ import { err } from '../shared/result';
 import { handler as healthHandler } from '../shared/resolvers/health';
 import { handler as getCurrentUserHandler } from '../identity/resolvers/getCurrentUser';
 import { handler as setHrGroupHandler } from '../identity/resolvers/setHrGroup';
+import { handler as listReviewsHandler } from '../review/resolvers/listReviews';
+import { handler as getReviewHandler } from '../review/resolvers/getReview';
+import { handler as saveDraftReviewHandler } from '../review/resolvers/saveDraftReview';
+import { handler as listTeamsHandler } from '../review/resolvers/listTeams';
+import { handler as removePeerHandler } from '../review/resolvers/removePeer';
 
 type DefinitionsHandler = ReturnType<Resolver['getDefinitions']>;
 
@@ -15,6 +20,11 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   health: healthHandler,
   getCurrentUser: getCurrentUserHandler,
   setHrGroup: setHrGroupHandler,
+  listReviews: listReviewsHandler,
+  getReview: getReviewHandler,
+  saveDraftReview: saveDraftReviewHandler,
+  listTeams: listTeamsHandler,
+  removePeer: removePeerHandler,
 };
 
 export const handler: DefinitionsHandler = async (request, backendPayload) => {

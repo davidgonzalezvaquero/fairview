@@ -1,0 +1,25 @@
+import type { Result } from '../../shared/types';
+import { err, ok } from '../../shared/result';
+import { runMigrations } from '../../shared/infrastructure/sql/migration';
+import { isHrAdmin } from '../domain/services/requireHrAdmin';
+import { jiraIdentityProvider } from '../infrastructure/jiraIdentityProvider';
+import { sqlAppConfigStore } from '../infrastructure/sqlAppConfigStore';
+import type { JiraIdentity } from '../../shared/types';
+
+/** Shared backend guard: every review use case calls this before doing work. */
+export const guardHrAdmin = async (): Promise<Result<JiraIdentity>> => {
+  try {
+    await runMigrations();
+    const [identity, hrGroup] = await Promise.all([
+      jiraIdentityProvider.getCurrentIdentity(),
+      sqlAppConfigStore.getHrGroup(),
+    ]);
+    if (!isHrAdmin(identity, hrGroup)) {
+      return err('FORBIDDEN', 'Only HR admins can manage reviews');
+    }
+    return ok(identity);
+  } catch (error) {
+    console.error('HR permission check failed', error);
+    return err('INTERNAL_ERROR', 'Unable to verify permissions');
+  }
+};

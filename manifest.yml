@@ -55,5 +55,10 @@ permissions:
   scopes:
     - read:jira-user
     - storage:app
-  # TODO(FV-2): add exact Jira / Teamwork Graph / Bitbucket / Goals scopes via
-  # tools.forge.get-api-required-scopes; never guess scope strings.
+    # Teamwork Graph (D-04 managers, D-06 Jira Teams). Verified in the TWG scope reference.
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:worker:external
+    - read:graph:position:external
+  # TODO(FV-2): add exact Jira work-item / Bitbucket / Goals scopes when those
+  # slices are implemented; never guess scope strings.

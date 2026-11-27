@@ -1,6 +1,6 @@
 # Especificación técnica y desglose de tareas — Fairview
 
-> **Estado:** `FV-0` implementado de punta a punta y desplegado/instalado en `david-dev` (v3.5.0): app instalable, Custom UI con menú filtrado por rol, `health`, DDL idempotente y configuración HR para administradores del sitio. El menú de HR admin está verificado en navegador; la consola no muestra errores de la app, solo el aviso CSP `report-only` del host al enmarcar el iframe de Forge. Quedan pendientes los slices `FV-1`…`FV-9` y verificar el menú para roles no-HR (sin datos semilla todavía, D-07).
+> **Estado:** `FV-0` implementado de punta a punta y desplegado/instalado en `david-dev`: app instalable, Custom UI con menú filtrado por rol, `health`, DDL idempotente y configuración HR para administradores del sitio. `FV-1` está implementado de punta a punta (lista, wizard, detalle Draft, resolvers, SQL y tests), desplegado en `david-dev` (v4.0.0) y con la instalación actualizada con los scopes de Teamwork Graph. La verificación visual final depende de datos semilla (D-07) y de registrar la consulta persistida de `reports-to` (D-04) para poblar la columna `Manager`. Quedan pendientes los slices `FV-2`…`FV-9` y verificar el menú para roles no-HR (sin datos semilla todavía, D-07).
 >
 > **Fuentes de verdad:** [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) (alcance, reglas, pantallas, criterios, modelo de datos), [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26), [Imagen de marca y logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo), [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) y su [copia local en `docs/wireframes`](wireframes/README.md), [`SLICES.md`](SLICES.md), [`DECISIONS.md`](DECISIONS.md) y [`ARCHITECTURE.md`](ARCHITECTURE.md).
 >
@@ -63,7 +63,7 @@ La comprobación se hace **siempre en los resolvers**, nunca solo en la UI. El f
 | Rol           | Determinación                                                                                     | Puede ver/hacer                                                                                                                | No puede                               |
 | ------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
 | `HR_ADMIN`    | Grupo de Jira configurable por administradores del sitio; por defecto `administrators` (D-06 cerrado para FV-0) | Menú completo: Insights, Reviews, My reviews. Crea, edita, lanza, comparte, cierra reviews. Ve insights y respuestas de todas. | —                                      |
-| `MANAGER`     | Campo `managerAccountId` de cada persona en la review (origen: D-04)                              | Insights y respuestas por persona **solo de su equipo**.                                                                       | Editar reviews; ver otros equipos.     |
+| `MANAGER`     | Relación `reports-to` de `AtlassianUser` en Teamwork Graph (D-04)                                 | Insights y respuestas por persona **solo de su equipo**.                                                                       | Editar reviews; ver otros equipos.     |
 | `PARTICIPANT` | Cualquier usuario incluido en una review (`Participant`)                                          | Solo `My reviews`: pendientes y resultados de reviews cerradas.                                                                | Ver insights de otros; editar reviews. |
 
 Reglas de anonimato que afectan a permisos:
@@ -392,7 +392,7 @@ Leyenda: `C` contratos · `D` dominio · `I` infraestructura · `R` resolvers ·
 
 ### FV-1 — HR crea una review en Draft
 
-**Objetivo:** lista + wizard (Details/People/Questions) + detalle Draft. **Bloqueado por:** D-04, D-06.
+**Objetivo:** lista + wizard (Details/People/Questions) + detalle Draft. **Decisiones aplicadas:** D-04 (manager desde Teamwork Graph) y D-06 (equipos = Jira Teams de Teamwork Graph).
 
 | ID     | Carril | Tarea                                                                                                         | Ficheros / salida                                                  | Ola | Depende        |
 | ------ | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --- | -------------- |
@@ -405,15 +405,15 @@ Leyenda: `C` contratos · `D` dominio · `I` infraestructura · `R` resolvers ·
 | FV1-07 | U      | Wizard vertical con 3 pasos y acordeón `Review rules`; navegación entre pasos visitados                       | `static/frontend/src/features/reviewWizard/**`                     | 2   | FV1-01         |
 | FV1-08 | U      | Detalle Draft: pestañas, 4 KPIs a cero, tabla Person/Manager/Peers con chips ×                                | `static/frontend/src/features/reviewDetail/**`                     | 2   | FV1-01         |
 | FV1-09 | T      | Tests de validación, orden de lista y recálculo condicional                                                   | `__tests__`                                                        | 2   | FV1-02, FV1-03 |
-| FV1-10 | T      | TODO(D-04)/TODO(D-06) documentados y comprobados en el reporte                                                | Reporte                                                            | 4   | —              |
+| FV1-10 | T      | D-04 y D-06 cerradas: manager vía `reports-to`, equipos vía Jira Teams; sin TODO pendiente                    | `docs/DECISIONS.md`, reporte                                       | 4   | —              |
 
-**Criterios:** ver `SLICES.md` FV-1. Pendiente de D-04 y D-06 para People y recálculo.
+**Criterios:** ver `SLICES.md` FV-1. D-04 y D-06 resueltas; People y recálculo usan Jira Teams y relación `reports-to`.
 
 ---
 
 ### FV-2 — Asignación 360 y lanzamiento
 
-**Objetivo:** calcular peers desde Teamwork Graph, explicar motivo, lanzar. **Bloqueado por:** D-01, D-04.
+**Objetivo:** calcular peers desde Teamwork Graph, explicar motivo, lanzar. **Bloqueado por:** D-01.
 
 | ID     | Carril | Tarea                                                                                                    | Ficheros / salida                                             | Ola | Depende        |
 | ------ | ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --- | -------------- |

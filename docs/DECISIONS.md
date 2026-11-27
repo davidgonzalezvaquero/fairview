@@ -7,11 +7,14 @@
 | D-01 | **Invitaciones al lanzar:** ¿cómo se envían (notificación Jira, enlace copiado, otro mecanismo) y con qué texto? La Definición dice solo "se envían las invitaciones". | FV-2 | Abierta |
 | D-02 | **Cierre automático en `windowCloses`:** `scheduledTrigger` (sin contexto de usuario) vs evento con contexto e impersonación explícita. | FV-5 | Abierta |
 | D-03 | **Calibración vs anonimato:** la pantalla de Open/Closed incluye "calibración de evaluadores (solo HR admin)", pero las respuestas de compañeros son anónimas. ¿Qué se muestra exactamente al HR sin revelar autores? | FV-5, FV-6 | Regla cerrada: anonimato absoluto; presentación pendiente |
-| D-04 | **Origen de `managerAccountId`:** campo del usuario en Jira, Teamwork Graph o selección manual en el wizard. La Definición lo da por existente pero no dice de dónde sale. | FV-1, FV-2 | Abierta |
+| D-04 | **Origen de `managerAccountId`:** cerrado como relación `reports-to` de `AtlassianUser` en Teamwork Graph. | FV-1, FV-2 | Cerrada |
 | D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Abierta |
-| D-06 | **Grupo HR y origen de equipos:** la Definición dice "grupo configurado (por defecto administradores del sitio)" y "Jira Teams o grupos". ¿Qué grupo se usa en la demo y qué origen de equipos es canon? | FV-1 | Parcial: HR configurable por jira-admin (FV-0); origen de equipos pendiente |
+| D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
 | D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. | FV-7 | Abierta |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Abierta |
+| D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Se usan solo los textos visibles en wireframes (`Execution`, `Delivery`) y 3 filas vacías para rellenar en la demo. | FV-1 | Cerrada |
+| D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Abierta |
+| D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
 
 ## Decisiones cerradas
 
@@ -19,9 +22,17 @@
 
 A ningún evaluador —incluido HR admin y manager— se le puede decir qué personas escribieron una evaluación de compañero. Es una regla absoluta: ningún resolver, DTO, log de UI, export ni pantalla puede incluir el `accountId` (ni otro identificador equivalente) del autor de una respuesta peer. Las respuestas peer se identifican solo con etiquetas estables `Peer A/B/C` generadas en backend. La calibración de evaluadores, cuando se implemente en FV-5/FV-6, solo puede mostrar agregados, nunca autores.
 
-### D-06 — Grupo HR configurable por jira-admin
+### D-04 — Manager desde Teamwork Graph
 
-El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. Por defecto se usa `administrators`, que es el grupo de administradores del sitio verificado en `one-atlas-aklz` (no `jira-administrators`; este site usa `jira-admins-one-atlas-aklz` para permisos de Jira, pero la Definición dice «administradores del sitio»). Solo los administradores del sitio pueden cambiar el nombre del grupo mediante el resolver `setHrGroup`; la configuración se persiste en Forge SQL y el backend la consulta en cada resolución de identidad. La UI de configuración no se inventa: no aparece en los wireframes y queda fuera del MVP. El origen de equipos (`Jira Teams` vs grupos) sigue pendiente para FV-1.
+El `managerAccountId` de cada participante se obtiene de la relación `reports-to` de `AtlassianUser` en Teamwork Graph. No se añade un campo de usuario, no se pide selección manual en el wizard y no se inventa un estado nuevo. Si un usuario no tiene manager en el grafo, el campo queda sin resolver y se documenta en el reporte del slice.
+
+### D-06 — Grupo HR y equipos desde Jira Teams
+
+El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. Por defecto se usa `administrators`, que es el grupo de administradores del sitio verificado en `one-atlas-aklz` (no `jira-administrators`; este site usa `jira-admins-one-atlas-aklz` para permisos de Jira, pero la Definición dice «administradores del sitio»). Solo los administradores del sitio pueden cambiar el nombre del grupo mediante el resolver `setHrGroup`; la configuración se persiste en Forge SQL y el backend la consulta en cada resolución de identidad. La UI de configuración no se inventa: no aparece en los wireframes y queda fuera del MVP. El origen canónico de equipos para el paso People es **Jira Teams de Teamwork Graph** (`AtlassianTeam`); los grupos de Jira no se usan como equipos en el MVP.
+
+### D-09 — Plantilla de preguntas de FV-1
+
+La Definición pide una plantilla de 5 competencias pero no enumera los nombres. Para no inventar textos de UI, la plantilla usa únicamente los textos que aparecen en los wireframes: `Execution` (wireframe 07) y `Delivery` (wireframe 03). Las otras 3 filas se muestran vacías y son opcionales hasta que RRHH las rellena; el backend no persiste filas sin título.
 
 ## Contexto adicional
 

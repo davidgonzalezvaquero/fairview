@@ -1,0 +1,82 @@
+import { sql, type UpdateQueryResponse } from '@forge/sql';
+import type { Assignment, AssignmentStatus, AssignmentType, PeerLabel } from '../../shared/types';
+import type { AssignmentRepository } from '../domain/ports';
+
+interface AssignmentRow {
+  readonly id: string;
+  readonly review_id: string;
+  readonly reviewee_id: string;
+  readonly reviewer_id: string;
+  readonly type: AssignmentType;
+  readonly peer_label: PeerLabel | null;
+  readonly collaboration_score: number | null;
+  readonly reason: string | null;
+  readonly status: AssignmentStatus;
+  readonly removed_at: string | null;
+}
+
+const SELECT_ASSIGNMENTS = `SELECT id, review_id, reviewee_id, reviewer_id, type, peer_label,
+  collaboration_score, reason, status, removed_at FROM assignments`;
+const DELETE_ASSIGNMENTS = `DELETE FROM assignments WHERE review_id = ?`;
+const INSERT_ASSIGNMENT = `INSERT INTO assignments
+  (id, review_id, reviewee_id, reviewer_id, type, peer_label, collaboration_score, reason, status, removed_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+const SELECT_ASSIGNMENT = `${SELECT_ASSIGNMENTS} WHERE id = ? LIMIT 1`;
+const SOFT_DELETE_PEER = `UPDATE assignments SET removed_at = ? WHERE id = ? AND type = 'PEER'`;
+
+const toAssignment = (row: AssignmentRow): Assignment => ({
+  id: row.id,
+  reviewId: row.review_id,
+  revieweeId: row.reviewee_id,
+  reviewerId: row.reviewer_id,
+  type: row.type,
+  peerLabel: row.peer_label ?? undefined,
+  collaborationScore: row.collaboration_score ?? undefined,
+  reason: row.reason ?? undefined,
+  status: row.status,
+  removedAt: row.removed_at ?? undefined,
+});
+
+export const sqlAssignmentRepository: AssignmentRepository = {
+  async replaceAssignments(reviewId: string, assignments: readonly Assignment[]): Promise<void> {
+    await sql.prepare<UpdateQueryResponse>(DELETE_ASSIGNMENTS).bindParams(reviewId).execute();
+    for (const assignment of assignments) {
+      await sql
+        .prepare<UpdateQueryResponse>(INSERT_ASSIGNMENT)
+        .bindParams(
+          assignment.id,
+          assignment.reviewId,
+          assignment.revieweeId,
+          assignment.reviewerId,
+          assignment.type,
+          assignment.peerLabel ?? null,
+          assignment.collaborationScore ?? null,
+          assignment.reason ?? null,
+          assignment.status,
+          assignment.removedAt ?? null,
+        )
+        .execute();
+    }
+  },
+
+  async findAssignment(id: string): Promise<Assignment | null> {
+    const result = await sql.prepare<AssignmentRow>(SELECT_ASSIGNMENT).bindParams(id).execute();
+    const row = result.rows[0];
+    return row ? toAssignment(row) : null;
+  },
+
+  async listActivePeers(reviewId: string): Promise<readonly Assignment[]> {
+    const statement = sql.prepare<AssignmentRow>(
+      `${SELECT_ASSIGNMENTS} WHERE review_id = ? AND type = 'PEER' AND removed_at IS NULL`,
+    );
+    const result = await statement.bindParams(reviewId).execute();
+    return result.rows.map(toAssignment);
+  },
+
+  async removePeer(id: string): Promise<void> {
+    await sql
+      .prepare<UpdateQueryResponse>(SOFT_DELETE_PEER)
+      .bindParams(new Date().toISOString(), id)
+      .execute();
+  },
+};

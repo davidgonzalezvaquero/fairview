@@ -11,6 +11,7 @@ import { RoleMenu } from '../components/RoleMenu';
 import { SectionPlaceholder } from '../components/SectionPlaceholder';
 import { useCurrentUser } from '../features/identity/hooks/useCurrentUser';
 import type { FairviewApi } from '../ports/FairviewApi';
+import { ReviewsPage } from '../pages/ReviewsPage';
 
 export interface AppProps {
   readonly api: FairviewApi;
@@ -39,7 +40,13 @@ export const App = ({ api }: AppProps): ReactElement => {
         {user && (
           <Inline space="space.400">
             <RoleMenu menu={user.menu} selected={selected} onSelect={setSelected} />
-            <Box>{selected && <SectionPlaceholder section={selected} />}</Box>
+            <Box>
+              {selected === 'reviews' ? (
+                <ReviewsPage api={api} />
+              ) : (
+                selected && <SectionPlaceholder section={selected} />
+              )}
+            </Box>
           </Inline>
         )}
       </Stack>

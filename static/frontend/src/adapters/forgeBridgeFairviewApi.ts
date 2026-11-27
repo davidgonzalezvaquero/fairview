@@ -2,9 +2,18 @@ import { invoke } from '@forge/bridge';
 import type {
   AppConfigResponse,
   CurrentUserView,
+  GetReviewRequest,
+  GetReviewResponse,
   HealthRequest,
   HealthResponse,
+  ListReviewsRequest,
+  ListReviewsResponse,
+  ListTeamsResponse,
+  RemovePeerRequest,
+  RemovePeerResponse,
   Result,
+  SaveDraftReviewRequest,
+  SaveDraftReviewResponse,
   SetHrGroupRequest,
 } from '@shared/types';
 import type { FairviewApi } from '../ports/FairviewApi';
@@ -27,5 +36,31 @@ export const forgeBridgeFairviewApi: FairviewApi = {
   setHrGroup: async (request: SetHrGroupRequest): Promise<Result<AppConfigResponse>> =>
     unwrapResponse(
       await invoke<SetHrGroupRequest, Result<AppConfigResponse>>('setHrGroup', request),
+    ),
+
+  listReviews: async (request?: ListReviewsRequest): Promise<Result<ListReviewsResponse>> =>
+    unwrapResponse(
+      await invoke<ListReviewsRequest, Result<ListReviewsResponse>>('listReviews', request ?? {}),
+    ),
+
+  getReview: async (request: GetReviewRequest): Promise<Result<GetReviewResponse>> =>
+    unwrapResponse(await invoke<GetReviewRequest, Result<GetReviewResponse>>('getReview', request)),
+
+  saveDraftReview: async (
+    request: SaveDraftReviewRequest,
+  ): Promise<Result<SaveDraftReviewResponse>> =>
+    unwrapResponse(
+      await invoke<SaveDraftReviewRequest, Result<SaveDraftReviewResponse>>(
+        'saveDraftReview',
+        request,
+      ),
+    ),
+
+  listTeams: async (): Promise<Result<ListTeamsResponse>> =>
+    unwrapResponse(await invoke<Record<string, never>, Result<ListTeamsResponse>>('listTeams', {})),
+
+  removePeer: async (request: RemovePeerRequest): Promise<Result<RemovePeerResponse>> =>
+    unwrapResponse(
+      await invoke<RemovePeerRequest, Result<RemovePeerResponse>>('removePeer', request),
     ),
 };
