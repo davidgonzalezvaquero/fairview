@@ -128,6 +128,7 @@ static/frontend/
 - Componentes de presentación reciben props y callbacks; no hacen `invoke()` directamente.
 - ADS-first: antes de escribir un componente o token, consultar la MCP `ads` (`ads_plan`, `ads_search_components`, `ads_search_tokens`). No adivinar nombres de paquetes ni tokens.
 - `@compiled/vite-plugin` debe ir **antes** de `@vitejs/plugin-react` en `vite.config.ts`, con `@atlaskit/tokens/babel-plugin`; sin eso, `cssMap`/`xcss` de `@atlaskit/css` se ejecutan en runtime y la app queda en blanco. La hoja `compiled-extracted-*.css` debe quedar con ruta relativa para Forge Custom UI.
+- Importar `@atlaskit/css-reset` en el entry point del frontend y llamar `view.theme.enable()` de `@forge/bridge` antes de montar React; sin reset ni tema los componentes ADS se ven sin tipografía, márgenes ni tokens del producto anfitrión.
 - "Suggested by Rovo" usa violeta; self usa ámbar; peers usan teal, según la página de marca. El resto de colores vienen de tokens ADS.
 - Accesibilidad obligatoria en UI interactiva: consultar `ads_get_a11y_guidelines` para botones/forms/foco antes de terminar, y `ads_analyze_a11y` al revisar componentes.
 - Sin estilos inline arbitrarios: usar props de componentes ADS, `xcss` o `token()` de `@atlaskit/tokens`.

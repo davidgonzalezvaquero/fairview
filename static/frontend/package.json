@@ -15,6 +15,7 @@
     "@atlaskit/button": "^25.8.3",
     "@atlaskit/checkbox": "^19.3.4",
     "@atlaskit/css": "^1.1.10",
+    "@atlaskit/css-reset": "^8.4.10",
     "@atlaskit/form": "^18.3.4",
     "@atlaskit/heading": "^8.0.0",
     "@atlaskit/icon": "^38.2.0",

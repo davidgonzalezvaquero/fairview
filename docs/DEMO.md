@@ -16,10 +16,11 @@
 
 ### FV-1 — Creación de reviews en Draft
 
-- Deploy en `david-dev`: **v4.3.0** (correcciones del bundle de Compiled y de los nombres de operación de Teamwork Graph).
+- Deploy en `david-dev`: **v4.5.0** (correcciones del bundle de Compiled, nombres de operación de Teamwork Graph y estilos ADS con reset + tema de Forge).
 - El equipo `Fairview Demo Team` está creado y verificado en Teamwork Graph con los 6 miembros de [`SEED_DATA.md`](SEED_DATA.md).
 - **Incidente 1 resuelto (v4.2.0):** al abrir la full page aparecía una pantalla en blanco y el navegador lanzaba `Uncaught Error: @compiled/react — Code was executed when it shouldn't have`. Causa: `DataTable` usa `cssMap` de `@atlaskit/css` y Vite no transformaba Compiled, así que el stub de runtime se ejecutaba en el navegador. Solución: registrar `@compiled/vite-plugin` antes de `@vitejs/plugin-react` en `static/frontend/vite.config.ts`, con `@atlaskit/tokens/babel-plugin` y un post-proceso para dejar relativa la hoja `compiled-extracted-*.css`.
 - **Incidente 2 resuelto (v4.3.0):** el wizard mostraba `Unable to list teams`. `forge logs` mostró `You must set an operation name of the shape [company]_[operation]`. Las consultas se llamaban `FairviewTeams`, `FairviewTeamMembers` y `FairviewManager`; ahora son `Fairview_ListTeams`, `Fairview_ListTeamMembers` y `Fairview_GetManager`. Añadido test que valida el formato.
+- **Incidente 3 resuelto (v4.5.0):** la UI se veía sin la tipografía ni los espaciados de Jira. Faltaban `@atlaskit/css-reset` y la activación del tema de Forge; ahora se importa el reset y se llama `view.theme.enable()` antes de montar React, para que los tokens ADS hereden el tema del producto anfitrión.
 - **Verificado en navegador (2026-11-27):** capturas en `docs/images/`. El wizard abre en Details con las fechas `2027-01-01..2027-03-31` y ventana `2027-04-01..2027-04-15`; el paso People muestra `Fairview Demo Team (6)`; **Save review** crea la Draft `Test 2` y el detalle abre en People con 6 personas y peers anónimos `Peer A/B/C`. Sin mensajes de error en pantalla. `Review rules` sigue vacío por D-11 y **Launch review** está deshabilitado hasta FV-2.
 - **Pendiente:** registrar la persisted query de manager (D-04); el site tampoco tiene relaciones de mando cargadas, así que la columna `Manager` seguirá vacía.
 
