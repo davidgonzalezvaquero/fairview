@@ -1,6 +1,6 @@
 # Datos semilla de la demo (D-07)
 
-> Plan acordado para verificar FV-1 en `one-atlas-aklz`. **Pendiente de crear en el site.** La API expuesta al entorno de desarrollo no permite crear Jira Teams ni registrar consultas persistidas: ambos pasos requieren un administrador del sitio en la UI/REST autenticada. No se inventan usuarios, equipos ni relaciones.
+> Plan acordado para verificar FV-1 en `one-atlas-aklz`. **Equipo ya creado y verificado en Teamwork Graph (2026-11-27); la consulta persistida de manager sigue pendiente.** Registrar consultas persistidas requiere un administrador del site (UI o REST autenticada). No se inventan usuarios, equipos ni relaciones.
 
 ## Usuarios
 
@@ -15,13 +15,24 @@ Extraídos del grafo y del directorio del site (2026-11-27):
 | Alana Grant | `60ad2d2a06bf0c006a42fa84` | Participante |
 | Max Taylor | `60ad3708411c2200684d57fd` | Participante |
 
-## Equipo a crear (D-06)
+## Equipo creado (D-06)
 
 - **Nombre:** `Fairview Demo Team`
+- **ARI:** `ari:cloud:identity::team/a8a6cda8-7ac3-40ce-9336-9afdae188daa`
 - **Tipo:** Jira Team (`AtlassianTeam` en Teamwork Graph), no un grupo de Jira.
 - **Miembros:** los seis usuarios de la tabla anterior.
 - **Por qué seis:** con 6 miembros cada persona tiene 5 candidatos; excluyendo a sí misma y a su manager quedan suficientes para asignar 3 peers sin superar el límite de 3 evaluaciones por evaluador.
-- **Cómo crearlo:** Jira → *People/Teams* → *Create team* → añadir los seis miembros. No existe un endpoint REST documentado y accesible desde este entorno para crear el equipo, así que este paso es manual.
+- **Verificado (2026-11-27):** `getGraphContext` del equipo devuelve 6 relaciones `atlassian_user_is_in_atlassian_team` con los seis `accountId` anteriores; el usuario actual también tiene `atlassian_user_is_in_atlassian_team` hacia este equipo. Por tanto `listTeamsForUser` y `listTeamMembers` deberían devolverlo en la full page.
+
+### Cómo comprobarlo en la app
+
+La app solo tiene el módulo `global:fullPage` (`manifest.yml`), **no** `global:ui`, así que no hay entrada en el menú Apps de Jira ni una pantalla independiente para FV-0. Se accede por URL:
+
+```text
+https://one-atlas-aklz.atlassian.net/apps/full-page/4690d5ae-3452-48fc-8be5-7114378b9b75/fairview
+```
+
+FV-0 es solo el esqueleto (título, eslogan y menú por rol). Para ver el equipo en FV-1: **Reviews → + Create review → Details → Next → People**. Debe aparecer `Fairview Demo Team` con 6 miembros.
 
 ## Manager (D-04)
 
