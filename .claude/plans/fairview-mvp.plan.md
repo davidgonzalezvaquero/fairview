@@ -1,0 +1,217 @@
+# Plan: Fairview MVP (FV-2 → FV-7) con subagentes en paralelo
+
+**Fuentes:** [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26) · [Definición](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) · `AGENTS.md` · `docs/SLICES.md` · `docs/SPECIFICATION.md` §10 · `docs/DECISIONS.md`
+**Entrega:** 2026-12-22 12:00 PST (enlace de instalación + vídeo < 5 min)
+**Complejidad:** Large
+**Paralelismo entre slices:** autorizado por el usuario (2026-11-28) en las parejas de este plan.
+
+## 0. Cómo ejecutar este plan (leer primero, gastar poco)
+
+1. **Una sesión limpia por ola.** Al empezar: leer solo §0, §1 (estado) y la ola que toca. No releer el repo ni la Definición: lo necesario está aquí o en `.claude/plans/contracts/`.
+2. **Orquestador (sesión principal):** lanza en un solo mensaje todas las tareas de la ola marcadas `∥`, espera, integra, ejecuta la verificación de la ola y actualiza la tabla de §1. Nada más.
+3. **Prompt de cada subagente (plantilla corta):**
+   > Ejecuta la tarea `<ID>` de `.claude/plans/fairview-mvp.plan.md`. Lee solo la tarjeta de la tarea, el contrato `.claude/plans/contracts/<bloque>.md` y los ficheros listados en «Lee». Busca código con `codebase-memory-mcp` (`search_graph`, `get_code_snippet`) en lugar de leer ficheros enteros. Solo escribe en «Posee». Valida con el comando de la tarjeta. Responde en ≤ 15 líneas: ficheros tocados, criterios cubiertos, TODO/decisiones.
+4. **Modelos:** `domain-impl` y `ui-impl` → `sonnet` (ya en su frontmatter). `architect`, `reviewer`, `security` → `sonnet` también salvo que una ola marque `opus`. Spikes de documentación → `general-purpose` con `model: sonnet`.
+5. **Colisiones:** dueño único por ola de `src/shared/types/**`, `src/app/resolvers.ts`, `manifest.yml`, `static/frontend/src/app/**`. Mismo árbol de trabajo (sin worktrees). En olas paralelas cada agente valida solo lo suyo: `npx jest <ruta>` y `npx eslint <ficheros>`; el `npm run validate` completo lo hace el orquestador al cerrar la ola.
+6. **Nunca sin confirmación del usuario:** `git commit/push`, `forge deploy`, `forge install`, escrituras en el site de Atlassian (datos semilla).
+
+## 1. Estado
+
+| Ola | Contenido | Estado |
+|---|---|---|
+| W0 | Preflight + spikes D-10 y D-08 | pending |
+| W1 | Contratos FV-2 + FV-3 | pending |
+| W2 | Implementación FV-2 ∥ FV-3 | pending |
+| W3 | Resolvers + cableado UI FV-2/FV-3 | pending |
+| W4 | Cierre bloque 1 (validate, review, security, navegador) | pending |
+| W5 | Contratos FV-4 + FV-6a | pending |
+| W6 | Implementación FV-4 ∥ FV-6a | pending |
+| W7 | Resolvers + cableado FV-4/FV-6a | pending |
+| W8 | Cierre bloque 2 | pending |
+| W9 | Contratos FV-5 + FV-6b | pending |
+| W10 | Implementación FV-5 ∥ FV-6b | pending |
+| W11 | Resolvers + cableado FV-5/FV-6b | pending |
+| W12 | Cierre bloque 3 | pending |
+| W13 | FV-7 demo (∥ FV-8 si hay margen) | pending |
+
+Calendario objetivo: bloque 1 (W0–W4) 28 nov–3 dic · bloque 2 (W5–W8) 4–9 dic · bloque 3 (W9–W12) 10–15 dic · W13 16–19 dic · vídeo y margen 20–22 dic.
+
+## 2. Decisiones aplicadas (2026-11-28)
+
+| ID | Decisión | Efecto en el plan |
+|---|---|---|
+| D-01 | Sin notificaciones: al lanzar, las tareas aparecen en **My reviews** | `launchReview` solo cambia estado y fija `launchedAt` |
+| D-02 | `scheduledTrigger` horario que cierra por fecha `windowCloses` | FV-5: trigger sin contexto de usuario; solo transición de estado + resúmenes |
+| D-03 | Calibración = solo agregados (grupos ≥ 3), nunca autores | FV-5 |
+| D-05 | `View answers` = panel dentro de Insights; página completa en FV-8 | FV-5 |
+| D-08 | Rovo con `rovo:agent` + módulos `action` que llaman a funciones de la app | Spike S2 confirma contrato y si un resolver puede generar texto (LLM) |
+| D-10 | La app debe auto-aprovisionar lo que necesite al instalarse; el evaluador no registra queries a mano | Spike S1 decide mecanismo |
+| D-11 | Abierta (texto de `Review rules`) | No bloquea; se deja vacío |
+
+## 3. Patrones a imitar
+
+| Categoría | Fuente | Patrón |
+|---|---|---|
+| Caso de uso | `src/assignment/domain/services/assignPeers.ts` | Función async pura con `dependencies` inyectadas por puerto |
+| Puertos | `src/assignment/domain/ports.ts`, `src/review/domain/ports.ts` | Interfaces por entidad; sin Forge |
+| Resolver | `src/review/resolvers/removePeer.ts` + `src/identity/resolvers/guardHrAdmin.ts` | Reducir `context`, guarda de rol, `Result<T>`, `console.error` antes de `err` |
+| Registro | `src/app/resolvers.ts` | Mapa `functionKey → handler` |
+| SQL | `src/review/infrastructure/sqlReviewRepository.ts`, `src/shared/infrastructure/sql/schema.ts` | Una query por statement, DDL idempotente |
+| TWG | `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` | Operación `Fairview_<Op>`, test con fetch falso |
+| Tests | `src/assignment/domain/services/__tests__/assignPeers.test.ts` | Jest, puertos falsos, `__tests__` junto al servicio |
+| UI | `static/frontend/src/features/reviewDetail/**`, `components/LabeledField.tsx` | Componente ≤ 100 líneas, `cssMap` en el mismo `.tsx`, hooks + ports |
+
+---
+
+## Bloque 1 — FV-2 ∥ FV-3
+
+### W0 — Preflight y spikes (todo ∥)
+
+**P0 · orquestador** — Pedir confirmación para commit de los cambios FV-1 pendientes (`git status`). Sin commit no se lanza W2.
+
+**S1 · general-purpose (sonnet) · solo lectura** — Spike D-10.
+- Pregunta: ¿cómo obtiene la app las señales de colaboración (work items compartidos, comentarios cruzados, páginas coeditadas, objetivos compartidos) y el manager `reports-to` **sin pasos manuales del evaluador**?
+- Investigar en docs de Forge/Teamwork Graph: (a) consultas GraphQL TWG estándar sin registro previo; (b) registrar `cypher-queries` desde un trigger de ciclo de vida `avi:forge:installed:app` con `asApp()`; (c) declararlas en el manifest si existe ese soporte; (d) calcular las señales con REST de Jira/Confluence (JQL por periodo) como plan B.
+- Salida: `.claude/plans/contracts/spike-d10.md` (≤ 60 líneas): opción recomendada, scopes exactos, ejemplo de llamada, límites. No escribe código.
+
+**S2 · general-purpose (sonnet) · solo lectura** — Spike D-08.
+- Confirmar en docs: módulo `action` (inputs, `function`, `actionVerb`), vínculo `rovo:agent.actions`, contexto del usuario en la acción, y si un resolver puede generar texto con un LLM (p. ej. Forge LLM API) para «Suggested by Rovo» y «Summary by Rovo» desde la UI.
+- Salida: `.claude/plans/contracts/spike-d08.md` (≤ 60 líneas): fragmento de manifest válido, firma del handler, qué parte va por agente y qué por backend, scopes.
+
+**Verificación W0:** ambos ficheros existen; el orquestador actualiza §2 y `docs/DECISIONS.md` con el resultado.
+
+### W1 — Contrato (un solo agente)
+
+**C1 · architect** — Contratos de FV-2 y FV-3 juntos (dueño único de tipos).
+- Lee: este plan §2, `spike-d10.md`, `src/shared/types/{api,domain}.ts`, `src/{assignment,review,answer}/domain/{entities,ports}.ts`.
+- Posee: `src/shared/types/**`, `src/{assignment,review,answer}/domain/{entities,ports}.ts`, `.claude/plans/contracts/block1.md`.
+- Hace: DTOs `LaunchReviewRequest/Response`, `MyAssignmentsView` (card por review Open, tareas pendientes, estado `Not started`/`x of N answered`, sin enviadas), `AssessmentFormView` (rol `Self|Peer`, `Anonymous to X`, deadline, preguntas, respuestas guardadas, índice de reanudación), `SaveAnswerRequest`, `SubmitAssignmentRequest`. Puertos `AnswerRepository`, `CollaborationSignalsGateway` según S1. `block1.md` = tabla de tareas W2/W3 con ficheros exactos y firmas.
+- Valida: `npm run typecheck`.
+
+### W2 — Implementación (∥, 6 agentes)
+
+**A-D · domain-impl** — FV-2 dominio.
+- Posee: `src/assignment/domain/services/**`, `src/review/domain/services/launchReview.ts` + tests.
+- Hace: motivo legible con las 4 señales (omitir las de valor 0, p. ej. `"14 shared work items · 22 comments"`); etiquetas `Peer A/B/C` en **orden aleatorio estable** por persona (barajado determinista con semilla `reviewId+revieweeId`, no por score); `launchReview` (solo Draft→Open, fija `launchedAt`, sin vuelta atrás).
+- Tests: límite 3, fallback de equipo con menor carga, exclusión propio/manager, motivo, etiquetas estables y no ordenadas por score, launch solo desde Draft.
+- Valida: `npx jest src/assignment src/review`.
+
+**A-I · domain-impl** — FV-2 infraestructura.
+- Posee: `src/assignment/infrastructure/**`, `src/review/infrastructure/sqlReviewRepository.ts` (solo métodos de launch), aprovisionamiento según S1 en `src/shared/infrastructure/provisioning/**`.
+- Hace: gateway real de señales dentro de `periodFrom..periodTo`; aprovisionamiento automático al instalar (D-10); persistencia de estado OPEN.
+- Valida: `npx jest src/assignment/infrastructure src/shared/infrastructure`.
+
+**A-U · ui-impl** — FV-2 UI.
+- Posee: `static/frontend/src/features/reviewDetail/**`.
+- Hace: `Launch review` habilitado en Draft con modal de confirmación ADS; tras lanzar, abrir Insights (estado vacío `No insights yet` hasta FV-5); mostrar `reason` del peer (tooltip del chip).
+- Valida: `npx eslint static/frontend/src/features/reviewDetail`.
+
+**B-D · domain-impl** — FV-3 dominio.
+- Posee: `src/answer/domain/services/**` + tests.
+- Hace: `saveAnswer` (rating 1–5, comentario opcional, `updatedAt`, solo el reviewer de la asignación, solo review Open), `submitAssignment` (todas respondidas), `resumeAtFirstUnanswered`, `buildMyAssignments` (oculta enviadas). Evidencias en Self opcionales.
+- Valida: `npx jest src/answer`.
+
+**B-I · domain-impl** — FV-3 infraestructura.
+- Posee: `src/answer/infrastructure/**`.
+- Hace: `SqlAnswerRepository` (upsert por `assignmentId+questionId`), lectura de asignaciones del usuario.
+- Valida: `npx jest src/answer/infrastructure`.
+
+**B-U · ui-impl** — FV-3 UI.
+- Posee: `static/frontend/src/features/{myReviews,answerForm}/**`, `static/frontend/src/pages/{MyReviewsPage,AssessmentPage}.tsx`.
+- Hace: cards de My reviews con `Start`/`Continue`; formulario una pregunta por pantalla, barra de progreso, etiquetas `Self` y deadline, escala `Far below · Below · Meets · Above · Far above`, comentario, guardado automático (debounce en hook), Continue en primera sin responder. Textos de `docs/wireframes/*.ocr.txt`. Usa adapter falso del puerto.
+- Valida: `npx eslint static/frontend/src/features/myReviews static/frontend/src/features/answerForm static/frontend/src/pages`.
+
+### W3 — Cableado (∥, 2 agentes)
+
+**R1 · domain-impl** — Resolvers FV-2 + FV-3 y registro.
+- Posee: `src/{assignment,review,answer}/resolvers/**`, `src/app/resolvers.ts`, `manifest.yml` (scopes de S1 vía herramientas Forge, trigger de instalación si aplica).
+- Hace: `launchReview` (HR admin), `getMyAssignments`, `getAssessment`, `saveAnswer`, `submitAssignment` (permiso reviewer); `Result<T>`, sin excepciones.
+- Tests: permiso denegado devuelve `err`; ninguna respuesta incluye `reviewerId` de peers.
+- Valida: `npm run typecheck && npx jest`.
+
+**U1 · ui-impl** — Cableado frontend.
+- Posee: `static/frontend/src/{ports,adapters,app}/**`.
+- Hace: ports + adapters `@forge/bridge` para los resolvers nuevos; rutas `My reviews` y formulario en `App.tsx`.
+- Valida: `npm --prefix static/frontend run validate`.
+
+### W4 — Cierre del bloque (orquestador)
+
+1. `npm run validate` y `forge lint`; si fallan, un `domain-impl`/`ui-impl` con el error exacto.
+2. ∥ `reviewer` y `security` sobre `git diff` (prompt: «revisa solo el diff, ≤ 20 líneas, solo hallazgos con fichero:línea»).
+3. Con confirmación: `forge deploy -e development` (+ `forge install --upgrade` si hay scopes). Comprobar en navegador contra `docs/wireframes/` y consola limpia.
+4. Actualizar `docs/SLICES.md` (criterios FV-2/FV-3) y §1 de este plan. Proponer commit.
+
+---
+
+## Bloque 2 — FV-4 ∥ FV-6a
+
+### W5 — Contrato
+**C2 · architect** — Lee `spike-d08.md`, `block1.md`. Posee `src/shared/types/**`, `src/{evidence,rovo}/domain/{entities,ports}.ts`, `contracts/block2.md`. DTOs `Evidence` (JIRA|CONFLUENCE|BITBUCKET|GOAL|LINK, url obligatoria), `SuggestEvidenceRequest/Response`, puerto `RovoGateway.suggestEvidence`, contrato de la acción Rovo. Valida `npm run typecheck`.
+
+### W6 — Implementación (∥, 5 agentes)
+- **E-D · domain-impl** — `src/evidence/domain/services/**`: `validateEvidence` (Peer + nota 1 o 5 ⇒ ≥ 1 evidencia; tipos; URL), `filterEvidenceByPeriod`. `src/insight/domain/services/anonymizePeerAnswers.ts` (sin `accountId`, oculto si < 3 de 3). Tests obligatorios. Valida `npx jest src/evidence src/insight`.
+- **E-I · domain-impl** — `src/evidence/infrastructure/**`: persistencia de Evidence. Valida `npx jest src/evidence/infrastructure`.
+- **E-U · ui-impl** — `static/frontend/src/features/answerForm/evidence/**`: panel `Suggested by Rovo` (violeta), checkbox + título enlazado (`target="_blank" rel="noopener noreferrer"`), `+ Add evidence by link`, etiqueta `Anonymous to X`, bloqueo de `Next` en 1/5 sin evidencias, confirmación verde. Valida eslint de la carpeta.
+- **G-D · domain-impl** — `src/rovo/domain/services/guardrailRovoOutput.ts` + tests (rechaza notas numéricas, rankings, orden de personas, evidencias fuera de periodo, identidades de peers). Valida `npx jest src/rovo`.
+- **G-I · domain-impl** — `src/rovo/infrastructure/**`: `RovoGateway.suggestEvidence` según S2 (TWG/REST filtrado por periodo; LLM solo si S2 lo confirma). Valida `npx jest src/rovo/infrastructure`.
+
+### W7 — Cableado (∥)
+- **R2 · domain-impl** — `src/{evidence,rovo,answer}/resolvers/**`, `src/app/resolvers.ts`, `manifest.yml` (módulos `action` y su vínculo con `rovo:agent`): `suggestEvidence`, `saveAnswer` con validación de evidencias, acción Rovo `suggest-evidence` con permisos. Test de auditoría: ninguna respuesta contiene `accountId` de autor peer.
+- **U2 · ui-impl** — ports/adapters de evidencias y montaje del panel en el formulario.
+
+### W8 — Cierre del bloque
+Igual que W4. `security` es obligatorio (anonimato y evidencias).
+
+---
+
+## Bloque 3 — FV-5 ∥ FV-6b
+
+### W9 — Contrato
+**C3 · architect** — Posee `src/shared/types/**`, `src/insight/domain/{entities,ports}.ts`, `contracts/block3.md`. DTO `ReviewInsightsView` (filtros equipo/proyecto, 4 KPIs, `Ratings by person` con `Self`, `Peers avg`, `Gap`, `Evidence`, panel `View answers` inline (D-05), distribución, temas, heatmap con señal de contexto, calibración solo agregada ≥ 3 (D-03)), `PersonSummary`, `CloseReviewRequest`. **Este DTO se congela antes de W10** porque FV-6b lo consume.
+
+### W10 — Implementación (∥, 5 agentes)
+- **I-D · domain-impl** — `src/insight/domain/services/{aggregateReview,closeReview,buildThemesAndHeatmap,buildCalibration}.ts` + tests (3/3, ≥ 3 personas, KPIs, sin autores).
+- **I-I · domain-impl** — `src/insight/infrastructure/**`: consultas agregadas y `PersonSummary`.
+- **I-U · ui-impl** — `static/frontend/src/features/insights/**`: KPIs, tabla, panel View answers, distribución, temas, heatmap; People/Details en solo lectura y `Close review` (HR).
+- **S-D · domain-impl** — `src/rovo/domain/services/{summarizePerson,detectThemes}.ts` + tests, pasando por `guardrailRovoOutput`.
+- **S-I · domain-impl** — `src/rovo/infrastructure/**`: resúmenes y temas según S2.
+
+### W11 — Cableado (∥)
+- **R3 · domain-impl** — `src/{insight,rovo}/resolvers/**`, `src/app/resolvers.ts`, `manifest.yml`: `getInsights` (HR todo, manager solo su equipo), `closeReview` (HR), `scheduledTrigger` horario de cierre por fecha (D-02) que genera `PersonSummary`, acciones Rovo de resumen/temas/heatmap.
+- **U3 · ui-impl** — ports/adapters de insights; panel `Summary by Rovo` (violeta, sin botones violeta).
+
+### W12 — Cierre del bloque
+Igual que W8.
+
+---
+
+## Bloque 4 — FV-7 (∥ FV-8 si hay margen)
+
+### W13
+- **D1 · orquestador (con confirmación)** — Datos semilla creíbles en el site según `docs/SEED_DATA.md`, con periodo de la review de demo dentro del rango de los datos reales del grafo.
+- **D2 · general-purpose (sonnet)** — Guion de demo < 5 min en `docs/DEMO.md` recorriendo: crear review → asignación explicada → launch → self → peer con evidencia obligatoria → close → insights → agente Rovo.
+- **D3 · orquestador** — Recorrido completo en navegador sin errores de consola; `forge deploy -e production` y enlace de instalación (con confirmación).
+- ∥ **FV-8** (solo si W12 cerró antes del 16-dic): mismo patrón de olas con `contracts/block4.md`.
+
+## Validación por ola de cierre
+
+```bash
+npm run validate
+forge lint
+```
+
+## Riesgos
+
+| Riesgo | Prob. | Mitigación |
+|---|---|---|
+| S1: no hay forma de aprovisionar queries TWG al instalar | Media | Plan B: señales vía REST Jira/Confluence por periodo (S1 opción d) |
+| S2: un resolver no puede generar texto con LLM | Media | Sugerencias desde TWG/REST; resúmenes y temas solo vía agente Rovo con acciones |
+| Site sin `reports-to`: exclusión de manager no demostrable | Media | Asumirlo en la demo; regla cubierta por tests |
+| Dos agentes editan el mismo fichero | Baja | Dueño único por ola (§0.5) |
+| Fallos visuales no detectados por `validate` | Media | Navegador contra PNG en cada cierre de bloque |
+
+## Acceptance
+- [ ] Criterios de FV-2…FV-7 de `docs/SLICES.md` cumplidos
+- [ ] `npm run validate` y `forge lint` limpios en cada cierre
+- [ ] `security` sin hallazgos de anonimato
+- [ ] Demo y enlace de instalación antes del 2026-12-22 12:00 PST

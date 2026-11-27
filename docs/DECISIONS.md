@@ -4,16 +4,16 @@
 
 | ID | Decisión | Bloquea | Estado |
 | --- | --- | --- | --- |
-| D-01 | **Invitaciones al lanzar:** ¿cómo se envían (notificación Jira, enlace copiado, otro mecanismo) y con qué texto? La Definición dice solo "se envían las invitaciones". | FV-2 | Abierta |
-| D-02 | **Cierre automático en `windowCloses`:** `scheduledTrigger` (sin contexto de usuario) vs evento con contexto e impersonación explícita. | FV-5 | Abierta |
-| D-03 | **Calibración vs anonimato:** la pantalla de Open/Closed incluye "calibración de evaluadores (solo HR admin)", pero las respuestas de compañeros son anónimas. ¿Qué se muestra exactamente al HR sin revelar autores? | FV-5, FV-6 | Regla cerrada: anonimato absoluto; presentación pendiente |
+| D-01 | **Invitaciones al lanzar:** ¿cómo se envían (notificación Jira, enlace copiado, otro mecanismo) y con qué texto? La Definición dice solo "se envían las invitaciones". | FV-2 | Cerrada (2026-11-28): sin notificaciones; al lanzar, las tareas aparecen en My reviews |
+| D-02 | **Cierre automático en `windowCloses`:** `scheduledTrigger` (sin contexto de usuario) vs evento con contexto e impersonación explícita. | FV-5 | Cerrada (2026-11-28): `scheduledTrigger` horario que cierra por fecha |
+| D-03 | **Calibración vs anonimato:** la pantalla de Open/Closed incluye "calibración de evaluadores (solo HR admin)", pero las respuestas de compañeros son anónimas. ¿Qué se muestra exactamente al HR sin revelar autores? | FV-5, FV-6 | Cerrada (2026-11-28): anonimato absoluto; la calibración solo muestra agregados |
 | D-04 | **Origen de `managerAccountId`:** cerrado como relación `reports-to` de `AtlassianUser` en Teamwork Graph. | FV-1, FV-2 | Cerrada |
-| D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Abierta |
+| D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Cerrada (2026-11-28): panel dentro de Insights en el MVP; página completa en FV-8 |
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
 | D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | Abierta: plan definido, pendiente de crear en el site |
-| D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Abierta |
+| D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-28): `rovo:agent` + módulos `action` que llaman a funciones de la app; contrato exacto en el spike S2 de `.claude/plans/fairview-mvp.plan.md` |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Se usan solo los textos visibles en wireframes (`Execution`, `Delivery`) y 3 filas vacías para rellenar en la demo. | FV-1 | Cerrada |
-| D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Abierta |
+| D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Parcial (2026-11-28): la app aprovisiona lo que necesita al instalarse, sin pasos manuales del evaluador; mecanismo en el spike S1 del plan |
 | D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
 
 ## Decisiones cerradas
