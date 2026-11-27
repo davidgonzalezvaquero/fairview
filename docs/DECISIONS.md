@@ -10,7 +10,7 @@
 | D-04 | **Origen de `managerAccountId`:** cerrado como relación `reports-to` de `AtlassianUser` en Teamwork Graph. | FV-1, FV-2 | Cerrada |
 | D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Abierta |
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
-| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. | FV-7 | Abierta |
+| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | Abierta: plan definido, pendiente de crear en el site |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Abierta |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Se usan solo los textos visibles en wireframes (`Execution`, `Delivery`) y 3 filas vacías para rellenar en la demo. | FV-1 | Cerrada |
 | D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Abierta |

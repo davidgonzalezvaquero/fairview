@@ -46,7 +46,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 - [x] Editar una Draft vuelve a calcular la asignación solo si cambian el periodo o los equipos (D-04).
 - [x] RRHH puede quitar compañeros; no puede añadirlos manualmente en el MVP.
 
-**Pendiente para demo:** sin los datos semilla de D-07 el usuario actual no tiene Jira Teams en Teamwork Graph, por lo que el paso People queda vacío y no se puede crear una review en el sitio de prueba. La columna `Manager` también queda sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04. El contenido del acordeón `Review rules` sigue vacío por D-11.
+**Pendiente para demo:** sin los datos semilla de D-07 el usuario actual no tiene Jira Teams en Teamwork Graph, por lo que el paso People queda vacío y no se puede crear una review en el sitio de prueba. El plan concreto (usuarios, equipo y fechas) está en [`SEED_DATA.md`](SEED_DATA.md); crear el Jira Team requiere un administrador del sitio. La columna `Manager` también queda sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04 (payload en `SEED_DATA.md`), y el site no tiene relaciones de mando cargadas. El contenido del acordeón `Review rules` sigue vacío por D-11.
 
 ## FV-2 — Asignación 360 y lanzamiento
 
