@@ -2,9 +2,9 @@ import Button from '@atlaskit/button/default/button';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import TextField from '@atlaskit/textfield/text-field';
 import type { ReviewQuestionInput } from '@shared/types';
 import type { ReactElement } from 'react';
+import { LabeledField } from '../../../components/LabeledField';
 
 export interface QuestionsStepProps {
   readonly questions: readonly ReviewQuestionInput[];
@@ -27,17 +27,17 @@ export const QuestionsStep = ({
       {questions.map((question, index) => (
         <li key={question.id ?? `new-${index}`}>
           <Stack space="space.100">
-            <TextField
+            <LabeledField
               label={`Question ${index + 1}`}
               name={`question-${index}`}
               value={question.title}
-              onChange={(event) => onQuestionChange(index, { title: event.currentTarget.value })}
+              onChange={(title) => onQuestionChange(index, { title })}
             />
-            <TextField
+            <LabeledField
               label={`Help text ${index + 1}`}
               name={`help-${index}`}
               value={question.helpText ?? ''}
-              onChange={(event) => onQuestionChange(index, { helpText: event.currentTarget.value })}
+              onChange={(helpText) => onQuestionChange(index, { helpText })}
             />
             <Inline space="space.100">
               <Button

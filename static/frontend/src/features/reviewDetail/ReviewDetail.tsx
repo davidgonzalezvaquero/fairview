@@ -1,3 +1,4 @@
+import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
 import Button from '@atlaskit/button/default/button';
 import Heading from '@atlaskit/heading/heading';
 import { Box } from '@atlaskit/primitives/compiled/box';
@@ -11,12 +12,13 @@ import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
 import { useEffect, useState, type ReactElement } from 'react';
+import { StatusLozenge } from '../../components/StatusLozenge';
 import type { FairviewApi } from '../../ports/FairviewApi';
-import { statusLabel } from '../reviews/utils/format';
 import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
 import { DetailsTab } from './components/DetailsTab';
 import { DraftInsights } from './components/DraftInsights';
 import { PeopleTab } from './components/PeopleTab';
+import { TabContent } from './components/TabContent';
 
 export interface ReviewDetailProps {
   readonly api: FairviewApi;
@@ -54,30 +56,44 @@ export const ReviewDetail = ({
 
   return (
     <Stack space="space.300">
-      <Inline space="space.200">
-        <Button appearance="subtle" onClick={onBack}>
-          Reviews
-        </Button>
-        <Text>/</Text>
-        <Heading as="h2" size="large">
-          {review.name}
-        </Heading>
-        <Text weight="bold">{statusLabel(review.status)}</Text>
-      </Inline>
-      <Inline space="space.100">
-        {/* TODO(FV-2): enable when launch changes the status to Open and sends invitations. */}
-        <Button isDisabled>Launch review</Button>
-        <Button onClick={share}>Share</Button>
-      </Inline>
+      <Stack space="space.100">
+        <Breadcrumbs label="Breadcrumb">
+          <BreadcrumbsItem text="Reviews" onClick={onBack} />
+          <BreadcrumbsItem text={review.name} />
+        </Breadcrumbs>
+        <Inline space="space.200" spread="space-between" alignBlock="center">
+          <Inline space="space.150" alignBlock="center">
+            <Heading as="h1" size="large">
+              {review.name}
+            </Heading>
+            <StatusLozenge status={review.status} />
+          </Inline>
+          <Inline space="space.100">
+            <Button onClick={share}>Share</Button>
+            {/* TODO(FV-2): enable when launch changes the status to Open and sends invitations. */}
+            <Button appearance="primary" isDisabled>
+              Launch review
+            </Button>
+          </Inline>
+        </Inline>
+        {isDraft && (
+          <Text color="color.text.subtle">
+            Launch emails each person their self-review, plus one email for every peer review they
+            were assigned.
+          </Text>
+        )}
+      </Stack>
       <Tabs id={`review-${review.id}`} selected={selected} onChange={(index) => setSelected(index)}>
         <TabList>
           <Tab>Insights</Tab>
           <Tab>People</Tab>
           <Tab>Details</Tab>
         </TabList>
-        <TabPanel>{isDraft ? <DraftInsights /> : <Box />}</TabPanel>
         <TabPanel>
-          <Stack space="space.200">
+          <TabContent>{isDraft ? <DraftInsights /> : <Box />}</TabContent>
+        </TabPanel>
+        <TabPanel>
+          <TabContent>
             <PeopleTab
               people={review.people}
               completion={review.completion}
@@ -87,16 +103,15 @@ export const ReviewDetail = ({
                 void removePeer(assignmentId);
               }}
             />
-            <Text size="small">
-              Showing {review.people.length} of {review.people.length} people
-            </Text>
-          </Stack>
+          </TabContent>
         </TabPanel>
         <TabPanel>
-          <Stack space="space.200">
-            <DetailsTab review={review} />
-            {isDraft && <Button onClick={() => onEdit(review.id)}>Edit details</Button>}
-          </Stack>
+          <TabContent>
+            <Stack space="space.200">
+              <DetailsTab review={review} />
+              {isDraft && <Button onClick={() => onEdit(review.id)}>Edit details</Button>}
+            </Stack>
+          </TabContent>
         </TabPanel>
       </Tabs>
     </Stack>

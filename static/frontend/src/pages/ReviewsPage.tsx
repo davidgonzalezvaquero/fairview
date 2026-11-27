@@ -9,10 +9,13 @@ import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
+import { Card } from '../components/Card';
 import { DataTable, TableRow } from '../components/DataTable';
+import { StatusLozenge } from '../components/StatusLozenge';
+import { TextLink } from '../components/TextLink';
 import { ReviewDetail } from '../features/reviewDetail/ReviewDetail';
 import { useReviews } from '../features/reviews/hooks/useReviews';
-import { formatPeriod, statusLabel } from '../features/reviews/utils/format';
+import { formatPeriod } from '../features/reviews/utils/format';
 import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
 import type { FairviewApi } from '../ports/FairviewApi';
 
@@ -73,8 +76,8 @@ export const ReviewsPage = ({ api }: ReviewsPageProps): ReactElement => {
 
   return (
     <Stack space="space.300">
-      <Inline space="space.200">
-        <Heading as="h2" size="large">
+      <Inline space="space.200" spread="space-between" alignBlock="center">
+        <Heading as="h1" size="large">
           Reviews
         </Heading>
         <Button appearance="primary" onClick={() => setView({ kind: 'new' })}>
@@ -84,42 +87,42 @@ export const ReviewsPage = ({ api }: ReviewsPageProps): ReactElement => {
       {isLoading && <Spinner label="Loading reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {!isLoading && !error && (
-        <DataTable label="Reviews" headers={['Review', 'Period', 'People', 'Completed', 'Status']}>
-          {reviews.map((review) => (
-            <TableRow
-              key={review.id}
-              cells={[
-                <Button
-                  key="name"
-                  appearance="subtle"
-                  onClick={() => setView({ kind: 'detail', id: review.id })}
-                >
-                  {review.name}
-                </Button>,
-                <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,
-                <Text key="people">{review.peopleCount}</Text>,
-                <Box key="completed">
-                  <Stack space="space.050">
-                    {review.completion.percentage === null ? (
-                      <Text>—</Text>
-                    ) : (
-                      <>
-                        <ProgressBar
-                          value={review.completion.percentage / 100}
-                          ariaLabel={`${review.name} completed`}
-                        />
-                        <Text size="small">{review.completion.percentage}%</Text>
-                      </>
-                    )}
-                  </Stack>
-                </Box>,
-                <Text key="status">{statusLabel(review.status)}</Text>,
-              ]}
-            />
-          ))}
-        </DataTable>
+        <Card>
+          <DataTable
+            label="Reviews"
+            headers={['Review', 'Period', 'People', 'Completed', 'Status']}
+          >
+            {reviews.map((review) => (
+              <TableRow
+                key={review.id}
+                cells={[
+                  <TextLink key="name" onClick={() => setView({ kind: 'detail', id: review.id })}>
+                    {review.name}
+                  </TextLink>,
+                  <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,
+                  <Text key="people">{review.peopleCount}</Text>,
+                  <Box key="completed">
+                    <Stack space="space.050">
+                      {review.completion.percentage === null ? (
+                        <Text>—</Text>
+                      ) : (
+                        <>
+                          <ProgressBar
+                            value={review.completion.percentage / 100}
+                            ariaLabel={`${review.name} completed`}
+                          />
+                          <Text size="small">{review.completion.percentage}%</Text>
+                        </>
+                      )}
+                    </Stack>
+                  </Box>,
+                  <StatusLozenge key="status" status={review.status} />,
+                ]}
+              />
+            ))}
+          </DataTable>
+        </Card>
       )}
     </Stack>
   );
 };
-

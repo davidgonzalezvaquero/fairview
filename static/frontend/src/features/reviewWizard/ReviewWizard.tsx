@@ -13,10 +13,28 @@ import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
 import { DetailsStep } from './components/DetailsStep';
 import { PeopleStep } from './components/PeopleStep';
 import { QuestionsStep } from './components/QuestionsStep';
+import { WizardSteps, type WizardStep } from './components/WizardSteps';
+import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
+import { cssMap } from '@atlaskit/css';
+import { token } from '@atlaskit/tokens';
+import { Card } from '../../components/Card';
 import { useReviewWizard } from './hooks/useReviewWizard';
 import { useTeams } from './hooks/useTeams';
 
-const STEPS = ['Details', 'People', 'Questions'] as const;
+const styles = cssMap({
+  wizardLayout: {
+    display: 'grid',
+    gridTemplateColumns: '220px minmax(0, 1fr)',
+    gap: token('space.300'),
+    alignItems: 'start',
+  },
+});
+
+const STEPS: readonly WizardStep[] = [
+  { title: 'Details', subtitle: 'Name and dates' },
+  { title: 'People', subtitle: 'Teams to review' },
+  { title: 'Questions', subtitle: 'What people answer' },
+];
 
 export interface ReviewWizardProps {
   readonly api: FairviewApi;
@@ -76,71 +94,83 @@ const WizardForm = ({
     }
   };
 
+  const isLastStep = active === STEPS.length - 1;
+
   return (
     <Stack space="space.300">
-      <Heading as="h2" size="large">
-        {detail ? detail.name : 'New performance review'}
-      </Heading>
+      <Stack space="space.100">
+        <Breadcrumbs label="Breadcrumb">
+          <BreadcrumbsItem text="Reviews" onClick={onCancel} />
+          <BreadcrumbsItem text={detail ? detail.name : 'New review'} />
+        </Breadcrumbs>
+        <Heading as="h1" size="large">
+          {detail ? detail.name : 'New performance review'}
+        </Heading>
+      </Stack>
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {teams.error && <SectionMessage appearance="error">{teams.error}</SectionMessage>}
-      <Inline space="space.400">
-        <Box>
-          <Stack space="space.100">
-            {STEPS.map((step, index) => (
-              <Button
-                key={step}
-                appearance="subtle"
-                isSelected={active === index}
-                isDisabled={!visited.includes(index)}
-                onClick={() => goTo(index)}
-              >
-                {step}
-              </Button>
-            ))}
+      <Box xcss={styles.wizardLayout}>
+        <Stack space="space.200">
+          <WizardSteps steps={STEPS} active={active} visited={visited} onSelect={goTo} />
+          <Card>
             {/* TODO(D-11): the accordion body copy is not in the wireframes. */}
             <details>
               <summary>
                 <Text weight="bold">Review rules</Text>
               </summary>
             </details>
+          </Card>
+        </Stack>
+        <Card>
+          <Stack space="space.300">
+            <Heading as="h2" size="medium">
+              {STEPS[active]?.title}
+            </Heading>
+            {active === 0 && <DetailsStep form={form} setField={wizard.setField} />}
+            {active === 1 && (
+              <PeopleStep
+                teams={teams.teams}
+                selected={form.teamIds}
+                onToggle={wizard.toggleTeam}
+              />
+            )}
+            {active === 2 && (
+              <QuestionsStep
+                questions={form.questions}
+                onQuestionChange={wizard.setQuestion}
+                onAdd={wizard.addQuestion}
+                onRemove={wizard.removeQuestion}
+                onMove={wizard.moveQuestion}
+              />
+            )}
+            <Inline space="space.100" spread="space-between">
+              <Button onClick={onCancel}>Cancel</Button>
+              {isLastStep ? (
+                <Button
+                  appearance="primary"
+                  isLoading={isSaving}
+                  onClick={() => {
+                    void save();
+                  }}
+                >
+                  Save review
+                </Button>
+              ) : (
+                <Button appearance="primary" onClick={next}>
+                  Next
+                </Button>
+              )}
+            </Inline>
           </Stack>
-        </Box>
-        <Box>
-          {active === 0 && <DetailsStep form={form} setField={wizard.setField} />}
-          {active === 1 && (
-            <PeopleStep teams={teams.teams} selected={form.teamIds} onToggle={wizard.toggleTeam} />
-          )}
-          {active === 2 && (
-            <QuestionsStep
-              questions={form.questions}
-              onQuestionChange={wizard.setQuestion}
-              onAdd={wizard.addQuestion}
-              onRemove={wizard.removeQuestion}
-              onMove={wizard.moveQuestion}
-            />
-          )}
-        </Box>
-      </Inline>
-      <Inline space="space.100">
-        {active < STEPS.length - 1 && <Button onClick={next}>Next</Button>}
-        <Button
-          appearance="primary"
-          isLoading={isSaving}
-          onClick={() => {
-            void save();
-          }}
-        >
-          Save review
-        </Button>
-        <Button appearance="subtle" onClick={onCancel}>
-          Cancel
-        </Button>
-      </Inline>
+        </Card>
+      </Box>
     </Stack>
   );
 };
 
-const ReviewWizardEditor = (props: ReviewWizardProps & { readonly reviewId: string }): ReactElement => {
+const ReviewWizardEditor = (
+  props: ReviewWizardProps & { readonly reviewId: string },
+): ReactElement => {
   const { review, error, isLoading } = useReviewDetail(props.api, props.reviewId);
   if (isLoading) return <Spinner label="Loading review" />;
   if (error) return <SectionMessage appearance="error">{error}</SectionMessage>;

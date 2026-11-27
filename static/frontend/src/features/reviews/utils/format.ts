@@ -20,5 +20,11 @@ export const formatDate = (value: string): string => {
   return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
 };
 
-export const formatPeriod = (from: string, to: string): string =>
-  `${formatDate(from)} – ${formatDate(to)}`;
+/** `Jan 1 – Mar 31, 2027`: the year is written once when both dates share it (wireframe 01). */
+export const formatPeriod = (from: string, to: string): string => {
+  const start = formatDate(from);
+  const end = formatDate(to);
+  const year = /, \d{4}$/.exec(end)?.[0];
+  const shortStart = year && start.endsWith(year) ? start.slice(0, -year.length) : start;
+  return `${shortStart} – ${end}`;
+};

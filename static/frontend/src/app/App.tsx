@@ -1,10 +1,9 @@
-import Heading from '@atlaskit/heading/heading';
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
+import { token } from '@atlaskit/tokens';
 import type { MenuKey } from '@shared/types';
 import { useEffect, useState, type ReactElement } from 'react';
 import { RoleMenu } from '../components/RoleMenu';
@@ -12,6 +11,27 @@ import { SectionPlaceholder } from '../components/SectionPlaceholder';
 import { useCurrentUser } from '../features/identity/hooks/useCurrentUser';
 import type { FairviewApi } from '../ports/FairviewApi';
 import { ReviewsPage } from '../pages/ReviewsPage';
+
+const styles = cssMap({
+  shell: {
+    display: 'flex',
+    minHeight: '100vh',
+  },
+  sidebar: {
+    width: '240px',
+    flexShrink: 0,
+    borderRightWidth: token('border.width'),
+    borderRightStyle: 'solid',
+    borderRightColor: token('color.border'),
+    backgroundColor: token('elevation.surface'),
+  },
+  content: {
+    flexGrow: 1,
+    minWidth: 0,
+    padding: token('space.400'),
+    backgroundColor: token('elevation.surface.sunken'),
+  },
+});
 
 export interface AppProps {
   readonly api: FairviewApi;
@@ -29,27 +49,24 @@ export const App = ({ api }: AppProps): ReactElement => {
   }, [user, selected]);
 
   return (
-    <Box padding="space.400" backgroundColor="elevation.surface.sunken">
-      <Stack space="space.300">
-        <Heading as="h1" size="xxlarge">
-          Fairview
-        </Heading>
-        <Text>Fair reviews, seen from every angle.</Text>
-        {isLoading && <Spinner label="Loading" />}
-        {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-        {user && (
-          <Inline space="space.400">
-            <RoleMenu menu={user.menu} selected={selected} onSelect={setSelected} />
-            <Box>
-              {selected === 'reviews' ? (
-                <ReviewsPage api={api} />
-              ) : (
-                selected && <SectionPlaceholder section={selected} />
-              )}
-            </Box>
-          </Inline>
-        )}
-      </Stack>
+    <Box xcss={styles.shell}>
+      {user && (
+        <Box xcss={styles.sidebar}>
+          <RoleMenu menu={user.menu} selected={selected} onSelect={setSelected} />
+        </Box>
+      )}
+      <Box xcss={styles.content}>
+        <Stack space="space.300">
+          {isLoading && <Spinner label="Loading" />}
+          {error && <SectionMessage appearance="error">{error}</SectionMessage>}
+          {user &&
+            (selected === 'reviews' ? (
+              <ReviewsPage api={api} />
+            ) : (
+              selected && <SectionPlaceholder section={selected} />
+            ))}
+        </Stack>
+      </Box>
     </Box>
   );
 };

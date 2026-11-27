@@ -5,16 +5,25 @@ import type { ReactElement, ReactNode } from 'react';
 
 const styles = cssMap({
   table: { borderCollapse: 'collapse', width: '100%' },
-  cell: {
-    borderBottom: `${token('border.width')} solid ${token('color.border.accent.gray')}`,
+  // The CSS reset draws thick borders around thead/tbody; the wireframes only separate rows.
+  section: { borderTopStyle: 'none', borderBottomStyle: 'none' },
+  header: {
+    borderBottomWidth: token('border.width'),
+    borderBottomStyle: 'solid',
+    borderBottomColor: token('color.border'),
+    color: token('color.text.subtle'),
+    font: token('font.body.small'),
+    fontWeight: token('font.weight.medium'),
     padding: token('space.100'),
     textAlign: 'left',
   },
-  header: {
-    borderBottom: `${token('border.width')} solid ${token('color.border.accent.gray')}`,
-    fontWeight: token('font.weight.bold'),
+  cell: {
+    borderBottomWidth: token('border.width'),
+    borderBottomStyle: 'solid',
+    borderBottomColor: token('color.border'),
     padding: token('space.100'),
     textAlign: 'left',
+    verticalAlign: 'middle',
   },
 });
 
@@ -26,19 +35,19 @@ export interface DataTableProps {
 
 /** Small semantic table; all styling comes from ADS tokens through xcss. */
 export const DataTable = ({ label, headers, children }: DataTableProps): ReactElement => (
-  <Box xcss={styles.table}>
-    <table aria-label={label} cellPadding={0} cellSpacing={0}>
-      <thead>
-        <tr>
-          {headers.map((header) => (
-            <th key={header} scope="col">
-              <Box xcss={styles.header}>{header}</Box>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </table>
+  <Box as="table" xcss={styles.table} aria-label={label}>
+    <Box as="thead" xcss={styles.section}>
+      <tr>
+        {headers.map((header) => (
+          <Box as="th" key={header} scope="col" xcss={styles.header}>
+            {header}
+          </Box>
+        ))}
+      </tr>
+    </Box>
+    <Box as="tbody" xcss={styles.section}>
+      {children}
+    </Box>
   </Box>
 );
 
@@ -49,9 +58,9 @@ export interface TableRowProps {
 export const TableRow = ({ cells }: TableRowProps): ReactElement => (
   <tr>
     {cells.map((cell, index) => (
-      <td key={index}>
-        <Box xcss={styles.cell}>{cell}</Box>
-      </td>
+      <Box as="td" key={index} xcss={styles.cell}>
+        {cell}
+      </Box>
     ))}
   </tr>
 );
