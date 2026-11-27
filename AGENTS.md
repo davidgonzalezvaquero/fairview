@@ -126,6 +126,7 @@ static/frontend/
 - Usar **hooks** para todo estado y efecto; lógica reutilizable en `hooks/` o en el hook de la feature. Nada de lógica de negocio en JSX.
 - Componentes de presentación reciben props y callbacks; no hacen `invoke()` directamente.
 - ADS-first: antes de escribir un componente o token, consultar la MCP `ads` (`ads_plan`, `ads_search_components`, `ads_search_tokens`). No adivinar nombres de paquetes ni tokens.
+- `@compiled/vite-plugin` debe ir **antes** de `@vitejs/plugin-react` en `vite.config.ts`, con `@atlaskit/tokens/babel-plugin`; sin eso, `cssMap`/`xcss` de `@atlaskit/css` se ejecutan en runtime y la app queda en blanco. La hoja `compiled-extracted-*.css` debe quedar con ruta relativa para Forge Custom UI.
 - "Suggested by Rovo" usa violeta; self usa ámbar; peers usan teal, según la página de marca. El resto de colores vienen de tokens ADS.
 - Accesibilidad obligatoria en UI interactiva: consultar `ads_get_a11y_guidelines` para botones/forms/foco antes de terminar, y `ads_analyze_a11y` al revisar componentes.
 - Sin estilos inline arbitrarios: usar props de componentes ADS, `xcss` o `token()` de `@atlaskit/tokens`.

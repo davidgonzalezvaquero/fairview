@@ -32,6 +32,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@compiled/react": "^2.0.0",
+    "@compiled/vite-plugin": "^2.1.0",
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

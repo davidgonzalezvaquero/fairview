@@ -14,6 +14,13 @@
 - **Consola del navegador:** sin errores de la app. Aparece un aviso `report-only` de CSP del host de Jira al enmarcar el iframe de Forge (`cdn.prod.atlassian-dev.net`); no bloquea la carga y no se puede corregir desde la app, porque el `frame-src` lo controla Atlassian. No es un error de Fairview.
 - **Pendiente:** verificar el menú para manager/participante. No se puede completar hasta que existan datos semilla (D-07): esos roles se derivan de filas en `participants`.
 
+### FV-1 — Creación de reviews en Draft
+
+- Deploy en `david-dev`: **v4.2.0** (corrección del bundle de Compiled; ver abajo).
+- El equipo `Fairview Demo Team` está creado y verificado en Teamwork Graph con los 6 miembros de [`SEED_DATA.md`](SEED_DATA.md).
+- **Incidente resuelto:** al abrir la full page aparecía una pantalla en blanco y el navegador lanzaba `Uncaught Error: @compiled/react — Code was executed when it shouldn't have`. Causa: `DataTable` usa `cssMap` de `@atlaskit/css` y Vite no transformaba Compiled, así que el stub de runtime se ejecutaba en el navegador. Solución: registrar `@compiled/vite-plugin` antes de `@vitejs/plugin-react` en `static/frontend/vite.config.ts`, con `@atlaskit/tokens/babel-plugin` y un post-proceso para dejar relativa la hoja `compiled-extracted-*.css`.
+- **Pendiente de confirmación en navegador:** recargar la URL de abajo y comprobar **Reviews → + Create review → Details → Next → People**.
+
 ### URL de la full page
 
 ```text

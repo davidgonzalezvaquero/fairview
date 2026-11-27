@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url';
+import compiled from '@compiled/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -7,7 +8,27 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [
+    // ADS packages ship Compiled CSS-in-JS; without this transform cssMap()
+    // executes at runtime and throws in the browser.
+    compiled({
+      extract: true,
+      importReact: false,
+      transformerBabelPlugins: [
+        ['@atlaskit/tokens/babel-plugin', { shouldUseAutoFallback: true }],
+      ],
+    }),
+    react(),
+    // Compiled emits an absolute URL for its extracted stylesheet; Forge serves
+    // Custom UI assets from an app-specific path, so make it relative like the
+    // rest of the Vite output.
+    {
+      name: 'relative-compiled-assets',
+      transformIndexHtml(html: string): string {
+        return html.replace(/href="\/assets\//g, 'href="./assets/');
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@shared': sharedDir,
