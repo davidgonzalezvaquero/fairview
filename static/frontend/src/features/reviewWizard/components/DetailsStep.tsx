@@ -61,10 +61,7 @@ export const DetailsStep = ({ form, setField }: DetailsStepProps): ReactElement 
           <Text weight="bold">Review window</Text>
         </legend>
         <Stack space="space.100">
-          <Text>
-            When people can answer. Invitations are sent when you launch; the review closes
-            automatically on the close date.
-          </Text>
+          <Text>When people can answer. The review closes automatically on the close date.</Text>
           <Box xcss={styles.datePair}>
             {dateField('windowOpens', 'Opens')}
             {dateField('windowCloses', 'Closes')}

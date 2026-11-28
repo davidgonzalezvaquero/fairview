@@ -11,8 +11,10 @@ const styles = cssMap({
   group: { display: 'flex', flexWrap: 'wrap', gap: token('space.100') },
   option: {
     display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
     flexGrow: 1,
-    justifyContent: 'center',
+    flexBasis: '0%',
     borderWidth: token('border.width'),
     borderStyle: 'solid',
     borderColor: token('color.border'),
@@ -53,18 +55,19 @@ export const RatingScale = (props: RatingScaleProps): ReactElement => (
       {RATINGS.filter((rating) => rating >= props.min && rating <= props.max).map((rating) => (
         <Box key={rating} xcss={cx(styles.option, props.value === rating && styles.selected)}>
           <Radio
+            id={`${props.name}-${rating}`}
             name={props.name}
             value={String(rating)}
             isChecked={props.value === rating}
             isDisabled={props.isDisabled}
             onChange={() => props.onChange(rating)}
-            label={
-              <Stack as="span" alignInline="center">
-                <Text weight="bold">{rating}</Text>
-                <Text size="small">{LABELS[rating]}</Text>
-              </Stack>
-            }
           />
+          <label htmlFor={`${props.name}-${rating}`}>
+            <Stack as="span" alignInline="center">
+              <Text weight="bold">{rating}</Text>
+              <Text size="small">{LABELS[rating]}</Text>
+            </Stack>
+          </label>
         </Box>
       ))}
     </Box>

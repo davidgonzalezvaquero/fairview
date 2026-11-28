@@ -25,10 +25,7 @@ export const DetailsTab = ({ review }: { readonly review: ReviewDetailView }): R
       <Text>
         {formatDate(review.windowOpens)} – {formatDate(review.windowCloses)}
       </Text>
-      <Text>
-        When people can answer. Invitations are sent when you launch; the review closes
-        automatically on the close date.
-      </Text>
+      <Text>When people can answer. The review closes automatically on the close date.</Text>
     </Stack>
     <Stack space="space.050">
       <Text weight="bold">Questions</Text>

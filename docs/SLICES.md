@@ -8,8 +8,8 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | --- | --- | --- | --- |
 | FV-0 | App instalable y esqueleto por rol | Implementado y desplegado; verificación visual pendiente | D-07 (datos para roles no-HR) |
 | FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador | Registro de la consulta persistida de D-04 (columna Manager) |
-| FV-2 | Asignación 360 y lanzamiento | Pendiente | D-01 |
-| FV-3 | Autoevaluación del participante | Pendiente | D-08 |
+| FV-2 | Asignación 360 y lanzamiento | Implementado, probado con `forge tunnel`; falta probar desplegado sin tunnel | D-04 (manager) |
+| FV-3 | Autoevaluación del participante | Implementado salvo evidencias, probado con `forge tunnel` | Evidencias en el bloque 2 |
 | FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Pendiente | D-05, D-08 |
 | FV-5 | Cierre e Insights por review | Pendiente | D-02, D-03, D-05 |
 | FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Pendiente | D-03, D-08 |
@@ -56,14 +56,14 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **Criterios de aceptación**
 
-- [ ] Candidatos: personas de la misma review, excluyendo a la propia persona y a su manager.
-- [ ] `score = 3·workItemsCompartidos + 1·comentariosCruzados + 2·páginasCoeditadas + 2·objetivosCompartidos` en el periodo evaluado.
-- [ ] Se asignan los 3 candidatos con mayor score, en orden descendente de score total de la persona evaluada.
-- [ ] Límite: un evaluador recibe como máximo 3 evaluaciones a compañeros; si está en el límite, se toma el siguiente.
-- [ ] Si no hay 3 candidatos con score > 0, se completa con personas del mismo equipo con menos carga.
-- [ ] Cada asignación guarda su motivo legible (p. ej. `"14 shared work items · 22 comments"`).
-- [ ] **Launch review** pide confirmación, pasa de Draft a Open y envía las invitaciones (D-01).
-- [ ] Tests: límite de 3, fallback y motivo legible.
+- [x] Candidatos: personas de la misma review, excluyendo a la propia persona y a su manager. (El manager queda sin resolver en el site, D-04; la exclusión se cubre con tests.)
+- [x] `score = 3·workItemsCompartidos + 1·comentariosCruzados + 2·páginasCoeditadas + 2·objetivosCompartidos` en el periodo evaluado. (En el site solo se han comprobado work items; objetivos sin filtro de periodo, D-10.)
+- [ ] Se asignan los 3 candidatos con mayor score, en orden descendente de score total de la persona evaluada. (Orden sin verificar.)
+- [x] Límite: un evaluador recibe como máximo 3 evaluaciones a compañeros; si está en el límite, se toma el siguiente.
+- [x] Si no hay 3 candidatos con score > 0, se completa con personas del mismo equipo con menos carga.
+- [x] Cada asignación guarda su motivo legible (p. ej. `"14 shared work items · 22 comments"`).
+- [x] **Launch review** pide confirmación y pasa de Draft a Open; sin invitaciones, las tareas aparecen en **My reviews** (D-01).
+- [x] Tests: límite de 3, fallback y motivo legible.
 
 ## FV-3 — Autoevaluación del participante
 
@@ -71,12 +71,12 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **Criterios de aceptación**
 
-- [ ] Etiquetas de contexto: rol (`Self`), fecha límite y, en compañeros, `Anonymous to X`.
-- [ ] Escala 1–5 con etiquetas `Far below`, `Below`, `Meets`, `Above`, `Far above`.
-- [ ] Comentario opcional.
-- [ ] Evidencias opcionales; si se añaden, se guardan con URL y se abren en pestaña nueva.
-- [ ] El progreso se guarda automáticamente.
-- [ ] **Continue** retoma en la primera pregunta sin responder.
+- [x] Etiquetas de contexto: rol (`Self`), fecha límite y, en compañeros, `Anonymous to X`.
+- [x] Escala 1–5 con etiquetas `Far below`, `Below`, `Meets`, `Above`, `Far above`.
+- [x] Comentario opcional.
+- [ ] Evidencias opcionales; si se añaden, se guardan con URL y se abren en pestaña nueva. (Bloque 2.)
+- [x] El progreso se guarda automáticamente.
+- [x] **Continue** retoma en la primera pregunta sin responder.
 
 ## FV-4 — Evaluación de compañero con evidencia Rovo y anonimato
 

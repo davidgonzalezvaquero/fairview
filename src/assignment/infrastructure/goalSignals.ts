@@ -37,6 +37,9 @@ const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
     const response = await api
       .asUser()
       .requestTeamworkGraph(GOALS_QUERY, { userId, after }, undefined, undefined);
+    if (!response.ok) {
+      throw new Error(`Teamwork Graph goals query failed with status ${response.status}`);
+    }
     const body = (await response.json()) as GoalsResponse;
     const connection = body.data?.atlassianUserGoalsAndProjects;
     if (body.errors?.length || !connection) {

@@ -137,6 +137,16 @@ describe('teamworkGraphCollaboratorsGateway', () => {
     );
   });
 
+  it('rejects a failed goals response even when its body looks empty', async () => {
+    mockRequestTeamworkGraph.mockResolvedValue({
+      ok: false,
+      status: 429,
+      json: async () => ({ data: { atlassianUserGoalsAndProjects: { edges: [] } } }),
+    });
+
+    await expect(teamworkGraphCollaboratorsGateway.findCollaborators(input)).rejects.toThrow('429');
+  });
+
   it('rejects identifiers that could alter the query', async () => {
     await expect(
       teamworkGraphCollaboratorsGateway.findCollaborators({
