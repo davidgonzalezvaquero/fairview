@@ -1,0 +1,152 @@
+import { jiraIdentityProvider } from '../../../identity/infrastructure/jiraIdentityProvider';
+import type { Answer, Assignment } from '../../../shared/types';
+import { sqlAnswerRepository } from '../../infrastructure/sqlAnswerRepository';
+import { sqlReviewerAssignmentRepository } from '../../infrastructure/sqlReviewerAssignmentRepository';
+import { handler as getAssessment } from '../getAssessment';
+import { handler as getMyAssignments } from '../getMyAssignments';
+import { handler as saveAnswer } from '../saveAnswer';
+import { handler as submitAssignment } from '../submitAssignment';
+
+jest.mock('../../../shared/infrastructure/sql/migration', () => ({
+  runMigrations: jest.fn(async () => undefined),
+}));
+jest.mock('../../../identity/infrastructure/jiraIdentityProvider', () => ({
+  jiraIdentityProvider: { getCurrentIdentity: jest.fn() },
+}));
+jest.mock('../../../review/infrastructure/sqlReviewRepository', () => ({
+  sqlReviewRepository: {
+    getReview: async () => ({
+      id: 'review-1',
+      name: 'Q1',
+      status: 'OPEN',
+      periodFrom: '2027-01-01',
+      periodTo: '2027-03-31',
+      windowOpens: '2027-04-01',
+      windowCloses: '2027-04-15',
+      teamIds: ['team-1'],
+      createdBy: 'acc-hr',
+    }),
+    listQuestions: async () => [
+      {
+        id: 'q-1',
+        reviewId: 'review-1',
+        order: 1,
+        title: 'Execution',
+        competency: 'Execution',
+        scaleMin: 1,
+        scaleMax: 5,
+      },
+    ],
+  },
+}));
+jest.mock('../../infrastructure/participantNameReader', () => ({
+  participantNameReader: {
+    listDisplayNames: async () => new Map([['acc-reviewee', 'Lucia Perez']]),
+  },
+}));
+jest.mock('../../infrastructure/sqlAnswerRepository', () => ({
+  sqlAnswerRepository: { listAnswers: jest.fn(), saveAnswer: jest.fn() },
+}));
+jest.mock('../../infrastructure/sqlReviewerAssignmentRepository', () => ({
+  sqlReviewerAssignmentRepository: {
+    findAssignment: jest.fn(),
+    listByReviewer: jest.fn(),
+    updateStatus: jest.fn(),
+  },
+}));
+
+const assignment: Assignment = {
+  id: 'as-1',
+  reviewId: 'review-1',
+  revieweeId: 'acc-reviewee',
+  reviewerId: 'acc-peer',
+  type: 'PEER',
+  peerLabel: 'A',
+  status: 'IN_PROGRESS',
+};
+
+const answer: Answer = {
+  id: 'an-1',
+  assignmentId: 'as-1',
+  questionId: 'q-1',
+  rating: 3,
+  updatedAt: '2027-04-02T00:00:00.000Z',
+};
+
+type Handler = typeof saveAnswer;
+type Call = readonly [string, Handler, Record<string, unknown>];
+
+const invoke = async (
+  handler: Handler,
+  functionKey: string,
+  payload: Record<string, unknown>,
+): Promise<unknown> =>
+  handler({ call: { functionKey, payload }, context: {} } as Parameters<Handler>[0]);
+
+const assignmentCalls: readonly Call[] = [
+  ['getAssessment', getAssessment, { assignmentId: 'as-1' }],
+  ['saveAnswer', saveAnswer, { assignmentId: 'as-1', questionId: 'q-1', rating: 3 }],
+  ['submitAssignment', submitAssignment, { assignmentId: 'as-1' }],
+];
+const allCalls: readonly Call[] = [...assignmentCalls, ['getMyAssignments', getMyAssignments, {}]];
+
+const actAs = (accountId: string): void => {
+  jest
+    .mocked(jiraIdentityProvider.getCurrentIdentity)
+    .mockResolvedValue({ accountId, groups: [] });
+};
+
+beforeEach(() => {
+  jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  jest.mocked(sqlReviewerAssignmentRepository.findAssignment).mockResolvedValue(assignment);
+  jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([assignment]);
+  jest.mocked(sqlAnswerRepository.listAnswers).mockResolvedValue([answer]);
+  jest.mocked(sqlAnswerRepository.saveAnswer).mockResolvedValue(answer);
+});
+afterEach(() => jest.restoreAllMocks());
+
+describe('answer resolvers', () => {
+  it.each(assignmentCalls)(
+    '%s denies another user, even if the payload names the reviewer',
+    async (name, handler, payload) => {
+      actAs('acc-intruder');
+
+      const result = await invoke(handler, name, { ...payload, actorAccountId: 'acc-peer' });
+
+      expect(result).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });
+      expect(sqlAnswerRepository.saveAnswer).not.toHaveBeenCalled();
+      expect(sqlReviewerAssignmentRepository.updateStatus).not.toHaveBeenCalled();
+      expect(console.error).toHaveBeenCalled();
+    },
+  );
+
+  it.each(allCalls)('%s returns no accountId', async (name, handler, payload) => {
+    actAs('acc-peer');
+
+    const result = await invoke(handler, name, payload);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(JSON.stringify(result)).not.toMatch(/acc-|reviewerId|accountId/i);
+  });
+
+  it.each(allCalls)('%s returns err when an adapter fails', async (name, handler, payload) => {
+    actAs('acc-peer');
+    const failure = new Error('SQL failed');
+    jest.mocked(sqlReviewerAssignmentRepository.findAssignment).mockRejectedValue(failure);
+    jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockRejectedValue(failure);
+
+    await expect(invoke(handler, name, payload)).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'INTERNAL_ERROR' },
+    });
+  });
+
+  it('returns err when the identity cannot be resolved', async () => {
+    jest.mocked(jiraIdentityProvider.getCurrentIdentity).mockRejectedValue(new Error('401'));
+
+    await expect(invoke(getMyAssignments, 'getMyAssignments', {})).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'INTERNAL_ERROR' },
+    });
+  });
+});

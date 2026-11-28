@@ -20,10 +20,10 @@
 | Ola | Contenido | Estado |
 |---|---|---|
 | W0 | Preflight + spikes D-10 y D-08 | done |
-| W1 | Contratos FV-2 + FV-3 | done (`forge lint` pendiente: sin `forge login`) |
+| W1 | Contratos FV-2 + FV-3 | done |
 | W2 | Implementación FV-2 ∥ FV-3 | done (validate OK, sin probar en el site) |
-| W3 | Resolvers + cableado UI FV-2/FV-3 | pending |
-| W4 | Cierre bloque 1 (validate, review, security, navegador) | pending |
+| W3 | Resolvers + cableado UI FV-2/FV-3 | done (validate OK, forge lint sin errores; sin probar en el site) |
+| W4 | Cierre bloque 1 (validate, review, security, navegador) | in progress (recorrido crear → lanzar → responder → enviar OK con `forge tunnel`; pendiente: Teamwork Graph sin tunnel, límite de 25 s, motivos de peers, ajustes visuales, `docs/SLICES.md`, commit) |
 | W5 | Contratos FV-4 + FV-6a | pending |
 | W6 | Implementación FV-4 ∥ FV-6a | pending |
 | W7 | Resolvers + cableado FV-4/FV-6a | pending |

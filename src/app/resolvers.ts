@@ -8,6 +8,11 @@ import { handler as getReviewHandler } from '../review/resolvers/getReview';
 import { handler as saveDraftReviewHandler } from '../review/resolvers/saveDraftReview';
 import { handler as listTeamsHandler } from '../review/resolvers/listTeams';
 import { handler as removePeerHandler } from '../review/resolvers/removePeer';
+import { handler as launchReviewHandler } from '../review/resolvers/launchReview';
+import { handler as getMyAssignmentsHandler } from '../answer/resolvers/getMyAssignments';
+import { handler as getAssessmentHandler } from '../answer/resolvers/getAssessment';
+import { handler as saveAnswerHandler } from '../answer/resolvers/saveAnswer';
+import { handler as submitAssignmentHandler } from '../answer/resolvers/submitAssignment';
 
 type DefinitionsHandler = ReturnType<Resolver['getDefinitions']>;
 
@@ -25,6 +30,11 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   saveDraftReview: saveDraftReviewHandler,
   listTeams: listTeamsHandler,
   removePeer: removePeerHandler,
+  launchReview: launchReviewHandler,
+  getMyAssignments: getMyAssignmentsHandler,
+  getAssessment: getAssessmentHandler,
+  saveAnswer: saveAnswerHandler,
+  submitAssignment: submitAssignmentHandler,
 };
 
 export const handler: DefinitionsHandler = async (request, backendPayload) => {

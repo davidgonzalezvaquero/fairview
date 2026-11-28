@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import { guardHrAdmin } from '../../identity/resolvers/guardHrAdmin';
+import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import type { RemovePeerRequest, RemovePeerResponse, Result } from '../../shared/types';
 import { reviewPeopleRepository, reviewViews } from '../infrastructure/dependencies';
@@ -20,7 +21,7 @@ resolver.define<RemovePeerRequest, Result<RemovePeerResponse>>('removePeer', asy
     await reviewPeopleRepository.removePeer(payload.assignmentId);
     return ok(await reviewViews.buildDetail(review));
   } catch (error) {
-    console.error('removePeer failed', error);
+    logError('removePeer failed', error);
     return err('INTERNAL_ERROR', 'Unable to remove the peer');
   }
 });

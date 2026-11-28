@@ -17,14 +17,7 @@ import type {
   SetHrGroupRequest,
 } from '@shared/types';
 import type { FairviewApi } from '../ports/FairviewApi';
-
-/** @forge/bridge may wrap the resolver result in `{ body, metadata }`. */
-const unwrapResponse = <T>(response: T | { body: T }): T => {
-  if (response && typeof response === 'object' && 'body' in response) {
-    return (response as { body: T }).body;
-  }
-  return response;
-};
+import { unwrapResponse } from './unwrapResponse';
 
 export const forgeBridgeFairviewApi: FairviewApi = {
   health: async (request?: HealthRequest): Promise<Result<HealthResponse>> =>

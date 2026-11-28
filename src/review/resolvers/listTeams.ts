@@ -1,6 +1,7 @@
 import Resolver from '@forge/resolver';
 import { guardHrAdmin } from '../../identity/resolvers/guardHrAdmin';
 import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
+import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import type { EmptyRequest, ListTeamsResponse, Result } from '../../shared/types';
 
@@ -19,7 +20,7 @@ resolver.define<EmptyRequest, Result<ListTeamsResponse>>('listTeams', async () =
     );
     return ok(teamsWithCounts);
   } catch (error) {
-    console.error('listTeams failed', error);
+    logError('listTeams failed', error);
     return err('INTERNAL_ERROR', 'Unable to list teams');
   }
 });

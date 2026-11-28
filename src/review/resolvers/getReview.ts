@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import { guardHrAdmin } from '../../identity/resolvers/guardHrAdmin';
+import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import type { GetReviewRequest, GetReviewResponse, Result } from '../../shared/types';
 import { reviewViews } from '../infrastructure/dependencies';
@@ -15,7 +16,7 @@ resolver.define<GetReviewRequest, Result<GetReviewResponse>>('getReview', async 
     if (!review) return ok(null);
     return ok(await reviewViews.buildDetail(review));
   } catch (error) {
-    console.error('getReview failed', error);
+    logError('getReview failed', error);
     return err('INTERNAL_ERROR', 'Unable to load the review');
   }
 });

@@ -55,10 +55,10 @@ permissions:
   scopes:
     - read:jira-user
     - storage:app
-    # Teamwork Graph (D-04 managers, D-06 Jira Teams). Verified in the TWG scope reference.
+    # Teamwork Graph (D-06 Jira Teams, D-10 goals). Verified in the TWG scope reference.
     - read:graph:user:atlassian
     - read:graph:team:atlassian
-    - read:graph:worker:external
-    - read:graph:position:external
-  # TODO(FV-2): add exact Jira work-item / Bitbucket / Goals scopes when those
-  # slices are implemented; never guess scope strings.
+    - read:graph:goal:atlassian
+    # Collaboration signals (D-10): Jira issue search and comments, Confluence CQL.
+    - read:jira-work
+    - search:confluence

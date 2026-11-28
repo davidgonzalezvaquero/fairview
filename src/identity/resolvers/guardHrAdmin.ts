@@ -1,4 +1,5 @@
 import type { Result } from '../../shared/types';
+import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import { runMigrations } from '../../shared/infrastructure/sql/migration';
 import { isHrAdmin } from '../domain/services/requireHrAdmin';
@@ -19,7 +20,7 @@ export const guardHrAdmin = async (): Promise<Result<JiraIdentity>> => {
     }
     return ok(identity);
   } catch (error) {
-    console.error('HR permission check failed', error);
+    logError('HR permission check failed', error);
     return err('INTERNAL_ERROR', 'Unable to verify permissions');
   }
 };

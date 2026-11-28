@@ -1,0 +1,46 @@
+import { invoke } from '@forge/bridge';
+import type {
+  GetAssessmentRequest,
+  GetAssessmentResponse,
+  GetMyAssignmentsRequest,
+  GetMyAssignmentsResponse,
+  Result,
+  SaveAnswerRequest,
+  SaveAnswerResponse,
+  SubmitAssignmentRequest,
+  SubmitAssignmentResponse,
+} from '@shared/types';
+import type { AssessmentApi } from '../ports/AssessmentApi';
+import { unwrapResponse } from './unwrapResponse';
+
+export const forgeBridgeAssessmentApi: AssessmentApi = {
+  getMyAssignments: async (
+    request?: GetMyAssignmentsRequest,
+  ): Promise<Result<GetMyAssignmentsResponse>> =>
+    unwrapResponse(
+      await invoke<GetMyAssignmentsRequest, Result<GetMyAssignmentsResponse>>(
+        'getMyAssignments',
+        request ?? {},
+      ),
+    ),
+
+  getAssessment: async (request: GetAssessmentRequest): Promise<Result<GetAssessmentResponse>> =>
+    unwrapResponse(
+      await invoke<GetAssessmentRequest, Result<GetAssessmentResponse>>('getAssessment', request),
+    ),
+
+  saveAnswer: async (request: SaveAnswerRequest): Promise<Result<SaveAnswerResponse>> =>
+    unwrapResponse(
+      await invoke<SaveAnswerRequest, Result<SaveAnswerResponse>>('saveAnswer', request),
+    ),
+
+  submitAssignment: async (
+    request: SubmitAssignmentRequest,
+  ): Promise<Result<SubmitAssignmentResponse>> =>
+    unwrapResponse(
+      await invoke<SubmitAssignmentRequest, Result<SubmitAssignmentResponse>>(
+        'submitAssignment',
+        request,
+      ),
+    ),
+};

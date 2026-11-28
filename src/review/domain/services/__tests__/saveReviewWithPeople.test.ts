@@ -1,0 +1,174 @@
+import type { Review } from '../../../../shared/types';
+import type { SaveDraftReviewInput } from '../../ports';
+import { saveReviewWithPeople, type SaveReviewDependencies } from '../saveReviewWithPeople';
+
+const input: SaveDraftReviewInput = {
+  actorAccountId: 'acc-hr',
+  name: 'Q1 2027 Performance Review',
+  periodFrom: '2027-01-01',
+  periodTo: '2027-03-31',
+  windowOpens: '2027-04-01',
+  windowCloses: '2027-04-15',
+  teamIds: ['team-1'],
+  questions: [{ title: 'Execution', competency: 'Execution' }],
+};
+
+const previous: Review = {
+  ...input,
+  id: 'review-1',
+  periodFrom: '2026-10-01',
+  status: 'DRAFT',
+  createdBy: 'acc-hr',
+};
+
+const setup = (
+  existing: Review | null = null,
+  storedSelfIds: readonly string[] = ['acc-a', 'acc-b'],
+): { dependencies: SaveReviewDependencies; writes: string[] } => {
+  const writes: string[] = [];
+  let selfIds = storedSelfIds;
+  let nextId = 0;
+  const dependencies: SaveReviewDependencies = {
+    reviews: {
+      listReviews: async () => [],
+      getReview: async () => existing,
+      listQuestions: async () => [],
+      saveDraft: jest.fn(async (review) => {
+        writes.push('draft');
+        return review;
+      }),
+    },
+    ids: { newId: () => `id-${(nextId += 1)}` },
+    participants: {
+      listParticipants: async () => [],
+      replaceParticipants: jest.fn(async () => {
+        writes.push('participants');
+      }),
+    },
+    directory: {
+      listTeamsForUser: async () => [{ id: 'team-1', name: 'Atlas' }],
+      listTeamMembers: async () => [
+        { accountId: 'acc-a', displayName: 'Ana', teamId: 'team-1' },
+        { accountId: 'acc-b', displayName: 'Ben', teamId: 'team-1' },
+      ],
+      listManagers: async () => [],
+    },
+    assignments: {
+      replaceAssignments: jest.fn(async (_reviewId, assignments) => {
+        writes.push(assignments.length === 0 ? 'clear' : 'assignments');
+        selfIds = assignments
+          .filter((assignment) => assignment.type === 'SELF')
+          .map((assignment) => assignment.revieweeId);
+      }),
+      listSelfRevieweeIds: async () => selfIds,
+      findAssignment: async () => null,
+      listActivePeers: async () => [],
+      removePeer: async () => undefined,
+    },
+    collaborators: { findCollaborators: jest.fn(async () => []) },
+  };
+  return { dependencies, writes };
+};
+
+describe('saveReviewWithPeople', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    ['a new review', null],
+    ['an edited Draft', previous],
+  ])('writes nothing when a signal source fails for %s, and a retry recalculates', async (_name, existing) => {
+    const { dependencies, writes } = setup(existing);
+    jest
+      .mocked(dependencies.collaborators.findCollaborators)
+      .mockRejectedValueOnce(new Error('Jira search failed with status 500'));
+    const request = existing ? { ...input, id: existing.id } : input;
+
+    const failed = await saveReviewWithPeople(request, dependencies);
+    expect(failed).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
+    expect(writes).toEqual([]);
+
+    const retried = await saveReviewWithPeople(request, dependencies);
+    expect(retried).toMatchObject({ ok: true, value: { recalculated: true } });
+    expect(writes).toEqual(['clear', 'participants', 'assignments', 'draft']);
+  });
+
+  it('keeps the stored Draft unchanged when writing assignments fails', async () => {
+    const { dependencies } = setup(previous);
+    jest
+      .mocked(dependencies.assignments.replaceAssignments)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('SQL failed'));
+
+    await expect(
+      saveReviewWithPeople({ ...input, id: previous.id }, dependencies),
+    ).rejects.toThrow('SQL failed');
+    expect(dependencies.reviews.saveDraft).not.toHaveBeenCalled();
+  });
+
+  const unchanged: Review = { ...previous, periodFrom: input.periodFrom };
+
+  it.each(['assignments', 'draft'])(
+    'recalculates when the old values are saved again after writing %s failed',
+    async (step) => {
+      const { dependencies } = setup(previous);
+      if (step === 'draft') {
+        jest.mocked(dependencies.reviews.saveDraft).mockRejectedValueOnce(new Error('SQL failed'));
+      } else {
+        const replace = jest.mocked(dependencies.assignments.replaceAssignments);
+        const succeed = replace.getMockImplementation()!;
+        replace.mockImplementationOnce(succeed).mockRejectedValueOnce(new Error('SQL failed'));
+      }
+      await expect(
+        saveReviewWithPeople({ ...input, id: previous.id }, dependencies),
+      ).rejects.toThrow('SQL failed');
+
+      const retried = await saveReviewWithPeople(
+        { ...input, id: previous.id, periodFrom: previous.periodFrom },
+        dependencies,
+      );
+
+      expect(retried).toMatchObject({ ok: true, value: { recalculated: true } });
+    },
+  );
+
+  it('recalculates an unchanged Draft with a participant without Self assignment', async () => {
+    const { dependencies, writes } = setup(unchanged, ['acc-a']);
+
+    await saveReviewWithPeople({ ...input, id: unchanged.id }, dependencies);
+
+    expect(writes).toEqual(['clear', 'participants', 'assignments', 'draft']);
+  });
+
+  it('writes Self assignments after the peers', async () => {
+    const { dependencies } = setup();
+
+    await saveReviewWithPeople(input, dependencies);
+
+    const written = jest.mocked(dependencies.assignments.replaceAssignments).mock.calls[1]![1];
+    expect(written.map((assignment) => assignment.type)).toEqual(['PEER', 'PEER', 'SELF', 'SELF']);
+  });
+
+  it('writes nothing when the review is launched while it is being saved', async () => {
+    const { dependencies, writes } = setup(previous);
+    dependencies.reviews.getReview = jest
+      .fn()
+      .mockResolvedValueOnce(previous)
+      .mockResolvedValue({ ...previous, status: 'OPEN' });
+
+    const result = await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
+    expect(writes).toEqual([]);
+  });
+
+  it('does not touch assignments when period and teams are unchanged', async () => {
+    const { dependencies, writes } = setup(unchanged);
+
+    await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+    expect(writes).toEqual(['participants', 'draft']);
+  });
+});

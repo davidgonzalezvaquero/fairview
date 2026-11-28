@@ -7,10 +7,9 @@ import { token } from '@atlaskit/tokens';
 import type { MenuKey } from '@shared/types';
 import { useEffect, useState, type ReactElement } from 'react';
 import { RoleMenu } from '../components/RoleMenu';
-import { SectionPlaceholder } from '../components/SectionPlaceholder';
 import { useCurrentUser } from '../features/identity/hooks/useCurrentUser';
-import type { FairviewApi } from '../ports/FairviewApi';
-import { ReviewsPage } from '../pages/ReviewsPage';
+import type { AppDependencies } from './dependencies';
+import { SectionContent } from './SectionContent';
 
 const styles = cssMap({
   shell: {
@@ -33,13 +32,18 @@ const styles = cssMap({
   },
 });
 
-export interface AppProps {
-  readonly api: FairviewApi;
-}
+export type AppProps = AppDependencies;
 
-export const App = ({ api }: AppProps): ReactElement => {
-  const { user, error, isLoading } = useCurrentUser(api);
+export const App = (props: AppProps): ReactElement => {
+  const { user, error, isLoading } = useCurrentUser(props.api);
   const [selected, setSelected] = useState<MenuKey | undefined>(undefined);
+  const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
+
+  // Choosing a menu item always lands on that section's first screen.
+  const selectSection = (key: MenuKey): void => {
+    setSelected(key);
+    setAssignmentId(undefined);
+  };
 
   useEffect(() => {
     const first = user?.menu[0];
@@ -52,19 +56,22 @@ export const App = ({ api }: AppProps): ReactElement => {
     <Box xcss={styles.shell}>
       {user && (
         <Box xcss={styles.sidebar}>
-          <RoleMenu menu={user.menu} selected={selected} onSelect={setSelected} />
+          <RoleMenu menu={user.menu} selected={selected} onSelect={selectSection} />
         </Box>
       )}
       <Box xcss={styles.content}>
         <Stack space="space.300">
           {isLoading && <Spinner label="Loading" />}
           {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-          {user &&
-            (selected === 'reviews' ? (
-              <ReviewsPage api={api} />
-            ) : (
-              selected && <SectionPlaceholder section={selected} />
-            ))}
+          {user && selected && (
+            <SectionContent
+              {...props}
+              section={selected}
+              assignmentId={assignmentId}
+              onOpenAssessment={setAssignmentId}
+              onCloseAssessment={() => setAssignmentId(undefined)}
+            />
+          )}
         </Stack>
       </Box>
     </Box>

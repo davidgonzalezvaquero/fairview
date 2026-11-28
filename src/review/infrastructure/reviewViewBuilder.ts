@@ -37,7 +37,8 @@ const buildCompletion = async (
     expectedSelf,
     submittedPeers,
     expectedPeers,
-    percentage: review.status === 'DRAFT' || expected === 0 ? null : Math.round((submitted / expected) * 100),
+    percentage:
+      review.status === 'DRAFT' || expected === 0 ? null : Math.round((submitted / expected) * 100),
   };
 };
 
@@ -46,11 +47,11 @@ export const createReviewViewBuilder = (
   dependencies: ReviewViewDependencies,
 ): ReviewSummaryBuilder => ({
   async buildSummary(review: Review): Promise<ReviewSummaryView> {
-    const [people, completion] = await Promise.all([
-      dependencies.people.listPeople(review.id),
+    const [peopleCount, completion] = await Promise.all([
+      dependencies.people.countPeople(review.id),
       buildCompletion(review, dependencies.completion),
     ]);
-    return { ...review, peopleCount: people.length, completion };
+    return { ...review, peopleCount, completion };
   },
 
   async buildDetail(review: Review): Promise<ReviewDetailView> {

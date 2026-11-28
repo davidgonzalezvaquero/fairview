@@ -14,7 +14,7 @@ const render = (): void => {
 
   createRoot(container).render(
     <StrictMode>
-      <App api={dependencies.api} />
+      <App {...dependencies} />
     </StrictMode>,
   );
 };

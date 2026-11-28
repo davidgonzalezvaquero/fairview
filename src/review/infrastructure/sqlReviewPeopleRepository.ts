@@ -37,6 +37,11 @@ export const createReviewPeopleRepository = (
   };
 
   return {
+    async countPeople(reviewId: string): Promise<number> {
+      const participants = await dependencies.participants.listParticipants(reviewId);
+      return participants.length;
+    },
+
     async listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]> {
       const [participants, peers, names] = await Promise.all([
         dependencies.participants.listParticipants(reviewId),
@@ -50,9 +55,7 @@ export const createReviewPeopleRepository = (
       );
       const managers = new Map(
         managerEntries.flatMap((entry) =>
-          entry.managerDisplayName
-            ? [[entry.accountId, entry.managerDisplayName] as const]
-            : [],
+          entry.managerDisplayName ? [[entry.accountId, entry.managerDisplayName] as const] : [],
         ),
       );
 
@@ -64,9 +67,7 @@ export const createReviewPeopleRepository = (
         managerDisplayName: participant.managerAccountId
           ? managers.get(participant.managerAccountId)
           : undefined,
-        peers: peers
-          .filter((peer) => peer.revieweeId === participant.accountId)
-          .map(toPeerView),
+        peers: peers.filter((peer) => peer.revieweeId === participant.accountId).map(toPeerView),
       }));
     },
 

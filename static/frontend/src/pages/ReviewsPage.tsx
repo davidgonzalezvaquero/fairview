@@ -18,6 +18,7 @@ import { useReviews } from '../features/reviews/hooks/useReviews';
 import { formatPeriod } from '../features/reviews/utils/format';
 import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
 import type { FairviewApi } from '../ports/FairviewApi';
+import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 
 type View =
   | { readonly kind: 'list' }
@@ -27,9 +28,10 @@ type View =
 
 export interface ReviewsPageProps {
   readonly api: FairviewApi;
+  readonly launchApi: ReviewLaunchApi;
 }
 
-export const ReviewsPage = ({ api }: ReviewsPageProps): ReactElement => {
+export const ReviewsPage = ({ api, launchApi }: ReviewsPageProps): ReactElement => {
   const [view, setView] = useState<View>({ kind: 'list' });
   const { reviews, error, isLoading, reload } = useReviews(api);
 
@@ -64,6 +66,7 @@ export const ReviewsPage = ({ api }: ReviewsPageProps): ReactElement => {
     return (
       <ReviewDetail
         api={api}
+        launchApi={launchApi}
         reviewId={view.id}
         onBack={() => {
           reload();

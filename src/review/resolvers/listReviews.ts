@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import { guardHrAdmin } from '../../identity/resolvers/guardHrAdmin';
+import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import type { ListReviewsRequest, ListReviewsResponse, Result } from '../../shared/types';
 import { listReviews as listReviewsUseCase } from '../domain/services/listReviews';
@@ -18,7 +19,7 @@ resolver.define<ListReviewsRequest, Result<ListReviewsResponse>>('listReviews', 
     });
     return ok(reviews);
   } catch (error) {
-    console.error('listReviews failed', error);
+    logError('listReviews failed', error);
     return err('INTERNAL_ERROR', 'Unable to list reviews');
   }
 });

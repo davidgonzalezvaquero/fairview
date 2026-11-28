@@ -42,6 +42,8 @@ export interface ReviewCompletionRepository {
 }
 
 export interface ReviewPeopleRepository {
+  /** Reads only persisted participants, so listing never depends on the team directory. */
+  countPeople(reviewId: string): Promise<number>;
   listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]>;
   listPeerAssignments(reviewId: string): Promise<readonly AssignedPeerView[]>;
   getPeerReviewId(assignmentId: string): Promise<string | null>;

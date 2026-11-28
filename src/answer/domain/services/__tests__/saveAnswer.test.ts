@@ -42,6 +42,19 @@ describe('saveAnswer', () => {
     expect(dependencies.assignments.updateStatus).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['not a string', 42 as unknown as string],
+    ['too long', 'a'.repeat(4001)],
+  ])('rejects a comment that is %s without writing', async (_name, comment) => {
+    const dependencies = makeDependencies();
+    const write = jest.spyOn(dependencies.answers, 'saveAnswer');
+
+    const result = await saveAnswer({ ...input, comment }, dependencies);
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
+    expect(write).not.toHaveBeenCalled();
+  });
+
   it('treats a blank comment as absent', async () => {
     const result = await saveAnswer({ ...input, comment: '   ' }, makeDependencies());
 

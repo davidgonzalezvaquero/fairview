@@ -36,6 +36,7 @@ const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
     },
     assignments: {
       replaceAssignments: jest.fn(),
+      listSelfRevieweeIds: jest.fn(),
       findAssignment: jest.fn(),
       listActivePeers: async () => [peer],
       removePeer: jest.fn(),
@@ -62,6 +63,31 @@ const builder = createReviewViewBuilder({
     countExpectedByType: async () => 0,
   },
   people: peopleWith(['reviewee-account']),
+});
+
+describe('review summary view', () => {
+  it('counts people without needing the team directory', async () => {
+    // No member names resolve here, which makes listPeople fail.
+    const summaries = createReviewViewBuilder({
+      reviews: {
+        listReviews: jest.fn(),
+        getReview: jest.fn(),
+        saveDraft: jest.fn(),
+        listQuestions: jest.fn(),
+      },
+      completion: {
+        countSubmitted: async () => 0,
+        countExpected: async () => 0,
+        countSubmittedByType: async () => 0,
+        countExpectedByType: async () => 0,
+      },
+      people: peopleWith([]),
+    });
+
+    await expect(summaries.buildSummary(review('DRAFT'))).resolves.toMatchObject({
+      peopleCount: 1,
+    });
+  });
 });
 
 describe('review detail view', () => {
