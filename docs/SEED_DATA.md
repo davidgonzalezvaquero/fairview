@@ -40,6 +40,8 @@ FV-0 es solo el esqueleto (título, eslogan y menú por rol). Para ver el equipo
 
 ## Periodo de la review de demo
 
+> Pendiente de cambiar (2026-11-28): ene–mar 2027 es posterior a la entrega y daría señales a 0. Usar un periodo con contenido real (propuesta: `2026-10-01`..`2026-12-31`) tras comprobar sus fechas, y ajustar la ventana. La tabla siguiente queda obsoleta.
+
 | Campo | Valor |
 | --- | --- |
 | `periodFrom` | `2027-01-01` |
@@ -48,6 +50,8 @@ FV-0 es solo el esqueleto (título, eslogan y menú por rol). Para ver el equipo
 | `windowCloses` | `2027-04-15` |
 
 ## Consulta persistida de manager (D-04)
+
+> Obsoleta (2026-11-28): no registrar esta consulta; ver D-04 en [`DECISIONS.md`](DECISIONS.md).
 
 Registrarla como contribuidor del app `ari:cloud:ecosystem::app/1f268f39-6016-4638-980c-43199e10b367` en TWG Labs → *Saved queries*, o mediante:
 

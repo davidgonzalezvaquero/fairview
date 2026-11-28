@@ -19,7 +19,7 @@
 
 | Ola | Contenido | Estado |
 |---|---|---|
-| W0 | Preflight + spikes D-10 y D-08 | pending |
+| W0 | Preflight + spikes D-10 y D-08 | done |
 | W1 | Contratos FV-2 + FV-3 | pending |
 | W2 | Implementación FV-2 ∥ FV-3 | pending |
 | W3 | Resolvers + cableado UI FV-2/FV-3 | pending |
@@ -44,8 +44,10 @@ Calendario objetivo: bloque 1 (W0–W4) 28 nov–3 dic · bloque 2 (W5–W8) 4�
 | D-02 | `scheduledTrigger` horario que cierra por fecha `windowCloses` | FV-5: trigger sin contexto de usuario; solo transición de estado + resúmenes |
 | D-03 | Calibración = solo agregados (grupos ≥ 3), nunca autores | FV-5 |
 | D-05 | `View answers` = panel dentro de Insights; página completa en FV-8 | FV-5 |
-| D-08 | Rovo con `rovo:agent` + módulos `action` que llaman a funciones de la app | Spike S2 confirma contrato y si un resolver puede generar texto (LLM) |
-| D-10 | La app debe auto-aprovisionar lo que necesite al instalarse; el evaluador no registra queries a mano | Spike S1 decide mecanismo |
+| D-08 | Spike S2 (`contracts/spike-d08.md`). Propuesta sin confirmar: sugerencias por resolver sin LLM; resúmenes por resolver + Forge LLM; agente solo chat con acciones | Antes de W5: confirmar etiqueta «by Rovo» y coste/versión mayor de `llm` |
+| D-10 | Aceptada (2026-11-28): work items y comentarios por REST de Jira, páginas por CQL de Confluence (`asUser`, por periodo), objetivos con consultas TWG curadas sin filtro de periodo. Sin registro ni trigger. Detalle en `contracts/spike-d10.md` | FV-2: sin `provisioning/**`; R1 añade los scopes del spike |
+| D-04 | Revisada (2026-11-28): el manager queda sin resolver en el MVP; su exclusión se cubre con tests y se explica en la demo | A-I retira la consulta persistida de manager |
+| D-07 | Periodo de demo dentro del contenido real (propuesta: oct–dic 2026), tras comprobar sus fechas | W13; sustituye ene–mar 2027 |
 | D-11 | Abierta (texto de `Review rules`) | No bloquea; se deja vacío |
 
 ## 3. Patrones a imitar
@@ -97,9 +99,9 @@ Calendario objetivo: bloque 1 (W0–W4) 28 nov–3 dic · bloque 2 (W5–W8) 4�
 - Valida: `npx jest src/assignment src/review`.
 
 **A-I · domain-impl** — FV-2 infraestructura.
-- Posee: `src/assignment/infrastructure/**`, `src/review/infrastructure/sqlReviewRepository.ts` (solo métodos de launch), aprovisionamiento según S1 en `src/shared/infrastructure/provisioning/**`.
-- Hace: gateway real de señales dentro de `periodFrom..periodTo`; aprovisionamiento automático al instalar (D-10); persistencia de estado OPEN.
-- Valida: `npx jest src/assignment/infrastructure src/shared/infrastructure`.
+- Posee: `src/assignment/infrastructure/**`, `src/review/infrastructure/sqlReviewRepository.ts` (solo métodos de launch), `src/participant/infrastructure/**` (solo manager).
+- Hace: gateway real de señales dentro de `periodFrom..periodTo` según `spike-d10.md`; persistencia de estado OPEN; en `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` retira la consulta persistida de manager (`queryKey` inválida y `catch` que oculta el error) y devuelve el manager sin resolver (D-04).
+- Valida: `npx jest src/assignment/infrastructure src/participant/infrastructure`.
 
 **A-U · ui-impl** — FV-2 UI.
 - Posee: `static/frontend/src/features/reviewDetail/**`.
@@ -204,7 +206,7 @@ forge lint
 
 | Riesgo | Prob. | Mitigación |
 |---|---|---|
-| S1: no hay forma de aprovisionar queries TWG al instalar | Media | Plan B: señales vía REST Jira/Confluence por periodo (S1 opción d) |
+| Señales REST/CQL: muchas llamadas por candidato (límites de tasa y timeout sin medir) | Media | Acotar candidatos y páginas; medir en W4 |
 | S2: un resolver no puede generar texto con LLM | Media | Sugerencias desde TWG/REST; resúmenes y temas solo vía agente Rovo con acciones |
 | Site sin `reports-to`: exclusión de manager no demostrable | Media | Asumirlo en la demo; regla cubierta por tests |
 | Dos agentes editan el mismo fichero | Baja | Dueño único por ola (§0.5) |
