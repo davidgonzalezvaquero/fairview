@@ -130,6 +130,11 @@ export interface ReviewCompletionView {
 export interface ReviewPeerView {
   readonly assignmentId: string;
   readonly displayName: string;
+  /**
+   * Readable assignment reason. Filled by the backend only while the review is Draft.
+   * TODO(D-03): collaboration counts may hint at who the peer is. See docs/DECISIONS.md.
+   */
+  readonly reason?: string;
 }
 
 export interface ReviewPersonView {
@@ -147,4 +152,59 @@ export interface ReviewDetailView extends Review {
   readonly questions: readonly Question[];
   readonly people: readonly ReviewPersonView[];
   readonly completion: ReviewCompletionView;
+}
+
+/** Submitted assignments never reach My reviews. `NOT_STARTED` = no saved answers. */
+export type PendingAssignmentStatus = Exclude<AssignmentStatus, 'SUBMITTED'>;
+
+/** One pending task of the current user. Carries no accountId (D-03). */
+export interface MyAssignmentTaskView {
+  readonly assignmentId: string;
+  readonly type: AssignmentType;
+  readonly revieweeName: string;
+  readonly status: PendingAssignmentStatus;
+  readonly answeredCount: number;
+  readonly questionCount: number;
+}
+
+/** One card per Open review with pending tasks. The self-review comes first. */
+export interface MyReviewCardView {
+  readonly reviewId: string;
+  readonly reviewName: string;
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+  readonly windowCloses: IsoDateTime;
+  readonly pendingCount: number;
+  readonly tasks: readonly MyAssignmentTaskView[];
+}
+
+export interface MyAssignmentsView {
+  readonly reviews: readonly MyReviewCardView[];
+}
+
+export type AssessmentQuestionView = Pick<
+  Question,
+  'id' | 'order' | 'title' | 'helpText' | 'competency' | 'scaleMin' | 'scaleMax'
+>;
+
+export type AssessmentAnswerView = Pick<Answer, 'questionId' | 'rating' | 'comment'>;
+
+/** The reviewer's own form. Carries no accountId of reviewer or reviewee (D-03). */
+export interface AssessmentFormView {
+  readonly assignmentId: string;
+  /** Shown as the role label `Self` or `Peer`. */
+  readonly type: AssignmentType;
+  readonly reviewName: string;
+  readonly revieweeName: string;
+  /** Name used in `Anonymous to X`. Present only for `PEER`. */
+  readonly anonymousToName?: string;
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+  /** The review's `windowCloses`. */
+  readonly deadline: IsoDateTime;
+  /** Sorted by `order`. */
+  readonly questions: readonly AssessmentQuestionView[];
+  readonly answers: readonly AssessmentAnswerView[];
+  /** Zero-based index of the first unanswered question; the last one if all are answered. */
+  readonly resumeIndex: number;
 }

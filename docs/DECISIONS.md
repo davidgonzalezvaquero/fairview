@@ -36,6 +36,10 @@ El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. P
 
 La Definición pide una plantilla de 5 competencias pero no enumera los nombres. Para no inventar textos de UI, la plantilla usa únicamente los textos que aparecen en los wireframes: `Execution` (wireframe 07) y `Delivery` (wireframe 03). Las otras 3 filas se muestran vacías y son opcionales hasta que RRHH las rellena; el backend no persiste filas sin título.
 
+### Textos y reglas de FV-2/FV-3 (2026-11-28)
+
+Confirmados por el usuario; no proceden de la Definición ni de los wireframes. El detalle está en [`contracts/block1.md`](../.claude/plans/contracts/block1.md): motivo de asignación para páginas y objetivos, modal de Launch, retirada del subtítulo sobre emails, botón `Submit`, formulario Self, respuesta permitida con review Open (sin validar la ventana de fechas) y sin edición tras enviar.
+
 ## Contexto adicional
 
 El comentario abierto en la Definición (2026-11-25) pide validar con Elena Bastida y Leo Díaz si falta o sobra algo del alcance. Trátalo como una invitación a confirmar, no como una decisión ya tomada.

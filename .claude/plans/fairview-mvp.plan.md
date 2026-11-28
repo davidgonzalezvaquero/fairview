@@ -20,7 +20,7 @@
 | Ola | Contenido | Estado |
 |---|---|---|
 | W0 | Preflight + spikes D-10 y D-08 | done |
-| W1 | Contratos FV-2 + FV-3 | pending |
+| W1 | Contratos FV-2 + FV-3 | done (`forge lint` pendiente: sin `forge login`) |
 | W2 | Implementación FV-2 ∥ FV-3 | pending |
 | W3 | Resolvers + cableado UI FV-2/FV-3 | pending |
 | W4 | Cierre bloque 1 (validate, review, security, navegador) | pending |

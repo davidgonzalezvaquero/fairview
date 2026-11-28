@@ -27,6 +27,7 @@ export interface AssignedPeerView {
   readonly assignmentId: string;
   readonly reviewerAccountId: string;
   readonly displayName: string;
+  readonly reason?: string;
 }
 
 /** True when a Draft edit changes the inputs used to assign peers. */

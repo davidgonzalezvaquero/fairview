@@ -1,5 +1,6 @@
 import type {
   AssignmentType,
+  IsoDateTime,
   Question,
   Review,
   ReviewDetailView,
@@ -54,4 +55,15 @@ export interface IdProvider {
 export interface ReviewSummaryBuilder {
   buildSummary(review: Review): Promise<ReviewSummaryView>;
   buildDetail(review: Review): Promise<ReviewDetailView>;
+}
+
+/** Launch is the only Draft -> Open transition; there is no way back. */
+export interface ReviewLaunchRepository {
+  getReview(id: string): Promise<Review | null>;
+  /** Sets OPEN and `launchedAt` only if still DRAFT. Returns false when nothing changed. */
+  markLaunched(reviewId: string, launchedAt: IsoDateTime): Promise<boolean>;
+}
+
+export interface Clock {
+  now(): IsoDateTime;
 }

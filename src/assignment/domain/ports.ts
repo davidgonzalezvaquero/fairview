@@ -26,7 +26,16 @@ export interface FindCollaboratorsInput {
   readonly candidateIds: readonly string[];
 }
 
-/** Read-only view of collaboration signals inside the period under review. */
-export interface TeamworkGraphGateway {
+/**
+ * Read-only collaboration signals inside the period under review (D-10, see
+ * .claude/plans/contracts/spike-d10.md): Jira REST, Confluence CQL and curated
+ * Teamwork Graph queries, all as the current user. Goals have no period filter.
+ * Returns at most one signal per candidate, never the reviewee, and may omit
+ * candidates with no signals. Rejects on failure instead of returning zeros.
+ */
+export interface CollaborationSignalsGateway {
   findCollaborators(input: FindCollaboratorsInput): Promise<readonly CollaborationSignal[]>;
 }
+
+/** Former name, still used by FV-1 callers. */
+export type TeamworkGraphGateway = CollaborationSignalsGateway;

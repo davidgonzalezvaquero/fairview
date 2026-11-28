@@ -1,6 +1,11 @@
 import type {
+  Answer,
+  AssessmentFormView,
+  AssignmentStatus,
   CurrentUserView,
   IsoDateTime,
+  MyAssignmentsView,
+  Rating,
   ReviewDetailView,
   ReviewStatus,
   ReviewSummaryView,
@@ -71,3 +76,41 @@ export interface RemovePeerRequest {
 export type RemovePeerResponse = ReviewDetailView;
 
 export type SaveDraftReviewResponse = ReviewDetailView;
+
+export interface LaunchReviewRequest {
+  readonly reviewId: string;
+}
+
+export type LaunchReviewResponse = ReviewDetailView;
+
+export interface GetMyAssignmentsRequest {
+  readonly reviewId?: string;
+}
+
+export type GetMyAssignmentsResponse = MyAssignmentsView;
+
+export interface GetAssessmentRequest {
+  readonly assignmentId: string;
+}
+
+export type GetAssessmentResponse = AssessmentFormView;
+
+/** Evidence is added to this request in block 2. */
+export interface SaveAnswerRequest {
+  readonly assignmentId: string;
+  readonly questionId: string;
+  readonly rating: Rating;
+  readonly comment?: string;
+}
+
+export type SaveAnswerResponse = Answer;
+
+export interface SubmitAssignmentRequest {
+  readonly assignmentId: string;
+}
+
+/** Not the full `Assignment`: reviewer and reviewee accountIds stay in the backend. */
+export interface SubmitAssignmentResponse {
+  readonly assignmentId: string;
+  readonly status: Extract<AssignmentStatus, 'SUBMITTED'>;
+}
