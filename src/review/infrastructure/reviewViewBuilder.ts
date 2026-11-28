@@ -68,6 +68,8 @@ export const createReviewViewBuilder = (
         peers: person.peers.map((peer) => ({
           assignmentId: peer.assignmentId,
           displayName: peer.displayName,
+          // D-03: the reason can hint at the author, so it is only sent while Draft.
+          ...(review.status === 'DRAFT' && peer.reason ? { reason: peer.reason } : {}),
         })),
       })),
       completion,

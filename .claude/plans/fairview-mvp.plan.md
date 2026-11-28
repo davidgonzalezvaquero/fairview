@@ -21,7 +21,7 @@
 |---|---|---|
 | W0 | Preflight + spikes D-10 y D-08 | done |
 | W1 | Contratos FV-2 + FV-3 | done (`forge lint` pendiente: sin `forge login`) |
-| W2 | Implementación FV-2 ∥ FV-3 | pending |
+| W2 | Implementación FV-2 ∥ FV-3 | done (validate OK, sin probar en el site) |
 | W3 | Resolvers + cableado UI FV-2/FV-3 | pending |
 | W4 | Cierre bloque 1 (validate, review, security, navegador) | pending |
 | W5 | Contratos FV-4 + FV-6a | pending |

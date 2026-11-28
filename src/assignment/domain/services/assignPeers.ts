@@ -1,6 +1,8 @@
 import type { Assignment, PeerLabel, Participant } from '../../../shared/types';
 import type { CollaborationSignal } from '../entities';
 import type { AssignPeersInput, IdProvider, TeamworkGraphGateway } from '../ports';
+import { describeCollaboration } from './describeCollaboration';
+import { shuffleBySeed } from './shuffleBySeed';
 
 export interface AssignPeersDependencies {
   readonly collaborators: TeamworkGraphGateway;
@@ -9,18 +11,15 @@ export interface AssignPeersDependencies {
 
 interface Candidate {
   readonly participant: Participant;
-  readonly signal?: CollaborationSignal;
   readonly score: number;
   readonly reason: string;
 }
 
 const PEER_LIMIT = 3;
+const FALLBACK_REASON = 'Same team';
 
 export const collaborationScore = (signal: CollaborationSignal): number =>
   3 * signal.workItemsShared + signal.commentsCrossed + 2 * signal.pagesCoedited + 2 * signal.goalsShared;
-
-const describe = (signal: CollaborationSignal): string =>
-  `${signal.workItemsShared} shared work items · ${signal.commentsCrossed} comments`;
 
 const peerLabel = (index: number): PeerLabel => (['A', 'B', 'C'] as const)[index] ?? 'C';
 
@@ -81,9 +80,8 @@ export const assignPeers = async (
         const signal = signals.get(reviewee.accountId)?.get(participant.accountId);
         return {
           participant,
-          signal,
           score: signal ? collaborationScore(signal) : 0,
-          reason: signal ? describe(signal) : 'Same team',
+          reason: signal ? describeCollaboration(signal) : FALLBACK_REASON,
         };
       })
       .filter((candidate) => candidate.score > 0)
@@ -113,11 +111,19 @@ export const assignPeers = async (
         .sort((left, right) => (load.get(left.accountId) ?? 0) - (load.get(right.accountId) ?? 0));
       for (const participant of fallback) {
         if (chosen.length >= PEER_LIMIT) break;
-        take({ participant, score: 0, reason: 'Same team' });
+        take({ participant, score: 0, reason: FALLBACK_REASON });
       }
     }
 
-    chosen.forEach((candidate, index) => {
+    // D-03: labels must not reveal the score ranking, so the order is shuffled.
+    const labelled = shuffleBySeed(
+      [...chosen].sort((left, right) =>
+        left.participant.accountId.localeCompare(right.participant.accountId),
+      ),
+      `${input.reviewId}${reviewee.accountId}`,
+    );
+
+    labelled.forEach((candidate, index) => {
       assignments.push({
         id: dependencies.ids.newId(),
         reviewId: input.reviewId,

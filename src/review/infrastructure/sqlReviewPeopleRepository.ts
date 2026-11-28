@@ -1,4 +1,5 @@
 import type { AssignmentRepository } from '../../assignment/domain/ports';
+import type { Assignment } from '../../shared/types';
 import type { ParticipantRepository, TeamDirectoryGateway } from '../../participant/domain/ports';
 import type { AssignedPeerView, ReviewParticipantView } from '../domain/entities';
 import type { ReviewPeopleRepository } from '../domain/ports';
@@ -9,6 +10,20 @@ export interface ReviewPeopleDependencies {
   readonly assignments: AssignmentRepository;
   readonly directory: TeamDirectoryGateway;
 }
+
+const toPeerView = (peer: Assignment): AssignedPeerView => ({
+  assignmentId: peer.id,
+  reviewerAccountId: peer.reviewerId,
+  displayName: peerDisplayName(peer),
+  reason: peer.reason,
+});
+
+/** Never falls back to the accountId: a missing name is an error, not a label. */
+const requireName = (names: ReadonlyMap<string, string>, accountId: string): string => {
+  const name = names.get(accountId);
+  if (!name) throw new Error('A participant has no visible name');
+  return name;
+};
 
 export const createReviewPeopleRepository = (
   dependencies: ReviewPeopleDependencies,
@@ -43,7 +58,7 @@ export const createReviewPeopleRepository = (
 
       return participants.map((participant) => ({
         accountId: participant.accountId,
-        displayName: names.get(participant.accountId) ?? participant.accountId,
+        displayName: requireName(names, participant.accountId),
         teamId: participant.teamId,
         managerAccountId: participant.managerAccountId,
         managerDisplayName: participant.managerAccountId
@@ -51,21 +66,13 @@ export const createReviewPeopleRepository = (
           : undefined,
         peers: peers
           .filter((peer) => peer.revieweeId === participant.accountId)
-          .map<AssignedPeerView>((peer) => ({
-            assignmentId: peer.id,
-            reviewerAccountId: peer.reviewerId,
-            displayName: peerDisplayName(peer),
-          })),
+          .map(toPeerView),
       }));
     },
 
     async listPeerAssignments(reviewId: string): Promise<readonly AssignedPeerView[]> {
       const peers = await dependencies.assignments.listActivePeers(reviewId);
-      return peers.map((peer) => ({
-        assignmentId: peer.id,
-        reviewerAccountId: peer.reviewerId,
-        displayName: peerDisplayName(peer),
-      }));
+      return peers.map(toPeerView);
     },
 
     async getPeerReviewId(assignmentId: string): Promise<string | null> {

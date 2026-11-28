@@ -102,6 +102,16 @@ No dejar `TODO` para estos puntos.
 5. Formulario Self (B-U): el mismo que Peer, con etiqueta `Self` y sin `Anonymous to X`. La etiqueta junto al periodo usa `reviewName`.
 6. Responder solo exige review Open; no se valida `windowOpens`/`windowCloses` (el cierre por fecha llega en FV-5).
 7. Tras enviar no se puede editar. `reason` se expone solo en Draft (D-03).
+8. Estado vacío de Insights en Draft: `Launch the review to add each self-review and assigned peer review to My reviews.` (ya aplicado).
+9. Textos añadidos por B-U (`No pending reviews`, `Saving…`, `Saved`, errores y cargas) se mantienen; botones como el PNG (`Save`, `Next question`).
+10. R1: si falla una fuente de señales al guardar el borrador, el resolver devuelve un error claro y se puede reintentar guardando; no deben quedar asignaciones antiguas como si fueran válidas. Hoy `saveReviewWithPeople` ya ha guardado review y participantes cuando falla el gateway.
+
+## Notas de W2 para W3 y W4
+
+- R1: añadir scopes `read:jira-work`, `search:confluence`, `read:graph:goal:atlassian` (sin verificar con la MCP de Forge); `read:graph:{worker,position}:external` ya no se usan.
+- R1: los casos de uso de `answer` no capturan excepciones de adapters; los resolvers sí deben hacerlo. `ParticipantNameReader` consulta Teamwork Graph `asUser` como el reviewer.
+- W4: probar señales y tiempos en el site (query de objetivos sin ejecutar; límite 25 s); doble autoguardado sin índice único puede duplicar respuestas; `listTeamMembers` pide 25 sin paginar; un participante sin nombre hace fallar listado y detalle.
+- W4 (visual): el radio de la escala va al lado del número, no encima (wireframe 07); un comentario sin nota se pierde al salir.
 
 ## Riesgos y huecos
 

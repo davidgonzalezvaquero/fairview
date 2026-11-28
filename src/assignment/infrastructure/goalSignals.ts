@@ -1,0 +1,58 @@
+import api from '@forge/api';
+import { assertAccountId, mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
+
+const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
+
+// TODO(D-10): goals have no period filter, and without `roles` the curated query also
+// returns viewed or favorited goals; the role values are undocumented. See docs/DECISIONS.md.
+const GOALS_QUERY = `
+query Fairview_ListUserGoals($userId: ID!, $after: String) {
+  atlassianUserGoalsAndProjects(userId: $userId, first: 25, after: $after) {
+    edges {
+      node {
+        __typename
+        ... on AtlassianGoal { id }
+      }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}`;
+
+interface GoalsResponse {
+  readonly data?: {
+    readonly atlassianUserGoalsAndProjects?: {
+      readonly edges?: readonly { readonly node?: { readonly id?: string } }[];
+      readonly pageInfo?: { readonly hasNextPage?: boolean; readonly endCursor?: string };
+    };
+  };
+  readonly errors?: readonly { readonly message: string }[];
+}
+
+const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
+  const userId = `${USER_ARI_PREFIX}${assertAccountId(accountId)}`;
+  const goals = new Set<string>();
+  let after: string | undefined;
+
+  for (let page = 0; page < SIGNAL_LIMITS.goalPages; page += 1) {
+    const response = await api
+      .asUser()
+      .requestTeamworkGraph(GOALS_QUERY, { userId, after }, undefined, undefined);
+    const body = (await response.json()) as GoalsResponse;
+    const connection = body.data?.atlassianUserGoalsAndProjects;
+    if (body.errors?.length || !connection) {
+      throw new Error('Teamwork Graph goals query failed');
+    }
+    // Projects match no fragment, so they carry no id and are not counted.
+    for (const edge of connection.edges ?? []) {
+      if (edge.node?.id) goals.add(edge.node.id);
+    }
+    after = connection.pageInfo?.hasNextPage ? connection.pageInfo.endCursor : undefined;
+    if (!after) break;
+  }
+  return goals;
+};
+
+export const loadGoalsByUser = async (
+  userIds: readonly string[],
+): Promise<ReadonlyMap<string, ReadonlySet<string>>> =>
+  new Map(await mapWithLimit(userIds, async (id) => [id, await listGoalIds(id)] as const));

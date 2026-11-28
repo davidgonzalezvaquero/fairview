@@ -7,6 +7,8 @@ export interface ReviewDetailState {
   readonly error?: string;
   readonly isLoading: boolean;
   readonly refresh: () => void;
+  /** Replaces the loaded review with a newer view returned by the backend. */
+  readonly applyReview: (review: ReviewDetailView) => void;
   readonly removePeer: (assignmentId: string) => Promise<void>;
 }
 
@@ -62,5 +64,5 @@ export const useReviewDetail = (api: FairviewApi, id: string): ReviewDetailState
     [api],
   );
 
-  return { review, error, isLoading, refresh, removePeer };
+  return { review, error, isLoading, refresh, applyReview: setReview, removePeer };
 };

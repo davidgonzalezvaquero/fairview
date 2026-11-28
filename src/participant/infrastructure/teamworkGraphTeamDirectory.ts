@@ -32,29 +32,6 @@ query Fairview_ListTeamMembers($teamAri: ID!) {
   }
 }`;
 
-/** Persisted Cypher query registered by the site admin (see docs/DECISIONS.md D-04). */
-const MANAGER_QUERY_KEY = 'fairview-user-manager-reports-to';
-const MANAGER_QUERY = `
-query Fairview_GetManager($queryKey: String!, $queryParams: CypherRequestParams) {
-  customQuery(queryKey: $queryKey, queryParams: $queryParams, first: 25) {
-    edges {
-      node {
-        columns {
-          value {
-            __typename
-            ... on CypherQueryResultNode {
-              data {
-                __typename
-                ... on AtlassianUser { accountId name }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}`;
-
 interface GraphResponse<T> {
   readonly data?: T;
   readonly errors?: readonly { readonly message: string }[];
@@ -72,20 +49,6 @@ interface MembersData {
   readonly atlassianTeamMembers?: {
     readonly edges?: readonly {
       readonly node?: { readonly accountId?: string; readonly name?: string };
-    }[];
-  };
-}
-
-interface ManagerData {
-  readonly customQuery?: {
-    readonly edges?: readonly {
-      readonly node?: {
-        readonly columns?: readonly {
-          readonly value?: {
-            readonly data?: { readonly accountId?: string; readonly name?: string };
-          };
-        }[];
-      };
     }[];
   };
 }
@@ -134,32 +97,11 @@ export const teamworkGraphTeamDirectory: TeamDirectoryGateway = {
     return groups.flat();
   },
 
+  /**
+   * D-04: Teamwork Graph has no curated reports-to relation, so the manager stays
+   * unresolved in the MVP. This is an expected state; no manager is invented.
+   */
   async listManagers(accountIds: readonly string[]): Promise<readonly ManagerEntry[]> {
-    const entries = await Promise.all(
-      accountIds.map(async (accountId) => {
-        try {
-          const data = await queryGraph<ManagerData>(MANAGER_QUERY, {
-            queryKey: MANAGER_QUERY_KEY,
-            queryParams: { userAri: `${USER_ARI_PREFIX}${accountId}` },
-          });
-          const node = data.customQuery?.edges?.[0]?.node?.columns?.[0]?.value?.data;
-          const managerAccountId = asText(node?.accountId);
-          return managerAccountId
-            ? {
-                accountId,
-                managerAccountId,
-                managerDisplayName: asText(node?.name),
-              }
-            : { accountId };
-        } catch {
-          // TODO(D-04): reports-to is not a curated query. Until the site admin
-          // registers the persisted query, the manager stays unresolved; this
-          // is an expected state, not an application error, so leave the UI
-          // console and app logs clean and never invent a manager.
-          return { accountId };
-        }
-      }),
-    );
-    return entries;
+    return accountIds.map((accountId) => ({ accountId }));
   },
 };

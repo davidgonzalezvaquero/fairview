@@ -1,0 +1,45 @@
+import Button from '@atlaskit/button/default/button';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import SectionMessage from '@atlaskit/section-message/message';
+import Spinner from '@atlaskit/spinner/spinner';
+import type { ReactElement } from 'react';
+import { AssessmentForm } from '../features/answerForm/AssessmentForm';
+import { useAssessment } from '../features/answerForm/hooks/useAssessment';
+import type { AssessmentApi } from '../ports/AssessmentApi';
+
+export interface AssessmentPageProps {
+  readonly api: AssessmentApi;
+  readonly assignmentId: string;
+  readonly onBack: () => void;
+}
+
+export const AssessmentPage = ({
+  api,
+  assignmentId,
+  onBack,
+}: AssessmentPageProps): ReactElement => {
+  const { assessment, error, isLoading } = useAssessment(api, assignmentId);
+
+  if (isLoading) return <Spinner label="Loading review" />;
+
+  if (!assessment) {
+    return (
+      <Stack space="space.200">
+        <SectionMessage appearance="error">{error}</SectionMessage>
+        <Inline>
+          <Button onClick={onBack}>My reviews</Button>
+        </Inline>
+      </Stack>
+    );
+  }
+
+  return (
+    <AssessmentForm
+      key={assessment.assignmentId}
+      api={api}
+      assessment={assessment}
+      onBack={onBack}
+    />
+  );
+};

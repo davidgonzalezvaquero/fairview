@@ -1,6 +1,10 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Question, Review, ReviewStatus } from '../../shared/types';
-import type { ListReviewsQuery, ReviewRepository } from '../domain/ports';
+import type {
+  ListReviewsQuery,
+  ReviewLaunchRepository,
+  ReviewRepository,
+} from '../domain/ports';
 
 interface ReviewRow {
   readonly id: string;
@@ -38,6 +42,8 @@ const UPSERT_REVIEW = `INSERT INTO reviews
   ON DUPLICATE KEY UPDATE name = VALUES(name), period_from = VALUES(period_from),
   period_to = VALUES(period_to), window_opens = VALUES(window_opens),
   window_closes = VALUES(window_closes), team_ids = VALUES(team_ids)`;
+const LAUNCH_REVIEW = `UPDATE reviews SET status = 'OPEN', launched_at = ?
+  WHERE id = ? AND status = 'DRAFT'`;
 const DELETE_QUESTIONS = `DELETE FROM questions WHERE review_id = ?`;
 const INSERT_QUESTION = `INSERT INTO questions
   (id, review_id, order_index, title, help_text, competency, scale_min, scale_max)
@@ -134,5 +140,17 @@ export const sqlReviewRepository: ReviewRepository = {
   async listQuestions(reviewId: string): Promise<readonly Question[]> {
     const result = await sql.prepare<QuestionRow>(SELECT_QUESTIONS).bindParams(reviewId).execute();
     return result.rows.map(toQuestion);
+  },
+};
+
+export const sqlReviewLaunchRepository: ReviewLaunchRepository = {
+  getReview: (id) => sqlReviewRepository.getReview(id),
+
+  async markLaunched(reviewId, launchedAt): Promise<boolean> {
+    const result = await sql
+      .prepare<UpdateQueryResponse>(LAUNCH_REVIEW)
+      .bindParams(launchedAt, reviewId)
+      .execute();
+    return result.rows.affectedRows > 0;
   },
 };
