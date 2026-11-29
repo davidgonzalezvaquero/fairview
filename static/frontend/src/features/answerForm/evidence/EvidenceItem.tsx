@@ -1,6 +1,5 @@
 import Checkbox from '@atlaskit/checkbox/checkbox';
 import { cssMap, cx } from '@atlaskit/css';
-import LinkExternalIcon from '@atlaskit/icon/core/link-external';
 import Link from '@atlaskit/link';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -52,7 +51,7 @@ export const EvidenceItem = (props: EvidenceItemProps): ReactElement => {
           </Text>
           <Text weight="medium">
             <Link id={titleId} href={props.item.url} target="_blank" rel="noopener noreferrer">
-              {props.item.title} <LinkExternalIcon label="" size="small" />
+              {props.item.title}
             </Link>
           </Text>
         </Stack>

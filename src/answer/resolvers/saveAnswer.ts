@@ -22,6 +22,7 @@ resolver.define<SaveAnswerRequest, Result<SaveAnswerResponse>>('saveAnswer', asy
         questionId: payload.questionId,
         rating: payload.rating,
         comment: payload.comment,
+        evidence: payload.evidence,
       },
       answerDependencies,
     );

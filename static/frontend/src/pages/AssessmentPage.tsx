@@ -7,15 +7,18 @@ import type { ReactElement } from 'react';
 import { AssessmentForm } from '../features/answerForm/AssessmentForm';
 import { useAssessment } from '../features/answerForm/hooks/useAssessment';
 import type { AssessmentApi } from '../ports/AssessmentApi';
+import type { EvidenceApi } from '../ports/EvidenceApi';
 
 export interface AssessmentPageProps {
   readonly api: AssessmentApi;
+  readonly evidenceApi: EvidenceApi;
   readonly assignmentId: string;
   readonly onBack: () => void;
 }
 
 export const AssessmentPage = ({
   api,
+  evidenceApi,
   assignmentId,
   onBack,
 }: AssessmentPageProps): ReactElement => {
@@ -38,6 +41,7 @@ export const AssessmentPage = ({
     <AssessmentForm
       key={assessment.assignmentId}
       api={api}
+      evidenceApi={evidenceApi}
       assessment={assessment}
       onBack={onBack}
     />

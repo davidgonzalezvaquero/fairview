@@ -1,4 +1,5 @@
-import type { Result, SaveAnswerRequest, SaveAnswerResponse } from '@shared/types';
+import type { SaveAnswerRequest } from '@shared/types';
+import { sendAnswer, withoutUrls, type SaveAnswerFn } from './sendAnswer';
 
 export type SaveState =
   | { readonly kind: 'idle' | 'saving' | 'saved' }
@@ -12,8 +13,12 @@ export interface AnswerSaver {
 }
 
 export interface AnswerSaverOptions {
-  readonly save: (request: SaveAnswerRequest) => Promise<Result<SaveAnswerResponse>>;
+  readonly save: SaveAnswerFn;
   readonly onState: (state: SaveState) => void;
+  /** Evidence URLs already saved, by question. */
+  readonly savedUrls: ReadonlyMap<string, readonly string[]>;
+  /** The backend refused these links: they must leave the draft. */
+  readonly onRejected: (questionId: string, urls: readonly string[]) => void;
   readonly delayMs: number;
 }
 
@@ -23,7 +28,9 @@ const SAVE_ERROR = 'Unable to save your answer';
  * Saves run one at a time: the backend upsert has no unique index, so two
  * concurrent saves of the same question could create two rows.
  */
-export const createAnswerSaver = ({ save, onState, delayMs }: AnswerSaverOptions): AnswerSaver => {
+export const createAnswerSaver = (options: AnswerSaverOptions): AnswerSaver => {
+  const { save, onState, onRejected, delayMs } = options;
+  const saved = new Map(options.savedUrls);
   const pending = new Map<string, SaveAnswerRequest>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let chain: Promise<string | undefined> = Promise.resolve(undefined);
@@ -35,14 +42,36 @@ export const createAnswerSaver = ({ save, onState, delayMs }: AnswerSaverOptions
     return message;
   };
 
+  /** Resolves to the error message, if any. */
+  const send = async (request: SaveAnswerRequest): Promise<string | undefined> => {
+    const { questionId } = request;
+    const outcome = await sendAnswer(save, request, saved.get(questionId) ?? []);
+    if (outcome.kind === 'failed') return fail(request, outcome.message);
+    const { evidence } = outcome.request;
+    if (evidence) {
+      saved.set(
+        questionId,
+        evidence.map((item) => item.url),
+      );
+    }
+    if (outcome.kind === 'saved') return undefined;
+
+    // A newer version queued meanwhile must not send the refused links again.
+    const newer = pending.get(questionId);
+    if (newer) pending.set(questionId, withoutUrls(newer, outcome.rejectedUrls));
+    onRejected(questionId, outcome.rejectedUrls);
+    onState({ kind: 'error', message: outcome.message });
+    return outcome.message;
+  };
+
   const drain = async (): Promise<string | undefined> => {
     if (pending.size === 0) return undefined;
     onState({ kind: 'saving' });
     for (const [questionId, request] of pending) {
       pending.delete(questionId);
       try {
-        const result = await save(request);
-        if (!result.ok) return fail(request, result.error.message);
+        const message = await send(request);
+        if (message !== undefined) return message;
       } catch {
         return fail(request, SAVE_ERROR);
       }

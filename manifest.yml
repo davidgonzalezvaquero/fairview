@@ -35,12 +35,46 @@ modules:
         - What are this person's strengths and areas to grow?
         - Which themes repeat in the comments of this review?
         - Is there a project or client where lower ratings cluster?
+      actions:
+        - suggest-evidence
+
+  # Forge LLM used by the evidence suggestions (D-08).
+  llm:
+    - key: fairview-llm
+      model:
+        - claude
+
+  # TODO(D-08): definitive agent prompt and action texts pending. See docs/DECISIONS.md.
+  action:
+    - key: suggest-evidence
+      name: Suggest evidence
+      function: fairview-suggest-action
+      actionVerb: GET
+      description: Returns work evidence inside the review period for one question. Never ratings or authors.
+      inputs:
+        reviewId:
+          title: Review ID
+          type: string
+          required: false
+          description: Review identifier
+        questionId:
+          title: Question ID
+          type: string
+          required: false
+          description: Question identifier
+        assignmentId:
+          title: Assignment ID
+          type: string
+          required: false
+          description: Assignment identifier
 
   function:
     - key: fairview-resolver
       handler: app/resolvers.handler
     - key: fairview-migrations
       handler: shared/infrastructure/sql/migration.handler
+    - key: fairview-suggest-action
+      handler: rovo/resolvers/suggestEvidenceAction.handler
 
   scheduledTrigger:
     - key: fairview-sql-schema
@@ -69,3 +103,5 @@ permissions:
     - read:graph:project:atlassian
     - read:graph:goal-update:atlassian
     - read:graph:pull-request:external
+    # REST lookup of a pasted Confluence page link (GET /wiki/api/v2/pages/{id}).
+    - read:page:confluence

@@ -1,4 +1,4 @@
-import type { SourcedEvidenceType } from '../../shared/types';
+import type { SourcedEvidenceType, SuggestEvidenceResponse } from '../../shared/types';
 
 export type { Evidence, PersonSummary } from '../../shared/types';
 
@@ -21,10 +21,29 @@ export interface EvidenceSelectionInput {
   readonly maxItems: number;
 }
 
-/** Inputs of the Rovo action `suggest-evidence`. They never authorise by themselves. */
+/**
+ * Inputs of the Rovo action `suggest-evidence`. All optional: they only narrow down the
+ * current user's own pending assessments and never authorise by themselves.
+ */
 export interface SuggestEvidenceActionInput {
-  readonly reviewId: string;
-  readonly questionId: string;
-  /** Absent = the current user's own self-review in that review. */
+  readonly reviewId?: string;
+  readonly questionId?: string;
   readonly assignmentId?: string;
 }
+
+/**
+ * One assessment question of the current user, offered when the inputs match several.
+ * The reviewee's name is allowed here; no accountId and nothing about other reviewers.
+ */
+export interface SuggestEvidenceChoice {
+  readonly reviewId: string;
+  readonly assignmentId: string;
+  readonly questionId: string;
+  readonly reviewName: string;
+  readonly revieweeName: string;
+  readonly competency: string;
+}
+
+export type SuggestEvidenceActionResponse =
+  | SuggestEvidenceResponse
+  | { readonly choices: readonly SuggestEvidenceChoice[] };

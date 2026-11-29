@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { filterEvidenceByPeriod } from '../../evidence/domain/services/filterEvidenceByPeriod';
+import { sqlEvidenceRepository } from '../../evidence/infrastructure/sqlEvidenceRepository';
 import { sqlReviewRepository } from '../../review/infrastructure/sqlReviewRepository';
+import { evidenceSources } from '../../rovo/infrastructure/evidenceSources';
 import { participantNameReader } from '../infrastructure/participantNameReader';
 import { sqlAnswerRepository } from '../infrastructure/sqlAnswerRepository';
 import { sqlReviewerAssignmentRepository } from '../infrastructure/sqlReviewerAssignmentRepository';
@@ -10,6 +13,9 @@ export const answerDependencies = {
   reviews: sqlReviewRepository,
   answers: sqlAnswerRepository,
   names: participantNameReader,
+  evidence: sqlEvidenceRepository,
+  sources: evidenceSources,
+  filterByPeriod: filterEvidenceByPeriod,
   ids: { newId: (): string => randomUUID() },
   clock: { now: (): string => new Date().toISOString() },
 };

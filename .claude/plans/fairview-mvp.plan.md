@@ -26,7 +26,7 @@
 | W4 | Cierre bloque 1 (validate, review, security, navegador) | done (2026-11-29: probado también desplegado sin tunnel; D-12 aplicada, sin commit) |
 | W5 | Contratos FV-4 + FV-6a (+ spike S3) | done (2026-11-29: `contracts/block2.md`; validate OK; TWG probado en david-dev; antes de W6 instalar las dependencias de `block2.md`) |
 | W6 | Implementación FV-4 ∥ FV-6a | done (2026-11-29: frontend y lint OK; 3 errores de `typecheck` y 2 tests fallan solo en `answer/resolvers`, W7; A-TWG sin migrar, ver D-10; sin probar en el site) |
-| W7 | Resolvers + cableado FV-4/FV-6a | pending |
+| W7 | Resolvers + cableado FV-4/FV-6a | done (2026-11-29: validate OK, forge lint sin errores; subida major por el scope `read:page:confluence`, requiere `forge install --upgrade`; panel visto solo con bridge falso; sin probar en el site, sin commit) |
 | W8 | Cierre bloque 2 | pending |
 | W9 | Contratos FV-5 + FV-6b | pending |
 | W10 | Implementación FV-5 ∥ FV-6b | pending |

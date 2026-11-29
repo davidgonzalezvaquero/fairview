@@ -2,23 +2,28 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { AssessmentFormView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { Card } from '../../components/Card';
 import type { AssessmentApi } from '../../ports/AssessmentApi';
-import { FormActions } from './components/FormActions';
+import type { EvidenceApi } from '../../ports/EvidenceApi';
 import { FormHeader } from './components/FormHeader';
-import { QuestionCard } from './components/QuestionCard';
 import { QuestionProgress } from './components/QuestionProgress';
+import { QuestionStep } from './components/QuestionStep';
 import { useAnswerDrafts } from './hooks/useAnswerDrafts';
 import { useFormNavigation } from './hooks/useFormNavigation';
 
 export interface AssessmentFormProps {
   readonly api: AssessmentApi;
+  readonly evidenceApi: EvidenceApi;
   readonly assessment: AssessmentFormView;
   readonly onBack: () => void;
 }
 
 /** One question per screen with autosave. Mount with `key={assignmentId}`. */
-export const AssessmentForm = ({ api, assessment, onBack }: AssessmentFormProps): ReactElement => {
+export const AssessmentForm = ({
+  api,
+  evidenceApi,
+  assessment,
+  onBack,
+}: AssessmentFormProps): ReactElement => {
   const drafts = useAnswerDrafts(api, assessment);
   const navigation = useFormNavigation({ api, assessment, flush: drafts.flush, onBack });
   const question = assessment.questions[navigation.index];
@@ -36,21 +41,15 @@ export const AssessmentForm = ({ api, assessment, onBack }: AssessmentFormProps)
             index={navigation.index}
             competency={question.competency}
           />
-          <Card>
-            <Stack space="space.200">
-              <QuestionCard
-                question={question}
-                draft={drafts.draftFor(question.id)}
-                isDisabled={navigation.isBusy}
-                onChange={(change) => drafts.update(question.id, change)}
-              />
-              <FormActions
-                navigation={navigation}
-                isLast={navigation.index === assessment.questions.length - 1}
-                saveState={drafts.saveState}
-              />
-            </Stack>
-          </Card>
+          <QuestionStep
+            key={question.id}
+            evidenceApi={evidenceApi}
+            assessment={assessment}
+            index={navigation.index}
+            question={question}
+            drafts={drafts}
+            navigation={navigation}
+          />
         </>
       )}
     </Stack>

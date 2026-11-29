@@ -4,7 +4,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import TextArea from '@atlaskit/textarea';
 import type { AssessmentQuestionView } from '@shared/types';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import type { AnswerDraft } from '../hooks/useAnswerDrafts';
 import { RatingScale } from './RatingScale';
 
@@ -12,6 +12,8 @@ export interface QuestionCardProps {
   readonly question: AssessmentQuestionView;
   readonly draft: AnswerDraft;
   readonly isDisabled: boolean;
+  /** Shown between the rating and the comment, as in wireframe 07. */
+  readonly ratingNotice?: ReactNode;
   readonly onChange: (change: Partial<AnswerDraft>) => void;
 }
 
@@ -19,6 +21,7 @@ export const QuestionCard = ({
   question,
   draft,
   isDisabled,
+  ratingNotice,
   onChange,
 }: QuestionCardProps): ReactElement => (
   <Stack space="space.200">
@@ -36,6 +39,7 @@ export const QuestionCard = ({
       isDisabled={isDisabled}
       onChange={(rating) => onChange({ rating })}
     />
+    {ratingNotice}
     <Stack space="space.050">
       <Label htmlFor={`comment-${question.id}`}>Comment</Label>
       <TextArea

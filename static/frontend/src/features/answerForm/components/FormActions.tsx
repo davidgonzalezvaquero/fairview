@@ -10,10 +10,17 @@ const STATUS_TEXT = { idle: '', saving: 'Saving…', saved: 'Saved', error: '' }
 export interface FormActionsProps {
   readonly navigation: FormNavigation;
   readonly isLast: boolean;
+  /** The rating still needs evidence: moving forward is not allowed. */
+  readonly isBlocked: boolean;
   readonly saveState: SaveState;
 }
 
-export const FormActions = ({ navigation, isLast, saveState }: FormActionsProps): ReactElement => (
+export const FormActions = ({
+  navigation,
+  isLast,
+  isBlocked,
+  saveState,
+}: FormActionsProps): ReactElement => (
   <Inline space="space.200" spread="space-between" alignBlock="center">
     <Button onClick={navigation.previous} isDisabled={navigation.isBusy || navigation.index === 0}>
       Previous
@@ -30,7 +37,7 @@ export const FormActions = ({ navigation, isLast, saveState }: FormActionsProps)
       <Button
         appearance="primary"
         onClick={isLast ? navigation.submit : navigation.next}
-        isDisabled={navigation.isBusy}
+        isDisabled={navigation.isBusy || isBlocked}
       >
         {isLast ? 'Submit' : 'Next question'}
       </Button>

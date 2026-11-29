@@ -44,6 +44,10 @@ jest.mock('../../infrastructure/participantNameReader', () => ({
     listDisplayNames: async () => new Map([['acc-reviewee', 'Lucia Perez']]),
   },
 }));
+jest.mock('../../../evidence/infrastructure/sqlEvidenceRepository', () => ({
+  sqlEvidenceRepository: { listByAnswerIds: async () => [], replaceForAnswer: jest.fn() },
+}));
+jest.mock('../../../rovo/infrastructure/evidenceSources', () => ({ evidenceSources: [] }));
 jest.mock('../../infrastructure/sqlAnswerRepository', () => ({
   sqlAnswerRepository: { listAnswers: jest.fn(), saveAnswer: jest.fn() },
 }));

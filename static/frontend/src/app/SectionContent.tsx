@@ -22,6 +22,7 @@ export const SectionContent = ({
   api,
   launchApi,
   assessmentApi,
+  evidenceApi,
 }: SectionContentProps): ReactElement => {
   if (section === 'reviews') return <ReviewsPage api={api} launchApi={launchApi} />;
 
@@ -29,7 +30,12 @@ export const SectionContent = ({
     return assignmentId === undefined ? (
       <MyReviewsPage api={assessmentApi} onOpenAssessment={onOpenAssessment} />
     ) : (
-      <AssessmentPage api={assessmentApi} assignmentId={assignmentId} onBack={onCloseAssessment} />
+      <AssessmentPage
+        api={assessmentApi}
+        evidenceApi={evidenceApi}
+        assignmentId={assignmentId}
+        onBack={onCloseAssessment}
+      />
     );
   }
 
