@@ -62,3 +62,10 @@ permissions:
     # Collaboration signals (D-10): Jira issue search and comments, Confluence CQL.
     - read:jira-work
     - search:confluence
+    # Evidence (D-08) and collaboration signals (D-10) from Teamwork Graph.
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:page:confluence
+    - read:graph:project:atlassian
+    - read:graph:goal-update:atlassian
+    - read:graph:pull-request:external

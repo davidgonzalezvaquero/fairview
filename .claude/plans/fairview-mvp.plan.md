@@ -24,7 +24,7 @@
 | W2 | Implementación FV-2 ∥ FV-3 | done (validate OK, sin probar en el site) |
 | W3 | Resolvers + cableado UI FV-2/FV-3 | done (validate OK, forge lint sin errores; sin probar en el site) |
 | W4 | Cierre bloque 1 (validate, review, security, navegador) | done (2026-11-29: probado también desplegado sin tunnel; D-12 aplicada, sin commit) |
-| W5 | Contratos FV-4 + FV-6a | pending |
+| W5 | Contratos FV-4 + FV-6a (+ spike S3) | done (2026-11-29: `contracts/block2.md`; validate OK; TWG probado en david-dev; antes de W6 instalar las dependencias de `block2.md`) |
 | W6 | Implementación FV-4 ∥ FV-6a | pending |
 | W7 | Resolvers + cableado FV-4/FV-6a | pending |
 | W8 | Cierre bloque 2 | pending |
@@ -44,7 +44,7 @@ Calendario objetivo: bloque 1 (W0–W4) 28 nov–3 dic · bloque 2 (W5–W8) 4�
 | D-02 | `scheduledTrigger` horario que cierra por fecha `windowCloses` | FV-5: trigger sin contexto de usuario; solo transición de estado + resúmenes |
 | D-03 | Calibración = solo agregados (grupos ≥ 3), nunca autores | FV-5 |
 | D-05 | `View answers` = panel dentro de Insights; página completa en FV-8 | FV-5 |
-| D-08 | Spike S2 (`contracts/spike-d08.md`). Propuesta sin confirmar: sugerencias por resolver sin LLM; resúmenes por resolver + Forge LLM; agente solo chat con acciones | Antes de W5: confirmar etiqueta «by Rovo» y coste/versión mayor de `llm` |
+| D-08 | Confirmada en parte (2026-11-29): Forge LLM bajo «by Rovo» en sugerencias y resúmenes; sugerencias desde Jira, Confluence, Bitbucket y Goals; agente solo chat con acciones. Enlaces manuales: se verifica el periodo solo en Jira/Confluence del site | W5 añade el spike S3 (Bitbucket, Goals, LLM en resolver); G-I usa LLM |
 | D-10 | Aceptada (2026-11-28): work items y comentarios por REST de Jira, páginas por CQL de Confluence (`asUser`, por periodo), objetivos con consultas TWG curadas sin filtro de periodo. Sin registro ni trigger. Detalle en `contracts/spike-d10.md` | FV-2: sin `provisioning/**`; R1 añade los scopes del spike |
 | D-04 | Revisada (2026-11-28): el manager queda sin resolver en el MVP; su exclusión se cubre con tests y se explica en la demo | A-I retira la consulta persistida de manager |
 | D-07 | Periodo de demo dentro del contenido real (propuesta: oct–dic 2026), tras comprobar sus fechas | W13; sustituye ene–mar 2027 |
@@ -62,6 +62,10 @@ Calendario objetivo: bloque 1 (W0–W4) 28 nov–3 dic · bloque 2 (W5–W8) 4�
 | TWG | `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` | Operación `Fairview_<Op>`, test con fetch falso |
 | Tests | `src/assignment/domain/services/__tests__/assignPeers.test.ts` | Jest, puertos falsos, `__tests__` junto al servicio |
 | UI | `static/frontend/src/features/reviewDetail/**`, `components/LabeledField.tsx` | Componente ≤ 100 líneas, `cssMap` en el mismo `.tsx`, hooks + ports |
+
+---
+
+**Añadido el 2026-11-29 (confirmado por el usuario):** en W6, tarea `A-TWG · domain-impl`: pasar las señales de `src/assignment/infrastructure/**` (FV-2) a Teamwork Graph según el resultado de la prueba en el site. No comparte ficheros con las demás tareas de W6.
 
 ---
 

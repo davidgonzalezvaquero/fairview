@@ -11,7 +11,7 @@
 | D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Cerrada (2026-11-28): panel dentro de Insights en el MVP; página completa en FV-8 |
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
 | D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | Abierta: plan definido, pendiente de crear en el site |
-| D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-28): `rovo:agent` + módulos `action`; contrato en `.claude/plans/contracts/spike-d08.md`. Pendiente: texto generado con Forge LLM bajo la etiqueta «by Rovo» y su coste |
+| D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-29): `rovo:agent` + módulos `action`; Forge LLM aceptado bajo la etiqueta «by Rovo» en sugerencias y resúmenes, con su coste y la versión major. Pendiente: prompts definitivos y viabilidad de Bitbucket y Goals |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
 | D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Parcial (2026-11-28): sin pasos manuales del evaluador. El spike S1 propone REST Jira/Confluence + consultas TWG curadas (`.claude/plans/contracts/spike-d10.md`); pendiente de confirmar, incluidas las definiciones de señal y objetivos sin filtro de periodo |
 | D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
@@ -50,6 +50,24 @@ Cerrada el 2026-11-29. Sustituye lo anterior sobre etiquetas y motivos en el det
 - Limitación aceptada: un administrador que participa en la review ve quién le evaluará.
 
 Las etiquetas A/B/C no son reproducibles: `assignPeers` las baraja con un generador criptográfico, sin relación con `reviewId`, `revieweeId` ni la puntuación. Son estables porque `peerLabel` se persiste; un recálculo en Draft puede cambiarlas. La lista Draft se ordena por nombre (desempate por `assignmentId`), nunca por etiqueta ni puntuación.
+
+### D-08 — Rovo y evidencias (parcial, 2026-11-29)
+
+Confirmado por el usuario:
+
+- Forge LLM (modelo Claude) se usa bajo la etiqueta «by Rovo» en los resúmenes y también en las sugerencias, donde elige y ordena evidencias por pregunta. Se acepta el coste y la versión major con aprobación del admin. El LLM nunca puntúa ni ordena personas.
+- El panel **Suggested by Rovo** debe sugerir desde las cuatro fuentes: Jira, Confluence, Bitbucket PR y Goals. Las evidencias siguen limitadas a `periodFrom..periodTo`.
+- **+ Add evidence by link:** los enlaces a Jira o Confluence de este site se verifican contra el periodo y se rechazan si están fuera; los enlaces externos se aceptan sin comprobar la fecha.
+
+Confirmado además (2026-11-29): las sugerencias salen solo de Teamwork Graph, sin llamadas de búsqueda a Jira ni Confluence; Confluence usa `atlassianUserWorkQuery` si una prueba en el site lo confirma. Excepción: un enlace pegado a mano se verifica con una llamada puntual a Jira o Confluence. Se acepta que en Jira solo cuenten las fechas de creación y resolución (TWG no expone la de actualización), así que una incidencia solo actualizada en el periodo no se sugiere.
+
+Revisión de D-10 (2026-11-29): la asignación de compañeros de FV-2 también pasará a Teamwork Graph, en lugar de las búsquedas REST/CQL actuales. Pendiente de la misma prueba en el site: comentarios y páginas coeditadas pueden no ser equivalentes.
+
+Prueba en `david-dev` (2026-11-29): confirmados en Teamwork Graph incidencias, comentarios (con fecha y autor) y páginas de Confluence mediante `atlassianUserWorkQuery`. Sin verificar: fecha de resolución, pull requests y goals. Detalle en [`contracts/block2.md`](../.claude/plans/contracts/block2.md).
+
+Textos y límites del panel de evidencias confirmados el 2026-11-29: sección «Resuelto» de [`contracts/block2.md`](../.claude/plans/contracts/block2.md). No proceden de la Definición ni de los wireframes.
+
+Pendiente: las preguntas abiertas de [`contracts/block2.md`](../.claude/plans/contracts/block2.md) (textos del panel, límites, enlaces no datables, aproximaciones de periodo y evidencia que pueda identificar al autor peer). La viabilidad de Bitbucket y Goals solo está comprobada en documentación ([`spike-d08b.md`](../.claude/plans/contracts/spike-d08b.md)).
 
 ### Textos y reglas de FV-2/FV-3 (2026-11-28)
 

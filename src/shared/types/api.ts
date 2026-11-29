@@ -3,6 +3,9 @@ import type {
   AssessmentFormView,
   AssignmentStatus,
   CurrentUserView,
+  EvidenceCandidateView,
+  EvidenceSuggestionView,
+  EvidenceView,
   IsoDateTime,
   MyAssignmentsView,
   Rating,
@@ -95,15 +98,47 @@ export interface GetAssessmentRequest {
 
 export type GetAssessmentResponse = AssessmentFormView;
 
-/** Evidence is added to this request in block 2. */
+/**
+ * Evidence as the client sends it. Type, title and external id are resolved by the
+ * backend from the URL; client-provided metadata is never trusted.
+ */
+export interface EvidenceInput {
+  readonly url: string;
+  readonly suggestedByRovo: boolean;
+}
+
 export interface SaveAnswerRequest {
   readonly assignmentId: string;
   readonly questionId: string;
   readonly rating: Rating;
   readonly comment?: string;
+  /** Full replacement of the answer's evidence. Absent = keep what is saved; `[]` = remove all. */
+  readonly evidence?: readonly EvidenceInput[];
 }
 
-export type SaveAnswerResponse = Answer;
+export type SaveAnswerResponse = Answer & {
+  /** Saved evidence after the write. Optional only until block 2 is wired. */
+  readonly evidence?: readonly EvidenceView[];
+};
+
+export interface SuggestEvidenceRequest {
+  readonly reviewId: string;
+  readonly assignmentId: string;
+  readonly questionId: string;
+}
+
+/** Items in display order. No scores, no authors, no person ordering. */
+export interface SuggestEvidenceResponse {
+  readonly items: readonly EvidenceSuggestionView[];
+}
+
+/** `+ Add evidence by link`: checks a pasted URL before it is added to the answer. */
+export interface VerifyEvidenceLinkRequest {
+  readonly assignmentId: string;
+  readonly url: string;
+}
+
+export type VerifyEvidenceLinkResponse = EvidenceCandidateView;
 
 export interface SubmitAssignmentRequest {
   readonly assignmentId: string;

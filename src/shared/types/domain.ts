@@ -6,6 +6,8 @@ export type AssignmentType = 'SELF' | 'PEER';
 export type PeerLabel = 'A' | 'B' | 'C';
 export type AssignmentStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SUBMITTED';
 export type EvidenceType = 'JIRA' | 'CONFLUENCE' | 'BITBUCKET' | 'GOAL' | 'LINK';
+/** Types that come from a searchable source. `LINK` is only pasted by hand. */
+export type SourcedEvidenceType = Exclude<EvidenceType, 'LINK'>;
 export type Rating = 1 | 2 | 3 | 4 | 5;
 
 /** ISO-8601 date/time string. All range comparisons happen in the backend. */
@@ -92,8 +94,30 @@ export interface Evidence {
   readonly type: EvidenceType;
   readonly externalId?: string;
   readonly title: string;
+  /** Required, http(s) only; opened in a new tab. */
   readonly url: string;
+  /** True when the item was ticked in the `Suggested by Rovo` panel. */
   readonly suggestedByRovo: boolean;
+}
+
+/** Saved evidence as sent to the UI: no `answerId`, so it cannot be traced to an author (D-03). */
+export type EvidenceView = Omit<Evidence, 'answerId'>;
+
+/** A verified item that is not saved yet. It never names who wrote or attached it. */
+export interface EvidenceCandidateView {
+  readonly type: EvidenceType;
+  readonly externalId?: string;
+  readonly title: string;
+  readonly url: string;
+  /**
+   * Secondary line of the wireframe card. TODO(D-08): its composition is not defined,
+   * so it stays absent. See docs/DECISIONS.md.
+   */
+  readonly detail?: string;
+}
+
+export interface EvidenceSuggestionView extends EvidenceCandidateView {
+  readonly type: SourcedEvidenceType;
 }
 
 export interface PersonSummary {
@@ -187,7 +211,10 @@ export type AssessmentQuestionView = Pick<
   'id' | 'order' | 'title' | 'helpText' | 'competency' | 'scaleMin' | 'scaleMax'
 >;
 
-export type AssessmentAnswerView = Pick<Answer, 'questionId' | 'rating' | 'comment'>;
+export type AssessmentAnswerView = Pick<Answer, 'questionId' | 'rating' | 'comment'> & {
+  /** Saved evidence of this answer. Optional only until block 2 is wired; always filled then. */
+  readonly evidence?: readonly EvidenceView[];
+};
 
 /** The reviewer's own form. Carries no accountId of reviewer or reviewee (D-03). */
 export interface AssessmentFormView {
@@ -205,6 +232,11 @@ export interface AssessmentFormView {
   /** Sorted by `order`. */
   readonly questions: readonly AssessmentQuestionView[];
   readonly answers: readonly AssessmentAnswerView[];
+  /**
+   * Ratings that need at least one evidence, decided by the backend: `[1, 5]` for `PEER`,
+   * empty for `SELF`. Optional only until block 2 is wired.
+   */
+  readonly evidenceRequiredRatings?: readonly Rating[];
   /** Zero-based index of the first unanswered question; the last one if all are answered. */
   readonly resumeIndex: number;
 }
