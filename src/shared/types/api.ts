@@ -119,6 +119,8 @@ export interface SaveAnswerRequest {
 export type SaveAnswerResponse = Answer & {
   /** Saved evidence after the write. Optional only until block 2 is wired. */
   readonly evidence?: readonly EvidenceView[];
+  /** Links saved under another URL (the source's canonical one). `requested` is as sent. */
+  readonly renamedEvidenceUrls?: readonly { readonly requested: string; readonly saved: string }[];
 };
 
 export interface SuggestEvidenceRequest {

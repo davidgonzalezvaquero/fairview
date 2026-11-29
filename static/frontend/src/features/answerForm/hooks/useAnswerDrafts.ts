@@ -1,6 +1,7 @@
 import type { AssessmentFormView, Rating } from '@shared/types';
 import { useEffect, useState } from 'react';
 import type { AssessmentApi } from '../../../ports/AssessmentApi';
+import { renameEvidence } from '../evidence/matchEvidence';
 import type { SelectedEvidence } from '../evidence/types';
 import { createAnswerSaver, type SaveState } from '../use-cases/createAnswerSaver';
 
@@ -36,11 +37,14 @@ const initialDrafts = (assessment: AssessmentFormView): Drafts =>
     ]),
   );
 
-const dropEvidence = (drafts: Drafts, questionId: string, urls: readonly string[]): Drafts => {
+const changeEvidence = (
+  drafts: Drafts,
+  questionId: string,
+  change: (evidence: AnswerDraft['evidence']) => AnswerDraft['evidence'],
+): Drafts => {
   const draft = drafts[questionId];
   if (!draft) return drafts;
-  const evidence = draft.evidence.filter((item) => !urls.includes(item.url));
-  return { ...drafts, [questionId]: { ...draft, evidence } };
+  return { ...drafts, [questionId]: { ...draft, evidence: change(draft.evidence) } };
 };
 
 export const useAnswerDrafts = (
@@ -54,6 +58,7 @@ export const useAnswerDrafts = (
       save: (request) => api.saveAnswer(request),
       onState: setSaveState,
       delayMs: AUTOSAVE_DELAY_MS,
+      maxNewPerSave: assessment.maxNewEvidencePerSave,
       savedUrls: new Map(
         assessment.answers.map((answer) => [
           answer.questionId,
@@ -61,7 +66,15 @@ export const useAnswerDrafts = (
         ]),
       ),
       onRejected: (questionId, urls) =>
-        setDrafts((current) => dropEvidence(current, questionId, urls)),
+        setDrafts((current) =>
+          changeEvidence(current, questionId, (evidence) =>
+            evidence.filter((item) => !urls.includes(item.url)),
+          ),
+        ),
+      onRenamed: (questionId, renames) =>
+        setDrafts((current) =>
+          changeEvidence(current, questionId, (evidence) => renameEvidence(evidence, renames)),
+        ),
     }),
   );
 

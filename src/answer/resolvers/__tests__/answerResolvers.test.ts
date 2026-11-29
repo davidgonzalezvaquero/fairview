@@ -154,3 +154,21 @@ describe('answer resolvers', () => {
     });
   });
 });
+
+describe('saveAnswer rejected links', () => {
+  it('returns them to the client and keeps them out of the logs', async () => {
+    actAs('acc-peer');
+    const rejected = 'ftp://example.com/private-note';
+
+    const result = await invoke(saveAnswer, 'saveAnswer', {
+      assignmentId: 'as-1',
+      questionId: 'q-1',
+      rating: 3,
+      evidence: [{ url: rejected, suggestedByRovo: false }],
+    });
+
+    expect(result).toMatchObject({ ok: false, error: { rejectedUrls: [rejected] } });
+    expect(console.error).toHaveBeenCalled();
+    expect(JSON.stringify(jest.mocked(console.error).mock.calls)).not.toContain('private-note');
+  });
+});

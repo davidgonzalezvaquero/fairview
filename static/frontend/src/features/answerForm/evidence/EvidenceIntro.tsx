@@ -15,7 +15,7 @@ const styles = cssMap({
     backgroundColor: token('color.background.accent.purple.subtlest'),
     borderRadius: token('radius.small'),
     paddingBlock: token('space.050'),
-    paddingInline: token('space.100'),
+    paddingInline: token('space.075'),
   },
 });
 
@@ -33,7 +33,7 @@ export const EvidenceIntro = (props: EvidenceIntroProps): ReactElement => {
 
   return (
     <Stack space="space.100">
-      <Inline space="space.100" alignBlock="center" shouldWrap>
+      <Inline space="space.050" alignBlock="center" shouldWrap>
         <Box xcss={styles.rovo}>
           <Text size="small" weight="bold">
             Suggested by Rovo

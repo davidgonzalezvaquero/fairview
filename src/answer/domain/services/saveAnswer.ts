@@ -8,7 +8,7 @@ import type {
 import { toEvidenceView } from '../../../evidence/domain/services/toEvidenceView';
 import type { AnswerRepository, Clock, IdProvider } from '../ports';
 import { loadOpenAssignment, type LoadOpenAssignmentDependencies } from './loadOpenAssignment';
-import { resolveAnswerEvidence, type AnswerEvidence } from './resolveAnswerEvidence';
+import { resolveAnswerEvidence, type ResolvedAnswerEvidence } from './resolveAnswerEvidence';
 
 export interface SaveAnswerDependencies extends LoadOpenAssignmentDependencies {
   readonly answers: AnswerRepository;
@@ -56,7 +56,7 @@ export const saveAnswer = async (
   );
   const savedEvidence = existing ? await dependencies.evidence.listByAnswerIds([existing.id]) : [];
   // Everything is verified before the first write: a rejected link saves nothing.
-  let nextEvidence: readonly AnswerEvidence[] | undefined;
+  let next: ResolvedAnswerEvidence | undefined;
   if (input.evidence !== undefined) {
     const resolved = await resolveAnswerEvidence(
       {
@@ -69,7 +69,7 @@ export const saveAnswer = async (
       dependencies,
     );
     if (!resolved.ok) return resolved;
-    nextEvidence = resolved.value;
+    next = resolved.value;
   }
 
   const saved = await dependencies.answers.saveAnswer({
@@ -84,9 +84,9 @@ export const saveAnswer = async (
     await dependencies.assignments.updateStatus(assignment.id, 'IN_PROGRESS');
   }
 
-  if (!nextEvidence) return ok({ ...saved, evidence: savedEvidence.map(toEvidenceView) });
+  if (!next) return ok({ ...saved, evidence: savedEvidence.map(toEvidenceView) });
 
-  const evidence = nextEvidence.map((item) => ({
+  const evidence = next.evidence.map((item) => ({
     id: item.id ?? dependencies.ids.newId(),
     answerId: saved.id,
     type: item.type,
@@ -97,5 +97,9 @@ export const saveAnswer = async (
   }));
   await dependencies.evidence.replaceForAnswer(saved.id, evidence);
 
-  return ok({ ...saved, evidence: evidence.map(toEvidenceView) });
+  return ok({
+    ...saved,
+    evidence: evidence.map(toEvidenceView),
+    ...(next.renamed.length > 0 && { renamedEvidenceUrls: next.renamed }),
+  });
 };

@@ -10,7 +10,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador | Registro de la consulta persistida de D-04 (columna Manager) |
 | FV-2 | Asignación 360 y lanzamiento | Implementado, probado con `forge tunnel`; falta probar desplegado sin tunnel | D-04 (manager) |
 | FV-3 | Autoevaluación del participante | Implementado salvo evidencias, probado con `forge tunnel` | Evidencias en el bloque 2 |
-| FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Pendiente | D-05, D-08 |
+| FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Implementado, desplegado y probado en `david-dev` | Textos y prompts (D-08) |
 | FV-5 | Cierre e Insights por review | Pendiente | D-02, D-03, D-05 |
 | FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Pendiente | D-03, D-08 |
 | FV-7 | Packaging de demo | Pendiente | D-07 |
@@ -46,7 +46,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 - [x] Editar una Draft vuelve a calcular la asignación solo si cambian el periodo o los equipos (D-04).
 - [x] RRHH puede quitar compañeros; no puede añadirlos manualmente en el MVP.
 
-**Verificado en navegador (2026-11-27, `docs/images/`):** el wizard abre en Details con las fechas de la review `Test 2`; el paso People muestra `Fairview Demo Team (6)`; **Save review** crea la Draft y el detalle abre en People con 6 personas y peers anónimos (`Peer A/B/C`). No hay mensajes de error en pantalla. El contenido del acordeón `Review rules` sigue vacío por D-11 y **Launch review** permanece deshabilitado hasta FV-2.
+**Verificado en navegador (2026-11-27):** el wizard abre en Details con las fechas de la review `Test 2`; el paso People muestra `Fairview Demo Team (6)`; **Save review** crea la Draft y el detalle abre en People con 6 personas y peers anónimos (`Peer A/B/C`). No hay mensajes de error en pantalla. El contenido del acordeón `Review rules` sigue vacío por D-11 y **Launch review** permanece deshabilitado hasta FV-2.
 
 **Pendiente para la demo:** la columna `Manager` sigue sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04 (payload en [`SEED_DATA.md`](SEED_DATA.md)); además, el site no tiene relaciones de mando cargadas. El plan de usuarios, equipo y fechas está en `SEED_DATA.md`.
 
@@ -84,14 +84,16 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **Criterios de aceptación**
 
-- [ ] Panel **Suggested by Rovo** solo con elementos creados, actualizados o resueltos en `periodFrom..periodTo`.
-- [ ] Tipos permitidos: Jira work item, Confluence page, Bitbucket PR, Goal o enlace pegado manualmente (`+ Add evidence by link`).
-- [ ] Cada evidencia tiene checkbox, título enlazado y apertura en pestaña nueva.
-- [ ] Nota 1 o 5 con 0 evidencias: mensaje de aviso y **Next** bloqueado.
-- [ ] Con al menos 1 evidencia: confirmación en verde.
-- [ ] Etiquetas `Peer A`, `Peer B`, `Peer C` estables por persona y aleatorias en el orden.
-- [ ] Ninguna respuesta de API contiene el `accountId` del autor de una evaluación de compañero.
-- [ ] Tests: evidencia obligatoria en 1 y 5; anonimato con menos de 3 respuestas.
+- [x] Panel **Suggested by Rovo** solo con elementos creados, actualizados o resueltos en `periodFrom..periodTo`. (Límite: Jira, Confluence y PR solo exponen la última modificación; `resolvedAt` sin comprobar en el site.)
+- [x] Tipos permitidos: Jira work item, Confluence page, Bitbucket PR, Goal o enlace pegado manualmente (`+ Add evidence by link`). (Bitbucket y Goals sin comprobar en el site.)
+- [x] Cada evidencia tiene checkbox, título enlazado y apertura en pestaña nueva.
+- [x] Nota 1 o 5 con 0 evidencias: mensaje de aviso y **Next** bloqueado. (En el site se probó el 5; el 1 se cubre con tests.)
+- [x] Con al menos 1 evidencia: confirmación en verde.
+- [x] Etiquetas `Peer A`, `Peer B`, `Peer C` estables por persona y aleatorias en el orden. (Cubierto con tests.)
+- [x] Ninguna respuesta de API contiene el `accountId` del autor de una evaluación de compañero.
+- [x] Tests: evidencia obligatoria en 1 y 5; anonimato con menos de 3 respuestas.
+
+**Probado en `david-dev` (2026-11-29):** sugerencias de Confluence y Jira, aviso y bloqueo, enlaces pegados (Jira, externo y `javascript:` rechazado), guardado de 7 enlaces nuevos, recarga, `Submit` y la acción Rovo `suggest-evidence`. Las sugerencias se eligen solo por el título del elemento.
 
 ## FV-5 — Cierre e Insights por review
 

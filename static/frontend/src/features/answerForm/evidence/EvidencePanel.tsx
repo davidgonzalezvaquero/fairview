@@ -48,7 +48,7 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
           <SuggestionsNotice suggestions={suggestions} />
           <EvidenceList
             rows={evidence.rows}
-            selected={props.selected}
+            isChecked={evidence.isChecked}
             isDisabled={props.isDisabled}
             onToggle={evidence.toggle}
           />

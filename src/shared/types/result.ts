@@ -10,6 +10,8 @@ export interface ResultError {
   readonly error: {
     readonly code: ResultErrorCode;
     readonly message: string;
+    /** Evidence links the backend refused, exactly as the client sent them. */
+    readonly rejectedUrls?: readonly string[];
   };
 }
 

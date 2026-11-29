@@ -5,6 +5,7 @@ import { toEvidenceView } from '../../../evidence/domain/services/toEvidenceView
 import { ratingsRequiringEvidence } from '../../../evidence/domain/services/validateEvidence';
 import type { AnswerRepository, ParticipantNameReader } from '../ports';
 import { loadOpenAssignment, type LoadOpenAssignmentDependencies } from './loadOpenAssignment';
+import { MAX_NEW_URLS_PER_SAVE } from './resolveAnswerEvidence';
 import { resumeAtFirstUnanswered } from './resumeAtFirstUnanswered';
 
 export interface GetAssessmentDependencies extends LoadOpenAssignmentDependencies {
@@ -63,6 +64,7 @@ export const getAssessment = async (
       evidence: evidence.filter((item) => item.answerId === id).map(toEvidenceView),
     })),
     evidenceRequiredRatings: ratingsRequiringEvidence(assignment.type),
+    maxNewEvidencePerSave: MAX_NEW_URLS_PER_SAVE,
     resumeIndex: resumeAtFirstUnanswered(sorted, ownAnswers),
   });
 };

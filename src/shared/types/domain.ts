@@ -238,6 +238,8 @@ export interface AssessmentFormView {
    * empty for `SELF`. Optional only until block 2 is wired.
    */
   readonly evidenceRequiredRatings?: readonly Rating[];
+  /** How many links not yet saved one `saveAnswer` call accepts. */
+  readonly maxNewEvidencePerSave?: number;
   /** Zero-based index of the first unanswered question; the last one if all are answered. */
   readonly resumeIndex: number;
 }

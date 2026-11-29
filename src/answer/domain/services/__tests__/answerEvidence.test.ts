@@ -1,4 +1,5 @@
 import { found, source } from '../../../../evidence/domain/services/__fixtures__/evidenceFakes';
+import type { EvidenceSource } from '../../../../evidence/domain/ports';
 import { findPeerAuthorLeak } from '../../../../shared/anonymity';
 import type { Answer, EvidenceInput, Rating } from '../../../../shared/types';
 import { getAssessment } from '../getAssessment';
@@ -92,6 +93,118 @@ describe('saveAnswer evidence', () => {
   });
 });
 
+describe('saveAnswer rejected links', () => {
+  const outOfPeriod = found({ activityDates: ['2025-01-01'] });
+  const other = 'https://site.atlassian.net/browse/FV-2';
+
+  it('reports every rejected link as sent and saves nothing', async () => {
+    const dependencies = makeDependencies({
+      sources: [source('JIRA', { [url]: outOfPeriod, [other]: outOfPeriod })],
+    });
+    const upper = 'HTTPS://site.atlassian.net/browse/FV-1';
+    const evidence = [
+      link('javascript:alert(1)'),
+      link('https://example.com/ok'),
+      link(upper),
+      link(url),
+      link(other),
+      link('not a link'),
+    ];
+
+    const result = await saveAnswer({ ...save, evidence }, dependencies);
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
+    expect(!result.ok && result.error.rejectedUrls).toEqual([
+      'javascript:alert(1)',
+      upper,
+      url,
+      other,
+      'not a link',
+    ]);
+    expect(dependencies.answers.saveAnswer).not.toHaveBeenCalled();
+    expect(dependencies.evidence.replaceForAnswer).not.toHaveBeenCalled();
+  });
+
+  const broken = {
+    ...source('JIRA'),
+    findByUrl: async (): Promise<never> => {
+      throw new Error('down');
+    },
+  };
+
+  it.each([
+    ['a source failure', [link(url)], 'INTERNAL_ERROR'],
+    [
+      'too many new links',
+      [1, 2, 3, 4, 5, 6].map((n) => link(`https://example.com/${n}`)),
+      'VALIDATION_ERROR',
+    ],
+  ])('names no link on %s', async (_name, evidence, code) => {
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const result = await saveAnswer({ ...save, evidence }, makeDependencies({ sources: [broken] }));
+
+    expect(result).toMatchObject({ ok: false, error: { code } });
+    expect(!result.ok && result.error).not.toHaveProperty('rejectedUrls');
+    logged.mockRestore();
+  });
+});
+
+describe('saveAnswer renamed links', () => {
+  const sent = 'https://site.atlassian.net/browse/FV-1?focused=1';
+  const alias = 'https://site.atlassian.net/i/FV-1';
+  const jira = (): EvidenceSource =>
+    source('JIRA', { [sent]: found(), [alias]: found(), [url]: found() });
+
+  it('returns each link saved under another URL, also when deduplicated', async () => {
+    const dependencies = makeDependencies({ sources: [jira()] });
+
+    const result = await saveAnswer(
+      { ...save, evidence: [link(sent), link(alias), link(url)] },
+      dependencies,
+    );
+
+    expect(result.ok && result.value.evidence).toHaveLength(1);
+    expect(result.ok && result.value.renamedEvidenceUrls).toEqual([
+      { requested: sent, saved: url },
+      { requested: alias, saved: url },
+    ]);
+  });
+
+  it('reports a normalisation and omits the field when nothing changes', async () => {
+    const upper = 'HTTPS://Example.com';
+
+    const renamed = await saveAnswer({ ...save, evidence: [link(upper)] }, makeDependencies());
+    const same = await saveAnswer(
+      { ...save, evidence: [link(url)] },
+      makeDependencies({ sources: [jira()] }),
+    );
+
+    expect(renamed).toMatchObject({
+      value: { renamedEvidenceUrls: [{ requested: upper, saved: 'https://example.com/' }] },
+    });
+    expect(same.ok && same.value).not.toHaveProperty('renamedEvidenceUrls');
+  });
+
+  it('keeps the saved row when its original link is sent again', async () => {
+    const dependencies = makeDependencies({
+      answers: [answer('r1-q1')],
+      evidence: [storedEvidence('ans-r1-q1')],
+      sources: [jira()],
+    });
+
+    const result = await saveAnswer({ ...save, evidence: [link(sent), link(url)] }, dependencies);
+
+    expect(result).toMatchObject({
+      value: {
+        evidence: [{ id: 'ev-ans-r1-q1', url }],
+        renamedEvidenceUrls: [{ requested: sent, saved: url }],
+      },
+    });
+    expect(result.ok && result.value.evidence).toHaveLength(1);
+  });
+});
+
 describe('getAssessment evidence', () => {
   it('fills evidence and required ratings for a peer', async () => {
     const dependencies = makeDependencies({
@@ -105,6 +218,7 @@ describe('getAssessment evidence', () => {
       ok: true,
       value: {
         evidenceRequiredRatings: [1, 5],
+        maxNewEvidencePerSave: 5,
         answers: [{ evidence: [{ id: 'ev-ans-r1-q1', url }] }],
       },
     });

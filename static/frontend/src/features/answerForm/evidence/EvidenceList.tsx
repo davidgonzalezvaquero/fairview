@@ -3,6 +3,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
 import { EvidenceItem } from './EvidenceItem';
+import { rowKey } from './matchEvidence';
 import type { SelectedEvidence } from './types';
 
 const styles = cssMap({
@@ -19,7 +20,7 @@ const styles = cssMap({
 
 export interface EvidenceListProps {
   readonly rows: readonly SelectedEvidence[];
-  readonly selected: readonly SelectedEvidence[];
+  readonly isChecked: (row: SelectedEvidence) => boolean;
   readonly isDisabled: boolean;
   readonly onToggle: (row: SelectedEvidence) => void;
 }
@@ -30,9 +31,9 @@ export const EvidenceList = (props: EvidenceListProps): ReactElement | null => {
     <Box as="ul" xcss={styles.list}>
       {props.rows.map((row) => (
         <EvidenceItem
-          key={row.url}
+          key={rowKey(row)}
           item={row}
-          isChecked={props.selected.some((item) => item.url === row.url)}
+          isChecked={props.isChecked(row)}
           isDisabled={props.isDisabled}
           onToggle={() => props.onToggle(row)}
         />
