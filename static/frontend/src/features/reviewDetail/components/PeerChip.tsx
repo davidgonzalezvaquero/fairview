@@ -16,7 +16,7 @@ export const PeerChip = ({ peer, isRemovable, onRemove }: PeerChipProps): ReactE
       text={peer.displayName}
       color="teal"
       isRemovable={isRemovable}
-      // Tag appends its text to this label: "Remove Peer A".
+      // Tag appends its text to this label: "Remove <displayName>".
       removeButtonLabel="Remove"
       onAfterRemoveAction={() => onRemove(peer.assignmentId)}
     />

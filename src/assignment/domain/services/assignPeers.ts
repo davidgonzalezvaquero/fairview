@@ -1,12 +1,13 @@
 import type { Assignment, PeerLabel, Participant } from '../../../shared/types';
 import type { CollaborationSignal } from '../entities';
-import type { AssignPeersInput, IdProvider, TeamworkGraphGateway } from '../ports';
+import type { AssignPeersInput, IdProvider, RandomSource, TeamworkGraphGateway } from '../ports';
 import { describeCollaboration } from './describeCollaboration';
-import { shuffleBySeed } from './shuffleBySeed';
+import { shuffleItems } from './shuffleItems';
 
 export interface AssignPeersDependencies {
   readonly collaborators: TeamworkGraphGateway;
   readonly ids: IdProvider;
+  readonly random: RandomSource;
 }
 
 interface Candidate {
@@ -115,13 +116,8 @@ export const assignPeers = async (
       }
     }
 
-    // D-03: labels must not reveal the score ranking, so the order is shuffled.
-    const labelled = shuffleBySeed(
-      [...chosen].sort((left, right) =>
-        left.participant.accountId.localeCompare(right.participant.accountId),
-      ),
-      `${input.reviewId}${reviewee.accountId}`,
-    );
+    // D-12: labels are random, never derived from ids or score. Persisting them keeps them stable.
+    const labelled = shuffleItems(chosen, dependencies.random);
 
     labelled.forEach((candidate, index) => {
       assignments.push({

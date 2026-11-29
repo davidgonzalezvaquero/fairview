@@ -11,7 +11,7 @@ export interface ReviewFormState {
   readonly questions: readonly ReviewQuestionInput[];
 }
 
-/** D-09: only wireframe texts; the three blank rows are filled in by HR. */
+/** Same questions as the backend `QUESTION_TEMPLATE`; keep both in sync. */
 export const NEW_REVIEW_TEMPLATE: ReviewFormState = {
   name: '',
   periodFrom: '2027-01-01',
@@ -22,8 +22,8 @@ export const NEW_REVIEW_TEMPLATE: ReviewFormState = {
   questions: [
     { title: 'Execution', competency: 'Execution' },
     { title: 'Delivery', competency: 'Delivery' },
-    { title: '', competency: '' },
-    { title: '', competency: '' },
-    { title: '', competency: '' },
+    { title: 'Collaboration', competency: 'Collaboration' },
+    { title: 'Communication', competency: 'Communication' },
+    { title: 'Ownership', competency: 'Ownership' },
   ],
 };

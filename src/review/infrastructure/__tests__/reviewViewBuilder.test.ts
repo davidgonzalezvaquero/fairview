@@ -26,6 +26,22 @@ const review = (status: ReviewStatus): Review => ({
   createdBy: 'hr-account',
 });
 
+const NAMES: Readonly<Record<string, string>> = {
+  'reviewee-account': 'Lucía',
+  'reviewer-account': 'Marta',
+  'second-account': 'Álvaro',
+};
+const ALL_MEMBERS = Object.keys(NAMES);
+
+const secondPeer: Assignment = {
+  ...peer,
+  id: 'assignment-2',
+  reviewerId: 'second-account',
+  peerLabel: 'A',
+  reason: 'Same team',
+  status: 'SUBMITTED',
+};
+
 const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
   createReviewPeopleRepository({
     participants: {
@@ -38,13 +54,17 @@ const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
       replaceAssignments: jest.fn(),
       listSelfRevieweeIds: jest.fn(),
       findAssignment: jest.fn(),
-      listActivePeers: async () => [peer],
+      listActivePeers: async () => [peer, secondPeer],
       removePeer: jest.fn(),
     },
     directory: {
       listTeamsForUser: jest.fn(),
       listTeamMembers: async () =>
-        members.map((accountId) => ({ accountId, displayName: 'Lucía', teamId: 'team-1' })),
+        members.map((accountId) => ({
+          accountId,
+          displayName: NAMES[accountId] ?? '',
+          teamId: 'team-1',
+        })),
       listManagers: async () => [],
     },
   });
@@ -62,7 +82,7 @@ const builder = createReviewViewBuilder({
     countSubmittedByType: async () => 0,
     countExpectedByType: async () => 0,
   },
-  people: peopleWith(['reviewee-account']),
+  people: peopleWith(ALL_MEMBERS),
 });
 
 describe('review summary view', () => {
@@ -91,31 +111,41 @@ describe('review summary view', () => {
 });
 
 describe('review detail view', () => {
-  it('shows the assignment reason while the review is Draft', async () => {
+  it('shows real names and reasons sorted by name, without labels, while Draft (D-12)', async () => {
     const view = await builder.buildDetail(review('DRAFT'));
 
     expect(view.people[0]?.peers).toEqual([
-      { assignmentId: 'assignment-1', displayName: 'Peer B', reason: '4 shared work items' },
+      { assignmentId: 'assignment-2', displayName: 'Álvaro', reason: 'Same team' },
+      { assignmentId: 'assignment-1', displayName: 'Marta', reason: '4 shared work items' },
     ]);
+    expect(view.people[0]).not.toHaveProperty('peerReviews');
+    expect(JSON.stringify(view.people)).not.toMatch(/account|Peer [ABC]|peerLabel/i);
   });
 
-  it.each<ReviewStatus>(['OPEN', 'CLOSED'])('hides the reason when %s (D-03)', async (status) => {
-    const view = await builder.buildDetail(review(status));
+  it.each<ReviewStatus>(['OPEN', 'CLOSED'])(
+    'returns only the peer review counts when %s (D-12)',
+    async (status) => {
+      const view = await builder.buildDetail(review(status));
 
-    expect(view.people[0]?.peers).toEqual([
-      { assignmentId: 'assignment-1', displayName: 'Peer B' },
-    ]);
-    expect(JSON.stringify(view.people)).not.toContain('account');
-  });
+      expect(view.people[0]).toEqual({
+        displayName: 'Lucía',
+        peers: [],
+        peerReviews: { submitted: 1, expected: 2 },
+      });
+      expect(JSON.stringify(view.people)).not.toMatch(
+        /account|assignment-|Marta|Álvaro|Same team|shared work|Peer [ABC]/i,
+      );
+    },
+  );
 
-  it('copies the reason to the internal peer assignments', async () => {
-    const peers = await peopleWith(['reviewee-account']).listPeerAssignments('review-1');
-
-    expect(peers[0]?.reason).toBe('4 shared work items');
-  });
-
-  it('fails instead of using the accountId when a name is missing', async () => {
+  it('fails instead of using the accountId when a participant name is missing', async () => {
     await expect(peopleWith([]).listPeople('review-1')).rejects.toThrow(
+      'A participant has no visible name',
+    );
+  });
+
+  it('fails instead of using the accountId when a peer name is missing', async () => {
+    await expect(peopleWith(['reviewee-account']).listPeople('review-1')).rejects.toThrow(
       'A participant has no visible name',
     );
   });

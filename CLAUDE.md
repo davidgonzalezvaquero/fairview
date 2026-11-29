@@ -24,7 +24,7 @@ Antes de dar una tarea por terminada: `npm run validate` y `forge lint` deben pa
 
 ## Reglas que más se incumplen
 
-- **Anonimato (D-03):** ningún DTO, resolver, log o pantalla expone `accountId` ni un identificador equivalente de quien escribió una evaluación de compañero. Usa siempre `Peer A/B/C`.
+- **Anonimato (D-03):** ningún DTO, resolver, log o pantalla expone `accountId` ni un identificador equivalente de quien escribió una evaluación de compañero. Las respuestas van siempre como `Peer A/B/C`; en Draft HR admin ve los nombres de la asignación sin etiqueta (D-12) y nada puede relacionar ambos.
 - **Cálculos en backend:** medias, gaps, umbrales (3/3, ≥3), completitud. El frontend solo pinta lo que recibe.
 - **Permisos en resolvers**, nunca solo en la UI.
 - **Resolvers no lanzan excepciones:** devuelven `Result<T>` y hacen `console.error` antes de devolver el error.

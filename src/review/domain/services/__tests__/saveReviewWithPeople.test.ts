@@ -66,6 +66,7 @@ const setup = (
       removePeer: async () => undefined,
     },
     collaborators: { findCollaborators: jest.fn(async () => []) },
+    random: { nextInt: () => 0 },
   };
   return { dependencies, writes };
 };

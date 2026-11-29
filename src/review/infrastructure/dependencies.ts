@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { sqlAssignmentRepository } from '../../assignment/infrastructure/sqlAssignmentRepository';
+import { cryptoRandomSource } from '../../assignment/infrastructure/cryptoRandomSource';
 import { teamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
 import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
@@ -33,4 +34,5 @@ export const saveReviewDependencies: SaveReviewDependencies = {
   directory,
   assignments,
   collaborators: teamworkGraphCollaboratorsGateway,
+  random: cryptoRandomSource,
 };

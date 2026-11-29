@@ -75,8 +75,7 @@ export const ReviewDetail = ({
             <PeopleTab
               people={review.people}
               completion={review.completion}
-              showKpis={isDraft}
-              canRemovePeers={isDraft}
+              isDraft={isDraft}
               onRemovePeer={(assignmentId) => {
                 void removePeer(assignmentId);
               }}

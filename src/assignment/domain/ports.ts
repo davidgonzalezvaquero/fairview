@@ -5,6 +5,12 @@ export interface IdProvider {
   newId(): string;
 }
 
+/** Unpredictable randomness: Peer labels must never be reproducible (D-12). */
+export interface RandomSource {
+  /** Uniform integer in [0, maxExclusive). */
+  nextInt(maxExclusive: number): number;
+}
+
 export interface AssignPeersInput {
   readonly reviewId: string;
   readonly periodFrom: IsoDateTime;

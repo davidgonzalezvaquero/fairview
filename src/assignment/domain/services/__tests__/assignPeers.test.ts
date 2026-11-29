@@ -1,10 +1,18 @@
 import type { Assignment } from '../../../../shared/types';
 import type { CollaborationSignal } from '../../entities';
-import type { AssignPeersInput, IdProvider, TeamworkGraphGateway } from '../../ports';
+import type { AssignPeersInput, IdProvider, RandomSource, TeamworkGraphGateway } from '../../ports';
 import { assignPeers, collaborationScore } from '../assignPeers';
 
 let counter = 0;
 const ids: IdProvider = { newId: () => `id-${++counter}` };
+
+const random: RandomSource = { nextInt: () => 0 };
+
+/** Replays the given draws, then returns 0. */
+const scripted = (draws: readonly number[]): RandomSource => {
+  let next = 0;
+  return { nextInt: () => draws[next++] ?? 0 };
+};
 
 const input = (): AssignPeersInput => ({
   reviewId: 'review-1',
@@ -77,7 +85,7 @@ describe('assignPeers', () => {
             goalsShared: 0,
           })),
     };
-    const assignments = await assignPeers(input(), { collaborators, ids });
+    const assignments = await assignPeers(input(), { collaborators, ids, random });
     const peersForA = assignments.filter(
       (assignment) => assignment.type === 'PEER' && assignment.revieweeId === 'a',
     );
@@ -99,7 +107,7 @@ describe('assignPeers', () => {
         teamId: 'team-1',
       })),
     };
-    const assignments = await assignPeers(many, { collaborators: gateway(), ids });
+    const assignments = await assignPeers(many, { collaborators: gateway(), ids, random });
     for (const participant of many.participants) {
       const assignedCount = assignments.filter(
         (assignment) => assignment.type === 'PEER' && assignment.reviewerId === participant.accountId,
@@ -109,7 +117,7 @@ describe('assignPeers', () => {
   });
 
   it('falls back to same-team people when no collaboration signal exists', async () => {
-    const assignments = await assignPeers(input(), { collaborators: gateway(), ids });
+    const assignments = await assignPeers(input(), { collaborators: gateway(), ids, random });
     const peersForA = assignments.filter(
       (assignment) => assignment.type === 'PEER' && assignment.revieweeId === 'a',
     );
@@ -125,7 +133,7 @@ describe('assignPeers', () => {
         index === 0 ? { ...participant, managerAccountId: 'b' } : participant,
       ),
     };
-    const assignments = await assignPeers(withManager, { collaborators: gateway(), ids });
+    const assignments = await assignPeers(withManager, { collaborators: gateway(), ids, random });
     const reviewersForA = assignments
       .filter((assignment) => assignment.type === 'PEER' && assignment.revieweeId === 'a')
       .map((assignment) => assignment.reviewerId);
@@ -133,7 +141,7 @@ describe('assignPeers', () => {
   });
 
   it('never assigns a person as their own peer', async () => {
-    const assignments = await assignPeers(input(), { collaborators: gateway(), ids });
+    const assignments = await assignPeers(input(), { collaborators: gateway(), ids, random });
     const peers = assignments.filter((item) => item.type === 'PEER');
     expect(peers.every((item) => item.reviewerId !== item.revieweeId)).toBe(true);
   });
@@ -147,7 +155,7 @@ describe('assignPeers', () => {
         { reviewId: 'review-1', accountId: 'outsider', teamId: 'team-2' },
       ],
     };
-    const assignments = await assignPeers(mixed, { collaborators: signalsForA({ b: 5 }), ids });
+    const assignments = await assignPeers(mixed, { collaborators: signalsForA({ b: 5 }), ids, random });
     const reviewersOf = (revieweeId: string): readonly string[] =>
       peersOf(assignments, revieweeId).map((item) => item.reviewerId);
 
@@ -158,37 +166,28 @@ describe('assignPeers', () => {
     expect(reviewersOf('outsider')).toEqual([]);
   });
 
-  it('keeps labels stable when the scores or the participant order change', async () => {
-    const labels = async (
-      weights: Record<string, number>,
-      source: AssignPeersInput,
-    ): Promise<Record<string, string | undefined>> => {
-      const assignments = await assignPeers(source, { collaborators: signalsForA(weights), ids });
-      return Object.fromEntries(
-        peersOf(assignments, 'a').map((item) => [item.reviewerId, item.peerLabel]),
-      );
-    };
-    const first = await labels({ b: 9, c: 5, d: 1 }, input());
-    const second = await labels(
-      { b: 1, c: 5, d: 9 },
-      { ...input(), participants: [...input().participants].reverse() },
-    );
-    expect(Object.keys(first).sort()).toEqual(['b', 'c', 'd']);
-    expect(second).toEqual(first);
-  });
-
-  it('does not order labels by score', async () => {
+  it('takes labels only from the random source, not from ids or score', async () => {
     const collaborators = signalsForA({ b: 9, c: 5, d: 1 });
-    const topScorerLabels = new Set<string | undefined>();
-    for (let index = 0; index < 20; index += 1) {
-      const assignments = await assignPeers(
-        { ...input(), reviewId: `review-${index}` },
-        { collaborators, ids },
-      );
-      topScorerLabels.add(
-        peersOf(assignments, 'a').find((item) => item.reviewerId === 'b')?.peerLabel,
+    // "a" has the only signals, so it consumes the first two draws (one of 3, one of 2).
+    const draws = [0, 1, 2].flatMap((first) => [0, 1].map((second) => [first, second]));
+    const orders: string[] = [];
+    for (const sequence of draws) {
+      const assignments = await assignPeers(input(), {
+        collaborators,
+        ids,
+        random: scripted(sequence),
+      });
+      orders.push(
+        peersOf(assignments, 'a')
+          .map((item) => `${item.peerLabel}:${item.reviewerId}`)
+          .join(' '),
       );
     }
-    expect(topScorerLabels.size).toBe(3);
+
+    // Same reviewId and revieweeId every time: all six labellings are reachable.
+    expect(new Set(orders).size).toBe(6);
+    for (const label of ['A', 'B', 'C']) {
+      expect(orders.filter((order) => order.includes(`${label}:b`))).toHaveLength(2);
+    }
   });
 });

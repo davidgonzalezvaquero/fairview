@@ -124,23 +124,23 @@ export interface ReviewCompletionView {
 }
 
 /**
- * Peer reviewers are identified only by a stable opaque assignment id and a
- * display name. No `accountId` of a peer reviewer ever reaches the UI (D-03).
+ * Assigned peer as HR sees it while the review is Draft (D-12): the reviewer's
+ * real name, never an `accountId` and never a `Peer A/B/C` label (D-03).
  */
 export interface ReviewPeerView {
   readonly assignmentId: string;
   readonly displayName: string;
-  /**
-   * Readable assignment reason. Filled by the backend only while the review is Draft.
-   * TODO(D-03): collaboration counts may hint at who the peer is. See docs/DECISIONS.md.
-   */
+  /** Readable assignment reason. */
   readonly reason?: string;
 }
 
 export interface ReviewPersonView {
   readonly displayName: string;
   readonly managerName?: string;
+  /** Sorted by name. Always empty once the review leaves Draft (D-12). */
   readonly peers: readonly ReviewPeerView[];
+  /** Present only when the review is not Draft. Calculated in the backend. */
+  readonly peerReviews?: { readonly submitted: number; readonly expected: number };
 }
 
 export interface ReviewSummaryView extends Review {

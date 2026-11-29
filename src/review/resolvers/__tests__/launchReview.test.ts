@@ -24,7 +24,10 @@ jest.mock('../../../participant/infrastructure/sqlParticipantRepository', () => 
 }));
 jest.mock('../../../participant/infrastructure/teamworkGraphTeamDirectory', () => ({
   teamworkGraphTeamDirectory: {
-    listTeamMembers: async () => [{ accountId: 'acc-a', displayName: 'Ana', teamId: 'team-1' }],
+    listTeamMembers: async () => [
+      { accountId: 'acc-a', displayName: 'Ana', teamId: 'team-1' },
+      { accountId: 'acc-peer', displayName: 'Bruno', teamId: 'team-1' },
+    ],
     listManagers: async () => [],
   },
 }));
@@ -82,11 +85,19 @@ describe('launchReview resolver', () => {
     expect(sqlReviewLaunchRepository.markLaunched).not.toHaveBeenCalled();
   });
 
-  it('returns the Open review detail without peer ids or reasons', async () => {
+  it('returns the Open review detail with peer counts only', async () => {
     const result = await invoke();
 
-    expect(result).toMatchObject({ ok: true, value: { status: 'OPEN' } });
-    expect(JSON.stringify(result)).not.toMatch(/acc-peer|reviewerId|accountId|shared work/i);
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        status: 'OPEN',
+        people: [{ displayName: 'Ana', peers: [], peerReviews: { submitted: 0, expected: 1 } }],
+      },
+    });
+    expect(JSON.stringify(result)).not.toMatch(
+      /acc-peer|reviewerId|accountId|assignmentId|as-1|Bruno|Peer [ABC]|shared work/i,
+    );
   });
 
   it('returns err instead of throwing when an adapter fails', async () => {

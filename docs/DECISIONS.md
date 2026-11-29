@@ -12,9 +12,10 @@
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
 | D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | Abierta: plan definido, pendiente de crear en el site |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-28): `rovo:agent` + módulos `action`; contrato en `.claude/plans/contracts/spike-d08.md`. Pendiente: texto generado con Forge LLM bajo la etiqueta «by Rovo» y su coste |
-| D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Se usan solo los textos visibles en wireframes (`Execution`, `Delivery`) y 3 filas vacías para rellenar en la demo. | FV-1 | Cerrada |
+| D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
 | D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Parcial (2026-11-28): sin pasos manuales del evaluador. El spike S1 propone REST Jira/Confluence + consultas TWG curadas (`.claude/plans/contracts/spike-d10.md`); pendiente de confirmar, incluidas las definiciones de señal y objetivos sin filtro de periodo |
 | D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
+| D-12 | **Peers en el detalle de la review:** qué ve RRHH sobre los evaluadores asignados en Draft, Open y Closed. | FV-2, FV-5 | Cerrada (2026-11-29) |
 
 ## Decisiones cerradas
 
@@ -32,9 +33,23 @@ El `managerAccountId` de cada participante se obtiene de la relación `reports-t
 
 El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. Por defecto se usa `administrators`, que es el grupo de administradores del sitio verificado en `one-atlas-aklz` (no `jira-administrators`; este site usa `jira-admins-one-atlas-aklz` para permisos de Jira, pero la Definición dice «administradores del sitio»). Solo los administradores del sitio pueden cambiar el nombre del grupo mediante el resolver `setHrGroup`; la configuración se persiste en Forge SQL y el backend la consulta en cada resolución de identidad. La UI de configuración no se inventa: no aparece en los wireframes y queda fuera del MVP. El origen canónico de equipos para el paso People es **Jira Teams de Teamwork Graph** (`AtlassianTeam`); los grupos de Jira no se usan como equipos en el MVP.
 
-### D-09 — Plantilla de preguntas de FV-1
+### D-09 — Plantilla de preguntas
 
-La Definición pide una plantilla de 5 competencias pero no enumera los nombres. Para no inventar textos de UI, la plantilla usa únicamente los textos que aparecen en los wireframes: `Execution` (wireframe 07) y `Delivery` (wireframe 03). Las otras 3 filas se muestran vacías y son opcionales hasta que RRHH las rellena; el backend no persiste filas sin título.
+> Actualizada el 2026-11-29 con los nombres confirmados por el usuario.
+
+La plantilla tiene cinco preguntas, todas rellenas, con el mismo texto en título y competencia: `Execution`, `Delivery`, `Collaboration`, `Communication` y `Ownership`. El backend sigue sin persistir filas vacías.
+
+### D-12 — Peers en el detalle de la review
+
+Cerrada el 2026-11-29. Sustituye lo anterior sobre etiquetas y motivos en el detalle de la review.
+
+- En Draft, RRHH ve el nombre real y el motivo de cada evaluador asignado, sin etiqueta A/B/C y en orden alfabético por nombre. Nunca el `accountId`.
+- En Open y Closed no se envían nombres, motivos, etiquetas ni `assignmentId`: solo el recuento `x of 3` (enviadas sobre asignaciones peer no retiradas), calculado en backend.
+- Las respuestas de compañeros se identifican con `Peer A/B/C` (D-03). Ningún DTO junta un nombre o `assignmentId` de la lista Draft con una etiqueta `Peer`.
+- FV-5 no debe exponer `assignmentId` junto a respuestas.
+- Limitación aceptada: un administrador que participa en la review ve quién le evaluará.
+
+Las etiquetas A/B/C no son reproducibles: `assignPeers` las baraja con un generador criptográfico, sin relación con `reviewId`, `revieweeId` ni la puntuación. Son estables porque `peerLabel` se persiste; un recálculo en Draft puede cambiarlas. La lista Draft se ordena por nombre (desempate por `assignmentId`), nunca por etiqueta ni puntuación.
 
 ### Textos y reglas de FV-2/FV-3 (2026-11-28)
 

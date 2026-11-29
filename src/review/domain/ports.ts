@@ -8,7 +8,7 @@ import type {
   ReviewStatus,
   ReviewSummaryView,
 } from '../../shared/types';
-import type { AssignedPeerView, ReviewParticipantView } from './entities';
+import type { ReviewParticipantView } from './entities';
 
 export interface ListReviewsQuery {
   readonly status?: ReviewStatus;
@@ -45,7 +45,6 @@ export interface ReviewPeopleRepository {
   /** Reads only persisted participants, so listing never depends on the team directory. */
   countPeople(reviewId: string): Promise<number>;
   listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]>;
-  listPeerAssignments(reviewId: string): Promise<readonly AssignedPeerView[]>;
   getPeerReviewId(assignmentId: string): Promise<string | null>;
   removePeer(assignmentId: string): Promise<void>;
 }

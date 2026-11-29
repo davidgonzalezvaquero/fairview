@@ -10,6 +10,7 @@ import type {
   ReviewRepository,
   ReviewSummaryBuilder,
 } from '../domain/ports';
+import { buildPersonPeers } from '../domain/services/buildPersonPeers';
 
 export interface ReviewViewDependencies {
   readonly reviews: ReviewRepository;
@@ -66,12 +67,7 @@ export const createReviewViewBuilder = (
       people: people.map((person) => ({
         displayName: person.displayName,
         managerName: person.managerDisplayName,
-        peers: person.peers.map((peer) => ({
-          assignmentId: peer.assignmentId,
-          displayName: peer.displayName,
-          // D-03: the reason can hint at the author, so it is only sent while Draft.
-          ...(review.status === 'DRAFT' && peer.reason ? { reason: peer.reason } : {}),
-        })),
+        ...buildPersonPeers(review.status, person.peers),
       })),
       completion,
     };

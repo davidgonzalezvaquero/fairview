@@ -2,6 +2,7 @@ import { assignPeers } from '../../../assignment/domain/services/assignPeers';
 import type {
   AssignmentRepository,
   IdProvider as AssignmentIdProvider,
+  RandomSource,
   TeamworkGraphGateway,
 } from '../../../assignment/domain/ports';
 import type {
@@ -22,6 +23,7 @@ export interface SaveReviewDependencies {
   readonly directory: TeamDirectoryGateway;
   readonly assignments: AssignmentRepository;
   readonly collaborators: TeamworkGraphGateway;
+  readonly random: RandomSource;
 }
 
 export interface SaveReviewOutcome {
@@ -95,7 +97,11 @@ export const saveReviewWithPeople = async (
           periodTo: review.periodTo,
           participants,
         },
-        { collaborators: dependencies.collaborators, ids: dependencies.ids },
+        {
+          collaborators: dependencies.collaborators,
+          ids: dependencies.ids,
+          random: dependencies.random,
+        },
       );
     } catch (error) {
       logError('Peer assignment failed', error);

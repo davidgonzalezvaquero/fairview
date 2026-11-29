@@ -12,22 +12,24 @@ import { ReviewKpis } from './ReviewKpis';
 export interface PeopleTabProps {
   readonly people: readonly ReviewPersonView[];
   readonly completion: ReviewCompletionView;
-  readonly showKpis: boolean;
-  readonly canRemovePeers: boolean;
+  /** Draft shows KPIs and removable peer chips; Open/Closed shows peer review progress. */
+  readonly isDraft: boolean;
   readonly onRemovePeer: (assignmentId: string) => void;
 }
 
 export const PeopleTab = ({
   people,
   completion,
-  showKpis,
-  canRemovePeers,
+  isDraft,
   onRemovePeer,
 }: PeopleTabProps): ReactElement => (
   <Stack space="space.200">
-    {showKpis && <ReviewKpis completion={completion} />}
+    {isDraft && <ReviewKpis completion={completion} />}
     <Card>
-      <DataTable label="People" headers={['Person', 'Manager', 'Peers · from Teamwork Graph']}>
+      <DataTable
+        label="People"
+        headers={['Person', 'Manager', isDraft ? 'Peers · from Teamwork Graph' : 'Peer reviews']}
+      >
         {people.map((person) => (
           <TableRow
             key={person.displayName}
@@ -37,16 +39,19 @@ export const PeopleTab = ({
                 <Text weight="bold">{person.displayName}</Text>
               </Inline>,
               <Text key="manager">{person.managerName ?? '—'}</Text>,
-              <Inline key="peers" space="space.100">
-                {person.peers.map((peer) => (
-                  <PeerChip
-                    key={peer.assignmentId}
-                    peer={peer}
-                    isRemovable={canRemovePeers}
-                    onRemove={onRemovePeer}
-                  />
-                ))}
-              </Inline>,
+              isDraft ? (
+                <Inline key="peers" space="space.100">
+                  {person.peers.map((peer) => (
+                    <PeerChip key={peer.assignmentId} peer={peer} isRemovable onRemove={onRemovePeer} />
+                  ))}
+                </Inline>
+              ) : (
+                <Text key="peer-reviews">
+                  {person.peerReviews
+                    ? `${person.peerReviews.submitted} of ${person.peerReviews.expected}`
+                    : '—'}
+                </Text>
+              ),
             ]}
           />
         ))}
