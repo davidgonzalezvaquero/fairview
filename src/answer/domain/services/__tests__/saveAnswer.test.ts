@@ -24,6 +24,7 @@ describe('saveAnswer', () => {
         rating: 4,
         comment: 'Solid work',
         updatedAt: '2026-11-28T10:00:00.000Z',
+        evidence: [],
       },
     });
     expect(dependencies.assignments.updateStatus).toHaveBeenCalledWith('a1', 'IN_PROGRESS');

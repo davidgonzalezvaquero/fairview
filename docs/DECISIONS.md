@@ -69,6 +69,11 @@ Textos y límites del panel de evidencias confirmados el 2026-11-29: sección «
 
 Pendiente: las preguntas abiertas de [`contracts/block2.md`](../.claude/plans/contracts/block2.md) (textos del panel, límites, enlaces no datables, aproximaciones de periodo y evidencia que pueda identificar al autor peer). La viabilidad de Bitbucket y Goals solo está comprobada en documentación ([`spike-d08b.md`](../.claude/plans/contracts/spike-d08b.md)).
 
+Pendiente tras W6 (2026-11-29):
+
+- **D-10:** las señales de FV-2 no se han migrado a Teamwork Graph. Exigen consultar el trabajo de otro usuario y la prueba solo cubrió al actual. La evidencia peer de FV-4 depende de esa misma consulta.
+- **D-08:** confirmados por el usuario la etiqueta `Link` para enlaces externos y que los comentarios de Jira cuentan para sugerir incidencias. También los textos `1 item attached` y `A 1 needs evidence.`. La acción de Rovo identifica al usuario por el contexto; `reviewId` y `questionId` son opcionales y, si hay varias opciones, devuelve la lista de sus propias asignaciones (detalle en [`contracts/block2.md`](../.claude/plans/contracts/block2.md)).
+
 ### Textos y reglas de FV-2/FV-3 (2026-11-28)
 
 Confirmados por el usuario; no proceden de la Definición ni de los wireframes. El detalle está en [`contracts/block1.md`](../.claude/plans/contracts/block1.md): motivo de asignación para páginas y objetivos, modal de Launch, retirada del subtítulo sobre emails, botón `Submit`, formulario Self, respuesta permitida con review Open (sin validar la ventana de fechas) y sin edición tras enviar.

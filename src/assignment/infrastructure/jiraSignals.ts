@@ -86,6 +86,12 @@ const listCommentAuthors = async (issueKey: string, period: Period): Promise<rea
 /**
  * Issues of the period where any of the users is assignee or reporter. Comments
  * are read only for the most recently updated ones, to bound the request count.
+ *
+ * TODO(D-10): move to Teamwork Graph once querying ANOTHER user's work is proven
+ * on the site. The probe of 2026-11-29 only covered the current user, and
+ * permission filtering or a missing scope returns an empty list, not an error.
+ * `jiraWorkItemComments` is verified, but needs work item ARIs from those same
+ * queries. See docs/DECISIONS.md.
  */
 export const loadIssueActivity = async (
   userIds: readonly string[],

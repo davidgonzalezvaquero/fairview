@@ -219,6 +219,7 @@ export type AssessmentAnswerView = Pick<Answer, 'questionId' | 'rating' | 'comme
 /** The reviewer's own form. Carries no accountId of reviewer or reviewee (D-03). */
 export interface AssessmentFormView {
   readonly assignmentId: string;
+  readonly reviewId: string;
   /** Shown as the role label `Self` or `Peer`. */
   readonly type: AssignmentType;
   readonly reviewName: string;

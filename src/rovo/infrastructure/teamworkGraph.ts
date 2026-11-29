@@ -1,0 +1,73 @@
+import api from '@forge/api';
+
+const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
+const ACCOUNT_ID = /^[A-Za-z0-9:_-]+$/;
+/** Stops paginating early so a long history still returns inside the 8 s source budget. */
+const PAGINATION_BUDGET_MS = 5_000;
+const MAX_PAGES = 10;
+
+export interface GraphUserRef {
+  readonly id?: string | null;
+}
+
+interface GraphConnection<T> {
+  readonly edges?: readonly { readonly node?: T | null }[];
+  readonly pageInfo?: { readonly hasNextPage?: boolean; readonly endCursor?: string | null };
+}
+
+interface GraphResponse<T> {
+  readonly data?: Record<string, GraphConnection<T> | null | undefined> | null;
+  readonly errors?: readonly unknown[];
+}
+
+export const toUserAri = (accountId: string): string => {
+  if (!ACCOUNT_ID.test(accountId)) throw new Error('Invalid account identifier');
+  return `${USER_ARI_PREFIX}${accountId}`;
+};
+
+export const isUser = (user: GraphUserRef | null | undefined, accountId: string): boolean =>
+  user?.id === accountId || user?.id === `${USER_ARI_PREFIX}${accountId}`;
+
+/** Errors are rebuilt here: raw ones can carry queries or accountIds (D-03). */
+const requestPage = async <T>(
+  query: string,
+  variables: Record<string, unknown>,
+  field: string,
+): Promise<GraphConnection<T>> => {
+  let body: GraphResponse<T>;
+  try {
+    const response = await api
+      .asUser()
+      .requestTeamworkGraph(query, variables, undefined, undefined);
+    if (!response.ok) throw new Error('status');
+    body = (await response.json()) as GraphResponse<T>;
+  } catch {
+    throw new Error('Teamwork Graph request failed');
+  }
+  const connection = body.data?.[field];
+  if (body.errors?.length || !connection) throw new Error('Teamwork Graph query failed');
+  return connection;
+};
+
+export const listNodes = async <T>(
+  query: string,
+  variables: Record<string, unknown>,
+  field: string,
+  isLastPage: (nodes: readonly T[]) => boolean = () => false,
+  maxPages: number = MAX_PAGES,
+): Promise<readonly T[]> => {
+  const startedAt = Date.now();
+  const found: T[] = [];
+  let after: string | undefined;
+
+  for (let page = 0; page < maxPages; page += 1) {
+    const connection = await requestPage<T>(query, { ...variables, after }, field);
+    const nodes = (connection.edges ?? []).flatMap((edge) => (edge.node ? [edge.node] : []));
+    found.push(...nodes);
+    after = connection.pageInfo?.hasNextPage
+      ? (connection.pageInfo.endCursor ?? undefined)
+      : undefined;
+    if (!after || isLastPage(nodes) || Date.now() - startedAt >= PAGINATION_BUDGET_MS) break;
+  }
+  return found;
+};

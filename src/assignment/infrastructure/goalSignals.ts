@@ -4,7 +4,8 @@ import { assertAccountId, mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
 
 // TODO(D-10): goals have no period filter, and without `roles` the curated query also
-// returns viewed or favorited goals; the role values are undocumented. See docs/DECISIONS.md.
+// returns viewed or favorited goals; the role values are undocumented. Not verified on the
+// site either: the probe returned no goals and never queried another user. See docs/DECISIONS.md.
 const GOALS_QUERY = `
 query Fairview_ListUserGoals($userId: ID!, $after: String) {
   atlassianUserGoalsAndProjects(userId: $userId, first: 25, after: $after) {

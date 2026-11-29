@@ -1,5 +1,8 @@
 import type { AssessmentFormView, Result } from '../../../shared/types';
 import { err, ok } from '../../../shared/result';
+import type { EvidenceRepository } from '../../../evidence/domain/ports';
+import { toEvidenceView } from '../../../evidence/domain/services/toEvidenceView';
+import { ratingsRequiringEvidence } from '../../../evidence/domain/services/validateEvidence';
 import type { AnswerRepository, ParticipantNameReader } from '../ports';
 import { loadOpenAssignment, type LoadOpenAssignmentDependencies } from './loadOpenAssignment';
 import { resumeAtFirstUnanswered } from './resumeAtFirstUnanswered';
@@ -7,6 +10,7 @@ import { resumeAtFirstUnanswered } from './resumeAtFirstUnanswered';
 export interface GetAssessmentDependencies extends LoadOpenAssignmentDependencies {
   readonly answers: AnswerRepository;
   readonly names: ParticipantNameReader;
+  readonly evidence: EvidenceRepository;
 }
 
 /** The reviewer's own form. The view is built field by field so no accountId leaks (D-03). */
@@ -29,9 +33,13 @@ export const getAssessment = async (
   const sorted = [...questions].sort((left, right) => left.order - right.order);
   const questionIds = new Set(sorted.map((question) => question.id));
   const ownAnswers = answers.filter((answer) => questionIds.has(answer.questionId));
+  const evidence = ownAnswers.length
+    ? await dependencies.evidence.listByAnswerIds(ownAnswers.map((answer) => answer.id))
+    : [];
 
   return ok({
     assignmentId: assignment.id,
+    reviewId: review.id,
     type: assignment.type,
     reviewName: review.name,
     revieweeName,
@@ -48,7 +56,13 @@ export const getAssessment = async (
       scaleMin,
       scaleMax,
     })),
-    answers: ownAnswers.map(({ questionId, rating, comment }) => ({ questionId, rating, comment })),
+    answers: ownAnswers.map(({ id, questionId, rating, comment }) => ({
+      questionId,
+      rating,
+      comment,
+      evidence: evidence.filter((item) => item.answerId === id).map(toEvidenceView),
+    })),
+    evidenceRequiredRatings: ratingsRequiringEvidence(assignment.type),
     resumeIndex: resumeAtFirstUnanswered(sorted, ownAnswers),
   });
 };

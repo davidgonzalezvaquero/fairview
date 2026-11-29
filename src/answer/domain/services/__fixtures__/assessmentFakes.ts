@@ -5,6 +5,13 @@ import type {
   Question,
   Review,
 } from '../../../../shared/types';
+import type { Evidence } from '../../../../evidence/domain/entities';
+import type {
+  EvidenceRepository,
+  EvidenceSource,
+  FilterEvidenceByPeriod,
+} from '../../../../evidence/domain/ports';
+import { filterEvidenceByPeriod } from '../../../../evidence/domain/services/filterEvidenceByPeriod';
 import type {
   AnswerRepository,
   AssessmentReviewReader,
@@ -21,6 +28,9 @@ interface FakeDependencies {
   readonly names: jest.Mocked<ParticipantNameReader>;
   readonly ids: IdProvider;
   readonly clock: Clock;
+  readonly evidence: jest.Mocked<EvidenceRepository>;
+  readonly sources: readonly EvidenceSource[];
+  readonly filterByPeriod: FilterEvidenceByPeriod;
 }
 
 export const review: Review = {
@@ -65,6 +75,17 @@ export const answer = (questionId: string, overrides: Partial<Answer> = {}): Ans
   ...overrides,
 });
 
+export const storedEvidence = (answerId: string, overrides: Partial<Evidence> = {}): Evidence => ({
+  id: `ev-${answerId}`,
+  answerId,
+  type: 'JIRA',
+  externalId: 'FV-1',
+  title: 'Ship the release',
+  url: 'https://site.atlassian.net/browse/FV-1',
+  suggestedByRovo: true,
+  ...overrides,
+});
+
 export const makeDependencies = (
   seed: {
     assignments?: readonly Assignment[];
@@ -72,6 +93,8 @@ export const makeDependencies = (
     questions?: readonly Question[];
     answers?: readonly Answer[];
     names?: ReadonlyMap<string, string>;
+    evidence?: readonly Evidence[];
+    sources?: readonly EvidenceSource[];
   } = {},
 ): FakeDependencies => {
   const assignments = seed.assignments ?? [assignment()];
@@ -106,5 +129,15 @@ export const makeDependencies = (
     },
     ids: { newId: () => 'new-id' },
     clock: { now: () => '2026-11-28T10:00:00.000Z' },
+    evidence: {
+      listByAnswerIds: jest.fn(async (ids: readonly string[]) =>
+        (seed.evidence ?? []).filter((item) => ids.includes(item.answerId)),
+      ),
+      replaceForAnswer: jest.fn<Promise<void>, [string, readonly Evidence[]]>(
+        async () => undefined,
+      ),
+    },
+    sources: seed.sources ?? [],
+    filterByPeriod: filterEvidenceByPeriod,
   };
 };

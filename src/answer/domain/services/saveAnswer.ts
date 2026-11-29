@@ -1,13 +1,22 @@
-import type { Result, SaveAnswerRequest } from '../../../shared/types';
+import type { Result, SaveAnswerRequest, SaveAnswerResponse } from '../../../shared/types';
 import { err, ok } from '../../../shared/result';
-import type { Answer } from '../entities';
+import type {
+  EvidenceRepository,
+  EvidenceSource,
+  FilterEvidenceByPeriod,
+} from '../../../evidence/domain/ports';
+import { toEvidenceView } from '../../../evidence/domain/services/toEvidenceView';
 import type { AnswerRepository, Clock, IdProvider } from '../ports';
 import { loadOpenAssignment, type LoadOpenAssignmentDependencies } from './loadOpenAssignment';
+import { resolveAnswerEvidence, type AnswerEvidence } from './resolveAnswerEvidence';
 
 export interface SaveAnswerDependencies extends LoadOpenAssignmentDependencies {
   readonly answers: AnswerRepository;
   readonly ids: IdProvider;
   readonly clock: Clock;
+  readonly evidence: EvidenceRepository;
+  readonly sources: readonly EvidenceSource[];
+  readonly filterByPeriod: FilterEvidenceByPeriod;
 }
 
 /** Fits the TEXT column (65,535 bytes) even with multi-byte characters. */
@@ -15,11 +24,14 @@ const MAX_COMMENT_LENGTH = 4000;
 
 const isRating = (value: number): boolean => Number.isInteger(value) && value >= 1 && value <= 5;
 
-/** Creates or replaces the reviewer's answer to one question. */
+/**
+ * Creates or replaces the reviewer's answer to one question. A 1 or 5 without evidence is
+ * still saved (autosave); `submitAssignment` is what blocks it.
+ */
 export const saveAnswer = async (
   input: SaveAnswerRequest & { readonly actorAccountId: string },
   dependencies: SaveAnswerDependencies,
-): Promise<Result<Answer>> => {
+): Promise<Result<SaveAnswerResponse>> => {
   const loaded = await loadOpenAssignment(input, dependencies);
   if (!loaded.ok) return loaded;
   const { assignment, review } = loaded.value;
@@ -42,6 +54,24 @@ export const saveAnswer = async (
   const existing = (await dependencies.answers.listAnswers(assignment.id)).find(
     (answer) => answer.questionId === input.questionId,
   );
+  const savedEvidence = existing ? await dependencies.evidence.listByAnswerIds([existing.id]) : [];
+  // Everything is verified before the first write: a rejected link saves nothing.
+  let nextEvidence: readonly AnswerEvidence[] | undefined;
+  if (input.evidence !== undefined) {
+    const resolved = await resolveAnswerEvidence(
+      {
+        requested: input.evidence,
+        saved: savedEvidence,
+        periodFrom: review.periodFrom,
+        periodTo: review.periodTo,
+        subjectAccountId: assignment.revieweeId,
+      },
+      dependencies,
+    );
+    if (!resolved.ok) return resolved;
+    nextEvidence = resolved.value;
+  }
+
   const saved = await dependencies.answers.saveAnswer({
     id: existing?.id ?? dependencies.ids.newId(),
     assignmentId: assignment.id,
@@ -54,5 +84,18 @@ export const saveAnswer = async (
     await dependencies.assignments.updateStatus(assignment.id, 'IN_PROGRESS');
   }
 
-  return ok(saved);
+  if (!nextEvidence) return ok({ ...saved, evidence: savedEvidence.map(toEvidenceView) });
+
+  const evidence = nextEvidence.map((item) => ({
+    id: item.id ?? dependencies.ids.newId(),
+    answerId: saved.id,
+    type: item.type,
+    externalId: item.externalId,
+    title: item.title,
+    url: item.url,
+    suggestedByRovo: item.suggestedByRovo,
+  }));
+  await dependencies.evidence.replaceForAnswer(saved.id, evidence);
+
+  return ok({ ...saved, evidence: evidence.map(toEvidenceView) });
 };

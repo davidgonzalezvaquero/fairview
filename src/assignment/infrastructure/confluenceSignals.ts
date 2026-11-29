@@ -8,6 +8,10 @@ interface ContentSearch {
 /**
  * `contributor` means the user created or edited the page at some point, not
  * necessarily inside the period: an approximation taken from spike-d10.md.
+ *
+ * TODO(D-10): stays on CQL. Teamwork Graph has no verified equivalent of
+ * co-edited pages: `atlassianUserWorkQuery` was probed for the current user only,
+ * and `confluencePageContributors` returns no dates. See docs/DECISIONS.md.
  */
 const listPageIds = async (accountId: string, period: Period): Promise<ReadonlySet<string>> => {
   const cql =

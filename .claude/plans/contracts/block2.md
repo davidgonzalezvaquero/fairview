@@ -210,7 +210,13 @@ Adapter `@forge/bridge` de `EvidenceApi` y montaje del panel. `AnswerDraft` incl
 9. Se añade `reviewId` a `AssessmentFormView`.
 11. PR: última actualización en lugar de fusión. Goal: creado o actualizado en el periodo.
 
-Siguen abiertas la 7 (antes de W9) y la 10 (antes de W7).
+Confirmado después de W6: etiqueta `Link` para enlaces externos; los comentarios de Jira del sujeto cuentan en `activityDates` (cambia el «Cambio del 2026-11-29» de G-I; W7 añade `read:graph:issue-comment:jira`).
+
+Confirmados también los textos `1 item attached` y `A 1 needs evidence. …`.
+
+10 (resuelta, manda sobre la sección de la acción Rovo en W7): `reviewId` y `questionId` son opcionales. El actor sale del `context`, nunca de inputs. Si solo hay una asignación propia pendiente y una pregunta posibles, se usan; si hay varias, la acción devuelve la lista (nombre de la review, persona evaluada y competencia), solo de las asignaciones del propio actor. Se permite aquí el nombre de la persona evaluada. Prompts definitivos pendientes.
+
+Sigue abierta la 7 (antes de W9).
 
 ## Preguntas abiertas (`TODO(D-08)`, `docs/DECISIONS.md`)
 
