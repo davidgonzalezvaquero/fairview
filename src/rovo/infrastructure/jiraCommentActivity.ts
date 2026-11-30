@@ -1,7 +1,12 @@
 import type { EvidenceSearchQuery } from '../../evidence/domain/ports';
 import { logError } from '../../shared/logError';
 import { isInPeriod, toDay } from './candidates';
-import { isUser, listNodes, toUserAri, type GraphUserRef } from './teamworkGraph';
+import {
+  isUser,
+  listNodes,
+  toUserAri,
+  type GraphUserRef,
+} from '../../shared/infrastructure/teamworkGraph';
 
 const DAY_MS = 86_400_000;
 const MAX_ISSUES = 30;

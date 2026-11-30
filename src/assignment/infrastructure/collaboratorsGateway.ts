@@ -55,7 +55,10 @@ const toSignal = (
   for (const issue of snapshot.issues) {
     const hasReviewee = issue.participants.includes(revieweeId);
     const hasCandidate = issue.participants.includes(candidateId);
-    if (hasReviewee && hasCandidate) workItemsShared += 1;
+    const inPeriod =
+      issue.datedInPeriod ||
+      issue.commentAuthors.some((author) => author === revieweeId || author === candidateId);
+    if (hasReviewee && hasCandidate && inPeriod) workItemsShared += 1;
     // A comment by one of them on a work item of the other, counted once.
     commentsCrossed += issue.commentAuthors.filter(
       (author) =>

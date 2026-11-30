@@ -126,7 +126,8 @@ export interface ProjectHeatmapView {
 
 /**
  * One group of reviewers, never one reviewer (D-03).
- * Grouped by the reviewers' team (D-14).
+ * Grouped by the reviewers' team (D-14). Participation only: nothing derived from
+ * ratings or evidence, which could attribute a Peer label (D-03).
  */
 export interface CalibrationGroupView {
   readonly groupName: string;
@@ -134,9 +135,6 @@ export interface CalibrationGroupView {
   readonly reviewers: number;
   readonly reviewsSubmitted: number;
   readonly reviewsExpected: number;
-  readonly averageGiven: number | null;
-  readonly vsOtherReviewers: number | null;
-  readonly evidencePercentage: number | null;
 }
 
 export interface ReviewerCalibrationView {

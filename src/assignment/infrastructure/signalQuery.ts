@@ -10,10 +10,11 @@ export interface Period {
 export const SIGNAL_LIMITS = {
   /** Users per snapshot. Users beyond the cap get no signals. */
   users: 30,
-  searchPages: 2,
-  issuesPerPage: 100,
+  /** Pages of 25 per user and list (assigned, reported). */
+  workItemPages: 2,
   issuesWithComments: 40,
-  commentsPerIssue: 100,
+  /** Pages of 25. */
+  commentPages: 4,
   pagesPerUser: 100,
   goalPages: 2,
   concurrency: 8,
@@ -35,7 +36,7 @@ export const toPeriod = (periodFrom: string, periodTo: string): Period => {
   return { from: toDay(periodFrom), to, toExclusive: next.toISOString().slice(0, 10) };
 };
 
-/** accountIds are inlined into JQL and CQL strings, so anything unexpected is rejected. */
+/** accountIds are inlined into CQL strings, so anything unexpected is rejected. */
 export const assertAccountId = (accountId: string): string => {
   if (!ACCOUNT_ID.test(accountId)) throw new Error('Invalid account identifier');
   return accountId;

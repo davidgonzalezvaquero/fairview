@@ -13,7 +13,7 @@
 | D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | Abierta: plan definido, pendiente de crear en el site |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-29): `rovo:agent` + módulos `action`; Forge LLM aceptado bajo la etiqueta «by Rovo» en sugerencias y resúmenes, con su coste y la versión major. Pendiente: prompts definitivos y viabilidad de Bitbucket y Goals |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
-| D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Parcial (2026-11-28): sin pasos manuales del evaluador. El spike S1 propone REST Jira/Confluence + consultas TWG curadas (`.claude/plans/contracts/spike-d10.md`); pendiente de confirmar, incluidas las definiciones de señal y objetivos sin filtro de periodo |
+| D-10 | **Señales de colaboración (asignación de FV-2):** de dónde se leen y qué cuenta dentro del periodo. | FV-2 | Parcial (2026-11-30): incidencias y comentarios de Jira y objetivos desde consultas curadas de Teamwork Graph; páginas con CQL de Confluence. Sin pasos manuales del evaluador. Pendiente: páginas coeditadas en Teamwork Graph; los objetivos no se filtran por periodo |
 | D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
 | D-12 | **Peers en el detalle de la review:** qué ve RRHH sobre los evaluadores asignados en Draft, Open y Closed. | FV-2, FV-5 | Cerrada (2026-11-29) |
 | D-13 | **Proyectos, cliente y señal de contexto:** qué es un proyecto o cliente, qué hace su filtro y cuándo salta la señal del heatmap. | FV-5, FV-6 | Cerrada (2026-11-30) |
@@ -76,8 +76,19 @@ Pendiente: las preguntas abiertas de [`contracts/block2.md`](../.claude/plans/co
 
 Pendiente tras W6 (2026-11-29):
 
-- **D-10:** las señales de FV-2 no se han migrado a Teamwork Graph. Exigen consultar el trabajo de otro usuario y la prueba solo cubrió al actual. La evidencia peer de FV-4 depende de esa misma consulta.
+- **D-10:** resuelto en parte el 2026-11-30 (ver «D-10 — Señales desde Teamwork Graph»).
 - **D-08:** confirmados por el usuario la etiqueta `Link` para enlaces externos y que los comentarios de Jira cuentan para sugerir incidencias. También los textos `1 item attached` y `A 1 needs evidence.`. La acción de Rovo identifica al usuario por el contexto; `reviewId` y `questionId` son opcionales y, si hay varias opciones, devuelve la lista de sus propias asignaciones (detalle en [`contracts/block2.md`](../.claude/plans/contracts/block2.md)).
+
+### D-10 — Señales desde Teamwork Graph (parcial, 2026-11-30)
+
+Prueba en `david-dev` (2026-11-30) con esta app: `atlassianUserAssignedJiraWorkItems` y `atlassianUserReportedJiraWorkItems` devuelven incidencias recientes de **otros** usuarios (el 100 % de las que tiene Jira). Las incidencias antiguas de ejemplo no están indexadas (aceptado).
+
+- Incidencias compartidas y comentarios cruzados salen solo de Teamwork Graph (`jiraWorkItemComments` para los comentarios). Páginas (CQL) y objetivos no cambian.
+- **Incidencia compartida:** los dos son responsable o informador (está en las consultas `assigned` o `reported` de ambos).
+- **Comentario cruzado:** comentario de uno, dentro del periodo, en una incidencia del otro.
+- **Periodo:** Teamwork Graph no expone la fecha de actualización, así que se aplica la regla de las evidencias (D-08): una incidencia cuenta si `createdAt` o `resolvedAt` cae en `periodFrom..periodTo`, o si tiene en el periodo un comentario de alguno de los dos usuarios.
+- **Límites por cálculo:** 30 usuarios; 2 páginas de 25 por usuario y consulta; comentarios de 40 incidencias (primero las de más usuarios y, después, las más recientes por creación o resolución), 4 páginas de 25 cada una. Una incidencia sin fecha en el periodo y fuera de esas 40 no cuenta.
+- Si falla cualquier consulta, el guardado del borrador devuelve error; no se calcula con ceros.
 
 ### Textos y reglas de FV-2/FV-3 (2026-11-28)
 
@@ -100,7 +111,7 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 
 - **D-02, hora de cierre:** la review se cierra cuando ha pasado el día de `windowCloses`, en UTC.
 - **D-13:** proyecto = proyecto Jira con incidencias del periodo, sin cliente; el filtro limita a sus miembros; señal si más de la mitad de los miembros elegibles tiene media peer menor que 3, `Low evidence` si menos del 50 %. Si el 15 de diciembre no funciona, se quitan el heatmap y el filtro de proyecto.
-- **D-14:** calibración agrupada por equipo del revisor (mínimo 3, con supresión complementaria), sin nombres ni `Pattern`. Revisada (W12): solo se envía con la review en Closed, porque en Open comparar dos lecturas permitía atribuir respuestas peer (D-03). Se desvía de la Definición, que la pide en Open y Closed; riesgo menor aceptado: con grupos muy pequeños, una sola lectura podría acotar notas. Anotado en la Definición el 2026-11-30.
+- **D-14:** calibración agrupada por equipo del revisor (mínimo 3, con supresión complementaria), sin nombres ni `Pattern`. Revisada (W12): solo se envía con la review en Closed, porque en Open comparar dos lecturas permitía atribuir respuestas peer (D-03). Se desvía de la Definición, que la pide en Open y Closed; riesgo menor aceptado: con grupos muy pequeños, una sola lectura podría acotar notas. Anotado en la Definición el 2026-11-30. Segunda revisión (2026-11-30, decisión del usuario): la calibración muestra solo participación por equipo del revisor (equipo, número de revisores y evaluaciones peer enviadas sobre esperadas). Se eliminan la media otorgada, la comparación con otros revisores y el porcentaje con evidencia en toda la cadena. Motivo: filtraban el anonimato (D-03), porque con una sola lectura en Closed un equipo con media 5,0 o 1,0 permite atribuir una etiqueta `Peer`. Con esto desaparece el riesgo de acotar notas aceptado arriba. Se mantienen: solo HR admin, solo en Closed y mínimo 3 revisores con supresión complementaria. Anotada en la Definición el 2026-11-30.
 - **D-15:** se aceptan las fórmulas, el ámbito de temas y las bandas de la tabla D-15 de `block3.md`.
 - **D-16:** los resúmenes se generan al cerrar la review, como pide la Definición (encolados; los nombres para redactar se leen como app, sin comprobar todavía), y no hay resumen sin 3 de 3. Los temas se recalculan en cada visita, sin persistir, y se etiquetan «by Rovo».
 - **D-17:** se aceptan como provisionales los textos propuestos en `block3.md`.

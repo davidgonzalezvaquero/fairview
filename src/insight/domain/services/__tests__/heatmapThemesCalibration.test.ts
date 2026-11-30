@@ -127,15 +127,10 @@ describe('buildCalibration', () => {
       ],
       twoTeams,
     );
-    expect(view.groups).toEqual([
-      expect.objectContaining({
-        groupName: 'Atlas',
-        reviewers: 3,
-        averageGiven: 5,
-        vsOtherReviewers: 2,
-        evidencePercentage: 100,
-      }),
-      expect.objectContaining({ groupName: 'Boreal', averageGiven: 3, vsOtherReviewers: -2 }),
+    // Strict equality: no rating-derived or evidence-derived field may be added (D-03).
+    expect(view.groups).toStrictEqual([
+      { groupName: 'Atlas', reviewers: 3, reviewsSubmitted: 3, reviewsExpected: 9 },
+      { groupName: 'Boreal', reviewers: 3, reviewsSubmitted: 3, reviewsExpected: 12 },
     ]);
     expect(findPeerAuthorLeak(view)).toBeUndefined();
     expect(JSON.stringify(view)).not.toContain('acc-');

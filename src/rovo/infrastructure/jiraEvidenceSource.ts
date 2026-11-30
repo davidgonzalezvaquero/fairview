@@ -8,7 +8,7 @@ import type {
 import { compactDates, found, parseWebUrl, selectCandidates } from './candidates';
 import { listCommentedIssues, type IssueNode } from './jiraCommentActivity';
 import { loadSiteUrl, readSiteJson } from './siteRequest';
-import { listNodes, toUserAri } from './teamworkGraph';
+import { listNodes, toUserAri } from '../../shared/infrastructure/teamworkGraph';
 
 // TODO(D-08): TWG exposes no update date, so an issue only updated in the period is
 // not suggested (accepted). `resolvedAt` is unverified on the site. See docs/DECISIONS.md.

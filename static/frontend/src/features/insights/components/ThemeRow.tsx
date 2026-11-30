@@ -26,7 +26,8 @@ export const ThemeRow = ({ theme }: ThemeRowProps): ReactElement => (
     <Inline space="space.100" spread="space-between" alignBlock="center">
       <Text weight="bold">{theme.title}</Text>
       <Text size="small" color="color.text.subtle">
-        {theme.mentions} mentions{theme.scope ? ` · ${scopeText(theme.scope)}` : ''}
+        {theme.mentions} {theme.mentions === 1 ? 'mention' : 'mentions'}
+        {theme.scope ? ` · ${scopeText(theme.scope)}` : ''}
       </Text>
     </Inline>
   </Box>

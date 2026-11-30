@@ -1,11 +1,11 @@
 import type { CalibrationGroupView, ReviewInsightData, ReviewerCalibrationView } from '../entities';
-import { averageOf, evidencePercentageOf, meanOf, toOneDecimal } from './calculateScores';
 import { listPeerEligibleReviewees } from './listPeerEligibleReviewees';
 
 const MIN_REVIEWERS = 3;
 
 /**
- * Peer ratings given, grouped by the reviewers' team (D-14). No reviewer is ever listed.
+ * Participation in peer reviews by the reviewers' team (D-14). No reviewer is ever listed,
+ * and nothing derived from ratings or evidence is returned (D-03).
  * Only answers about eligible people count, and a reviewer counts only if they have some.
  * Complementary suppression: any group, or the reviewers left out, with 1 or 2 hides all.
  */
@@ -26,7 +26,7 @@ export const buildCalibration = (input: {
     const teamId = teamOf.get(reviewerId);
     // Reviewers without a visible team name stay in the remainder.
     const group = teamId !== undefined && input.teamNames.has(teamId) ? teamId : undefined;
-    return [{ reviewerId, group, rating: answer.rating, hasEvidence: answer.hasEvidence }];
+    return [{ reviewerId, group }];
   });
 
   const reviewersIn = (group: string | undefined): number =>
@@ -41,22 +41,12 @@ export const buildCalibration = (input: {
   }
 
   const groups = teamIds.map((teamId): CalibrationGroupView => {
-    const own = given.filter((item) => item.group === teamId);
-    const ownRatings = own.map((item) => item.rating);
-    const ownMean = meanOf(ownRatings);
-    const restMean = meanOf(
-      given.filter((item) => item.group !== teamId).map((item) => item.rating),
-    );
     const assigned = peers.filter((a) => teamOf.get(a.reviewerId) === teamId);
     return {
       groupName: input.teamNames.get(teamId) ?? '',
       reviewers: reviewersIn(teamId),
       reviewsSubmitted: assigned.filter((a) => a.status === 'SUBMITTED').length,
       reviewsExpected: assigned.length,
-      averageGiven: averageOf(ownRatings),
-      vsOtherReviewers:
-        ownMean === null || restMean === null ? null : toOneDecimal(ownMean - restMean),
-      evidencePercentage: evidencePercentageOf(own),
     };
   });
   return { groups: groups.sort((left, right) => left.groupName.localeCompare(right.groupName)) };

@@ -1,9 +1,9 @@
 import api, { type APIResponse } from '@forge/api';
-import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
+import { sendWithRetry } from './retryTeamworkGraph';
 
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
 const ACCOUNT_ID = /^[A-Za-z0-9:_-]+$/;
-/** Stops paginating early so a long history still returns inside the 8 s source budget. */
+/** Stops paginating early so a long history still returns inside the callers' time budgets. */
 const PAGINATION_BUDGET_MS = 5_000;
 const MAX_PAGES = 10;
 

@@ -5,7 +5,12 @@ import type {
   EvidenceSource,
 } from '../../evidence/domain/ports';
 import { compactDates, found, isSameUrl, parseWebUrl, selectCandidates } from './candidates';
-import { isUser, listNodes, toUserAri, type GraphUserRef } from './teamworkGraph';
+import {
+  isUser,
+  listNodes,
+  toUserAri,
+  type GraphUserRef,
+} from '../../shared/infrastructure/teamworkGraph';
 
 const BITBUCKET_HOST = 'bitbucket.org';
 

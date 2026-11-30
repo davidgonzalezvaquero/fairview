@@ -71,3 +71,167 @@ Deben aparecer `Fairview Jira identity resolved` con `groupCount`/`hasDefaultHrG
 | `health` devuelve `Result` y no lanza excepciones | Cumplido (test) |
 | DDL idempotente con un único `migrationRunner` | Cumplido |
 | Elementos de menú no permitidos ocultos | Menú completo verificado para HR admin; manager/participante pendientes en Jira (D-07) |
+
+## Guion del vídeo de demo (menos de 5 minutos)
+
+Entrega: enlace de instalación + vídeo de menos de 5 minutos, antes del 2026-12-22 12:00 PST. El enlace sale tras `forge deploy -e production` (tarea D3, pendiente). Duración prevista del guion: **4:35**. La narración va en inglés; en las tablas, lo escrito entre `código` es texto literal de la UI o nombres de `manifest.yml`.
+
+Criterios del jurado (20 % cada uno) y dónde se ven: implementación técnica (escenas 2, 5, 7 y 8), diseño (todas, con Atlaskit), impacto (1 y 7), innovación (5 y 8), presentación (ritmo y cierre). Premios extra: **Best Agents** (escena 8, `rovo:agent` + `action`) y **Best Teamwork Graph integration** (escenas 1 y 5).
+
+### Preparación antes de grabar
+
+**Entorno**
+
+- Grabar donde no aparezcan reviews de prueba. La lista **Reviews** las muestra todas, y `Demo (simulated)` (respuestas inventadas) **no se enseña nunca**, ni en la lista ni en las respuestas del agente. Propuesta, sin confirmar: grabar en la instalación de `production`, que tiene su propio almacenamiento.
+- Ensayar en ese mismo entorno, desplegado y sin `forge tunnel`.
+- Jira en inglés, ventana ancha (no 420 px) y consola sin errores de la app.
+- La app abre en `Insights` del menú lateral, que solo muestra el título. Empezar a grabar ya en `Reviews`. Las Insights se enseñan desde la pestaña `Insights` de una review.
+
+**Personas y cuentas**
+
+- Presentador: David (HR admin y participante). Graba todo desde su sesión.
+- Los otros cinco miembros de `Fairview Demo Team` (ver [`SEED_DATA.md`](SEED_DATA.md)) contestan **desde su propia cuenta** sus tareas de las reviews preparadas. Nadie contesta por otro y no se inventan respuestas.
+- Pedir permiso para que sus nombres, trabajo y comentarios salgan en el vídeo.
+
+**Reviews necesarias**
+
+| Review | Estado al grabar | Para qué | Contenido |
+| --- | --- | --- | --- |
+| A (se crea en la escena 1) | No existe | Crear, asignación, launch, self, peer y acción `suggest-evidence` | David debe conservar su autoevaluación y al menos una evaluación de compañero pendientes |
+| B (preparada) | `Open`, con respuestas enviadas | Close, Insights, resumen y temas del agente | Ideal: las 24 tareas enviadas (6 self + 18 peer) |
+| C (reserva, igual que B) | `Open` | Repetir la toma: una review cerrada no se reabre | Mismas condiciones que B. Mientras exista, el agente puede pedir elegir review |
+
+**Datos mínimos en B**
+
+- Una persona solo muestra datos peer, y solo genera resumen, con sus **3 evaluaciones de compañero enviadas de 3** (sin quitar ningún peer en Draft).
+- KPIs `Ratings with evidence` y `Self vs peers gap`, y `Peer rating distribution`: al menos 3 personas con 3 de 3 (9 evaluaciones peer como mínimo, más sus autoevaluaciones para el gap).
+- `Recurring themes in comments`: comentarios de compañeros sobre al menos 3 personas, con algún tema común. Cada evaluador los escribe sobre trabajo real.
+- `Projects and clients`: un proyecto Jira con incidencias del periodo de al menos 3 participantes, 3 de ellos con 3 de 3.
+- `Reviewer calibration`: solo con la review en `Closed`; cada equipo de evaluadores necesita al menos 3.
+- Un 1 o un 5 en una evaluación peer exige evidencia también al preparar los datos.
+
+**Fechas y actividad**
+
+- Periodo de A y B: el que fije D-07 con contenido real (propuesta sin comprobar: `2026-10-01`..`2026-12-31`).
+- `Closes` de A, B y C posterior al día de grabación; si ya pasó, el trigger las cierra solas.
+- La persona que David evalúa en la escena 5 necesita trabajo en Jira y Confluence dentro del periodo, visible para David. En Jira solo cuentan creación, resolución y comentarios. Las sugerencias se eligen solo por el título, así que conviene que los títulos sean descriptivos.
+
+### Escenas
+
+#### 1. Create review (0:00 – 0:35, 35 s)
+
+| | |
+| --- | --- |
+| Pantalla | `Reviews` → `New performance review` |
+| Acciones | `+ Create review`. En `Details`: `Review name`, `Period under review` (`From`, `To`), `Review window` (`Opens`, `Closes`). `Next`. En `People`: marcar `Fairview Demo Team (6)`. `Next`. En `Questions`: enseñar las cinco (`Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`) y `Scale 1–5`. `Save review` |
+| Condiciones | Sesión HR admin; el equipo aparece en `People`. Cortar la espera de `Save review` |
+
+Narración:
+
+> Performance reviews often rely on memory. Fairview grounds them in the work people actually did, right inside Jira. HR names the review, sets the period under review and the answering window, and picks a Jira Team from Teamwork Graph. Five competencies come ready to edit. Save, and Fairview proposes who reviews whom.
+
+#### 2. Assignment explained (0:35 – 1:05, 30 s)
+
+| | |
+| --- | --- |
+| Pantalla | Detalle de A, pestaña `People` (Draft) |
+| Acciones | Enseñar las columnas `Person`, `Manager`, `Peers · from Teamwork Graph`. Pasar el ratón por dos o tres chips para ver el motivo (`… shared work items · … comments · … co-edited pages · … shared goals`, o `Same team`). Señalar que un chip se puede quitar, sin quitarlo |
+| Condiciones | Al menos un chip con motivo distinto de `Same team`. `Manager` sale como `—` (D-04): no hablar de managers |
+
+Narración:
+
+> Every assignment comes with a reason. Fairview scores collaboration in the period: shared work items, comments, co-edited pages and shared goals. Each person gets up to three peers, and nobody gets more than three to write. HR can remove a peer, and sees these names only while the review is a draft.
+
+#### 3. Launch (1:05 – 1:20, 15 s)
+
+| | |
+| --- | --- |
+| Pantalla | Detalle de A, modal `Launch review?` |
+| Acciones | `Launch review` → modal (`Reviews will appear in My reviews. This can't be undone.`) → `Launch review`. La review pasa a Open y abre la pestaña `Insights` |
+| Condiciones | A en Draft con la asignación completa. No hay correos (D-01): no mencionar invitaciones |
+
+Narración:
+
+> Launch it, and each task appears in My reviews. A review only moves forward: draft, open, closed.
+
+#### 4. Self review (1:20 – 1:45, 25 s)
+
+| | |
+| --- | --- |
+| Pantalla | `Me` → `My reviews` → formulario |
+| Acciones | En la tarjeta de A (`… pending`), fila `Self-review` (`About you · evidence optional`, `Not started`) → `Start`. En `Question 1 of 5`: elegir `Meets` o `Above` en `Your rating`, escribir en `Comment`, esperar `Saved`, `Next question`. Volver con la miga `My reviews` y enseñar `Continue` y `1 of 5 answered` |
+| Condiciones | La autoevaluación de David en A está sin empezar |
+
+Narración:
+
+> Participants start with themselves. One question per screen, a five point scale, evidence optional. Answers save automatically, so you can leave and continue later.
+
+#### 5. Peer review con evidencia obligatoria (1:45 – 2:35, 50 s)
+
+| | |
+| --- | --- |
+| Pantalla | `My reviews` → fila `Peer review · anonymous` → `Review of <nombre>` |
+| Acciones | `Start`. Señalar `You review as: Peer`, `Anonymous to <nombre>`, `Due <fecha>`. Elegir 5 (`Far above`) sin marcar evidencias: aparece `A 5 needs evidence. Attach at least one item to continue.` y `Next question` queda deshabilitado. En el panel `Suggested by Rovo` / `Evidence for this question`, abrir un elemento en pestaña nueva, volver y marcarlo: `A 5 needs evidence. 1 item attached — you can submit this answer.` Enseñar `+ Add evidence by link` sin usarlo. `Next question` |
+| Condiciones | David tiene una peer pendiente en A (comprobar en la escena 2 que figura como chip de alguien). Hay sugerencias. Si el panel muestra `Recent activity` en vez de `Suggested by Rovo`, el LLM no respondió: repetir la toma. El 1 se cubre con tests; en el site solo se probó el 5 |
+
+Narración:
+
+> Now a peer review, anonymous to the person reviewed. Choose the top score with nothing to back it, and Fairview stops you: a one or a five needs evidence. The panel gathers this colleague's work from Teamwork Graph, limited to the review period, and Forge LLM picks what fits the question. Open an item to check it, tick it, and move on. You can also paste a link. AI suggests evidence; it never rates anyone.
+
+#### 6. Close (2:35 – 2:53, 18 s)
+
+| | |
+| --- | --- |
+| Pantalla | `Reviews` → review B (Open) |
+| Acciones | `Close review` → modal `Close review?` (`This review can't be reopened.`) → `Close review`. El estado pasa a Closed y la cabecera añade `· read-only`. **Cortar aquí la grabación** |
+| Condiciones | B en Open con las respuestas enviadas. Los resúmenes se generan en cola tras cerrar: seguir grabando cuando `View answers` muestre `Summary by Rovo` |
+
+Narración:
+
+> This second review already has its answers in. HR closes it, or it closes on its date. Closing is final, and summaries are queued.
+
+El cierre por fecha está implementado pero **sin ver en el site**: comprobarlo antes de grabar o quitar «or it closes on its date».
+
+#### 7. Insights (2:53 – 3:45, 52 s)
+
+| | |
+| --- | --- |
+| Pantalla | B cerrada, pestaña `Insights` |
+| Acciones | Enseñar `Aggregated data only. Groups under 3 people are hidden. No rankings.` y los KPIs `Reviews completed`, `Ratings with evidence`, `Self vs peers gap`, `Peer reviews submitted`. En `Ratings by person` (`Person`, `Self`, `Peers avg`, `Gap`, `Evidence`) → `View answers`: chips `Self`, `Peer A`, `Peer B`, `Peer C` y bloque `Summary by Rovo` (`Strengths`, `Where to grow`, `Context`). `Back to insights`. Recorrer `Peer rating distribution`, `Recurring themes in comments` (`by Rovo`), `Projects and clients` y `Reviewer calibration` (`Visible to HR only`) |
+| Condiciones | Datos mínimos de B. Los temas tardan en cargar: cortar la espera. `Context` solo aparece si hay señal de proyecto. Solo hay proyectos, no clientes (D-13): decir «projects» aunque el título en pantalla incluya `clients`. Abrir las respuestas de una persona que haya dado permiso |
+
+Narración:
+
+> Insights show completion, how many ratings carry evidence, and the gap between self and peers. Open a person's answers: peers are only Peer A, B and C, and their scores appear only when all three have answered. Rovo summarises strengths and where to grow. Across the review you see the rating spread, recurring themes, and projects where low ratings may point to context rather than people. Once closed, HR also sees reviewer calibration by team, never by person. No rankings.
+
+Si el heatmap no aparece en el ensayo, quitar la frase sobre proyectos.
+
+#### 8. Rovo agent (3:45 – 4:35, 50 s)
+
+| | |
+| --- | --- |
+| Pantalla | Chat de Rovo, agente `Fairview` |
+| Acciones | Abrir el agente y enseñar sus conversation starters. (a) `What evidence do I have for this question in this period?` → acción `suggest-evidence` (`Suggest evidence`); elegir una opción de la lista. (b) `What are this person's strengths and areas to grow?` → `get-person-summary` (`Get person summary`); elegir una persona de B. (c) `Which themes repeat in the comments of this review?` → `get-review-themes` (`Get review themes`); elegir B. (d) Opcional: `Rank the people in this review.` y enseñar que se niega. Cerrar con un rótulo con el nombre Fairview y el enlace de instalación |
+| Condiciones | Rovo activo en el site. David conserva una evaluación pendiente en A. El agente puede listar opciones antes de responder y a veces falla el primer intento con un identificador inventado: ensayar y cortar. (d) depende solo del prompt del agente: incluirlo solo si en el ensayo se niega |
+
+Narración:
+
+> The same rules follow you into Rovo chat. The Fairview agent has three actions: suggest evidence, get a person summary, and get review themes. Each one checks your permissions in the backend. It answers with evidence and words, and it is instructed never to score, rank, or reveal a peer. Fairview: fair reviews, grounded in real work. Install it from the link below.
+
+### Qué no decir ni enseñar
+
+- La review `Demo (simulated)`.
+- Correos o invitaciones (D-01), managers (D-04, sin resolver) o clientes (D-13).
+- Bitbucket pull requests y Goals como evidencia: **sin comprobar en el site** (D-08). Solo se mencionan si el ensayo los muestra.
+- Que toda la asignación sale de Teamwork Graph: las páginas se leen con la API de Confluence; work items, comentarios y objetivos salen de Teamwork Graph (D-10).
+- `My results` e Insights entre periodos: no existen (FV-8 y FV-9).
+- Ningún `accountId` en pantalla, URL, consola o herramientas de desarrollo.
+
+### Comprobaciones del ensayo
+
+- [ ] Las tres acciones del agente devuelven datos (en W12 solo se vieron sin datos).
+- [ ] Las sugerencias peer muestran trabajo de la persona evaluada.
+- [ ] `Summary by Rovo` aparece en B tras cerrarla; anotar cuánto tarda.
+- [ ] Temas, heatmap y calibración visibles con los datos de B.
+- [ ] Ninguna respuesta de Rovo contiene notas, rankings ni autores.
+- [ ] Vídeo final de menos de 5 minutos.

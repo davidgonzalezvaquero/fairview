@@ -39,7 +39,8 @@ export const RatingDistribution = ({ distribution }: RatingDistributionProps): R
           ))}
         </Box>
         <Text size="small" color="color.text.subtle">
-          {distribution.peopleCount} people · average peer rating, rounded
+          {distribution.peopleCount} {distribution.peopleCount === 1 ? 'person' : 'people'} · average
+          peer rating, rounded
         </Text>
       </SectionCard>
     </Box>

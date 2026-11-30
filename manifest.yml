@@ -142,7 +142,7 @@ permissions:
     - read:graph:user:atlassian
     - read:graph:team:atlassian
     - read:graph:goal:atlassian
-    # Collaboration signals (D-10): Jira issue search and comments, Confluence CQL.
+    # Collaboration signals (D-10): Confluence CQL. Jira REST: pasted evidence links (D-08).
     - read:jira-work
     - search:confluence
     # Evidence (D-08) and collaboration signals (D-10) from Teamwork Graph.

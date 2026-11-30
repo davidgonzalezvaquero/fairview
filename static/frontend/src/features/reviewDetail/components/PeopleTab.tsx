@@ -74,7 +74,7 @@ export const PeopleTab = ({
         </DataTable>
       </ScrollArea>
       <Text size="small" color="color.text.subtle">
-        Showing {people.length} of {people.length} people
+        Showing {people.length} of {people.length} {people.length === 1 ? 'person' : 'people'}
       </Text>
     </Card>
   </Stack>

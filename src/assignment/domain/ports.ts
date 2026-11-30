@@ -38,8 +38,8 @@ export interface FindCollaboratorsInput {
 
 /**
  * Read-only collaboration signals inside the period under review (D-10, see
- * .claude/plans/contracts/spike-d10.md): Jira REST, Confluence CQL and curated
- * Teamwork Graph queries, all as the current user. Goals have no period filter.
+ * docs/DECISIONS.md): Confluence CQL for pages, curated Teamwork Graph queries for
+ * work items, comments and goals, all as the current user. Goals have no period filter.
  * Returns at most one signal per candidate, never the reviewee, and may omit
  * candidates with no signals. Rejects on failure instead of returning zeros.
  */

@@ -13,7 +13,12 @@ import {
   selectCandidates,
   toDay,
 } from './candidates';
-import { isUser, listNodes, toUserAri, type GraphUserRef } from './teamworkGraph';
+import {
+  isUser,
+  listNodes,
+  toUserAri,
+  type GraphUserRef,
+} from '../../shared/infrastructure/teamworkGraph';
 
 const MAX_GOALS = 10;
 

@@ -7,7 +7,7 @@ import type {
 } from '../../evidence/domain/ports';
 import { compactDates, found, parseWebUrl, selectCandidates } from './candidates';
 import { loadSiteUrl, readSiteJson } from './siteRequest';
-import { listNodes, toUserAri } from './teamworkGraph';
+import { listNodes, toUserAri } from '../../shared/infrastructure/teamworkGraph';
 
 // The work query also returns issues and comments; only pages match the fragment.
 const PAGES_QUERY = `
