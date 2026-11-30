@@ -1,4 +1,4 @@
-import { guardrailRovoOutput } from '../guardrailRovoOutput';
+import { guardrailRovoOutput, guardrailSummary, guardrailThemes } from '../guardrailRovoOutput';
 
 const allowed = ['e1', 'e2', 'e3'];
 
@@ -24,5 +24,75 @@ describe('guardrailRovoOutput', () => {
     { ranking: ['e1'] },
   ])('rejects %p', (raw) => {
     expect(guardrailRovoOutput(raw, allowed, 2).ok).toBe(false);
+  });
+});
+
+const names = ['Lucía García'];
+const summary = { strengths: ' Clear updates ', whereToGrow: 'Delegate more', context: 'Atlas' };
+
+describe('guardrailSummary', () => {
+  it.each([summary, JSON.stringify(summary)])('accepts and trims %p', (raw) => {
+    expect(guardrailSummary(raw, names, true)).toEqual({
+      ok: true,
+      value: { ...summary, strengths: 'Clear updates' },
+    });
+  });
+
+  it('discards context when there are no signals', () => {
+    expect(guardrailSummary(summary, names, false)).toMatchObject({ value: { context: '' } });
+  });
+
+  it.each([
+    'not json',
+    null,
+    [summary],
+    { strengths: 'a', whereToGrow: 'b' },
+    { ...summary, score: 4 },
+    { ...summary, strengths: '  ' },
+    { ...summary, whereToGrow: 3 },
+    { ...summary, strengths: 'x'.repeat(401) },
+    { ...summary, strengths: 'Delivery is 4/5' },
+    { ...summary, strengths: 'Scores 4.5 out of 5' },
+    { ...summary, strengths: 'Four out of five' },
+    { ...summary, whereToGrow: 'Improve the rating' },
+    { ...summary, whereToGrow: 'Ranked first in the team' },
+    { ...summary, context: 'See https://site.example' },
+    { ...summary, context: 'Works with lucia' },
+  ])('rejects %p', (raw) => {
+    expect(guardrailSummary(raw, names, true).ok).toBe(false);
+  });
+});
+
+describe('guardrailThemes', () => {
+  const theme = { title: 'Late handovers', tone: 'CONCERN', refs: ['c1', 'c2'] };
+  const check = (raw: unknown) => guardrailThemes(raw, ['c1', 'c2'], names);
+
+  it('accepts known references, also shared between themes', () => {
+    const other = { title: 'Helpful', tone: 'STRENGTH', refs: ['c1'] };
+    expect(check(JSON.stringify({ themes: [theme, other] }))).toEqual({
+      ok: true,
+      value: [theme, other],
+    });
+    expect(check({ themes: [] })).toEqual({ ok: true, value: [] });
+  });
+
+  it.each([
+    'not json',
+    [theme],
+    { themes: theme },
+    { themes: [theme], ranking: [] },
+    { themes: Array.from({ length: 5 }, () => theme) },
+    { themes: [{ ...theme, mentions: 11 }] },
+    { themes: [{ ...theme, tone: 'NEUTRAL' }] },
+    { themes: [{ ...theme, refs: [] }] },
+    { themes: [{ ...theme, refs: ['c9'] }] },
+    { themes: [{ ...theme, refs: ['c1', 'c1'] }] },
+    { themes: [{ ...theme, title: '' }] },
+    { themes: [{ ...theme, title: 'x'.repeat(61) }] },
+    { themes: [{ ...theme, title: 'García is late' }] },
+    { themes: [{ ...theme, title: 'Low ratings' }] },
+    { themes: [theme, { ...theme, title: 'www.example.com' }] },
+  ])('rejects %p', (raw) => {
+    expect(check(raw).ok).toBe(false);
   });
 });

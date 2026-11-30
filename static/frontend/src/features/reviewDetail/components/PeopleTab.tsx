@@ -28,7 +28,11 @@ export const PeopleTab = ({
     <Card>
       <DataTable
         label="People"
-        headers={['Person', 'Manager', isDraft ? 'Peers · from Teamwork Graph' : 'Peer reviews']}
+        headers={
+          isDraft
+            ? ['Person', 'Manager', 'Peers · from Teamwork Graph']
+            : ['Person', 'Manager', 'Self-review', 'Peer reviews']
+        }
       >
         {people.map((person) => (
           <TableRow
@@ -39,10 +43,20 @@ export const PeopleTab = ({
                 <Text weight="bold">{person.displayName}</Text>
               </Inline>,
               <Text key="manager">{person.managerName ?? '—'}</Text>,
+              ...(isDraft
+                ? []
+                : [
+                    <Text key="self-review">{person.selfReviewSubmitted ? 'Submitted' : '—'}</Text>,
+                  ]),
               isDraft ? (
                 <Inline key="peers" space="space.100">
                   {person.peers.map((peer) => (
-                    <PeerChip key={peer.assignmentId} peer={peer} isRemovable onRemove={onRemovePeer} />
+                    <PeerChip
+                      key={peer.assignmentId}
+                      peer={peer}
+                      isRemovable
+                      onRemove={onRemovePeer}
+                    />
                   ))}
                 </Inline>
               ) : (

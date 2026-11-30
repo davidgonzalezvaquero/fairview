@@ -218,6 +218,28 @@ InsightsTab(props: { api: InsightsApi; reviewId: string; renderSummary?: (summar
 - Componentes y tokens ADS; self ámbar, peers teal, violeta solo en Rovo. `cssMap` en el mismo `.tsx`; componentes <= 100 líneas.
 - Calibración solo si llega.
 
+## Estado de W10 (2026-11-30)
+
+**Hecho:** todo, incluido P0 (`spike-d16.md`), `appRedactionNameReader` y `appProjectMembershipReader`.
+
+**Para R3 (reintento):** el consumer reintenta **lanzando un error** y para con `retryContext.retryCount` >= 2; devolver `InvocationError` falló en P0.
+
+**Para R3:** cola `SUMMARY_QUEUE_KEY` = `fairview-summaries`. Los adapters y casos de uso pueden rechazar (`try/catch`); `generatePersonSummary` devuelve `RETRY` sin exponer la causa. Barrido de 24 h: `listRecentlyClosedReviews`.
+
+**Para U3:** pasar `onClose={close.open}` a `ReviewHeader` (sin él no hay botón), montar `CloseReviewModal` con `useCloseReview` e `InsightsTab` con `renderSummary`. `No insights yet` sigue fuera de `InsightsTab`.
+
+**Aceptado por el usuario (2026-11-30)**, la Definición no lo define:
+
+- Subtítulo del panel sin Self enviada: `Delivery · N peers` / `1 peer`.
+- Sin temas (vacíos o `hidden`), se oculta el bloque.
+- `mostly X` prevalece sobre equipo / `N teams`.
+- Calibración omitida si la selección tiene < 3 personas.
+- Si falla el lector de proyectos, Insights y temas salen sin heatmap ni filtro de proyecto; con filtro de proyecto pedido, error. El resumen sigue en `RETRY`.
+- Proyectos: tope de 1000 incidencias, con aviso en el log.
+- Proyectos: se mantiene el JQL de D-13 (en P0 dio lo mismo que el solapado).
+
+**Para W12:** comprobar comparaciones entre personas y falsos positivos de nombres en el guardrail; mirar cabecera Closed, peers ocultos en panel, carga/error de temas y ancho móvil.
+
 ## W11
 
 | Tarea | Ficheros que posee |

@@ -47,10 +47,11 @@ export const createReviewPeopleRepository = (
     },
 
     async listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]> {
-      const [participants, peers, names] = await Promise.all([
+      const [participants, peers, names, selfSubmitted] = await Promise.all([
         dependencies.participants.listParticipants(reviewId),
         dependencies.assignments.listActivePeers(reviewId),
         loadNames(reviewId),
+        dependencies.assignments.listSubmittedSelfRevieweeIds(reviewId),
       ]);
       const managerEntries = await dependencies.directory.listManagers(
         participants.flatMap((participant) =>
@@ -74,6 +75,7 @@ export const createReviewPeopleRepository = (
         peers: peers
           .filter((peer) => peer.revieweeId === participant.accountId)
           .map((peer) => toPeerView(peer, names)),
+        selfReviewSubmitted: selfSubmitted.includes(participant.accountId),
       }));
     },
 

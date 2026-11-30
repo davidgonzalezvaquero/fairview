@@ -29,7 +29,7 @@
 | W7 | Resolvers + cableado FV-4/FV-6a | done (2026-11-29: validate OK, forge lint sin errores; subida major por el scope `read:page:confluence`, requiere `forge install --upgrade`; panel visto solo con bridge falso; sin probar en el site, sin commit) |
 | W8 | Cierre bloque 2 | done (2026-11-29: probado desplegado en david-dev, panel, enlaces y acción Rovo OK; `security` sin bloqueantes; `reviewer` NO APROBADO: (1) más de 5 enlaces nuevos en un guardado los borra todos, `resolveAnswerEvidence.ts:67` + `sendAnswer.ts:38-48`; (2) un enlace rechazado elimina también los válidos; (3) URL canónica distinta de la del borrador, `resolveAnswerEvidence.ts:66-73`, no reproducido en el site. Falta: prompt del agente (inventa ids), `Submit`, Self. Fallos 1-3 y prompt corregidos después (validate OK, 294 tests; sin commit). Desplegado y probado: 7 enlaces nuevos por tandas, `Submit` y agente OK; `reviewer` APROBADO. Sin probar: Self, Bitbucket, Goals, rechazo/renombrado en el site; el agente aún falla un primer intento con id inventado) |
 | W9 | Contratos FV-5 + FV-6b | done (2026-11-30: `contracts/block3.md`; validate OK, 306 tests; contrastado con la Definición. D-13 a D-17 cerradas por el usuario; heatmap: recortar si el 15-dic no funciona) |
-| W10 | Implementación FV-5 ∥ FV-6b | pending |
+| W10 | Implementación FV-5 ∥ FV-6b | done (2026-11-30: I-D, I-I, I-U, S-D, S-I, P0 y lectores como app; validate OK; `forge lint` sin errores; W10 sin desplegar ni probar en el site. Aparte, commit `80a1345`: nombres por REST de Jira y reintentos de Teamwork Graph, probado en `david-dev`) |
 | W11 | Resolvers + cableado FV-5/FV-6b | pending |
 | W12 | Cierre bloque 3 | pending |
 | W13 | FV-7 demo (∥ FV-8 si hay margen) | pending |

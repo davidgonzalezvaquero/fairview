@@ -39,6 +39,7 @@ jest.mock('../../../participant/infrastructure/jiraUserNameReader', () => ({
 jest.mock('../../../assignment/infrastructure/sqlAssignmentRepository', () => ({
   sqlAssignmentRepository: {
     listSelfRevieweeIds: async () => ['acc-a'],
+    listSubmittedSelfRevieweeIds: async () => [],
     listActivePeers: async () => [
       {
         id: 'as-1',

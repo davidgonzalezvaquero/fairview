@@ -1,5 +1,7 @@
 import type { Result } from '../../../shared/types';
 import { err, ok } from '../../../shared/result';
+import type { SummaryDraft, ThemeDraft } from '../entities';
+import { redactNames } from './redactNames';
 
 const rejected = (): Result<readonly string[]> => err('VALIDATION_ERROR', 'Rovo output rejected');
 
@@ -32,4 +34,98 @@ export const guardrailRovoOutput = (
   const known = refs.filter((ref): ref is string => typeof ref === 'string' && allowed.has(ref));
   if (known.length !== refs.length || new Set(known).size !== known.length) return rejected();
   return ok(known);
+};
+
+// Provisional lengths (block 3 contract).
+const MAX_SUMMARY_LENGTH = 400;
+const MAX_TITLE_LENGTH = 60;
+const MAX_THEMES = 4;
+
+/**
+ * Ratings, rankings and links. A pattern list cannot catch every comparison between people:
+ * to be tried with the real LLM in W12.
+ */
+const FORBIDDEN_TEXT = [
+  /\d\s*\/\s*5(?!\d)/,
+  /\b(?:\d+(?:[.,]\d+)?|one|two|three|four|five)\s+out\s+of\s+(?:5|five)\b/i,
+  /\b(?:ratings?|rated)\b/i,
+  /\brank(?:s|ed|ing|ings)?\b/i,
+  /https?:\/\/|\bwww\./i,
+];
+
+const rejectedText = <T>(): Result<T> => err('VALIDATION_ERROR', 'Rovo output rejected');
+
+/** The value as a plain object holding exactly `keys`, or `undefined`. */
+const withExactKeys = <K extends string>(
+  value: unknown,
+  keys: readonly K[],
+): Record<K, unknown> | undefined => {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const found = Object.keys(value);
+  if (found.length !== keys.length || !keys.every((key) => found.includes(key))) return undefined;
+  return value as Record<K, unknown>;
+};
+
+/** The trimmed text, or `undefined` when it is not safe to store or show. May be empty. */
+const safeText = (
+  value: unknown,
+  maxLength: number,
+  names: readonly string[],
+): string | undefined => {
+  if (typeof value !== 'string') return undefined;
+  const text = value.trim().normalize('NFC');
+  if (text.length > maxLength) return undefined;
+  if (FORBIDDEN_TEXT.some((pattern) => pattern.test(text))) return undefined;
+  return redactNames(text, names) === text ? text : undefined;
+};
+
+/**
+ * Only `{ strengths, whereToGrow, context }` passes. Without context notes any `context`
+ * written by the LLM is discarded.
+ */
+export const guardrailSummary = (
+  raw: unknown,
+  names: readonly string[],
+  hasContext: boolean,
+): Result<SummaryDraft> => {
+  const value = withExactKeys(parseJson(raw), ['strengths', 'whereToGrow', 'context']);
+  if (!value) return rejectedText();
+  const strengths = safeText(value.strengths, MAX_SUMMARY_LENGTH, names);
+  const whereToGrow = safeText(value.whereToGrow, MAX_SUMMARY_LENGTH, names);
+  const context = hasContext ? safeText(value.context, MAX_SUMMARY_LENGTH, names) : '';
+  if (!strengths || !whereToGrow || context === undefined) return rejectedText();
+  return ok({ strengths, whereToGrow, context });
+};
+
+const toThemeDraft = (
+  raw: unknown,
+  allowed: ReadonlySet<string>,
+  names: readonly string[],
+): ThemeDraft | undefined => {
+  const value = withExactKeys(raw, ['title', 'tone', 'refs']);
+  if (!value) return undefined;
+  const { tone, refs } = value;
+  const title = safeText(value.title, MAX_TITLE_LENGTH, names);
+  if (!title || (tone !== 'CONCERN' && tone !== 'STRENGTH')) return undefined;
+  if (!Array.isArray(refs) || refs.length === 0) return undefined;
+  const known = refs.filter((ref): ref is string => typeof ref === 'string' && allowed.has(ref));
+  if (known.length !== refs.length || new Set(known).size !== known.length) return undefined;
+  return { title, tone, refs: known };
+};
+
+/**
+ * Only `{ themes: [{ title, tone, refs }] }` passes, and one bad theme rejects them all.
+ * No themes is a valid answer. A reference may support more than one theme.
+ */
+export const guardrailThemes = (
+  raw: unknown,
+  allowedRefs: readonly string[],
+  names: readonly string[],
+): Result<readonly ThemeDraft[]> => {
+  const value = withExactKeys(parseJson(raw), ['themes']);
+  const themes = value?.themes;
+  if (!Array.isArray(themes) || themes.length > MAX_THEMES) return rejectedText();
+  const allowed = new Set(allowedRefs);
+  const drafts = themes.flatMap((theme: unknown) => toThemeDraft(theme, allowed, names) ?? []);
+  return drafts.length === themes.length ? ok(drafts) : rejectedText();
 };

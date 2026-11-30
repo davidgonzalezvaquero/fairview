@@ -1,0 +1,280 @@
+import { findPeerAuthorLeak } from '../../../../shared/anonymity';
+import type { Result } from '../../../../shared/types';
+import {
+  dataset,
+  hr,
+  idOf,
+  keyOf,
+  makeDependencies,
+  manager,
+  project,
+  review,
+  summary,
+  type PersonSeed,
+} from '../__fixtures__/insightFakes';
+import { getInsights } from '../getInsights';
+import { getPersonAnswers } from '../getPersonAnswers';
+import { getReviewThemes } from '../getReviewThemes';
+
+const unwrap = <T>(result: Result<T>): T => {
+  if (!result.ok) throw new Error(result.error.code);
+  return result.value;
+};
+
+const codeOf = <T>(result: Result<T>): string => (result.ok ? 'OK' : result.error.code);
+
+const expectNoIdentifiers = (payload: unknown): void => {
+  expect(findPeerAuthorLeak(payload)).toBeUndefined();
+  const json = JSON.stringify(payload);
+  for (const secret of ['acc-', 'asg-', 'ans-', 'assignmentId', 'answerId']) {
+    expect(json).not.toContain(secret);
+  }
+};
+
+const three: readonly PersonSeed[] = [{ n: 1 }, { n: 2 }, { n: 3 }];
+const request = { reviewId: 'r1', viewer: hr };
+const detect = jest.fn(async () => ({
+  ok: true as const,
+  value: [{ title: 'Estimates', tone: 'CONCERN' as const, refs: ['c1', 'c7', 'c13'] }],
+}));
+
+describe('eligibility', () => {
+  it.each([
+    { submittedPeers: 0 as const },
+    { submittedPeers: 1 as const },
+    { submittedPeers: 2 as const },
+    { removedPeer: true },
+  ])('uses no peer data of a person with %p', async (seed) => {
+    const data = dataset({ n: 1, ...seed, peers: [1, 1, 1] }, { n: 2 }, { n: 3 }, { n: 4 });
+    const deps = makeDependencies(data, {
+      projects: [project('ATL', [1, 2, 3, 4])],
+      summary: summary(1),
+    });
+
+    const view = unwrap(await getInsights(request, deps));
+    expect(view.people.find((row) => row.personKey === keyOf(1))).toMatchObject({
+      selfAverage: 4,
+      peersHidden: true,
+      peersAverage: null,
+      gap: null,
+      evidencePercentage: null,
+    });
+    expect(view.distribution?.peopleCount).toBe(3);
+    expect(view.distribution?.buckets[0]).toEqual({ rating: 1, count: 0 });
+    expect(view.projects?.rows[0]?.overall).toEqual({ value: 4, band: 'HIGH' });
+
+    const panel = unwrap(await getPersonAnswers({ ...request, personKey: keyOf(1) }, deps));
+    expect(panel).toMatchObject({ peersHidden: true, peersAverage: null, summary: undefined });
+    expect(panel.questions[0]).toMatchObject({
+      selfRating: 4,
+      selfComment: 'Self comment 1 q1',
+      peers: [],
+      peersAverage: null,
+      peerAnswersWithEvidence: null,
+    });
+    expect(JSON.stringify(panel)).not.toContain('Peer comment');
+    expect(deps.summaries.findSummary).not.toHaveBeenCalled();
+
+    detect.mockClear();
+    await getReviewThemes(request, { ...deps, detect });
+    expect(JSON.stringify(detect.mock.calls)).not.toContain('Peer comment 1 ');
+  });
+
+  it('hides peer KPIs and distribution with only 2 eligible people', async () => {
+    const data = dataset({ n: 1 }, { n: 2 }, { n: 3, submittedPeers: 2 });
+    const view = unwrap(await getInsights(request, makeDependencies(data)));
+    expect(view.aggregatesHidden).toBe(false);
+    expect(view.kpis?.completion).toEqual({ percentage: 92, submitted: 11, expected: 12 });
+    expect(view.kpis?.peerReviewsSubmitted).toEqual({
+      submitted: 8,
+      expected: 9,
+      notSubmitted: 1,
+    });
+    expect(view.kpis?.ratingsWithEvidence).toBeUndefined();
+    expect(view.kpis?.selfPeersGap).toBeUndefined();
+    expect(view.distribution).toBeUndefined();
+  });
+});
+
+describe('getInsights', () => {
+  it('sends rows but no aggregate for a selection of 2', async () => {
+    const data = dataset({ n: 1 }, { n: 2 }, { n: 3, teamId: 't2' });
+    const view = unwrap(
+      await getInsights(
+        { ...request, teamId: 't1' },
+        makeDependencies(data, { projects: [project('ATL', [1, 2, 3])] }),
+      ),
+    );
+    expect(view.aggregatesHidden).toBe(true);
+    expect(view.people).toHaveLength(2);
+    for (const key of ['kpis', 'distribution', 'projects', 'calibration'] as const) {
+      expect(view[key]).toBeUndefined();
+    }
+  });
+
+  it('calculates averages, gaps, evidence and distribution rounding halves up', async () => {
+    const data = dataset(
+      { n: 1, self: 5, peers: [2, 3, 3], peerEvidence: false },
+      { n: 2, self: 3, peers: [4, 4, 5] },
+      { n: 3, self: null, peers: [1, 5, 5] },
+    );
+    const view = unwrap(await getInsights(request, makeDependencies(data)));
+    expect(view.people.map((row) => [row.selfAverage, row.peersAverage, row.gap])).toEqual([
+      [5, 2.7, 2.3],
+      [3, 4.3, -1.3],
+      [null, 3.7, null],
+    ]);
+    expect(view.kpis?.selfPeersGap).toEqual({ value: 0.5, direction: 'SELF_HIGHER' });
+    expect(view.kpis?.ratingsWithEvidence).toEqual({ percentage: 67, extremePercentage: 100 });
+    expect(view.distribution?.buckets.map((bucket) => bucket.count)).toEqual([0, 0, 1, 2, 0]);
+    expectNoIdentifiers(view);
+  });
+
+  it('orders by team and name, never by rating', async () => {
+    const data = dataset(
+      { n: 1, teamId: 't2', peers: [5, 5, 5] },
+      { n: 2, peers: [5, 5, 5] },
+      { n: 3, peers: [1, 1, 1] },
+    );
+    const view = unwrap(await getInsights(request, makeDependencies(data)));
+    expect(view.people.map((row) => row.displayName)).toEqual(['Person 2', 'Person 3', 'Person 1']);
+  });
+
+  it('limits a manager to their team and never sends calibration', async () => {
+    const data = dataset(
+      { n: 1, manager: 'acc-boss' },
+      { n: 2, manager: 'acc-boss' },
+      { n: 3, manager: 'acc-boss' },
+      { n: 4, teamId: 't2' },
+    );
+    const deps = makeDependencies(data);
+    const view = unwrap(await getInsights({ reviewId: 'r1', viewer: manager }, deps));
+    expect(view.people.map((row) => row.personKey)).toEqual([keyOf(1), keyOf(2), keyOf(3)]);
+    expect(view.filters.teams).toEqual([{ id: 't1', name: 'Atlas' }]);
+    expect(view.calibration).toBeUndefined();
+    expect(
+      codeOf(
+        await getPersonAnswers({ reviewId: 'r1', viewer: manager, personKey: keyOf(4) }, deps),
+      ),
+    ).toBe('NOT_FOUND');
+    expect(codeOf(await getPersonAnswers({ ...request, personKey: 'nope' }, deps))).toBe(
+      'NOT_FOUND',
+    );
+    expect(unwrap(await getInsights(request, deps)).calibration).toBeDefined();
+  });
+
+  it('rejects participants and foreign managers in every read, review or not', async () => {
+    const viewer = { actorAccountId: idOf(1), isHrAdmin: false };
+    for (const stored of [review, null]) {
+      const deps = makeDependencies(dataset(...three), { review: stored });
+      const input = { reviewId: 'r1', viewer };
+      expect(codeOf(await getInsights(input, deps))).toBe('FORBIDDEN');
+      expect(codeOf(await getPersonAnswers({ ...input, personKey: keyOf(1) }, deps))).toBe(
+        'FORBIDDEN',
+      );
+      expect(codeOf(await getReviewThemes(input, { ...deps, detect }))).toBe('FORBIDDEN');
+    }
+  });
+
+  it.each([
+    [{ review: { ...review, status: 'DRAFT' as const } }, {}, 'VALIDATION_ERROR'],
+    [{ review: null }, {}, 'NOT_FOUND'],
+    [{}, { teamId: 'nope' }, 'VALIDATION_ERROR'],
+    [{}, { projectKey: 'NOPE' }, 'VALIDATION_ERROR'],
+    [{ names: new Map<string, string>() }, {}, 'INTERNAL_ERROR'],
+  ])('fails with %p %p', async (overrides, filter, code) => {
+    const deps = makeDependencies(dataset(...three), overrides);
+    expect(codeOf(await getInsights({ ...request, ...filter }, deps))).toBe(code);
+  });
+});
+
+describe('getPersonAnswers', () => {
+  const evidence = (answerId: string) => ({
+    id: 'ev',
+    answerId,
+    type: 'JIRA' as const,
+    title: 'Self only title',
+    url: 'https://site.atlassian.net/browse/SELF-1',
+    suggestedByRovo: false,
+  });
+
+  it('lists self evidence only inside selfEvidence and counts peer evidence', async () => {
+    const deps = makeDependencies(dataset(...three), { summary: summary(1) });
+    // A peer evidence item slipping in from the adapter must still never be sent.
+    deps.data.listSelfEvidence.mockResolvedValue([
+      evidence('ans-asg-1-self-q1'),
+      { ...evidence('ans-asg-1-A-q1'), title: 'Peer secret', url: 'https://x.test/PEER-9' },
+    ]);
+    const panel = unwrap(await getPersonAnswers({ ...request, personKey: keyOf(1) }, deps));
+
+    expect(panel.questions.map((q) => q.order)).toEqual([1, 2]);
+    expect(panel.questions[0]?.selfEvidence).toEqual([
+      { type: 'JIRA', title: 'Self only title', url: 'https://site.atlassian.net/browse/SELF-1' },
+    ]);
+    expect(panel.questions[0]?.peers.map((p) => p.label)).toEqual(['A', 'B', 'C']);
+    expect(panel.questions[0]?.peerAnswersWithEvidence).toBe(3);
+    expect(panel.summary).toEqual({
+      strengths: 'Clear',
+      whereToGrow: 'Estimates',
+      context: '',
+      generatedAt: '2026-07-16T00:00:00.000Z',
+    });
+    const json = JSON.stringify(panel);
+    expect(json).not.toContain('Peer secret');
+    expect(json).not.toContain('PEER-9');
+    expectNoIdentifiers(panel);
+  });
+
+  it('shows nothing of a self-review that is not submitted', async () => {
+    const deps = makeDependencies(dataset({ n: 1, self: null }, { n: 2 }));
+    const panel = unwrap(await getPersonAnswers({ ...request, personKey: keyOf(1) }, deps));
+    expect(panel).toMatchObject({ selfSubmitted: false, selfAverage: null, gap: null });
+    expect(panel.questions[0]).toMatchObject({ selfRating: null, selfEvidence: [] });
+    expect(panel.questions[0]?.selfComment).toBeUndefined();
+    expect(deps.data.listSelfEvidence).not.toHaveBeenCalled();
+  });
+});
+
+describe('getReviewThemes', () => {
+  beforeEach(() => detect.mockClear());
+
+  it('sends only refs, competencies and comments and counts mentions itself', async () => {
+    const deps = { ...makeDependencies(dataset(...three)), detect };
+    const view = unwrap(await getReviewThemes(request, deps));
+    expect(view).toEqual({
+      hidden: false,
+      themes: [
+        {
+          title: 'Estimates',
+          tone: 'CONCERN',
+          mentions: 3,
+          scope: { kind: 'TEAM', name: 'Atlas' },
+        },
+      ],
+    });
+    expect(detect).toHaveBeenCalledWith({
+      comments: expect.arrayContaining([
+        { ref: 'c1', competency: 'Delivery', text: 'Peer comment 1 q1' },
+      ]),
+      redactedNames: expect.arrayContaining(['Person 1']),
+    });
+    const [[material]] = detect.mock.calls as unknown as [[{ comments: readonly object[] }]];
+    expectNoIdentifiers(material);
+    expect(JSON.stringify(material.comments)).not.toContain('Self comment');
+    expectNoIdentifiers(view);
+  });
+
+  it('is hidden with comments about only 2 people', async () => {
+    const data = dataset({ n: 1 }, { n: 2 }, { n: 3, comments: false });
+    const result = await getReviewThemes(request, { ...makeDependencies(data), detect });
+    expect(unwrap(result)).toEqual({ hidden: true, themes: [] });
+    expect(detect).not.toHaveBeenCalled();
+  });
+
+  it('never calls the LLM without every name', async () => {
+    const names = new Map([[idOf(1), 'Person 1']]);
+    const deps = { ...makeDependencies(dataset(...three), { names }), detect };
+    expect(codeOf(await getReviewThemes(request, deps))).toBe('INTERNAL_ERROR');
+    expect(detect).not.toHaveBeenCalled();
+  });
+});

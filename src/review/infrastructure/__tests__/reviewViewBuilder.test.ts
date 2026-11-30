@@ -53,6 +53,7 @@ const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
     assignments: {
       replaceAssignments: jest.fn(),
       listSelfRevieweeIds: jest.fn(),
+      listSubmittedSelfRevieweeIds: async () => ['reviewee-account'],
       findAssignment: jest.fn(),
       listActivePeers: async () => [peer, secondPeer],
       removePeer: jest.fn(),
@@ -118,6 +119,7 @@ describe('review detail view', () => {
       { assignmentId: 'assignment-1', displayName: 'Marta', reason: '4 shared work items' },
     ]);
     expect(view.people[0]).not.toHaveProperty('peerReviews');
+    expect(view.people[0]).not.toHaveProperty('selfReviewSubmitted');
     expect(JSON.stringify(view.people)).not.toMatch(/account|Peer [ABC]|peerLabel/i);
   });
 
@@ -129,6 +131,7 @@ describe('review detail view', () => {
       expect(view.people[0]).toEqual({
         displayName: 'Lucía',
         peers: [],
+        selfReviewSubmitted: true,
         peerReviews: { submitted: 1, expected: 2 },
       });
       expect(JSON.stringify(view.people)).not.toMatch(

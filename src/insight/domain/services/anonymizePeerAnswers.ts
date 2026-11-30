@@ -1,6 +1,6 @@
-import type { Evidence, EvidenceView, Rating } from '../../../evidence/domain/entities';
-import { toEvidenceView } from '../../../evidence/domain/services/toEvidenceView';
-import type { Answer, Assignment, PeerLabel } from '../../../shared/types';
+import type { PeerLabel, Rating } from '../../../shared/types';
+import type { Assignment, InsightAnswer } from '../entities';
+import { listPeerEligibleReviewees } from './listPeerEligibleReviewees';
 
 export type AnonymizedPeerAnswers =
   | { readonly hidden: true }
@@ -12,12 +12,11 @@ export type AnonymizedPeerAnswers =
           readonly questionId: string;
           readonly rating: Rating;
           readonly comment?: string;
-          readonly evidence: readonly EvidenceView[];
+          /** Evidence items of peers are never sent, only whether there is any (D-03). */
+          readonly hasEvidence: boolean;
         }[];
       }[];
     };
-
-const REQUIRED_PEERS = 3;
 
 /**
  * Peer answers of one reviewee in one review, identified only by their label (D-03).
@@ -26,43 +25,32 @@ const REQUIRED_PEERS = 3;
  */
 export const anonymizePeerAnswers = (input: {
   readonly assignments: readonly Assignment[];
-  readonly answers: readonly Answer[];
-  readonly evidence: readonly Evidence[];
+  readonly answers: readonly InsightAnswer[];
 }): AnonymizedPeerAnswers => {
   const peers = input.assignments.filter(
     (assignment) => assignment.type === 'PEER' && !assignment.removedAt,
   );
-  const submitted = peers.flatMap((assignment) =>
-    assignment.status === 'SUBMITTED' && assignment.peerLabel
-      ? [{ id: assignment.id, label: assignment.peerLabel }]
-      : [],
-  );
   // Mixed reviews or reviewees would not be 3 answers about the same person.
   const subjects = new Set(peers.map((peer) => `${peer.reviewId}/${peer.revieweeId}`));
-  if (
-    peers.length !== REQUIRED_PEERS ||
-    new Set(submitted.map(({ label }) => label)).size !== REQUIRED_PEERS ||
-    subjects.size !== 1
-  ) {
+  if (subjects.size !== 1 || listPeerEligibleReviewees(peers).size !== 1) {
     return { hidden: true };
   }
 
   return {
     hidden: false,
-    peers: submitted
+    peers: peers
+      .flatMap(({ id, peerLabel }) => (peerLabel ? [{ id, label: peerLabel }] : []))
       .sort((left, right) => left.label.localeCompare(right.label))
       .map(({ id, label }) => ({
         label,
         answers: input.answers
           .filter((answer) => answer.assignmentId === id)
           .sort((left, right) => left.questionId.localeCompare(right.questionId))
-          .map((answer) => ({
-            questionId: answer.questionId,
-            rating: answer.rating,
-            comment: answer.comment,
-            evidence: input.evidence
-              .filter((item) => item.answerId === answer.id)
-              .map(toEvidenceView),
+          .map(({ questionId, rating, comment, hasEvidence }) => ({
+            questionId,
+            rating,
+            comment,
+            hasEvidence,
           })),
       })),
   };

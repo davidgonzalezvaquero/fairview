@@ -3,16 +3,29 @@ import Button from '@atlaskit/button/default/button';
 import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewDetailView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { StatusLozenge } from '../../../components/StatusLozenge';
+import { formatPeriod } from '../../reviews/utils/format';
+import { CloseReviewButton } from './CloseReviewButton';
 import { LaunchReviewButton } from './LaunchReviewButton';
 
 export interface ReviewHeaderProps {
   readonly review: ReviewDetailView;
   readonly onBack: () => void;
   readonly onLaunch?: () => void;
+  /** Open reviews only. Without a handler `Close review` is not shown. */
+  readonly onClose?: () => void;
 }
+
+/** The answering window is written without the year (wireframe 04). */
+const periodLine = (review: ReviewDetailView): string => {
+  const period = formatPeriod(review.periodFrom, review.periodTo);
+  const answered = formatPeriod(review.windowOpens, review.windowCloses).replace(/, \d{4}$/, '');
+  const suffix = review.status === 'CLOSED' ? ' · read-only' : '';
+  return `Period under review ${period} · answered ${answered}${suffix}`;
+};
 
 const share = (): void => {
   const clipboard = navigator.clipboard;
@@ -20,7 +33,12 @@ const share = (): void => {
   void clipboard.writeText(window.location.href).catch(() => undefined);
 };
 
-export const ReviewHeader = ({ review, onBack, onLaunch }: ReviewHeaderProps): ReactElement => (
+export const ReviewHeader = ({
+  review,
+  onBack,
+  onLaunch,
+  onClose,
+}: ReviewHeaderProps): ReactElement => (
   <Stack space="space.100">
     <Breadcrumbs label="Breadcrumb">
       <BreadcrumbsItem text="Reviews" onClick={onBack} />
@@ -36,7 +54,13 @@ export const ReviewHeader = ({ review, onBack, onLaunch }: ReviewHeaderProps): R
       <Inline space="space.100">
         <Button onClick={share}>Share</Button>
         {review.status === 'DRAFT' && <LaunchReviewButton onLaunch={onLaunch} />}
+        {review.status === 'OPEN' && onClose && <CloseReviewButton onClose={onClose} />}
       </Inline>
     </Inline>
+    {review.status !== 'DRAFT' && (
+      <Text size="small" color="color.text.subtle">
+        {periodLine(review)}
+      </Text>
+    )}
   </Stack>
 );

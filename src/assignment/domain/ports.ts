@@ -22,6 +22,8 @@ export interface AssignmentRepository {
   replaceAssignments(reviewId: string, assignments: readonly Assignment[]): Promise<void>;
   /** Reviewee ids that have a Self assignment. Internal only. */
   listSelfRevieweeIds(reviewId: string): Promise<readonly string[]>;
+  /** Reviewee ids whose self-review is submitted. Internal only. */
+  listSubmittedSelfRevieweeIds(reviewId: string): Promise<readonly string[]>;
   findAssignment(id: string): Promise<Assignment | null>;
   listActivePeers(reviewId: string): Promise<readonly Assignment[]>;
   removePeer(id: string): Promise<void>;

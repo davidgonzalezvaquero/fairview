@@ -17,6 +17,7 @@ export interface ReviewParticipantView {
   readonly managerAccountId?: string;
   readonly managerDisplayName?: string;
   readonly peers: readonly AssignedPeerView[];
+  readonly selfReviewSubmitted: boolean;
 }
 
 /** Internal only: `reviewerAccountId` is never copied into an API view model. */

@@ -54,10 +54,7 @@ interface MembersData {
   };
 }
 
-const queryGraph = async <T>(
-  query: string,
-  variables: Record<string, unknown>,
-): Promise<T> => {
+const queryGraph = async <T>(query: string, variables: Record<string, unknown>): Promise<T> => {
   const { body } = await sendWithRetry<APIResponse, GraphResponse<T>>(() =>
     api.asUser().requestTeamworkGraph(query, variables, undefined, undefined),
   );

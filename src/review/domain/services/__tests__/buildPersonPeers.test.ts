@@ -14,10 +14,11 @@ const peer = (
 
 describe('buildPersonPeers', () => {
   it('lists Draft peers by name without the reviewer accountId', () => {
-    const view = buildPersonPeers('DRAFT', [peer('Marta'), peer('Bruno')]);
+    const view = buildPersonPeers('DRAFT', [peer('Marta'), peer('Bruno')], true);
 
     expect(view.peers.map((item) => item.displayName)).toEqual(['Bruno', 'Marta']);
     expect(view).not.toHaveProperty('peerReviews');
+    expect(view).not.toHaveProperty('selfReviewSubmitted');
     expect(JSON.stringify(view)).not.toContain('secret-');
   });
 
@@ -25,24 +26,26 @@ describe('buildPersonPeers', () => {
     const first = { ...peer('Ana'), assignmentId: 'as-1' };
     const second = { ...peer('Ana'), assignmentId: 'as-2' };
 
-    const view = buildPersonPeers('DRAFT', [second, first]);
+    const view = buildPersonPeers('DRAFT', [second, first], false);
 
     expect(view.peers.map((item) => item.assignmentId)).toEqual(['as-1', 'as-2']);
   });
 
   it.each(['OPEN', 'CLOSED'] as const)('counts only submitted peer reviews when %s', (status) => {
-    const view = buildPersonPeers(status, [
-      peer('Marta', 'SUBMITTED'),
-      peer('Bruno', 'IN_PROGRESS'),
-      peer('Ana'),
-    ]);
+    const peers = [peer('Marta', 'SUBMITTED'), peer('Bruno', 'IN_PROGRESS'), peer('Ana')];
+    const view = buildPersonPeers(status, peers, false);
 
-    expect(view).toEqual({ peers: [], peerReviews: { submitted: 1, expected: 3 } });
+    expect(view).toEqual({
+      peers: [],
+      selfReviewSubmitted: false,
+      peerReviews: { submitted: 1, expected: 3 },
+    });
   });
 
   it('expects no peer reviews when every peer was removed', () => {
-    expect(buildPersonPeers('OPEN', [])).toEqual({
+    expect(buildPersonPeers('OPEN', [], true)).toEqual({
       peers: [],
+      selfReviewSubmitted: true,
       peerReviews: { submitted: 0, expected: 0 },
     });
   });

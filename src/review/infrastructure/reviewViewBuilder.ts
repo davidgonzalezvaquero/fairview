@@ -67,7 +67,7 @@ export const createReviewViewBuilder = (
       people: people.map((person) => ({
         displayName: person.displayName,
         managerName: person.managerDisplayName,
-        ...buildPersonPeers(review.status, person.peers),
+        ...buildPersonPeers(review.status, person.peers, person.selfReviewSubmitted),
       })),
       completion,
     };

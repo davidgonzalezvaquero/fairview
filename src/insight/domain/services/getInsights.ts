@@ -1,0 +1,64 @@
+import { err, ok } from '../../../shared/result';
+import type { GetInsightsRequest, Result } from '../../../shared/types';
+import type { InsightViewer, ReviewInsightsView } from '../entities';
+import { aggregateReview } from './aggregateReview';
+import { buildCalibration } from './buildCalibration';
+import { buildHeatmap } from './buildThemesAndHeatmap';
+import { loadInsightContext, type InsightReadDependencies } from './loadInsightContext';
+import { restrictInsightData, selectInsightPeople } from './selectInsightPeople';
+
+export const getInsights = async (
+  input: GetInsightsRequest & { readonly viewer: InsightViewer },
+  dependencies: InsightReadDependencies,
+): Promise<Result<ReviewInsightsView>> => {
+  const loaded = await loadInsightContext(input, dependencies);
+  if (!loaded.ok) return loaded;
+  const { review, data } = loaded.value;
+  const selection = await selectInsightPeople(
+    {
+      teamId: input.teamId,
+      projectKey: input.projectKey,
+      actorAccountId: input.viewer.actorAccountId,
+    },
+    loaded.value,
+    dependencies,
+  );
+  if (!selection.ok) return selection;
+  const { personIds, teamNames, projects, filters } = selection.value;
+
+  const names = await dependencies.names.listDisplayNames(review.id);
+  if (!personIds.every((id) => names.get(id)?.trim())) {
+    return err('INTERNAL_ERROR', 'Unable to load participant names');
+  }
+  const aggregates = aggregateReview({
+    data,
+    personIds,
+    names,
+    teamNames,
+    personKeys: new Map(personIds.map((id) => [id, dependencies.keys.keyFor(review.id, id)])),
+  });
+  const visible = !aggregates.aggregatesHidden;
+
+  return ok({
+    reviewId: review.id,
+    reviewName: review.name,
+    status: review.status,
+    periodFrom: review.periodFrom,
+    periodTo: review.periodTo,
+    windowOpens: review.windowOpens,
+    windowCloses: review.windowCloses,
+    filters,
+    ...aggregates,
+    projects:
+      visible && projects
+        ? buildHeatmap({
+            data: restrictInsightData(data, personIds),
+            questions: await dependencies.reviews.listQuestions(review.id),
+            projects,
+          })
+        : undefined,
+    // HR admin only, and always over the whole review: filters never apply (D-14).
+    calibration:
+      visible && input.viewer.isHrAdmin ? buildCalibration({ data, teamNames }) : undefined,
+  });
+};
