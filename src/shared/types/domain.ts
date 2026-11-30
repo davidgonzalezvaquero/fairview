@@ -165,6 +165,8 @@ export interface ReviewPersonView {
   readonly peers: readonly ReviewPeerView[];
   /** Present only when the review is not Draft. Calculated in the backend. */
   readonly peerReviews?: { readonly submitted: number; readonly expected: number };
+  /** `Self-review` column. Present only when the review is not Draft. Optional until FV-5 is wired. */
+  readonly selfReviewSubmitted?: boolean;
 }
 
 export interface ReviewSummaryView extends Review {

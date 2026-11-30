@@ -7,7 +7,7 @@
 
 ## 0. Cómo ejecutar este plan (leer primero, gastar poco)
 
-1. **Una sesión limpia por ola.** Al empezar: leer solo §0, §1 (estado) y la ola que toca. No releer el repo ni la Definición: lo necesario está aquí o en `.claude/plans/contracts/`.
+1. **Una sesión limpia por ola.** Al empezar: leer solo §0, §1 (estado) y la ola que toca. No releer el repo; lo necesario está aquí o en `.claude/plans/contracts/`. La Definición de Confluence sí se consulta ante cualquier duda y antes de diseñar o proponer decisiones (AGENTS.md §0).
 2. **Orquestador (sesión principal):** lanza en un solo mensaje todas las tareas de la ola marcadas `∥`, espera, integra, ejecuta la verificación de la ola y actualiza la tabla de §1. Nada más.
 3. **Prompt de cada subagente (plantilla corta):**
    > Ejecuta la tarea `<ID>` de `.claude/plans/fairview-mvp.plan.md`. Lee solo la tarjeta de la tarea, el contrato `.claude/plans/contracts/<bloque>.md` y los ficheros listados en «Lee». Busca código con `codebase-memory-mcp` (`search_graph`, `get_code_snippet`) en lugar de leer ficheros enteros. Solo escribe en «Posee». Valida con el comando de la tarjeta. Responde en ≤ 15 líneas: ficheros tocados, criterios cubiertos, TODO/decisiones.
@@ -28,7 +28,7 @@
 | W6 | Implementación FV-4 ∥ FV-6a | done (2026-11-29: frontend y lint OK; 3 errores de `typecheck` y 2 tests fallan solo en `answer/resolvers`, W7; A-TWG sin migrar, ver D-10; sin probar en el site) |
 | W7 | Resolvers + cableado FV-4/FV-6a | done (2026-11-29: validate OK, forge lint sin errores; subida major por el scope `read:page:confluence`, requiere `forge install --upgrade`; panel visto solo con bridge falso; sin probar en el site, sin commit) |
 | W8 | Cierre bloque 2 | done (2026-11-29: probado desplegado en david-dev, panel, enlaces y acción Rovo OK; `security` sin bloqueantes; `reviewer` NO APROBADO: (1) más de 5 enlaces nuevos en un guardado los borra todos, `resolveAnswerEvidence.ts:67` + `sendAnswer.ts:38-48`; (2) un enlace rechazado elimina también los válidos; (3) URL canónica distinta de la del borrador, `resolveAnswerEvidence.ts:66-73`, no reproducido en el site. Falta: prompt del agente (inventa ids), `Submit`, Self. Fallos 1-3 y prompt corregidos después (validate OK, 294 tests; sin commit). Desplegado y probado: 7 enlaces nuevos por tandas, `Submit` y agente OK; `reviewer` APROBADO. Sin probar: Self, Bitbucket, Goals, rechazo/renombrado en el site; el agente aún falla un primer intento con id inventado) |
-| W9 | Contratos FV-5 + FV-6b | pending |
+| W9 | Contratos FV-5 + FV-6b | done (2026-11-30: `contracts/block3.md`; validate OK, 306 tests; contrastado con la Definición. D-13 a D-17 cerradas por el usuario; heatmap: recortar si el 15-dic no funciona) |
 | W10 | Implementación FV-5 ∥ FV-6b | pending |
 | W11 | Resolvers + cableado FV-5/FV-6b | pending |
 | W12 | Cierre bloque 3 | pending |

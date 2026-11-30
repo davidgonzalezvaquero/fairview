@@ -4,7 +4,7 @@
 
 | ID | Decisión | Bloquea | Estado |
 | --- | --- | --- | --- |
-| D-01 | **Invitaciones al lanzar:** ¿cómo se envían (notificación Jira, enlace copiado, otro mecanismo) y con qué texto? La Definición dice solo "se envían las invitaciones". | FV-2 | Cerrada (2026-11-28): sin notificaciones; al lanzar, las tareas aparecen en My reviews |
+| D-01 | **Invitaciones al lanzar:** ¿cómo se envían (notificación Jira, enlace copiado, otro mecanismo) y con qué texto? La Definición dice solo "se envían las invitaciones". | FV-2 | Cerrada (2026-11-30): sin correo; las tareas aparecen en My reviews. Recorte respecto a la Definición |
 | D-02 | **Cierre automático en `windowCloses`:** `scheduledTrigger` (sin contexto de usuario) vs evento con contexto e impersonación explícita. | FV-5 | Cerrada (2026-11-28): `scheduledTrigger` horario que cierra por fecha |
 | D-03 | **Calibración vs anonimato:** la pantalla de Open/Closed incluye "calibración de evaluadores (solo HR admin)", pero las respuestas de compañeros son anónimas. ¿Qué se muestra exactamente al HR sin revelar autores? | FV-5, FV-6 | Cerrada (2026-11-28): anonimato absoluto; la calibración solo muestra agregados |
 | D-04 | **Origen de `managerAccountId`:** cerrado como relación `reports-to` de `AtlassianUser` en Teamwork Graph. | FV-1, FV-2 | En revisión: el spike S1 no encontró esa relación en el catálogo de TWG; pendiente de producto |
@@ -16,6 +16,11 @@
 | D-10 | **Consulta persistida de señales de colaboración:** la puntuación de FV-2 necesita una `customQuery` de Teamwork Graph; hasta registrarla, FV-1 usa el fallback de mismo equipo. | FV-2 | Parcial (2026-11-28): sin pasos manuales del evaluador. El spike S1 propone REST Jira/Confluence + consultas TWG curadas (`.claude/plans/contracts/spike-d10.md`); pendiente de confirmar, incluidas las definiciones de señal y objetivos sin filtro de periodo |
 | D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
 | D-12 | **Peers en el detalle de la review:** qué ve RRHH sobre los evaluadores asignados en Draft, Open y Closed. | FV-2, FV-5 | Cerrada (2026-11-29) |
+| D-13 | **Proyectos, cliente y señal de contexto:** qué es un proyecto o cliente, qué hace su filtro y cuándo salta la señal del heatmap. | FV-5, FV-6 | Cerrada (2026-11-30) |
+| D-14 | **Forma de la calibración:** el wireframe 04 muestra nombres de revisor con su media, incompatible con D-03. | FV-5 | Cerrada (2026-11-30) |
+| D-15 | **Fórmulas de Insights:** KPIs, `Evidence` por persona, gap global, ámbito de temas y bandas de color. | FV-5 | Cerrada (2026-11-30) |
+| D-16 | **Generación de resúmenes y temas:** cuándo se generan, si se persisten y bajo qué etiqueta (el trigger no tiene usuario para leer nombres). | FV-5, FV-6 | Cerrada (2026-11-30) |
+| D-17 | **Textos de FV-5 sin definir:** datos ocultos, recuento de evidencia, modal de cierre, columna `Self-review` y estados de carga y error. | FV-5, FV-6 | Cerrada (2026-11-30) |
 
 ## Decisiones cerradas
 
@@ -88,6 +93,29 @@ Confirmados por el usuario; no proceden de la Definición ni de los wireframes.
 - **Confirmación de Submit:** modal con título `Submit review?`, cuerpo `You can't edit your answers after submitting.` y botones `Cancel` y `Submit`.
 - **Acción Rovo con identificadores no propios:** si no corresponden a nada del actor (inexistentes, inventados o ajenos) se ignoran todos y se devuelve la lista de sus asignaciones pendientes, aunque solo haya una opción. La respuesta es la misma para un id inexistente y para uno ajeno. Sin nada pendiente, `NOT_FOUND`; sin actor, `FORBIDDEN`. Los resolvers de la UI no cambian.
 - **Textos y prompts actuales:** se aceptan provisionalmente y se irán revisando. D-08 sigue abierta.
+
+### FV-5 y FV-6b (2026-11-30)
+
+Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellena lo que la Definición no define. Detalle en [`contracts/block3.md`](../.claude/plans/contracts/block3.md).
+
+- **D-02, hora de cierre:** la review se cierra cuando ha pasado el día de `windowCloses`, en UTC.
+- **D-13:** proyecto = proyecto Jira con incidencias del periodo, sin cliente; el filtro limita a sus miembros; señal si más de la mitad de los miembros elegibles tiene media peer menor que 3, `Low evidence` si menos del 50 %. Si el 15 de diciembre no funciona, se quitan el heatmap y el filtro de proyecto.
+- **D-14:** calibración agrupada por equipo del revisor (mínimo 3, con supresión complementaria), sin nombres ni `Pattern`.
+- **D-15:** se aceptan las fórmulas, el ámbito de temas y las bandas de la tabla D-15 de `block3.md`.
+- **D-16:** los resúmenes se generan al cerrar la review, como pide la Definición (encolados; los nombres para redactar se leen como app, sin comprobar todavía), y no hay resumen sin 3 de 3. Los temas se recalculan en cada visita, sin persistir, y se etiquetan «by Rovo».
+- **D-17:** se aceptan como provisionales los textos propuestos en `block3.md`.
+- **HR evaluado:** un HR admin puede ver las respuestas peer anónimas sobre sí mismo.
+- **Panel `View answers`:** solo `Back to insights`, sin breadcrumb ni flechas. Muestra el comentario y las evidencias clicables de la autoevaluación; en compañeros, el comentario y cuántas respuestas llevan evidencia.
+- **Colores:** mandan las reglas, el tema y los estilos de Atlaskit (componentes y tokens ADS, self ámbar y peers teal como en `AGENTS.md`). No se copia del wireframe 05 el color por nota.
+- **D-04:** los permisos de manager se implementan y prueban solo en backend, sin pantalla.
+- **Resumen pendiente o fallido:** no se muestra el bloque `Summary by Rovo`, sin texto inventado.
+- **Temas:** spinner sin texto mientras cargan; si fallan, se oculta el bloque.
+- **Reintentos de resúmenes:** hasta 24 horas.
+- **Comentario propio en el panel:** `Self: “…”`, texto provisional.
+- **Señal de contexto:** la Definición la asigna a Rovo. La calcula el backend con la regla de D-13 y el agente la comunica en su acción; el LLM no decide.
+- **People en Open/Closed:** la Definición pide también la columna `Peers`; se mantiene D-12 (sin nombres) y entra `Self-review`.
+- **Desviaciones conocidas de la Definición:** columna `Peers` (D-12), sin cliente (solo proyecto), manager sin resolver (D-04) e invitaciones (D-01). Pendiente anotarlas en la Definición.
+- **Invitaciones (D-01):** probada la notificación de Jira en david-dev. Entrega (204), pero solo ligada a una incidencia y el cuerpo de texto enviado no apareció en el correo. El usuario decide no enviar correos.
 
 ## Contexto adicional
 

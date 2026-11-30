@@ -1,10 +1,4 @@
-import type { PersonSummary } from '../../shared/types';
-import type { EvidenceSelectionInput } from './entities';
-
-export interface SummarizePersonInput {
-  readonly reviewId: string;
-  readonly accountId: string;
-}
+import type { EvidenceSelectionInput, PersonSummaryInput, ThemeDetectionInput } from './entities';
 
 export interface RovoEvidenceGateway {
   /**
@@ -16,10 +10,18 @@ export interface RovoEvidenceGateway {
 }
 
 /**
+ * Forge LLM calls of FV-6b. Both return the raw, untrusted output for the domain
+ * guardrails and throw when the LLM is unavailable. Prompt and output are never logged.
+ */
+export interface RovoInsightsGateway {
+  /** Expected `{"strengths":"","whereToGrow":"","context":""}`. */
+  summarizePerson(input: PersonSummaryInput): Promise<unknown>;
+  /** Expected `{"themes":[{"title":"","tone":"CONCERN","refs":["c1"]}]}`. */
+  detectThemes(input: ThemeDetectionInput): Promise<unknown>;
+}
+
+/**
  * Rovo suggests evidence and writes summaries. It never returns ratings,
  * rankings or an ordering of people, and never reveals peer identities.
  */
-export interface RovoGateway extends RovoEvidenceGateway {
-  /** Block 3 (FV-5 / FV-6). */
-  summarizePerson(input: SummarizePersonInput): Promise<PersonSummary>;
-}
+export interface RovoGateway extends RovoEvidenceGateway, RovoInsightsGateway {}

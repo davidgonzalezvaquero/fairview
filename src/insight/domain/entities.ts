@@ -1,1 +1,56 @@
-export type { PersonSummary } from '../../shared/types';
+import type { Answer, Assignment, Participant } from '../../shared/types';
+
+export type {
+  Answer,
+  Assignment,
+  CalibrationGroupView,
+  InsightKpisView,
+  InsightsFilter,
+  Participant,
+  PersonAnswersView,
+  PersonRatingRowView,
+  PersonSummary,
+  PersonSummaryView,
+  ProjectHeatmapView,
+  Question,
+  RatingDistributionView,
+  Review,
+  ReviewerCalibrationView,
+  ReviewInsightsView,
+  ReviewThemesView,
+  ReviewThemeView,
+} from '../../shared/types';
+
+/** An answer of a submitted assignment. Backend only. */
+export interface InsightAnswer extends Answer {
+  /** Evidence items are never loaded for insights: only whether there is any (D-03). */
+  readonly hasEvidence: boolean;
+}
+
+/** Raw material of every insight. Holds accountIds: never returned or logged (D-03). */
+export interface ReviewInsightData {
+  readonly participants: readonly Participant[];
+  /** Non-removed assignments of the review, self and peer. */
+  readonly assignments: readonly Assignment[];
+  /** Only answers of `SUBMITTED` assignments. */
+  readonly answers: readonly InsightAnswer[];
+}
+
+/** Who is asking, resolved by the resolver from the authoritative identity. */
+export interface InsightViewer {
+  readonly actorAccountId: string;
+  readonly isHrAdmin: boolean;
+}
+
+/** `TEAM` = the participants whose `managerAccountId` is the viewer (D-04). */
+export type InsightScope =
+  | { readonly kind: 'ALL' }
+  | { readonly kind: 'TEAM'; readonly accountIds: ReadonlySet<string> };
+
+/** A Jira project with issues of the period (D-13). */
+export interface ProjectMembership {
+  readonly projectKey: string;
+  readonly projectName: string;
+  /** Participants of the review who worked on the project in the period. Backend only. */
+  readonly memberAccountIds: readonly string[];
+}

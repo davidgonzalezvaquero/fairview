@@ -2,6 +2,10 @@
 
 Antes de tocar código, lee **[AGENTS.md](AGENTS.md)** (reglas obligatorias) y **[docs/SLICES.md](docs/SLICES.md)** (slice activo). Si una instrucción de este fichero contradice `AGENTS.md`, gana `AGENTS.md` y lo dices.
 
+## Dudas y preguntas: primero Confluence
+
+La [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) de Confluence es la fuente de verdad. Ante cualquier duda o pregunta, y antes de diseñar o proponer una decisión, consulta primero Confluence (la Definición, sus comentarios y las páginas relacionadas) y contrasta. Solo si ahí no se resuelve, pregunta al usuario, ya con los datos contrastados: qué dice la fuente (con cita), qué no dice y qué propones. Si `docs/`, un plan o un wireframe la contradicen, dilo; no lo resuelvas por tu cuenta. Los subagentes sin acceso a Confluence devuelven la duda a quien los lanzó, que la contrasta.
+
 ## Trabajo por slice
 
 - Trabaja **solo en el slice activo**. No toques slices posteriores ni inventes requisitos.

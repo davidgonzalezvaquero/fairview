@@ -1,0 +1,115 @@
+import type { SummaryDraft, ThemeDraft } from '../../rovo/domain/entities';
+import type {
+  Evidence,
+  IsoDateTime,
+  PeerLabel,
+  PersonSummary,
+  Question,
+  Result,
+  Review,
+} from '../../shared/types';
+import type { ProjectMembership, ReviewInsightData } from './entities';
+
+export interface InsightReviewRepository {
+  getReview(id: string): Promise<Review | null>;
+  listQuestions(reviewId: string): Promise<readonly Question[]>;
+  /** Used by the scheduled trigger. */
+  listReviewsByStatus(status: 'OPEN' | 'CLOSED'): Promise<readonly Review[]>;
+  /** Sets CLOSED and `closedAt` only if still OPEN. Returns false when nothing changed. */
+  markClosed(reviewId: string, closedAt: IsoDateTime): Promise<boolean>;
+}
+
+export interface InsightDataReader {
+  /** Never loads evidence items: answers only say whether they have any (D-03). */
+  loadReviewData(reviewId: string): Promise<ReviewInsightData>;
+  /**
+   * Evidence of the person's submitted self-review. The adapter finds the `SELF` assignment
+   * itself, so it cannot be asked for the items of a peer answer.
+   */
+  listSelfEvidence(reviewId: string, revieweeId: string): Promise<readonly Evidence[]>;
+}
+
+/** Queue event body. Carries no accountId. */
+export interface SummaryJob {
+  readonly reviewId: string;
+  readonly personKey: string;
+}
+
+export interface SummaryJobQueue {
+  /** One event per job; the adapter splits them into batches. */
+  enqueue(jobs: readonly SummaryJob[]): Promise<void>;
+}
+
+/**
+ * Names to redact, read as the app: the summary consumer has no user. Rejects unless every
+ * requested accountId has a name, so the LLM is never called with incomplete redaction.
+ * Not verified on the site yet (P0 of block3.md).
+ */
+export interface RedactionNameReader {
+  listRedactionNames(accountIds: readonly string[]): Promise<readonly string[]>;
+}
+
+export interface PersonSummaryRepository {
+  findSummary(reviewId: string, accountId: string): Promise<PersonSummary | null>;
+  listSummarizedAccountIds(reviewId: string): Promise<readonly string[]>;
+  /** Insert, ignoring an existing row: the first stored summary stays. */
+  saveSummary(summary: PersonSummary): Promise<void>;
+}
+
+/** Deterministic opaque key of a reviewed person inside one review. Not an accountId. */
+export interface PersonKeyProvider {
+  keyFor(reviewId: string, accountId: string): string;
+}
+
+/** Team names visible to the current user. A team that is not visible has no entry. */
+export interface TeamNameReader {
+  listTeamNames(actorAccountId: string): Promise<ReadonlyMap<string, string>>;
+}
+
+export interface ProjectMembershipQuery {
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+  readonly participantIds: readonly string[];
+}
+
+/** Reads as the current user in resolvers and as the app in the summary consumer (D-13). */
+export interface ProjectMembershipReader {
+  listProjects(query: ProjectMembershipQuery): Promise<readonly ProjectMembership[]>;
+}
+
+export interface PeerComment {
+  readonly label: PeerLabel;
+  readonly competency: string;
+  readonly text: string;
+}
+
+/** Material of one person's summary: no ratings, evidence, accountIds or assignment ids. */
+export interface SummaryMaterial {
+  readonly comments: readonly PeerComment[];
+  /** Participant names to redact before anything reaches the LLM. Never sent. */
+  readonly redactedNames: readonly string[];
+  /** Project signals about this person, free of ratings and names. May be empty. */
+  readonly contextNotes: readonly string[];
+}
+
+/** Implemented by `rovo/domain/services/summarizePerson.ts`; injected by the consumer. */
+export type WritePersonSummary = (material: SummaryMaterial) => Promise<Result<SummaryDraft>>;
+
+export interface ThemeComment {
+  /** Opaque per-request reference such as `c1`. */
+  readonly ref: string;
+  readonly competency: string;
+  readonly text: string;
+}
+
+export interface ThemeMaterial {
+  readonly comments: readonly ThemeComment[];
+  readonly redactedNames: readonly string[];
+}
+
+/** Implemented by `rovo/domain/services/detectThemes.ts`. Counting and scope stay in insight. */
+export type DetectThemes = (material: ThemeMaterial) => Promise<Result<readonly ThemeDraft[]>>;
+
+export interface Clock {
+  now(): IsoDateTime;
+}

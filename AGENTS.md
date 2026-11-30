@@ -19,6 +19,8 @@
 
 **Entrega del concurso:** 2026-12-22 12:00 PST — enlace de instalación + vídeo de demo < 5 min.
 
+**Regla de consulta:** La [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) de Confluence es la fuente de verdad. Ante cualquier duda o pregunta, y antes de diseñar o proponer una decisión, consulta primero Confluence (la Definición, sus comentarios y las páginas relacionadas) y contrasta. Solo si ahí no se resuelve, pregunta al usuario, ya con los datos contrastados: qué dice la fuente (con cita), qué no dice y qué propones. Si `docs/`, un plan o un wireframe la contradicen, dilo; no lo resuelvas por tu cuenta. Los subagentes sin acceso a Confluence devuelven la duda a quien los lanzó, que la contrasta.
+
 ## 1. Estado actual del bootstrap
 
 - El repositorio se ha inicializado con documentación, tipos compartidos, puertos por entidad, DDL base y un resolver `health`. **No hay código de producto implementado todavía**.
