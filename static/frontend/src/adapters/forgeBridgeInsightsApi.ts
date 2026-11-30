@@ -1,0 +1,48 @@
+import { invoke } from '@forge/bridge';
+import type {
+  CloseReviewRequest,
+  CloseReviewResponse,
+  GetInsightsRequest,
+  GetInsightsResponse,
+  GetPersonAnswersRequest,
+  GetPersonAnswersResponse,
+  GetReviewThemesRequest,
+  GetReviewThemesResponse,
+  Result,
+} from '@shared/types';
+import type { InsightsApi } from '../ports/InsightsApi';
+import { unwrapResponse } from './unwrapResponse';
+
+// `invoke` needs an index-signature payload: interfaces that extend others are spread.
+export const forgeBridgeInsightsApi: InsightsApi = {
+  getInsights: async (request: GetInsightsRequest): Promise<Result<GetInsightsResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, unknown>, Result<GetInsightsResponse>>('getInsights', {
+        ...request,
+      }),
+    ),
+
+  getReviewThemes: async (
+    request: GetReviewThemesRequest,
+  ): Promise<Result<GetReviewThemesResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, unknown>, Result<GetReviewThemesResponse>>('getReviewThemes', {
+        ...request,
+      }),
+    ),
+
+  getPersonAnswers: async (
+    request: GetPersonAnswersRequest,
+  ): Promise<Result<GetPersonAnswersResponse>> =>
+    unwrapResponse(
+      await invoke<GetPersonAnswersRequest, Result<GetPersonAnswersResponse>>(
+        'getPersonAnswers',
+        request,
+      ),
+    ),
+
+  closeReview: async (request: CloseReviewRequest): Promise<Result<CloseReviewResponse>> =>
+    unwrapResponse(
+      await invoke<CloseReviewRequest, Result<CloseReviewResponse>>('closeReview', request),
+    ),
+};

@@ -15,6 +15,10 @@ import { handler as saveAnswerHandler } from '../answer/resolvers/saveAnswer';
 import { handler as submitAssignmentHandler } from '../answer/resolvers/submitAssignment';
 import { handler as verifyEvidenceLinkHandler } from '../evidence/resolvers/verifyEvidenceLink';
 import { handler as suggestEvidenceHandler } from '../rovo/resolvers/suggestEvidence';
+import { handler as getInsightsHandler } from '../insight/resolvers/getInsights';
+import { handler as getPersonAnswersHandler } from '../insight/resolvers/getPersonAnswers';
+import { handler as getReviewThemesHandler } from '../insight/resolvers/getReviewThemes';
+import { handler as closeReviewHandler } from '../insight/resolvers/closeReview';
 
 type DefinitionsHandler = ReturnType<Resolver['getDefinitions']>;
 
@@ -39,6 +43,10 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   submitAssignment: submitAssignmentHandler,
   suggestEvidence: suggestEvidenceHandler,
   verifyEvidenceLink: verifyEvidenceLinkHandler,
+  getInsights: getInsightsHandler,
+  getPersonAnswers: getPersonAnswersHandler,
+  getReviewThemes: getReviewThemesHandler,
+  closeReview: closeReviewHandler,
 };
 
 export const handler: DefinitionsHandler = async (request, backendPayload) => {

@@ -38,6 +38,8 @@ modules:
         - Is there a project or client where lower ratings cluster?
       actions:
         - suggest-evidence
+        - get-person-summary
+        - get-review-themes
 
   # Forge LLM used by the evidence suggestions (D-08).
   llm:
@@ -68,6 +70,39 @@ modules:
           type: string
           required: false
           description: Assignment identifier
+    - key: get-person-summary
+      name: Get person summary
+      function: fairview-summary-action
+      actionVerb: GET
+      description: Returns the stored summary of one reviewed person. Never ratings or authors.
+      inputs:
+        reviewId:
+          title: Review ID
+          type: string
+          required: false
+          description: Review identifier
+        personKey:
+          title: Person key
+          type: string
+          required: false
+          description: Key of the reviewed person, as returned by this action
+    - key: get-review-themes
+      name: Get review themes
+      function: fairview-themes-action
+      actionVerb: GET
+      description: Returns comment themes and project signals of one review. Never ratings or names.
+      inputs:
+        reviewId:
+          title: Review ID
+          type: string
+          required: false
+          description: Review identifier
+
+  # FV-6b: person summaries, queued when a review closes (D-16).
+  consumer:
+    - key: fairview-summary-consumer
+      queue: fairview-summaries
+      function: fairview-summary-fn
 
   function:
     - key: fairview-resolver
@@ -76,10 +111,23 @@ modules:
       handler: shared/infrastructure/sql/migration.handler
     - key: fairview-suggest-action
       handler: rovo/resolvers/suggestEvidenceAction.handler
+    - key: fairview-summary-action
+      handler: rovo/resolvers/getPersonSummaryAction.handler
+    - key: fairview-themes-action
+      handler: rovo/resolvers/getReviewThemesAction.handler
+    - key: fairview-summary-fn
+      handler: insight/resolvers/summaryConsumer.handler
+      timeoutSeconds: 120
+    - key: fairview-close-fn
+      handler: insight/resolvers/closeReviewsTrigger.handler
 
   scheduledTrigger:
     - key: fairview-sql-schema
       function: fairview-migrations
+      interval: hour
+    # D-02: closes expired reviews and queues missing summaries.
+    - key: fairview-close-reviews
+      function: fairview-close-fn
       interval: hour
 
 resources:

@@ -1,0 +1,34 @@
+import type { InsightViewer } from '../../insight/domain/entities';
+import {
+  loadInsightContext,
+  type InsightContext,
+  type InsightReadDependencies,
+} from '../../insight/domain/services/loadInsightContext';
+import { err, ok } from '../../shared/result';
+import type { Result } from '../../shared/types';
+
+/**
+ * The Open and Closed reviews the viewer may see, each with the participants in their scope,
+ * decided by the same rule as the UI. Somebody without any is rejected.
+ */
+export const listVisibleReviews = async (
+  viewer: InsightViewer,
+  dependencies: Pick<InsightReadDependencies, 'reviews' | 'data'>,
+): Promise<Result<readonly InsightContext[]>> => {
+  const [open, closed] = await Promise.all([
+    dependencies.reviews.listReviewsByStatus('OPEN'),
+    dependencies.reviews.listReviewsByStatus('CLOSED'),
+  ]);
+  const loaded = await Promise.all(
+    [...open, ...closed].map((review) =>
+      loadInsightContext({ reviewId: review.id, viewer }, dependencies),
+    ),
+  );
+  const visible = loaded
+    .flatMap((result) => (result.ok ? [result.value] : []))
+    .sort((left, right) => left.review.name.localeCompare(right.review.name));
+  if (visible.length > 0) return ok(visible);
+  return viewer.isHrAdmin
+    ? err('NOT_FOUND', 'No review found')
+    : err('FORBIDDEN', 'You do not have access to these insights');
+};

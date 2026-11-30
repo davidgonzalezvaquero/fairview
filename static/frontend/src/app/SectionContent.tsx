@@ -23,8 +23,11 @@ export const SectionContent = ({
   launchApi,
   assessmentApi,
   evidenceApi,
+  insightsApi,
 }: SectionContentProps): ReactElement => {
-  if (section === 'reviews') return <ReviewsPage api={api} launchApi={launchApi} />;
+  if (section === 'reviews') {
+    return <ReviewsPage api={api} launchApi={launchApi} insightsApi={insightsApi} />;
+  }
 
   if (section === 'myReviews') {
     return assignmentId === undefined ? (

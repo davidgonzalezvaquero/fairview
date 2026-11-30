@@ -1,27 +1,36 @@
 import Button from '@atlaskit/button/default/button';
-import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
 import Tab from '@atlaskit/tabs/tab';
 import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
+import type { PersonSummaryView } from '@shared/types';
 import { useEffect, useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
+import type { InsightsApi } from '../../ports/InsightsApi';
 import type { ReviewLaunchApi } from '../../ports/ReviewLaunchApi';
+import { InsightsTab } from '../insights/InsightsTab';
+import { SummaryByRovo } from '../insights/summary/SummaryByRovo';
 import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
+import { CloseReviewModal } from './components/CloseReviewModal';
 import { DetailsTab } from './components/DetailsTab';
 import { DraftInsights } from './components/DraftInsights';
 import { LaunchReviewModal } from './components/LaunchReviewModal';
 import { PeopleTab } from './components/PeopleTab';
 import { ReviewHeader } from './components/ReviewHeader';
 import { TabContent } from './components/TabContent';
+import { useCloseReview } from './hooks/useCloseReview';
 import { useLaunchReview } from './hooks/useLaunchReview';
+
+const renderSummary = (summary: PersonSummaryView): ReactElement => (
+  <SummaryByRovo summary={summary} />
+);
 
 export interface ReviewDetailProps {
   readonly api: FairviewApi;
+  readonly insightsApi: InsightsApi;
   readonly reviewId: string;
   readonly onBack: () => void;
   readonly onEdit: (id: string) => void;
@@ -31,6 +40,7 @@ export interface ReviewDetailProps {
 
 export const ReviewDetail = ({
   api,
+  insightsApi,
   reviewId,
   onBack,
   onEdit,
@@ -38,6 +48,7 @@ export const ReviewDetail = ({
 }: ReviewDetailProps): ReactElement => {
   const { review, error, isLoading, applyReview, removePeer } = useReviewDetail(api, reviewId);
   const launch = useLaunchReview(launchApi, reviewId, applyReview);
+  const close = useCloseReview(insightsApi, reviewId, applyReview);
   const [selected, setSelected] = useState(0);
   const reviewIdLoaded = review?.id;
   const reviewStatus = review?.status;
@@ -56,7 +67,7 @@ export const ReviewDetail = ({
 
   return (
     <Stack space="space.300">
-      <ReviewHeader review={review} onBack={onBack} onLaunch={onLaunch} />
+      <ReviewHeader review={review} onBack={onBack} onLaunch={onLaunch} onClose={close.open} />
       <Tabs id={`review-${review.id}`} selected={selected} onChange={(index) => setSelected(index)}>
         <TabList>
           <Tab>Insights</Tab>
@@ -65,9 +76,11 @@ export const ReviewDetail = ({
         </TabList>
         <TabPanel>
           <TabContent>
-            {isDraft && <DraftInsights onLaunch={onLaunch} />}
-            {review.status === 'OPEN' && <Text weight="bold">No insights yet</Text>}
-            {review.status === 'CLOSED' && <Box />}
+            {isDraft ? (
+              <DraftInsights onLaunch={onLaunch} />
+            ) : (
+              <InsightsTab api={insightsApi} reviewId={review.id} renderSummary={renderSummary} />
+            )}
           </TabContent>
         </TabPanel>
         <TabPanel>
@@ -92,6 +105,7 @@ export const ReviewDetail = ({
         </TabPanel>
       </Tabs>
       <LaunchReviewModal launch={launch} />
+      <CloseReviewModal close={close} />
     </Stack>
   );
 };
