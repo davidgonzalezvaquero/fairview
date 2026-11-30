@@ -78,6 +78,17 @@ Pendiente tras W6 (2026-11-29):
 
 Confirmados por el usuario; no proceden de la Definición ni de los wireframes. El detalle está en [`contracts/block1.md`](../.claude/plans/contracts/block1.md): motivo de asignación para páginas y objetivos, modal de Launch, retirada del subtítulo sobre emails, botón `Submit`, formulario Self, respuesta permitida con review Open (sin validar la ventana de fechas) y sin edición tras enviar.
 
+### Reglas y textos del 2026-11-30
+
+Confirmados por el usuario; no proceden de la Definición ni de los wireframes.
+
+- **FV-5 y evidencias de compañeros (D-03):** no se muestran una a una; solo cuántas respuestas las llevan. Resuelve la pregunta 7 de [`contracts/block2.md`](../.claude/plans/contracts/block2.md).
+- **Sugerencias (D-08):** se eligen solo por título.
+- **Etiqueta de fallback (D-08):** si el LLM no elige las sugerencias (caído, lento, salida inválida o vacía, o nombres ilegibles), `SuggestEvidenceResponse.selectedByRovo` es `false` y el panel muestra la etiqueta neutra `Recent activity` y la frase `<Nombre>'s recent work between <from> and <to>. Tick what supports your rating. Open any item to check it.` (Self: `Your recent work between …`). Sustituye el punto 3 de «Resuelto» en `block2.md`. La evidencia adjuntada desde el panel conserva `suggestedByRovo`.
+- **Confirmación de Submit:** modal con título `Submit review?`, cuerpo `You can't edit your answers after submitting.` y botones `Cancel` y `Submit`.
+- **Acción Rovo con identificadores no propios:** si no corresponden a nada del actor (inexistentes, inventados o ajenos) se ignoran todos y se devuelve la lista de sus asignaciones pendientes, aunque solo haya una opción. La respuesta es la misma para un id inexistente y para uno ajeno. Sin nada pendiente, `NOT_FOUND`; sin actor, `FORBIDDEN`. Los resolvers de la UI no cambian.
+- **Textos y prompts actuales:** se aceptan provisionalmente y se irán revisando. D-08 sigue abierta.
+
 ## Contexto adicional
 
 El comentario abierto en la Definición (2026-11-25) pide validar con Elena Bastida y Leo Díaz si falta o sobra algo del alcance. Trátalo como una invitación a confirmar, no como una decisión ya tomada.

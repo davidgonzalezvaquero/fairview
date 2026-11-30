@@ -155,6 +155,7 @@ describe('suggestEvidence results', () => {
     expect(result).toStrictEqual({
       ok: true,
       value: {
+        selectedByRovo: true,
         items: [
           {
             type: 'CONFLUENCE',
@@ -188,7 +189,8 @@ describe('suggestEvidence results', () => {
 
   it('returns no items and skips the LLM without candidates', async () => {
     const { deps, suggest } = setup({ sources: [found('JIRA')] });
-    expect(await keys(deps)).toEqual([]);
+    const result = await suggestEvidence(request, deps);
+    expect(result).toStrictEqual({ ok: true, value: { items: [], selectedByRovo: false } });
     expect(suggest).not.toHaveBeenCalled();
   });
 
@@ -229,6 +231,9 @@ describe('suggestEvidence failures', () => {
   ])('falls back when the LLM is %s', async (_label, suggestFn) => {
     const { deps, onFailure } = setup({ rovo: { suggestEvidence: suggestFn } });
     expect(await keys(deps)).toEqual(fallbackOrder);
+    expect(await suggestEvidence(request, deps)).toMatchObject({
+      value: { selectedByRovo: false },
+    });
     expect(onFailure).toHaveBeenCalledWith('LLM', expect.any(Error));
   });
 });
@@ -250,6 +255,9 @@ describe('suggestEvidence anonymity (D-03)', () => {
     ['are incomplete', async () => new Map([['acc-lucia', 'Lucía Gómez']])],
   ])('does not call the LLM when names %s', async (_label, listDisplayNames) => {
     const { deps, suggest, onFailure } = setup({ names: { listDisplayNames } });
+    expect(await suggestEvidence(request, deps)).toMatchObject({
+      value: { selectedByRovo: false },
+    });
     expect(await keys(deps)).toEqual(fallbackOrder);
     expect(suggest).not.toHaveBeenCalled();
     expect(onFailure).toHaveBeenCalledWith('NAMES', expect.any(Error));

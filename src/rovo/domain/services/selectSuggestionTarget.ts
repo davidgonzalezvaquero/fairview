@@ -34,37 +34,18 @@ interface QuestionOption {
 
 type Input = SuggestEvidenceActionInput & { readonly actorAccountId: string };
 
-/** The actor's own pending assessments of Open reviews that match the inputs. */
-const listOwnAssessments = async (
-  { actorAccountId, reviewId, assignmentId }: Input,
+/** The pending ones, of Open reviews, among the actor's own assignments. */
+const listPending = async (
+  assignments: readonly Assignment[],
   dependencies: SelectSuggestionTargetDependencies,
-): Promise<Result<readonly OpenAssignment[]>> => {
-  if (assignmentId) {
-    const loaded = await loadOpenAssignment({ actorAccountId, assignmentId }, dependencies);
-    if (!loaded.ok) return loaded;
-    if (reviewId && loaded.value.review.id !== reviewId) {
-      return err('NOT_FOUND', 'Assessment not found');
-    }
-    return ok([loaded.value]);
-  }
-
-  const own = (await dependencies.assignments.listByReviewer(actorAccountId)).filter(
-    (assignment) =>
-      assignment.reviewerId === actorAccountId &&
-      !assignment.removedAt &&
-      (!reviewId || assignment.reviewId === reviewId),
-  );
-  if (reviewId && own.length === 0) return err('FORBIDDEN', 'You cannot access this assessment');
-
-  const pending = own.filter((assignment) => assignment.status !== 'SUBMITTED');
+): Promise<readonly OpenAssignment[]> => {
+  const pending = assignments.filter((assignment) => assignment.status !== 'SUBMITTED');
   const reviewIds = [...new Set(pending.map((assignment) => assignment.reviewId))];
   const reviews = await Promise.all(reviewIds.map((id) => dependencies.reviews.getReview(id)));
-  return ok(
-    pending.flatMap((assignment) => {
-      const review = reviews.find((item) => item?.id === assignment.reviewId);
-      return review?.status === 'OPEN' ? [{ assignment, review }] : [];
-    }),
-  );
+  return pending.flatMap((assignment) => {
+    const review = reviews.find((item) => item?.id === assignment.reviewId);
+    return review?.status === 'OPEN' ? [{ assignment, review }] : [];
+  });
 };
 
 const listQuestionOptions = async (
@@ -82,6 +63,47 @@ const listQuestionOptions = async (
     }),
   );
   return options.flat();
+};
+
+interface Matches {
+  readonly options: readonly QuestionOption[];
+  /** The identifiers point at nothing of the actor's: they were all dropped. */
+  readonly ignored: boolean;
+}
+
+/**
+ * Options the inputs point at. Identifiers that are unknown, invented or someone else's
+ * are indistinguishable: all of them are ignored and every own pending option is returned.
+ */
+const matchOptions = async (
+  { actorAccountId, reviewId, assignmentId, questionId }: Input,
+  dependencies: SelectSuggestionTargetDependencies,
+): Promise<Result<Matches>> => {
+  const own = (await dependencies.assignments.listByReviewer(actorAccountId)).filter(
+    (assignment) => assignment.reviewerId === actorAccountId && !assignment.removedAt,
+  );
+  const named = own.filter(
+    (assignment) =>
+      (!assignmentId || assignment.id === assignmentId) &&
+      (!reviewId || assignment.reviewId === reviewId),
+  );
+
+  if (named.length > 0 || (!assignmentId && !reviewId)) {
+    let assessments: readonly OpenAssignment[];
+    if (assignmentId) {
+      const loaded = await loadOpenAssignment({ actorAccountId, assignmentId }, dependencies);
+      if (!loaded.ok) return loaded;
+      assessments = [loaded.value];
+    } else {
+      assessments = await listPending(named, dependencies);
+    }
+    const options = await listQuestionOptions(assessments, questionId, dependencies);
+    if (options.length > 0 || !questionId) return ok({ options, ignored: false });
+  }
+
+  const pending = await listPending(own, dependencies);
+  const options = await listQuestionOptions(pending, undefined, dependencies);
+  return ok({ options, ignored: true });
 };
 
 /** Built field by field: names only for the actor's own assessments, never an accountId. */
@@ -114,19 +136,21 @@ const toChoices = async (
 
 /**
  * Picks the assessment question the Rovo action works on. With a single match it is used;
- * with several, the actor chooses among their own pending assessments.
+ * with several, or with identifiers that had to be ignored, the actor chooses among their
+ * own pending assessments.
  */
 export const selectSuggestionTarget = async (
   input: Input,
   dependencies: SelectSuggestionTargetDependencies,
 ): Promise<Result<SuggestionTarget>> => {
-  const assessments = await listOwnAssessments(input, dependencies);
-  if (!assessments.ok) return assessments;
+  const matches = await matchOptions(input, dependencies);
+  if (!matches.ok) return matches;
 
-  const options = await listQuestionOptions(assessments.value, input.questionId, dependencies);
+  const { options, ignored } = matches.value;
   const [first] = options;
   if (!first) return err('NOT_FOUND', 'No pending assessment found');
-  if (options.length === 1) {
+  // Never choose for the actor when what they asked for was not found.
+  if (options.length === 1 && !ignored) {
     return ok({
       kind: 'TARGET',
       reviewId: first.review.id,

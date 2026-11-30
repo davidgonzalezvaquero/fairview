@@ -1,48 +1,32 @@
-import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-import { Box } from '@atlaskit/primitives/compiled/box';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import { token } from '@atlaskit/tokens';
 import type { AssessmentFormView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { formatShortDate } from '../utils/formatShortDate';
-
-// Brand semantics: violet is reserved for `Suggested by Rovo`.
-const styles = cssMap({
-  rovo: {
-    backgroundColor: token('color.background.accent.purple.subtlest'),
-    borderRadius: token('radius.small'),
-    paddingBlock: token('space.050'),
-    paddingInline: token('space.075'),
-  },
-});
+import { EvidenceSourceLabel } from './EvidenceSourceLabel';
+import type { EvidenceSuggestionsState } from './useEvidenceSuggestions';
 
 export interface EvidenceIntroProps {
   readonly headingId: string;
   readonly assessment: AssessmentFormView;
   readonly competency: string;
+  readonly suggestions: EvidenceSuggestionsState;
 }
 
 export const EvidenceIntro = (props: EvidenceIntroProps): ReactElement => {
   const { type, revieweeName, periodFrom, periodTo } = props.assessment;
   const owner = type === 'SELF' ? 'Your' : `${revieweeName.split(' ')[0]}'s`;
-  const period = `${formatShortDate(periodFrom)} and ${formatShortDate(periodTo)}`;
-  const sentence = `${owner} work between ${period} related to ${props.competency.toLowerCase()}.`;
+  const [from, to] = [formatShortDate(periodFrom), formatShortDate(periodTo)];
+  const { status, items, selectedByRovo } = props.suggestions;
+  const isRovo = status === 'ready' && selectedByRovo && items.length > 0;
+  const sentence = isRovo
+    ? `${owner} work between ${from} and ${to} related to ${props.competency.toLowerCase()}.`
+    : `${owner} recent work between ${from} and ${to}.`;
 
   return (
     <Stack space="space.100">
-      <Inline space="space.050" alignBlock="center" shouldWrap>
-        <Box xcss={styles.rovo}>
-          <Text size="small" weight="bold">
-            Suggested by Rovo
-          </Text>
-        </Box>
-        <Text size="small" color="color.text.subtle">
-          from Teamwork Graph
-        </Text>
-      </Inline>
+      {status === 'ready' && <EvidenceSourceLabel isRovo={isRovo} />}
       <Heading as="h2" size="small" id={props.headingId}>
         Evidence for this question
       </Heading>

@@ -7,6 +7,7 @@ import type { EvidenceApi } from '../../ports/EvidenceApi';
 import { FormHeader } from './components/FormHeader';
 import { QuestionProgress } from './components/QuestionProgress';
 import { QuestionStep } from './components/QuestionStep';
+import { SubmitReviewModal } from './components/SubmitReviewModal';
 import { useAnswerDrafts } from './hooks/useAnswerDrafts';
 import { useFormNavigation } from './hooks/useFormNavigation';
 
@@ -27,8 +28,7 @@ export const AssessmentForm = ({
   const drafts = useAnswerDrafts(api, assessment);
   const navigation = useFormNavigation({ api, assessment, flush: drafts.flush, onBack });
   const question = assessment.questions[navigation.index];
-  const saveError = drafts.saveState.kind === 'error' ? drafts.saveState.message : undefined;
-  const error = navigation.submitError ?? saveError;
+  const error = drafts.saveState.kind === 'error' ? drafts.saveState.message : undefined;
 
   return (
     <Stack space="space.200">
@@ -52,6 +52,7 @@ export const AssessmentForm = ({
           />
         </>
       )}
+      <SubmitReviewModal confirmation={navigation.confirmation} />
     </Stack>
   );
 };

@@ -132,6 +132,8 @@ export interface SuggestEvidenceRequest {
 /** Items in display order. No scores, no authors, no person ordering. */
 export interface SuggestEvidenceResponse {
   readonly items: readonly EvidenceSuggestionView[];
+  /** False when the LLM did not choose `items`: they must not be labelled as Rovo's. */
+  readonly selectedByRovo: boolean;
 }
 
 /** `+ Add evidence by link`: checks a pasted URL before it is added to the answer. */

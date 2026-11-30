@@ -5,10 +5,13 @@ import type { EvidenceApi } from '../../../ports/EvidenceApi';
 export interface EvidenceSuggestionsState {
   readonly status: 'loading' | 'ready' | 'error';
   readonly items: readonly EvidenceSuggestionView[];
+  /** False until the backend says the LLM chose the items. */
+  readonly selectedByRovo: boolean;
 }
 
-const LOADING: EvidenceSuggestionsState = { status: 'loading', items: [] };
-const FAILED: EvidenceSuggestionsState = { status: 'error', items: [] };
+const EMPTY = { items: [], selectedByRovo: false };
+const LOADING: EvidenceSuggestionsState = { status: 'loading', ...EMPTY };
+const FAILED: EvidenceSuggestionsState = { status: 'error', ...EMPTY };
 
 /** `api` must be referentially stable, otherwise suggestions are requested again. */
 export const useEvidenceSuggestions = (
@@ -23,7 +26,7 @@ export const useEvidenceSuggestions = (
     api
       .suggestEvidence({ reviewId, assignmentId, questionId })
       .then((result) => {
-        if (active) setState(result.ok ? { status: 'ready', items: result.value.items } : FAILED);
+        if (active) setState(result.ok ? { status: 'ready', ...result.value } : FAILED);
       })
       .catch(() => {
         if (active) setState(FAILED);

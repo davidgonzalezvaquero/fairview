@@ -56,17 +56,83 @@ describe('selectSuggestionTarget', () => {
     expect(result).toMatchObject({ ok: true, value: { kind: 'TARGET', questionId: 'r1-q2' } });
   });
 
-  it.each([{ assignmentId: 'a1' }, { reviewId: 'r1' }])(
-    'forbids another user (%o)',
-    async (inputs) => {
-      const result = await selectSuggestionTarget(
-        { actorAccountId: 'acc-intruder', ...inputs },
-        makeDependencies(),
-      );
+  describe('identifiers that are nothing of the actor', () => {
+    const foreign = assignment({
+      id: 'a-foreign',
+      reviewId: 'r2',
+      reviewerId: 'acc-other',
+      revieweeId: 'acc-other-reviewee',
+    });
+    const seed = {
+      assignments: [assignment(), foreign],
+      reviews: [review, { ...review, id: 'r2', name: 'Other review' }],
+      questions: [question(1), question(1, 'r2')],
+    };
+    const ownList = {
+      ok: true,
+      value: {
+        kind: 'CHOICES',
+        choices: [
+          {
+            reviewId: 'r1',
+            assignmentId: 'a1',
+            questionId: 'r1-q1',
+            reviewName: 'H2 review',
+            revieweeName: 'Lucía Gómez',
+            competency: 'Delivery',
+          },
+        ],
+      },
+    };
 
-      expect(result).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });
-    },
-  );
+    it.each([
+      { assignmentId: 'a-foreign' },
+      { assignmentId: 'a-unknown' },
+      { reviewId: 'r2' },
+      { reviewId: 'r-unknown' },
+      { questionId: 'r2-q1' },
+      { questionId: 'q-unknown' },
+      { assignmentId: 'a1', reviewId: 'r2' },
+      { assignmentId: 'a1', questionId: 'r2-q1' },
+    ])('lists the own pending ones without choosing (%o)', async (inputs) => {
+      const result = await selectSuggestionTarget({ ...actor, ...inputs }, makeDependencies(seed));
+
+      expect(result).toStrictEqual(ownList);
+    });
+
+    it('treats a removed assignment as unknown', async () => {
+      const removed = assignment({ id: 'a-removed', removedAt: '2026-11-01' });
+      const deps = makeDependencies({ ...seed, assignments: [assignment(), removed] });
+
+      await expect(
+        selectSuggestionTarget({ ...actor, assignmentId: 'a-removed' }, deps),
+      ).resolves.toStrictEqual(ownList);
+    });
+
+    it.each([{ assignmentId: 'a1' }, { assignmentId: 'a-unknown' }, { reviewId: 'r1' }])(
+      'finds nothing for a user with nothing pending (%o)',
+      async (inputs) => {
+        const result = await selectSuggestionTarget(
+          { actorAccountId: 'acc-intruder', ...inputs },
+          makeDependencies(),
+        );
+
+        expect(result).toStrictEqual({
+          ok: false,
+          error: { code: 'NOT_FOUND', message: 'No pending assessment found' },
+        });
+      },
+    );
+
+    it('does not turn an internal failure into a list', async () => {
+      const deps = makeDependencies(seed);
+      deps.assignments.listByReviewer.mockRejectedValue(new Error('down'));
+
+      await expect(
+        selectSuggestionTarget({ ...actor, assignmentId: 'a-unknown' }, deps),
+      ).rejects.toThrow('down');
+    });
+  });
 
   it('finds nothing in a review that is not open', async () => {
     const deps = makeDependencies({ reviews: [{ ...review, status: 'CLOSED' }] });

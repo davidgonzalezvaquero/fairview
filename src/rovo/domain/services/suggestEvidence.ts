@@ -105,7 +105,11 @@ const selectWithRovo = async (
 };
 
 /** Field by field: `activityDates` and any extra adapter data never reach the client. */
-const toResponse = (candidates: readonly EvidenceCandidate[]): SuggestEvidenceResponse => ({
+const toResponse = (
+  candidates: readonly EvidenceCandidate[],
+  selectedByRovo: boolean,
+): SuggestEvidenceResponse => ({
+  selectedByRovo,
   items: candidates
     .slice(0, MAX_SUGGESTIONS)
     .map(({ type, externalId, title, url }) => ({ type, externalId, title, url })),
@@ -144,7 +148,7 @@ export const suggestEvidence = async (
     },
   );
   if (!candidates) return err('INTERNAL_ERROR', 'Unable to load evidence');
-  if (candidates.length === 0) return ok({ items: [] });
+  if (candidates.length === 0) return ok(toResponse([], false));
 
   const selectionInput = await buildSelectionInput(
     {
@@ -158,5 +162,5 @@ export const suggestEvidence = async (
   const selected = selectionInput
     ? await selectWithRovo(selectionInput, candidates, dependencies)
     : undefined;
-  return ok(toResponse(selected ?? candidates));
+  return ok(toResponse(selected ?? candidates, selected !== undefined));
 };

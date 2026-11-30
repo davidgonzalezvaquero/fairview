@@ -233,7 +233,7 @@ describe('D-03 audit of the assessment, evidence and Rovo entry points', () => {
   });
 
   it.each([{ assignmentId: 'as-1' }, { reviewId: 'review-1', questionId: 'q-1' }])(
-    'the action forbids another reviewer (%o)',
+    'the action gives nothing of another reviewer (%o)',
     async (inputs) => {
       jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([]);
 
@@ -242,10 +242,24 @@ describe('D-03 audit of the assessment, evidence and Rovo entry points', () => {
         { principal: { accountId: 'acc-intruder' } },
       );
 
-      expect(result).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });
+      expect(result).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
       expect(jiraEvidenceSource.searchItems).not.toHaveBeenCalled();
     },
   );
+
+  it('the action answers the same for a foreign and an unknown assignment', async () => {
+    const own = { ...assignment, id: 'as-own', reviewerId: 'acc-intruder' };
+    jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([own]);
+    const ask = (assignmentId: string): Promise<unknown> =>
+      suggestEvidenceAction({ assignmentId }, { principal: { accountId: 'acc-intruder' } });
+
+    const foreign = await ask('as-1');
+
+    expect(foreign).toMatchObject({ ok: true, value: { choices: expect.any(Array) } });
+    expect(await ask('as-unknown')).toStrictEqual(foreign);
+    expect(JSON.stringify(foreign)).not.toMatch(/acc-|as-1"/);
+    expect(jiraEvidenceSource.searchItems).not.toHaveBeenCalled();
+  });
 
   it('the action never takes the actor from its inputs', async () => {
     const result = await suggestEvidenceAction(

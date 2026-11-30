@@ -42,6 +42,7 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
         <Stack space="space.150">
           <EvidenceIntro
             headingId={headingId}
+            suggestions={suggestions}
             assessment={props.assessment}
             competency={props.question.competency}
           />

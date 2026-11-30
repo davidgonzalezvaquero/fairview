@@ -1,15 +1,17 @@
 import type { AssessmentFormView } from '@shared/types';
 import { useState } from 'react';
 import type { AssessmentApi } from '../../../ports/AssessmentApi';
+import { useSubmitConfirmation, type SubmitConfirmationState } from './useSubmitConfirmation';
 
 export interface FormNavigation {
   readonly index: number;
   readonly isBusy: boolean;
-  readonly submitError?: string;
   readonly previous: () => void;
   readonly next: () => void;
   readonly save: () => void;
+  /** Opens the confirmation; nothing is sent until it is accepted. */
   readonly submit: () => void;
+  readonly confirmation: SubmitConfirmationState;
   readonly leave: () => void;
 }
 
@@ -20,8 +22,6 @@ export interface FormNavigationOptions {
   readonly onBack: () => void;
 }
 
-const SUBMIT_ERROR = 'Unable to submit the review';
-
 /** Every action first saves what is pending and only continues if the save worked. */
 export const useFormNavigation = ({
   api,
@@ -31,34 +31,28 @@ export const useFormNavigation = ({
 }: FormNavigationOptions): FormNavigation => {
   const [index, setIndex] = useState(assessment.resumeIndex);
   const [isBusy, setIsBusy] = useState(false);
-  const [submitError, setSubmitError] = useState<string | undefined>();
   const lastIndex = assessment.questions.length - 1;
+  const confirmation = useSubmitConfirmation({
+    api,
+    assignmentId: assessment.assignmentId,
+    flush,
+    onSubmitted: onBack,
+  });
 
   const afterSave = async (action: () => void | Promise<void>): Promise<void> => {
     setIsBusy(true);
-    setSubmitError(undefined);
     if ((await flush()) === undefined) await action();
     setIsBusy(false);
   };
 
-  const submitAssignment = async (): Promise<void> => {
-    try {
-      const result = await api.submitAssignment({ assignmentId: assessment.assignmentId });
-      if (result.ok) onBack();
-      else setSubmitError(result.error.message);
-    } catch {
-      setSubmitError(SUBMIT_ERROR);
-    }
-  };
-
   return {
     index,
-    isBusy,
-    submitError,
+    isBusy: isBusy || confirmation.isSubmitting,
     previous: () => void afterSave(() => setIndex((current) => Math.max(0, current - 1))),
     next: () => void afterSave(() => setIndex((current) => Math.min(lastIndex, current + 1))),
     save: () => void afterSave(() => undefined),
-    submit: () => void afterSave(submitAssignment),
+    submit: confirmation.open,
+    confirmation,
     leave: () => void afterSave(onBack),
   };
 };

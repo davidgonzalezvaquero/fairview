@@ -189,7 +189,7 @@ Adapter `@forge/bridge` de `EvidenceApi` y montaje del panel. `AnswerDraft` incl
 
 ## Riesgos de anonimato
 
-- Un enlace elegido o pegado por un peer puede identificarle cuando FV-5 lo muestre (documento propio, URL con datos personales). Sin mitigación decidida (pregunta 7).
+- Un enlace elegido o pegado por un peer puede identificarle cuando FV-5 lo muestre (documento propio, URL con datos personales). Resuelto el 2026-11-30 (pregunta 7): FV-5 no muestra las evidencias de compañeros una a una, solo cuántas respuestas las llevan.
 - La redacción no cubre apodos ni nombres de no participantes presentes en títulos.
 - La búsqueda usa permisos del reviewer: lo adjuntado puede ser invisible para quien lo lea después (queda el título guardado).
 
@@ -202,7 +202,7 @@ Adapter `@forge/bridge` de `EvidenceApi` y montaje del panel. `AnswerDraft` incl
    - Formulario de enlace: campo `Link`, botones `Add` y `Cancel`.
    - Panel: `Looking for evidence…`, `No suggestions found.`, `Suggestions couldn't be loaded.`
    - Frase en Self: `Your work between Jul 1 and Dec 31 related to delivery. Tick what supports your rating.` (fechas y competencia según la review y la pregunta).
-3. Máximo 5 sugerencias. Si falla el LLM, la lista sin ordenar por IA se muestra bajo el mismo título `Suggested by Rovo`.
+3. Máximo 5 sugerencias. Si falla el LLM, la lista sin ordenar por IA se muestra bajo el mismo título `Suggested by Rovo`. **Sustituido el 2026-11-30:** con `selectedByRovo: false` la etiqueta es `Recent activity` (ver `docs/DECISIONS.md`).
 4. Los enlaces del site que no se pueden fechar se rechazan.
 5. Título de un enlace externo: la URL.
 6. Máximo 20 evidencias por respuesta.
@@ -216,7 +216,9 @@ Confirmados también los textos `1 item attached` y `A 1 needs evidence. …`.
 
 10 (resuelta, manda sobre la sección de la acción Rovo en W7): `reviewId` y `questionId` son opcionales. El actor sale del `context`, nunca de inputs. Si solo hay una asignación propia pendiente y una pregunta posibles, se usan; si hay varias, la acción devuelve la lista (nombre de la review, persona evaluada y competencia), solo de las asignaciones del propio actor. Se permite aquí el nombre de la persona evaluada. Prompts definitivos pendientes.
 
-Sigue abierta la 7 (antes de W9).
+Añadido a la 10 el 2026-11-30: identificadores que no corresponden a nada propio del actor (inexistentes, inventados o ajenos) se ignoran y se devuelve la lista de sus asignaciones pendientes, aunque solo haya una opción; la respuesta es idéntica para inexistente y ajeno. Sin nada pendiente, `NOT_FOUND`; sin actor, `FORBIDDEN`; un fallo interno no se convierte en lista. Manda sobre el `FORBIDDEN` por reviewer ajeno en la acción.
+
+7 (resuelta el 2026-11-30, D-03): en FV-5 las evidencias de compañeros no se muestran una a una, solo cuántas respuestas las llevan.
 
 ## Preguntas abiertas (`TODO(D-08)`, `docs/DECISIONS.md`)
 

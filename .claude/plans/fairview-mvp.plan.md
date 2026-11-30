@@ -173,7 +173,7 @@ Igual que W4. `security` es obligatorio (anonimato y evidencias).
 ## Bloque 3 — FV-5 ∥ FV-6b
 
 ### W9 — Contrato
-**C3 · architect** — Posee `src/shared/types/**`, `src/insight/domain/{entities,ports}.ts`, `contracts/block3.md`. DTO `ReviewInsightsView` (filtros equipo/proyecto, 4 KPIs, `Ratings by person` con `Self`, `Peers avg`, `Gap`, `Evidence`, panel `View answers` inline (D-05), distribución, temas, heatmap con señal de contexto, calibración solo agregada ≥ 3 (D-03)), `PersonSummary`, `CloseReviewRequest`. **Este DTO se congela antes de W10** porque FV-6b lo consume.
+**C3 · architect** — Posee `src/shared/types/**`, `src/insight/domain/{entities,ports}.ts`, `contracts/block3.md`. DTO `ReviewInsightsView` (filtros equipo/proyecto, 4 KPIs, `Ratings by person` con `Self`, `Peers avg`, `Gap`, `Evidence`, panel `View answers` inline (D-05), distribución, temas, heatmap con señal de contexto, calibración solo agregada ≥ 3 (D-03)), evidencias de compañeros nunca una a una: solo cuántas respuestas las llevan (D-03, decisión del 2026-11-30), `PersonSummary`, `CloseReviewRequest`. **Este DTO se congela antes de W10** porque FV-6b lo consume.
 
 ### W10 — Implementación (∥, 5 agentes)
 - **I-D · domain-impl** — `src/insight/domain/services/{aggregateReview,closeReview,buildThemesAndHeatmap,buildCalibration}.ts` + tests (3/3, ≥ 3 personas, KPIs, sin autores).
