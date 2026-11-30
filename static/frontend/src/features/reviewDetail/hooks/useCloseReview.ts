@@ -1,4 +1,4 @@
-import type { ReviewDetailView } from '@shared/types';
+import type { Result, ReviewDetailView } from '@shared/types';
 import { useCallback, useState } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
 
@@ -11,10 +11,23 @@ export interface CloseReviewState {
   readonly confirm: () => Promise<void>;
 }
 
+type LoadReview = () => Promise<Result<ReviewDetailView | null>>;
+
+/** The close can succeed and the response still fail: the stored review decides. */
+const findClosed = async (load: LoadReview): Promise<ReviewDetailView | undefined> => {
+  try {
+    const result = await load();
+    return result.ok && result.value?.status === 'CLOSED' ? result.value : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const useCloseReview = (
   api: Pick<InsightsApi, 'closeReview'> | undefined,
   reviewId: string,
   onClosed: (review: ReviewDetailView) => void,
+  loadReview: LoadReview,
 ): CloseReviewState => {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -34,19 +47,24 @@ export const useCloseReview = (
     if (!api) return;
     setIsClosing(true);
     setError(undefined);
+    let closed: ReviewDetailView | undefined;
+    let failure = 'Unable to close the review';
     try {
       const result = await api.closeReview({ reviewId });
-      if (result.ok) {
-        onClosed(result.value);
-        setIsOpen(false);
-      } else {
-        setError(result.error.message);
-      }
+      if (result.ok) closed = result.value;
+      else failure = result.error.message;
     } catch {
-      setError('Unable to close the review');
+      // The generic message stays.
+    }
+    closed ??= await findClosed(loadReview);
+    if (closed) {
+      onClosed(closed);
+      setIsOpen(false);
+    } else {
+      setError(failure);
     }
     setIsClosing(false);
-  }, [api, reviewId, onClosed]);
+  }, [api, reviewId, onClosed, loadReview]);
 
   return { isOpen, isClosing, error, open, cancel, confirm };
 };

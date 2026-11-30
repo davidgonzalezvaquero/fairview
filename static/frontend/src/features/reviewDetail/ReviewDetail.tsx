@@ -7,7 +7,7 @@ import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
 import type { PersonSummaryView } from '@shared/types';
-import { useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
 import type { InsightsApi } from '../../ports/InsightsApi';
 import type { ReviewLaunchApi } from '../../ports/ReviewLaunchApi';
@@ -48,7 +48,8 @@ export const ReviewDetail = ({
 }: ReviewDetailProps): ReactElement => {
   const { review, error, isLoading, applyReview, removePeer } = useReviewDetail(api, reviewId);
   const launch = useLaunchReview(launchApi, reviewId, applyReview);
-  const close = useCloseReview(insightsApi, reviewId, applyReview);
+  const loadReview = useCallback(() => api.getReview({ id: reviewId }), [api, reviewId]);
+  const close = useCloseReview(insightsApi, reviewId, applyReview, loadReview);
   const [selected, setSelected] = useState(0);
   const reviewIdLoaded = review?.id;
   const reviewStatus = review?.status;

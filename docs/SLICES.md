@@ -7,15 +7,15 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | ID | Slice | Estado | Bloqueado por |
 | --- | --- | --- | --- |
 | FV-0 | App instalable y esqueleto por rol | Implementado y desplegado; verificación visual pendiente | D-07 (datos para roles no-HR) |
-| FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador | Registro de la consulta persistida de D-04 (columna Manager) |
-| FV-2 | Asignación 360 y lanzamiento | Implementado, probado con `forge tunnel`; falta probar desplegado sin tunnel | D-04 (manager) |
-| FV-3 | Autoevaluación del participante | Implementado salvo evidencias, probado con `forge tunnel` | Evidencias en el bloque 2 |
+| FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador | D-04 (columna Manager sin resolver) |
+| FV-2 | Asignación 360 y lanzamiento | Implementado, desplegado y probado en `david-dev` | D-04 (manager) |
+| FV-3 | Autoevaluación del participante | Implementado y desplegado; falta adjuntar evidencia en Self en el site | — |
 | FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Implementado, desplegado y probado en `david-dev` | Textos y prompts (D-08) |
 | FV-5 | Cierre e Insights por review | Implementado, desplegado y probado en `david-dev`; falta ver el cierre automático | — |
-| FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Pendiente | D-03, D-08 |
-| FV-7 | Packaging de demo | Pendiente | D-07 |
+| FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Implementado y desplegado; faltan las acciones del agente con datos en el site | D-08 (prompts) |
+| FV-7 | Packaging de demo | En curso: guion en borrador y datos simulados en `david-dev` | D-07 |
 | FV-8 | My results + person answers page (nice to have) | Pendiente | D-05 |
-| FV-9 | Insights entre periodos (nice to have) | Implementado en local (2026-11-30), autorizado antes de cerrar FV-0…FV-7 (D-18); sin desplegar ni probar en el site | — |
+| FV-9 | Insights entre periodos (nice to have) | Implementado, desplegado y probado en `david-dev` salvo los temas; autorizado antes de cerrar FV-0…FV-7 (D-18) | — |
 
 ## FV-0 — App instalable y esqueleto por rol
 
@@ -74,7 +74,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 - [x] Etiquetas de contexto: rol (`Self`), fecha límite y, en compañeros, `Anonymous to X`.
 - [x] Escala 1–5 con etiquetas `Far below`, `Below`, `Meets`, `Above`, `Far above`.
 - [x] Comentario opcional.
-- [ ] Evidencias opcionales; si se añaden, se guardan con URL y se abren en pestaña nueva. (Bloque 2.)
+- [x] Evidencias opcionales; si se añaden, se guardan con URL y se abren en pestaña nueva. (Cubierto con tests; adjuntar desde el formulario Self sin probar en el site.)
 - [x] El progreso se guarda automáticamente.
 - [x] **Continue** retoma en la primera pregunta sin responder.
 
@@ -119,12 +119,12 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **Criterios de aceptación**
 
-- [ ] Sugiere evidencias del periodo para cada pregunta; nunca fuera de `periodFrom..periodTo`.
-- [ ] Resume fortalezas, dónde crecer y contexto por persona.
-- [ ] Detecta temas recurrentes y posibles problemas de contexto por proyecto/cliente.
-- [ ] Nunca devuelve notas, rankings ni ordena personas.
-- [ ] Nunca revela la identidad de los compañeros; usa `Peer A/B/C`.
-- [ ] Las acciones pasan por `RovoGateway` y comprueban permisos en backend.
+- [x] Sugiere evidencias del periodo para cada pregunta; nunca fuera de `periodFrom..periodTo`. (Límites de fechas en FV-4.)
+- [x] Resume fortalezas, dónde crecer y contexto por persona. (Solo con 3 de 3 respuestas peer, D-16.)
+- [x] Detecta temas recurrentes y posibles problemas de contexto por proyecto/cliente. (Solo proyecto; la señal la calcula el backend, D-13.)
+- [ ] Nunca devuelve notas, rankings ni ordena personas. (Resúmenes y temas filtrados en backend con una lista de patrones; la respuesta libre del agente depende solo de su prompt y está sin probar.)
+- [x] Nunca revela la identidad de los compañeros; usa `Peer A/B/C`. (Las acciones no devuelven autores; cubierto con tests.)
+- [x] Las acciones pasan por `RovoGateway` y comprueban permisos en backend. (Cubierto con tests.)
 
 ## FV-7 — Packaging de demo
 

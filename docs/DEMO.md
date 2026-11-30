@@ -85,7 +85,7 @@ Criterios del jurado (20 % cada uno) y dónde se ven: implementación técnica (
 - Grabar donde no aparezcan reviews de prueba. La lista **Reviews** las muestra todas, y `Demo (simulated)` (respuestas inventadas) **no se enseña nunca**, ni en la lista ni en las respuestas del agente. Propuesta, sin confirmar: grabar en la instalación de `production`, que tiene su propio almacenamiento.
 - Ensayar en ese mismo entorno, desplegado y sin `forge tunnel`.
 - Jira en inglés, ventana ancha (no 420 px) y consola sin errores de la app.
-- La app abre en `Insights` del menú lateral, que solo muestra el título. Empezar a grabar ya en `Reviews`. Las Insights se enseñan desde la pestaña `Insights` de una review.
+- La app abre en `Insights` del menú lateral (comparativa entre reviews cerradas). El guion no la incluye: empezar a grabar ya en `Reviews`. Las Insights se enseñan desde la pestaña `Insights` de una review.
 
 **Personas y cuentas**
 
@@ -224,7 +224,8 @@ Narración:
 - Correos o invitaciones (D-01), managers (D-04, sin resolver) o clientes (D-13).
 - Bitbucket pull requests y Goals como evidencia: **sin comprobar en el site** (D-08). Solo se mencionan si el ensayo los muestra.
 - Que toda la asignación sale de Teamwork Graph: las páginas se leen con la API de Confluence; work items, comentarios y objetivos salen de Teamwork Graph (D-10).
-- `My results` e Insights entre periodos: no existen (FV-8 y FV-9).
+- `My results`: no existe (FV-8).
+- Insights entre periodos (FV-9): existe, pero queda fuera del guion; sus temas están sin probar en el site.
 - Ningún `accountId` en pantalla, URL, consola o herramientas de desarrollo.
 
 ### Comprobaciones del ensayo

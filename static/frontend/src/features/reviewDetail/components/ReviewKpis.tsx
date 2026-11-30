@@ -50,7 +50,7 @@ export const ReviewKpis = ({ completion }: ReviewKpisProps): ReactElement => (
       label="Peer reviews"
       value={`${completion.submittedPeers} / ${completion.expectedPeers}`}
     />
-    {/* TODO(FV-5): ratings with evidence is only available once answers exist. */}
+    {/* Only shown in Draft, where there are no answers yet. */}
     <Kpi label="Ratings with evidence" value="0%" />
   </Box>
 );
