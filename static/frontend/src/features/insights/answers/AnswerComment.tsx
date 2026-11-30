@@ -15,7 +15,7 @@ const styles = cssMap({
 });
 
 export interface AnswerCommentProps {
-  /** `Self` or `Peer A/B/C`. */
+  /** `Self` or `Peer A/B/C`. Only shown next to a comment. */
   readonly label: string;
   readonly comment?: string;
   readonly children?: ReactNode;
@@ -24,10 +24,12 @@ export interface AnswerCommentProps {
 export const AnswerComment = ({ label, comment, children }: AnswerCommentProps): ReactElement => (
   <Box xcss={styles.quote}>
     <Stack space="space.050">
-      <Text as="p">
-        <Text weight="bold">{label}:</Text>
-        {comment ? ` “${comment}”` : ''}
-      </Text>
+      {comment && (
+        <Text as="p">
+          <Text weight="bold">{label}:</Text>
+          {` “${comment}”`}
+        </Text>
+      )}
       {children}
     </Stack>
   </Box>

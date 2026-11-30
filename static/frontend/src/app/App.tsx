@@ -15,6 +15,8 @@ const styles = cssMap({
   shell: {
     display: 'flex',
     minHeight: '100vh',
+    // Narrow screens stack the menu above the content.
+    '@media not all and (min-width: 48rem)': { flexDirection: 'column' },
   },
   sidebar: {
     width: '240px',
@@ -23,12 +25,20 @@ const styles = cssMap({
     borderRightStyle: 'solid',
     borderRightColor: token('color.border'),
     backgroundColor: token('elevation.surface'),
+    '@media not all and (min-width: 48rem)': {
+      width: '100%',
+      borderRightStyle: 'none',
+      borderBottomWidth: token('border.width'),
+      borderBottomStyle: 'solid',
+      borderBottomColor: token('color.border'),
+    },
   },
   content: {
     flexGrow: 1,
     minWidth: 0,
     padding: token('space.400'),
     backgroundColor: token('elevation.surface.sunken'),
+    '@media not all and (min-width: 48rem)': { padding: token('space.200') },
   },
 });
 

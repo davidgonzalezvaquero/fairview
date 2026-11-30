@@ -44,8 +44,8 @@ export const ReviewHeader = ({
       <BreadcrumbsItem text="Reviews" onClick={onBack} />
       <BreadcrumbsItem text={review.name} />
     </Breadcrumbs>
-    <Inline space="space.200" spread="space-between" alignBlock="center">
-      <Inline space="space.150" alignBlock="center">
+    <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
+      <Inline space="space.150" alignBlock="center" shouldWrap>
         <Heading as="h1" size="large">
           {review.name}
         </Heading>

@@ -11,7 +11,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | FV-2 | Asignación 360 y lanzamiento | Implementado, probado con `forge tunnel`; falta probar desplegado sin tunnel | D-04 (manager) |
 | FV-3 | Autoevaluación del participante | Implementado salvo evidencias, probado con `forge tunnel` | Evidencias en el bloque 2 |
 | FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Implementado, desplegado y probado en `david-dev` | Textos y prompts (D-08) |
-| FV-5 | Cierre e Insights por review | Pendiente | D-02, D-03, D-05 |
+| FV-5 | Cierre e Insights por review | Implementado, desplegado y probado en `david-dev`; falta ver el cierre automático | — |
 | FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Pendiente | D-03, D-08 |
 | FV-7 | Packaging de demo | Pendiente | D-07 |
 | FV-8 | My results + person answers page (nice to have) | Pendiente | D-05 |
@@ -102,14 +102,16 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 **Criterios de aceptación**
 
 - [ ] En `windowCloses` la review pasa a Closed automáticamente (D-02); RRHH también puede pulsar **Close review**.
-- [ ] No hay vuelta atrás: Draft → Open → Closed.
-- [ ] Al cerrar se generan los `PersonSummary` de cada persona.
-- [ ] Filtros de equipo y proyecto; KPIs: completion, ratings with evidence, self vs peers gap y peer reviews submitted.
-- [ ] **Ratings by person**: Person, Self, Peers avg, Gap, Evidence y **View answers** (D-05).
-- [ ] Distribución de notas, temas recurrentes y mapa de calor por proyecto/cliente con señal de posible problema de contexto.
-- [ ] Calibración de evaluadores solo para HR admin (D-03).
-- [ ] Notas y comentarios de compañeros solo si han respondido 3 de 3; si no, mensaje de datos ocultos.
-- [ ] Agregados por equipo o proyecto solo con 3 o más personas.
+- [x] No hay vuelta atrás: Draft → Open → Closed.
+- [x] Al cerrar se generan los `PersonSummary` de cada persona. (Solo con 3 de 3 respuestas peer, D-16.)
+- [x] Filtros de equipo y proyecto; KPIs: completion, ratings with evidence, self vs peers gap y peer reviews submitted.
+- [x] **Ratings by person**: Person, Self, Peers avg, Gap, Evidence y **View answers** (D-05).
+- [x] Distribución de notas, temas recurrentes y mapa de calor por proyecto/cliente con señal de posible problema de contexto. (Solo proyecto, D-13.)
+- [x] Calibración de evaluadores solo para HR admin (D-03) y solo con la review en Closed (D-14, revisada).
+- [x] Notas y comentarios de compañeros solo si han respondido 3 de 3; si no, mensaje de datos ocultos.
+- [x] Agregados por equipo o proyecto solo con 3 o más personas. (Cubierto con tests.)
+
+**Probado en `david-dev` (2026-11-30)** con `Demo (simulated)`, de respuestas inventadas: Insights, `View answers` con `Peer A/B/C`, resumen, temas, heatmap, calibración en Closed y ausente en Open, modales y ancho de 420 px; `Close review` y el filtro de proyecto, antes de las correcciones de W12. Sin ver en el site: cierre automático, `Close review` tras W12, filtro de equipo, permisos de manager y un resumen generado con el prompt nuevo.
 
 ## FV-6 — Rovo: sugerencias, resúmenes, temas, heatmap y agente
 

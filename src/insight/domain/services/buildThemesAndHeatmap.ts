@@ -98,21 +98,25 @@ interface ThemeSource {
   readonly teamId: string;
 }
 
-/** `mostly X` (more than half of the mentions) wins over the team or team count. */
+/**
+ * `mostly X` (more than half of the mentions) wins over the team or team count, unless
+ * several projects tie for the most mentions.
+ */
 const scopeOf = (
   sources: readonly ThemeSource[],
   teamNames: ReadonlyMap<string, string>,
   projects: readonly ProjectMembership[],
 ): ThemeScopeView | undefined => {
   // TODO(D-15): precedence between `mostly X` and the team is not defined (docs/DECISIONS.md).
-  const [mostly] = projects
+  const [mostly, runnerUp] = projects
     .map((project) => ({
       name: project.projectName,
       mentions: sources.filter((s) => project.memberAccountIds.includes(s.revieweeId)).length,
     }))
     .filter((project) => project.mentions * 2 > sources.length)
-    .sort((left, right) => right.mentions - left.mentions || left.name.localeCompare(right.name));
-  if (mostly) return { kind: 'MOSTLY_PROJECT', name: mostly.name };
+    .sort((left, right) => right.mentions - left.mentions);
+  if (mostly && mostly.mentions !== runnerUp?.mentions)
+    return { kind: 'MOSTLY_PROJECT', name: mostly.name };
 
   const teamIds = [...new Set(sources.map((source) => source.teamId))];
   if (teamIds.length > 1) return { kind: 'TEAMS', count: teamIds.length };

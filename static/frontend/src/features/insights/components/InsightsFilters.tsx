@@ -16,7 +16,7 @@ export interface InsightsFiltersProps {
 export const InsightsFilters = (props: InsightsFiltersProps): ReactElement => {
   const { options, value, onChange } = props;
   return (
-    <Inline space="space.100">
+    <Inline space="space.100" shouldWrap>
       <Box xcss={styles.select}>
         <FilterSelect
           label="Team"

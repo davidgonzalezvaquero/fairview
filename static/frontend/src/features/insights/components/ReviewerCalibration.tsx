@@ -4,7 +4,7 @@ import type { ReviewerCalibrationView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { formatPercent, formatSigned, formatValue } from '../utils/format';
-import { ScrollArea } from './ScrollArea';
+import { ScrollArea } from '../../../components/ScrollArea';
 import { SectionCard } from './SectionCard';
 
 const HEADERS = [

@@ -65,6 +65,7 @@ describe.each(calls)('$name', ({ run, data }) => {
     expect(system.content).toContain('Never give ratings');
     expect(system.content).toContain('Never rank');
     expect(system.content).toContain('Never write names');
+    expect(system.content).toContain('Never mention field names or the input data');
   });
 
   it.each([['{"a":1}'], ['```json\n{"a":1}\n```'], [[{ type: 'text', text: '{"a":1}' }]]])(

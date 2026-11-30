@@ -11,6 +11,7 @@ const styles = cssMap({
   kpiRow: {
     display: 'grid',
     gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+    '@media not all and (min-width: 48rem)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
     gap: token('space.200'),
   },
 });

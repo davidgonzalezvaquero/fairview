@@ -169,12 +169,15 @@ export interface ReviewPersonView {
   readonly selfReviewSubmitted?: boolean;
 }
 
-export interface ReviewSummaryView extends Review {
+/** A review as the UI sees it: `createdBy` is an accountId and stays in the backend. */
+export type ReviewBaseView = Omit<Review, 'createdBy'>;
+
+export interface ReviewSummaryView extends ReviewBaseView {
   readonly peopleCount: number;
   readonly completion: ReviewCompletionView;
 }
 
-export interface ReviewDetailView extends Review {
+export interface ReviewDetailView extends ReviewBaseView {
   readonly questions: readonly Question[];
   readonly people: readonly ReviewPersonView[];
   readonly completion: ReviewCompletionView;

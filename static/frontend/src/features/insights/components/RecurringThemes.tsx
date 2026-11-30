@@ -10,7 +10,7 @@ import { SectionCard } from './SectionCard';
 import { ThemeRow } from './ThemeRow';
 
 const styles = cssMap({
-  column: { display: 'flex', flexDirection: 'column', flexGrow: 3, flexBasis: '360px' },
+  column: { display: 'flex', flexDirection: 'column', flexGrow: 3, flexBasis: '360px', minWidth: '0px' },
 });
 
 export interface RecurringThemesProps {

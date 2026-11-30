@@ -1,5 +1,6 @@
 import type {
   Review,
+  ReviewBaseView,
   ReviewCompletionView,
   ReviewDetailView,
   ReviewSummaryView,
@@ -43,6 +44,12 @@ const buildCompletion = async (
   };
 };
 
+const toBaseView = (review: Review): ReviewBaseView => {
+  const view = { ...review };
+  Reflect.deleteProperty(view, 'createdBy');
+  return view;
+};
+
 /** The only place where internal accountIds are removed from review views (D-03). */
 export const createReviewViewBuilder = (
   dependencies: ReviewViewDependencies,
@@ -52,7 +59,7 @@ export const createReviewViewBuilder = (
       dependencies.people.countPeople(review.id),
       buildCompletion(review, dependencies.completion),
     ]);
-    return { ...review, peopleCount, completion };
+    return { ...toBaseView(review), peopleCount, completion };
   },
 
   async buildDetail(review: Review): Promise<ReviewDetailView> {
@@ -62,7 +69,7 @@ export const createReviewViewBuilder = (
       buildCompletion(review, dependencies.completion),
     ]);
     return {
-      ...review,
+      ...toBaseView(review),
       questions,
       people: people.map((person) => ({
         displayName: person.displayName,

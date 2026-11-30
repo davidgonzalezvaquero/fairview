@@ -58,7 +58,10 @@ export const getInsights = async (
           })
         : undefined,
     // HR admin only, and always over the whole review: filters never apply (D-14).
+    // Closed only: comparing two readings of an Open review could attribute peer answers (D-03).
     calibration:
-      visible && input.viewer.isHrAdmin ? buildCalibration({ data, teamNames }) : undefined,
+      visible && input.viewer.isHrAdmin && review.status === 'CLOSED'
+        ? buildCalibration({ data, teamNames })
+        : undefined,
   });
 };

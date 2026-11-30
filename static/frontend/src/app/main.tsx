@@ -1,6 +1,5 @@
 import '@atlaskit/css-reset';
 import { view } from '@forge/bridge';
-import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { dependencies } from './dependencies';
@@ -12,11 +11,9 @@ const render = (): void => {
     throw new Error('Missing #root element');
   }
 
-  createRoot(container).render(
-    <StrictMode>
-      <App {...dependencies} />
-    </StrictMode>,
-  );
+  // No <StrictMode>: its double effect run in dev detaches the @atlaskit/portal
+  // container, so modals render outside the document and look invisible.
+  createRoot(container).render(<App {...dependencies} />);
 };
 
 // Forge Custom UI does not inherit Jira's theme automatically. Apply it before

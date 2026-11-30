@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { PersonAvatar } from '../../../components/PersonAvatar';
+import { ScrollArea } from '../../../components/ScrollArea';
 import { PeerChip } from './PeerChip';
 import { ReviewKpis } from './ReviewKpis';
 
@@ -26,50 +27,52 @@ export const PeopleTab = ({
   <Stack space="space.200">
     {isDraft && <ReviewKpis completion={completion} />}
     <Card>
-      <DataTable
-        label="People"
-        headers={
-          isDraft
-            ? ['Person', 'Manager', 'Peers · from Teamwork Graph']
-            : ['Person', 'Manager', 'Self-review', 'Peer reviews']
-        }
-      >
-        {people.map((person) => (
-          <TableRow
-            key={person.displayName}
-            cells={[
-              <Inline key="name" space="space.100" alignBlock="center">
-                <PersonAvatar name={person.displayName} />
-                <Text weight="bold">{person.displayName}</Text>
-              </Inline>,
-              <Text key="manager">{person.managerName ?? '—'}</Text>,
-              ...(isDraft
-                ? []
-                : [
-                    <Text key="self-review">{person.selfReviewSubmitted ? 'Submitted' : '—'}</Text>,
-                  ]),
-              isDraft ? (
-                <Inline key="peers" space="space.100">
-                  {person.peers.map((peer) => (
-                    <PeerChip
-                      key={peer.assignmentId}
-                      peer={peer}
-                      isRemovable
-                      onRemove={onRemovePeer}
-                    />
-                  ))}
-                </Inline>
-              ) : (
-                <Text key="peer-reviews">
-                  {person.peerReviews
-                    ? `${person.peerReviews.submitted} of ${person.peerReviews.expected}`
-                    : '—'}
-                </Text>
-              ),
-            ]}
-          />
-        ))}
-      </DataTable>
+      <ScrollArea>
+        <DataTable
+          label="People"
+          headers={
+            isDraft
+              ? ['Person', 'Manager', 'Peers · from Teamwork Graph']
+              : ['Person', 'Manager', 'Self-review', 'Peer reviews']
+          }
+        >
+          {people.map((person) => (
+            <TableRow
+              key={person.displayName}
+              cells={[
+                <Inline key="name" space="space.100" alignBlock="center">
+                  <PersonAvatar name={person.displayName} />
+                  <Text weight="bold">{person.displayName}</Text>
+                </Inline>,
+                <Text key="manager">{person.managerName ?? '—'}</Text>,
+                ...(isDraft
+                  ? []
+                  : [
+                      <Text key="self-review">{person.selfReviewSubmitted ? 'Submitted' : '—'}</Text>,
+                    ]),
+                isDraft ? (
+                  <Inline key="peers" space="space.100">
+                    {person.peers.map((peer) => (
+                      <PeerChip
+                        key={peer.assignmentId}
+                        peer={peer}
+                        isRemovable
+                        onRemove={onRemovePeer}
+                      />
+                    ))}
+                  </Inline>
+                ) : (
+                  <Text key="peer-reviews">
+                    {person.peerReviews
+                      ? `${person.peerReviews.submitted} of ${person.peerReviews.expected}`
+                      : '—'}
+                  </Text>
+                ),
+              ]}
+            />
+          ))}
+        </DataTable>
+      </ScrollArea>
       <Text size="small" color="color.text.subtle">
         Showing {people.length} of {people.length} people
       </Text>

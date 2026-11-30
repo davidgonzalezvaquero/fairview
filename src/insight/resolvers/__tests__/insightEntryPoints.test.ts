@@ -99,8 +99,14 @@ const evidence = (answerId: string, title: string): Evidence => ({
 
 /** The view of a Closed review: no peer names (D-12). */
 const detail: ReviewDetailView = {
-  ...review,
-  createdBy: 'acc-hr',
+  id: review.id,
+  name: review.name,
+  status: review.status,
+  periodFrom: review.periodFrom,
+  periodTo: review.periodTo,
+  windowOpens: review.windowOpens,
+  windowCloses: review.windowCloses,
+  teamIds: review.teamIds,
   questions,
   people: [],
   completion: {

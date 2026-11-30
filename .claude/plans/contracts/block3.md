@@ -96,7 +96,7 @@ Objeto JSON con las claves exactas; strings recortados (resumen <= 400, título 
 
 ## Calibración (D-14)
 
-Filas por equipo del revisor (`CalibrationGroupView`); solo respuestas sobre personas elegibles; `vsOtherReviewers` = media del grupo menos media del resto. Cada grupo >= 3 revisores con envíos y el resto no mostrado 0 o >= 3 (supresión complementaria); si no, `groups: []`. Solo HR admin y siempre sobre toda la review. El PNG 04 lista nombres de revisor: no se construye así (D-03).
+Filas por equipo del revisor (`CalibrationGroupView`); solo respuestas sobre personas elegibles; `vsOtherReviewers` = media del grupo menos media del resto. Cada grupo >= 3 revisores con envíos y el resto no mostrado 0 o >= 3 (supresión complementaria); si no, `groups: []`. Solo HR admin, solo con la review en Closed (W12, D-03) y siempre sobre toda la review. El PNG 04 lista nombres de revisor: no se construye así (D-03).
 
 ## Fugas por resta y grupos pequeños
 
@@ -233,6 +233,7 @@ InsightsTab(props: { api: InsightsApi; reviewId: string; renderSummary?: (summar
 - Subtítulo del panel sin Self enviada: `Delivery · N peers` / `1 peer`.
 - Sin temas (vacíos o `hidden`), se oculta el bloque.
 - `mostly X` prevalece sobre equipo / `N teams`.
+- Provisional (W12, sin confirmar): si dos proyectos empatan en menciones, no hay `mostly X`.
 - Calibración omitida si la selección tiene < 3 personas.
 - Si falla el lector de proyectos, Insights y temas salen sin heatmap ni filtro de proyecto; con filtro de proyecto pedido, error. El resumen sigue en `RETRY`.
 - Proyectos: tope de 1000 incidencias, con aviso en el log.

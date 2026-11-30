@@ -30,7 +30,7 @@ export const QuestionAnswers = ({ question }: QuestionAnswersProps): ReactElemen
         <AnswerChip role="SELF" label="Self" rating={question.selfRating} />
       )}
       {question.peers.map((peer) => (
-        <AnswerChip key={peer.label} role="PEER" label={peer.label} rating={peer.rating} />
+        <AnswerChip key={peer.label} role="PEER" label={`Peer ${peer.label}`} rating={peer.rating} />
       ))}
     </Inline>
     {(question.selfComment || question.selfEvidence.length > 0) && (
@@ -41,7 +41,7 @@ export const QuestionAnswers = ({ question }: QuestionAnswersProps): ReactElemen
     {question.peers.map(
       (peer) =>
         peer.comment && (
-          <AnswerComment key={peer.label} label={peer.label} comment={peer.comment} />
+          <AnswerComment key={peer.label} label={`Peer ${peer.label}`} comment={peer.comment} />
         ),
     )}
     {question.peerAnswersWithEvidence !== null && (

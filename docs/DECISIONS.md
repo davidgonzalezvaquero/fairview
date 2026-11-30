@@ -100,7 +100,7 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 
 - **D-02, hora de cierre:** la review se cierra cuando ha pasado el día de `windowCloses`, en UTC.
 - **D-13:** proyecto = proyecto Jira con incidencias del periodo, sin cliente; el filtro limita a sus miembros; señal si más de la mitad de los miembros elegibles tiene media peer menor que 3, `Low evidence` si menos del 50 %. Si el 15 de diciembre no funciona, se quitan el heatmap y el filtro de proyecto.
-- **D-14:** calibración agrupada por equipo del revisor (mínimo 3, con supresión complementaria), sin nombres ni `Pattern`.
+- **D-14:** calibración agrupada por equipo del revisor (mínimo 3, con supresión complementaria), sin nombres ni `Pattern`. Revisada (W12): solo se envía con la review en Closed, porque en Open comparar dos lecturas permitía atribuir respuestas peer (D-03). Se desvía de la Definición, que la pide en Open y Closed; riesgo menor aceptado: con grupos muy pequeños, una sola lectura podría acotar notas. Anotado en la Definición el 2026-11-30.
 - **D-15:** se aceptan las fórmulas, el ámbito de temas y las bandas de la tabla D-15 de `block3.md`.
 - **D-16:** los resúmenes se generan al cerrar la review, como pide la Definición (encolados; los nombres para redactar se leen como app, sin comprobar todavía), y no hay resumen sin 3 de 3. Los temas se recalculan en cada visita, sin persistir, y se etiquetan «by Rovo».
 - **D-17:** se aceptan como provisionales los textos propuestos en `block3.md`.

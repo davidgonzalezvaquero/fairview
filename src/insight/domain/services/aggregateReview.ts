@@ -108,10 +108,10 @@ const buildKpis = (
 };
 
 const buildDistribution = (people: readonly PersonScores[]): RatingDistributionView | undefined => {
-  const rounded = people.flatMap(({ group }) => {
-    const mean = meanOf(ratingsOf(group.peerAnswers));
-    return mean === null ? [] : [Math.round(mean)];
-  });
+  // Rounds the one-decimal value of the `Peers avg` column, so equal cells share a bucket.
+  const rounded = people.flatMap(({ row }) =>
+    row.peersAverage === null ? [] : [Math.round(row.peersAverage)],
+  );
   if (rounded.length < MIN_PEOPLE) return undefined;
   return {
     peopleCount: rounded.length,

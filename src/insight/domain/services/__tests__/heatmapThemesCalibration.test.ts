@@ -91,6 +91,11 @@ describe('buildThemes', () => {
       name: 'Atlas',
     });
   });
+
+  it('drops mostly when projects tie for the most mentions', () => {
+    const tied = [project('Z', [1, 2], 'Zeta'), project('A', [1, 2], 'Atlas')];
+    expect(run(['c1', 'c2', 'c3'], tied)[0]?.scope).toEqual({ kind: 'TEAMS', count: 2 });
+  });
 });
 
 describe('buildCalibration', () => {

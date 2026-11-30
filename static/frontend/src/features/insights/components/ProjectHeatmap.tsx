@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { ContextSignal } from './ContextSignal';
 import { HeatCell } from './HeatCell';
-import { ScrollArea } from './ScrollArea';
+import { ScrollArea } from '../../../components/ScrollArea';
 import { SectionCard } from './SectionCard';
 
 export const ProjectHeatmap = ({

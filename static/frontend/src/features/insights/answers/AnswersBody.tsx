@@ -12,7 +12,7 @@ import { QuestionAnswers } from './QuestionAnswers';
 const styles = cssMap({
   columns: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: token('space.200') },
   questions: { flexGrow: 3, flexBasis: '420px', minWidth: '0px' },
-  summary: { flexGrow: 1, flexBasis: '220px' },
+  summary: { flexGrow: 1, flexBasis: '220px', minWidth: '0px' },
 });
 
 export interface AnswersBodyProps {

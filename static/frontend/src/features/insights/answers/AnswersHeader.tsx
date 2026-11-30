@@ -19,7 +19,7 @@ const subtitle = (person: PersonAnswersView): string => {
 };
 
 export const AnswersHeader = ({ person, action }: AnswersHeaderProps): ReactElement => (
-  <Inline space="space.200" spread="space-between" alignBlock="center">
+  <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
     <Inline space="space.150" alignBlock="center">
       {person && <PersonAvatar name={person.displayName} />}
       {person && (

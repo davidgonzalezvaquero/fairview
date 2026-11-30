@@ -130,6 +130,20 @@ describe('getInsights', () => {
     expectNoIdentifiers(view);
   });
 
+  it('buckets people by the one-decimal average of the Peers avg column', async () => {
+    const base = dataset({ n: 1, peers: [3, 3, 3] }, { n: 2 }, { n: 3 });
+    const sample = base.answers.find((answer) => answer.assignmentId === 'asg-1-A');
+    if (!sample) throw new Error('Missing peer answer');
+    // 38 / 11 = 3.4545..., shown as 3.5.
+    const extra = [1, 2, 3, 4, 5].map((i) => ({ ...sample, id: `extra-${i}`, rating: 4 as const }));
+    const data = { ...base, answers: [...base.answers, ...extra] };
+
+    const view = unwrap(await getInsights(request, makeDependencies(data)));
+
+    expect(view.people[0]?.peersAverage).toBe(3.5);
+    expect(view.distribution?.buckets.map((bucket) => bucket.count)).toEqual([0, 0, 0, 3, 0]);
+  });
+
   it('orders by team and name, never by rating', async () => {
     const data = dataset(
       { n: 1, teamId: 't2', peers: [5, 5, 5] },
@@ -138,6 +152,14 @@ describe('getInsights', () => {
     );
     const view = unwrap(await getInsights(request, makeDependencies(data)));
     expect(view.people.map((row) => row.displayName)).toEqual(['Person 2', 'Person 3', 'Person 1']);
+  });
+
+  it('sends calibration only once the review is Closed (D-03)', async () => {
+    const data = dataset(...three);
+    const open = makeDependencies(data, { review: { ...review, status: 'OPEN' } });
+
+    expect(unwrap(await getInsights(request, open)).calibration).toBeUndefined();
+    expect(unwrap(await getInsights(request, makeDependencies(data))).calibration).toBeDefined();
   });
 
   it('limits a manager to their team and never sends calibration', async () => {

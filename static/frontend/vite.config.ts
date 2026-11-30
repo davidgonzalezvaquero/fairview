@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 
 const sharedDir = fileURLToPath(new URL('../../src/shared', import.meta.url));
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+const scrollLock = fileURLToPath(new URL('./src/app/shims/reactScrollLock.tsx', import.meta.url));
 
 export default defineConfig({
   base: './',
@@ -32,6 +33,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@shared': sharedDir,
+      // Used by @atlaskit/modal-dialog. The original injects a <style> element that
+      // Forge's CSP blocks; ours locks the scroll through the CSSOM.
+      'react-scrolllock': scrollLock,
     },
   },
   server: {

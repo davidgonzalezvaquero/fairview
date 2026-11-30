@@ -111,6 +111,11 @@ describe('review summary view', () => {
 });
 
 describe('review detail view', () => {
+  it('never exposes createdBy, which is an accountId', async () => {
+    await expect(builder.buildDetail(review('DRAFT'))).resolves.not.toHaveProperty('createdBy');
+    await expect(builder.buildSummary(review('DRAFT'))).resolves.not.toHaveProperty('createdBy');
+  });
+
   it('shows real names and reasons sorted by name, without labels, while Draft (D-12)', async () => {
     const view = await builder.buildDetail(review('DRAFT'));
 

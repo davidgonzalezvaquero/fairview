@@ -3,7 +3,7 @@ import type { PersonRatingRowView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { DataTable } from '../../../components/DataTable';
 import { PersonRatingRow } from './PersonRatingRow';
-import { ScrollArea } from './ScrollArea';
+import { ScrollArea } from '../../../components/ScrollArea';
 import { SectionCard } from './SectionCard';
 
 export interface RatingsByPersonProps {

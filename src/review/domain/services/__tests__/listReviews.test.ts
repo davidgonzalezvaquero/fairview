@@ -42,7 +42,7 @@ describe('listReviews', () => {
       listQuestions: async () => [],
     };
     const views: ReviewSummaryBuilder = {
-      buildSummary: async (value) => ({ ...value, peopleCount: 1, completion: { submitted: 0, expected: 1, percentage: 0 } }) as ReviewSummaryView,
+      buildSummary: async (value) => ({ ...value, peopleCount: 1, completion: { submitted: 0, expected: 1, submittedSelf: 0, expectedSelf: 1, submittedPeers: 0, expectedPeers: 0, percentage: 0 } }) as ReviewSummaryView,
       buildDetail: async () => {
         throw new Error('not used');
       },
