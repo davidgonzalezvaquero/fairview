@@ -224,7 +224,7 @@ Narración:
 - Correos o invitaciones (D-01), managers (D-04, sin resolver) o clientes (D-13).
 - Bitbucket pull requests y Goals como evidencia: **sin comprobar en el site** (D-08). Solo se mencionan si el ensayo los muestra.
 - Que toda la asignación sale de Teamwork Graph: las páginas se leen con la API de Confluence; work items, comentarios y objetivos salen de Teamwork Graph (D-10).
-- `My results` y la página de respuestas con URL (FV-8): sin desplegar ni probar en el site.
+- `My results` y la página de respuestas con URL (FV-8): probadas en `david-dev`, pero no están en el guion.
 - Insights entre periodos (FV-9): existe, pero queda fuera del guion; sus temas están sin probar en el site.
 - Ningún `accountId` en pantalla, URL, consola o herramientas de desarrollo.
 

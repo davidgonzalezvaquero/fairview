@@ -43,7 +43,8 @@ export const PersonAnswers = (props: PersonAnswersProps): ReactElement => {
         person={person}
         action={
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Button autoFocus onClick={props.onBack}>
+            {/* On a reload or a direct link the frame has no focus and the browser rejects it. */}
+            <Button autoFocus={document.hasFocus()} onClick={props.onBack}>
               Back to insights
             </Button>
             {pager && <PersonPager pager={pager} onShowPerson={props.onShowPerson} />}

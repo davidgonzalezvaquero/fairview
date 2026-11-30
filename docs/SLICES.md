@@ -14,7 +14,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | FV-5 | Cierre e Insights por review | Implementado, desplegado y probado en `david-dev`; falta ver el cierre automático | — |
 | FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Implementado y desplegado; faltan las acciones del agente con datos en el site | D-08 (prompts) |
 | FV-7 | Packaging de demo | En curso: guion en borrador y datos simulados en `david-dev` | D-07 |
-| FV-8 | My results + person answers page (nice to have) | Implementado en local (tests y navegador con datos falsos), sin desplegar ni probar en el site; autorizado antes de cerrar FV-0…FV-7 (D-19) | — |
+| FV-8 | My results + person answers page (nice to have) | Implementado, desplegado y probado en `david-dev` como HR admin (11.21.0); el arreglo del foco al cargar una URL de persona está sin desplegar; autorizado antes de cerrar FV-0…FV-7 (D-19) | — |
 | FV-9 | Insights entre periodos (nice to have) | Implementado, desplegado y probado en `david-dev` salvo los temas; autorizado antes de cerrar FV-0…FV-7 (D-18) | — |
 
 ## FV-0 — App instalable y esqueleto por rol
