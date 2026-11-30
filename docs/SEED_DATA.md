@@ -26,10 +26,10 @@ Extraídos del grafo y del directorio del site (2026-11-27):
 
 ### Cómo comprobarlo en la app
 
-La app solo tiene el módulo `global:fullPage` (`manifest.yml`), **no** `global:ui`, así que no hay entrada en el menú Apps de Jira ni una pantalla independiente para FV-0. Se accede por URL:
+La app usa el módulo `global:ui` (`manifest.yml`, D-20). Se abre desde el selector de apps de Atlassian (**Fairview**) o por URL:
 
 ```text
-https://one-atlas-aklz.atlassian.net/apps/full-page/4690d5ae-3452-48fc-8be5-7114378b9b75/fairview
+https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 ```
 
 FV-0 es solo el esqueleto (título, eslogan y menú por rol). Para ver el equipo en FV-1: **Reviews → + Create review → Details → Next → People**. Debe aparecer `Fairview Demo Team` con 6 miembros.

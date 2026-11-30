@@ -24,15 +24,17 @@
 - **Verificado en navegador (2026-11-27):** El wizard abre en Details con las fechas `2027-01-01..2027-03-31` y ventana `2027-04-01..2027-04-15`; el paso People muestra `Fairview Demo Team (6)`; **Save review** crea la Draft `Test 2` y el detalle abre en People con 6 personas y peers anónimos `Peer A/B/C`. Sin mensajes de error en pantalla. `Review rules` sigue vacío por D-11 y **Launch review** está deshabilitado hasta FV-2.
 - **Pendiente:** registrar la persisted query de manager (D-04); el site tampoco tiene relaciones de mando cargadas, así que la columna `Manager` seguirá vacía.
 
-### URL de la full page
+### Acceso a la app
+
+Selector de apps de Atlassian → **Fairview** (módulo `global:ui`, D-20). URL directa:
 
 ```text
-https://one-atlas-aklz.atlassian.net/apps/full-page/4690d5ae-3452-48fc-8be5-7114378b9b75/fairview
+https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 ```
 
 `forge install list` muestra la instalación activa. **Al desinstalar y volver a instalar se genera un nuevo ID de instalación**, así que hay que copiar ese valor en la URL; usar un ID antiguo da página no encontrada. IDs usados: `8384965a-...` (instalación anterior) y `4690d5ae-3452-48fc-8be5-7114378b9b75` (actual).
 
-> `global:fullPage` **no crea una entrada automática en el menú Apps de Jira**. Se accede solo por URL (o desde un enlace dentro de la app). Si se quiere un enlace en el menú Apps haría falta añadir otro módulo, por ejemplo `jira:globalPage`; eso cambiaría el alcance y debe decidirse explícitamente.
+> La URL antigua `apps/full-page/...` dejó de existir al retirar `global:fullPage`.
 
 ### Guion de verificación
 

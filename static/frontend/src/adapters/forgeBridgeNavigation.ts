@@ -2,8 +2,10 @@ import { view } from '@forge/bridge';
 import type { Navigation, NavigationLocation, NavigationPort } from '../ports/NavigationPort';
 import { createMemoryNavigation } from './memoryNavigation';
 
-/** The host may call back with the location (history v4) or with `{ location }` (v5). */
-type HistoryUpdate = NavigationLocation | { readonly location: NavigationLocation };
+/** The host may call back with `(location, action)` (history v4) or `{ location, action }` (v5). */
+type HistoryUpdate =
+  | (NavigationLocation & { readonly location?: undefined })
+  | { readonly location: NavigationLocation; readonly action?: string };
 
 const connectHost = async (): Promise<Navigation> => {
   const history = await view.createHistory();
@@ -11,8 +13,10 @@ const connectHost = async (): Promise<Navigation> => {
   let current: NavigationLocation = history.location;
 
   // One host subscription for the whole app; components subscribe to the local set.
-  const onChange = (update: HistoryUpdate): void => {
-    current = 'location' in update ? update.location : update;
+  const onChange = (update: HistoryUpdate, action?: string): void => {
+    const { pathname, search, state } = update.location ?? update;
+    const kind = update.location ? update.action : action;
+    current = { pathname, search, state, isBack: kind === 'POP' };
     listeners.forEach((listener) => listener(current));
   };
   history.listen(onChange as unknown as Parameters<typeof history.listen>[0]);

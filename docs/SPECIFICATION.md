@@ -21,7 +21,7 @@
 
 | Pieza                                                                                                 | Estado                       |
 | ----------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Manifest Forge, `app.id` real, `global:fullPage`, `sql`, `rovo:agent`, `function`, `scheduledTrigger` | Hecho                        |
+| Manifest Forge, `app.id` real, `global:ui` (D-20), `sql`, `rovo:agent`, `function`, `scheduledTrigger` | Hecho                        |
 | Backend por entidad (`src/<entidad>/...`), puertos y DTOs compartidos                                 | Hecho (FV-0; resto esqueleto) |
 | DDL idempotente de 8 tablas y `migrationRunner` único                                                 | Hecho                        |
 | Resolver `health` con `Result<T>`                                                                     | Hecho                        |

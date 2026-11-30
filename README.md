@@ -35,7 +35,7 @@ Fuera: evaluación del manager y nota final, calibración manual de RRHH, rankin
 - **Backend hexagonal por entidad:** `src/<entidad>/domain` (entidades, puertos y `services/<useCase>.ts`) + `src/<entidad>/infrastructure` (adapters) + `src/<entidad>/resolvers`. Entidades: `identity`, `review`, `participant`, `assignment`, `answer`, `evidence`, `insight`, `rovo` y `shared` (transversal).
 - **Frontend independiente:** `static/frontend/src/pages → features → hooks/components → ports`, con adapters que usan `@forge/bridge`. Su bundle se genera en `static/frontend/build`.
 - **Persistencia:** Forge SQL (una base por instalación, MySQL-compatible, sin foreign keys).
-- **UI:** Custom UI React + TypeScript + Atlassian Design System / Atlaskit. Una sola página completa (`global:fullPage`, Preview) con rutas internas.
+- **UI:** Custom UI React + TypeScript + Atlassian Design System / Atlaskit. Acceso por `global:ui` (Preview): menú nativo en UI Kit (`static/shell`) y la app Custom UI dentro de un `Frame`, con rutas internas.
 - **IA:** `rovo:agent` con prompts con guardrails; sin notas, sin rankings, sin evidencias fuera de periodo y sin identidad de peers.
 
 Detalle en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

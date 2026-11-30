@@ -23,8 +23,13 @@
 | D-17 | **Textos de FV-5 sin definir:** datos ocultos, recuento de evidencia, modal de cierre, columna `Self-review` y estados de carga y error. | FV-5, FV-6 | Cerrada (2026-11-30) |
 | D-18 | **Insights entre periodos:** fórmulas, periodo anterior, tendencia de temas, anonimato por diferencia y textos que la Definición no recoge. | FV-9 | Cerrada (2026-11-30) |
 | D-19 | **FV-8:** recuento de `evidence items`, URL de la página de respuestas, flechas y textos que la Definición no recoge. | FV-8 | Cerrada (2026-11-30) |
+| D-20 | **Punto de acceso:** `global:ui` en lugar de `global:fullPage`. | FV-0, FV-7 | Cerrada (2026-12-01) |
 
 ## Decisiones cerradas
+
+### D-20 — Acceso por `global:ui` (2026-12-01)
+
+Decisión del usuario. La app se abre desde el selector de apps; `global:fullPage` se retira. Como `global:ui` solo admite UI Kit, el menú es el nativo de Atlassian (`static/shell`, con las entradas que el backend permite al rol) y la Custom UI corre en un `Frame`, con una ruta por sección. La Definición no lo describe (sección 08 habla de «página completa en Jira») y el usuario decidió no anotarlo allí. Pendiente de comprobar: que se pueda instalar con enlace desde `production`.
 
 ### D-19 — My results y página de respuestas (FV-8, 2026-11-30)
 

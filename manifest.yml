@@ -5,11 +5,12 @@ app:
   id: ari:cloud:ecosystem::app/1f268f39-6016-4638-980c-43199e10b367
 
 modules:
-  # Custom UI: no `render: native`. Internal routes live in the React app.
-  global:fullPage:
-    - key: fairview-app
-      resource: fairview-ui
-      routePrefix: fairview
+  # Entry in the Atlassian app switcher (Preview). The module is UI Kit only: the native sidebar
+  # lives in `static/shell` and the Custom UI app (`fairview-ui`) runs inside its Frame.
+  global:ui:
+    - key: fairview-global
+      resource: fairview-shell
+      render: native
       resolver:
         function: fairview-resolver
       title: Fairview
@@ -133,6 +134,8 @@ modules:
 resources:
   - key: fairview-ui
     path: static/frontend/build
+  - key: fairview-shell
+    path: static/shell/src/index.tsx
 
 permissions:
   scopes:

@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '../hooks/useNavigation';
-import type { NavigationPort } from '../ports/NavigationPort';
+import type { NavigationLocation, NavigationPort } from '../ports/NavigationPort';
 import { parsePersonRoute, toPersonPath, type PersonRoute } from '../types/personRoute';
+import { REVIEWS_PATH } from '../types/sectionPaths';
 
 export interface PersonRouteState {
   readonly isReady: boolean;
+  readonly pathname: string;
+  /** Grows each time a section is opened by a link: it must start from its first screen. */
+  readonly visit: number;
   /** The person page on screen, if the URL points to one and the user may see Reviews. */
   readonly route?: PersonRoute;
   /** Where Reviews goes back to after leaving the person page. */
@@ -14,13 +18,17 @@ export interface PersonRouteState {
   readonly show: (personKey: string) => void;
   readonly backToInsights: () => void;
   readonly backToReviews: () => void;
-  readonly reset: () => void;
 }
 
 const FROM_INSIGHTS = { fromInsights: true } as const;
+const FROM_PERSON = { fromPerson: true } as const;
 
-const isFromInsights = (state: unknown): boolean =>
-  typeof state === 'object' && state !== null && 'fromInsights' in state;
+const hasMark = (state: unknown, mark: 'fromInsights' | 'fromPerson'): boolean =>
+  typeof state === 'object' && state !== null && mark in state;
+
+/** A link (sidebar included) rather than a way back from the person page. */
+const isNewVisit = (location: NavigationLocation): boolean =>
+  !location.isBack && !hasMark(location.state, 'fromPerson') && !parsePersonRoute(location);
 
 export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): PersonRouteState => {
   const { navigation, location } = useNavigation(port);
@@ -29,12 +37,27 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
     [isAllowed, location],
   );
   const [returnTo, setReturnTo] = useState<PersonRoute | undefined>();
+  const [visit, setVisit] = useState(0);
+  const [seen, setSeen] = useState(location);
   // A navigation is on its way: the host may notify late, so a second click is ignored.
   const isMoving = useRef(false);
+
+  // Adjusted during render so that the section never mounts with a stale `returnTo`.
+  if (seen !== location) {
+    setSeen(location);
+    if (location && isNewVisit(location)) {
+      setVisit(visit + 1);
+      setReturnTo(undefined);
+    }
+  }
 
   useEffect(() => {
     isMoving.current = false;
   }, [location]);
+
+  useEffect(() => {
+    if (route) setReturnTo(route);
+  }, [route]);
 
   const move = (go: () => void): void => {
     if (isMoving.current || !navigation) return;
@@ -42,19 +65,17 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
     go();
   };
 
-  useEffect(() => {
-    if (route) setReturnTo(route);
-  }, [route]);
-
   // Only an entry pushed from insights has insights behind it; otherwise Back could leave the app.
   const backToInsights = (): void =>
     move(() => {
-      if (isFromInsights(navigation?.location().state)) navigation?.back();
-      else navigation?.replace('/');
+      if (hasMark(navigation?.location().state, 'fromInsights')) navigation?.back();
+      else navigation?.replace(REVIEWS_PATH, FROM_PERSON);
     });
 
   return {
     isReady: navigation !== undefined,
+    pathname: location?.pathname ?? '/',
+    visit,
     route,
     returnTo: route ?? returnTo,
     open: (next) => move(() => navigation?.push(toPersonPath(next), FROM_INSIGHTS)),
@@ -66,12 +87,6 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
     backToReviews: () => {
       setReturnTo(undefined);
       backToInsights();
-    },
-    reset: () => {
-      setReturnTo(undefined);
-      if (navigation && navigation.location().pathname !== '/') {
-        move(() => navigation.push('/'));
-      }
     },
   };
 };

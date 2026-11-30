@@ -4,6 +4,8 @@ export interface NavigationLocation {
   readonly search: string;
   /** Data kept with the history entry, never in the URL. */
   readonly state?: unknown;
+  /** True when reached by going back or forward, not by following a link. */
+  readonly isBack?: boolean;
 }
 
 export interface Navigation {

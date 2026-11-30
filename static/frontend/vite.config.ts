@@ -31,6 +31,8 @@ export default defineConfig({
     },
   ],
   resolve: {
+    // The aliased shim below must share React with the app: a second copy crashes every modal.
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@shared': sharedDir,
       // Used by @atlaskit/modal-dialog. The original injects a <style> element that

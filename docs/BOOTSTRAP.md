@@ -69,17 +69,17 @@ forge install --upgrade --product jira
 
 > Añadir `sql` a una app ya instalada dispara una actualización mayor y requiere consentimiento del administrador.
 
-## 6. Acceso a la full page
+## 6. Acceso a la app
 
-Tras instalar, la URL tiene este formato:
+La entrada es el selector de apps de Atlassian (módulo `global:ui`). La URL tiene este formato:
 
 ```text
-{site-hostname}/apps/full-page/{installation-id}/{route-prefix}/{app-route}
+{site-hostname}/apps/{installation-id}/{app-route}
 ```
 
 - `<installation-id>`: `forge install list`.
-- `<route-prefix>`: `fairview` (en `manifest.yml`).
-- `<app-route>`: opcional; lo gestiona el router interno de React.
+- `<app-route>`: opcional (`insights`, `reviews`, `my-reviews`); lo gestiona la app dentro del `Frame`.
+- Antes de desplegar, instalar las dependencias de la carcasa: `npm --prefix static/shell install`.
 
 ## 7. MCP configuradas
 

@@ -10,7 +10,7 @@
     "lint:fix": "eslint . --fix",
     "lint:forge": "forge lint",
     "test": "jest --runInBand",
-    "validate": "npm run typecheck && npm run lint && npm test && npm --prefix static/frontend run validate",
+    "validate": "npm run typecheck && npm run lint && npm test && npm --prefix static/frontend run validate && npm --prefix static/shell run typecheck",
     "build:frontend": "npm --prefix static/frontend run build",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml,html}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml,html}\""

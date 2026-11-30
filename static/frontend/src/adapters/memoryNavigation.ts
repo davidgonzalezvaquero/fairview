@@ -24,6 +24,7 @@ export const createMemoryNavigation = (): Navigation => {
     },
     back: () => {
       if (entries.length > 1) entries.pop();
+      entries[entries.length - 1] = { ...current(), isBack: true };
       notify();
     },
     listen: (listener) => {

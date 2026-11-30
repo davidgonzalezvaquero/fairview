@@ -1,0 +1,17 @@
+import type { MenuKey } from '@shared/types';
+
+/** One URL per menu entry. The sidebar in `static/shell` links to these same paths. */
+const SECTION_PATHS: Readonly<Record<MenuKey, string>> = {
+  insights: '/insights',
+  reviews: '/reviews',
+  myReviews: '/my-reviews',
+};
+
+export const REVIEWS_PATH = SECTION_PATHS.reviews;
+
+/** The section of a path, or `undefined` for the root and for unknown paths. */
+export const sectionOfPath = (pathname: string): MenuKey | undefined =>
+  (Object.keys(SECTION_PATHS) as MenuKey[]).find((key) => {
+    const path = SECTION_PATHS[key];
+    return pathname === path || pathname.startsWith(`${path}/`);
+  });
