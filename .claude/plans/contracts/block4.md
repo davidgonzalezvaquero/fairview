@@ -80,7 +80,7 @@ Frontend (`ports/CrossPeriodInsightsApi.ts`): `interface CrossPeriodInsightsApi`
 
 ## Textos de UI (todos provisionales, Q10)
 
-`Insights`; `Comparison across closed reviews`; `Last 3 reviews`, `Last 2 years`, `All teams`; KPIs `Average peer rating`, `Ratings with evidence`, `Completion`, `Self vs peers gap`; `vs. previous review`; `Peer rating by competency`; `Ratings with evidence by review`; `Teams over time`; `Themes over time`, `by Rovo`, `Rising`, `Stable`, `Declining`; sin dato `—`; sin reviews `No closed reviews yet`; `Aggregated data only. Groups under 3 people are hidden. No rankings.` (esta es del PNG 04).
+`Insights`; `Comparison across closed reviews`; `Last 3 reviews`, `Last 2 years`, `All teams`; KPIs `Average peer rating`, `Ratings with evidence`, `Completion`, `Self vs peers gap`; `vs. previous review`; `Peer rating by competency`; `Ratings with evidence by review`; `Teams over time`; `Themes over time`, `by Rovo`, `Rising`, `Stable`, `Declining`; sin dato `—`; sin reviews `No closed reviews yet`; `Aggregated data only. Groups under 3 people are hidden. No rankings.` (esta es del PNG 04). Cabeceras de tabla confirmadas el 2026-11-30: `Competency`, `Team`, `Review`, `Period`.
 
 ## Tests obligatorios
 
