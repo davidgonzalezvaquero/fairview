@@ -1,3 +1,5 @@
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ProjectHeatmapView } from '@shared/types';
 import type { ReactElement } from 'react';
@@ -6,6 +8,9 @@ import { ContextSignal } from './ContextSignal';
 import { HeatCell } from './HeatCell';
 import { ScrollArea } from '../../../components/ScrollArea';
 import { SectionCard } from './SectionCard';
+
+// ADS `Text` wraps anywhere: without a minimum width the table splits names letter by letter.
+const styles = cssMap({ name: { minWidth: '120px' } });
 
 export const ProjectHeatmap = ({
   heatmap,
@@ -29,9 +34,9 @@ export const ProjectHeatmap = ({
           <TableRow
             key={row.projectKey}
             cells={[
-              <Text key="project" weight="bold">
-                {row.projectName}
-              </Text>,
+              <Box key="project" xcss={styles.name}>
+                <Text weight="bold">{row.projectName}</Text>
+              </Box>,
               <Text key="people">{row.peopleCount}</Text>,
               <HeatCell key="overall" cell={row.overall} />,
               ...heatmap.competencies.map((competency, index) => (

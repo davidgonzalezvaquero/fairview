@@ -49,8 +49,12 @@ export const App = (props: AppProps): ReactElement => {
   const [selected, setSelected] = useState<MenuKey | undefined>(undefined);
   const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
 
-  // Choosing a menu item always lands on that section's first screen.
+  const [visit, setVisit] = useState(0);
+
+  // Choosing a menu item always lands on that section's first screen, also when it is the
+  // current one: the new key remounts the section and drops its inner view.
   const selectSection = (key: MenuKey): void => {
+    setVisit((previous) => previous + 1);
     setSelected(key);
     setAssignmentId(undefined);
   };
@@ -75,6 +79,7 @@ export const App = (props: AppProps): ReactElement => {
           {error && <SectionMessage appearance="error">{error}</SectionMessage>}
           {user && selected && (
             <SectionContent
+              key={visit}
               {...props}
               section={selected}
               assignmentId={assignmentId}
