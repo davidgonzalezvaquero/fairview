@@ -9,6 +9,7 @@ Tipos: `@shared/types` (`shared/types/myResults.ts`, ya escrito; no cambiarlo). 
 - La página de respuestas tiene URL real (`view.createHistory`) y sustituye al panel (D-05).
 - Textos provisionales: `Back to My reviews`; KPIs `Self-rating`, `Peers average`, `Evidence items`; sección de barras `Self vs Peers`; sin 3 de 3, `—` y `Peer scores show once 3 peers answer.`; sin reviews cerradas no se pinta la sección `My results`; errores `Unable to load your results`.
 - Flechas de la página de persona: orden y filtros de la tabla.
+- `Context` del resumen no se envía en My results (llega vacío); HR lo sigue viendo. Sale de señales de proyecto que incluyen notas de compañeros.
 
 ## Backend (domain-impl)
 

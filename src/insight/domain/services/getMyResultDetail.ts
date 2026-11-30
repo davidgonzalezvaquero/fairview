@@ -70,7 +70,8 @@ export const getMyResultDetail = async (
       ? {
           strengths: summary.strengths,
           whereToGrow: summary.whereToGrow,
-          context: summary.context,
+          // Built from project signals that include colleagues' ratings: HR only (D-19).
+          context: '',
           generatedAt: summary.generatedAt,
         }
       : undefined,

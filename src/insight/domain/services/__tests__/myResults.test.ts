@@ -123,6 +123,17 @@ describe('the 3 of 3 threshold', () => {
     expect(dependencies.data.countPeerEvidenceItems).toHaveBeenCalledWith('r1', ME);
   });
 
+  it('never sends the context of the summary to the reviewed person', async () => {
+    const dependencies = setup(mine);
+    dependencies.summaries.findSummary = jest
+      .fn()
+      .mockResolvedValue({ ...summary(1), context: 'Possible context issue in Atlas' });
+
+    const result = await detail(dependencies);
+
+    expect(result.ok && result.value.summary).toMatchObject({ strengths: 'Clear', context: '' });
+  });
+
   it('does not count the evidence of a self-review that was not submitted', async () => {
     const dependencies = setup(dataset({ n: 1, self: null }));
 

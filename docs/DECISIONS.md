@@ -28,7 +28,7 @@
 
 ### D-19 — My results y página de respuestas (FV-8, 2026-11-30)
 
-El usuario autorizó empezar FV-8 sin haber cerrado FV-0…FV-7 y decidió: `evidence items` suma las evidencias de la autoevaluación y las de compañeros (estas solo con 3 de 3, solo la cifra, D-03); la página de respuestas tiene URL real con `view.createHistory` y sustituye al panel de D-05. Aceptó como provisionales, sin respaldo en la Definición ni en los wireframes, los textos y reglas de [`contracts/block5.md`](../.claude/plans/contracts/block5.md).
+El usuario autorizó empezar FV-8 sin haber cerrado FV-0…FV-7 y decidió: `evidence items` suma las evidencias de la autoevaluación y las de compañeros (estas solo con 3 de 3, solo la cifra, D-03); la página de respuestas tiene URL real con `view.createHistory` y sustituye al panel de D-05. Aceptó como provisionales, sin respaldo en la Definición ni en los wireframes, los textos y reglas de [`contracts/block5.md`](../.claude/plans/contracts/block5.md). Después de verlo en el site decidió que `Context` del resumen no se muestre en My results: sale de la señal de proyecto, que se calcula con notas de compañeros (D-03).
 
 ### D-18 — Insights entre periodos (FV-9, 2026-11-30)
 
