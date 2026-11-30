@@ -170,6 +170,7 @@ export const makeDependencies = (
         ReturnType<InsightReadDependencies['data']['listSelfEvidence']>,
         [string, string]
       >(async () => []),
+      countPeerEvidenceItems: jest.fn(async () => 0),
     },
     names: { listDisplayNames: jest.fn(async () => overrides.names ?? namesFor(12)) },
     teams: { listTeamNames: jest.fn(async () => teamNames) },

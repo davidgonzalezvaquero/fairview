@@ -1,0 +1,38 @@
+import Button from '@atlaskit/button/default/button';
+import Heading from '@atlaskit/heading/heading';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import SectionMessage from '@atlaskit/section-message/message';
+import Spinner from '@atlaskit/spinner/spinner';
+import type { ReactElement } from 'react';
+import type { MyResultsApi } from '../../../ports/MyResultsApi';
+import { useMyResultDetail } from '../hooks/useMyResultDetail';
+import { MyResultBody } from './MyResultBody';
+
+export interface MyResultDetailProps {
+  readonly api: MyResultsApi;
+  readonly reviewId: string;
+  readonly onBack: () => void;
+}
+
+export const MyResultDetail = (props: MyResultDetailProps): ReactElement => {
+  const { data, error, isLoading } = useMyResultDetail(props.api, props.reviewId);
+  const result = isLoading || error ? undefined : data;
+
+  return (
+    <Stack space="space.300">
+      <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
+        {/* Section name until the review name arrives. */}
+        <Heading as="h1" size="large">
+          {result?.reviewName ?? 'My results'}
+        </Heading>
+        <Button autoFocus onClick={props.onBack}>
+          Back to My reviews
+        </Button>
+      </Inline>
+      {isLoading && <Spinner label="Loading" />}
+      {error && <SectionMessage appearance="error">Unable to load your results</SectionMessage>}
+      {result && <MyResultBody result={result} />}
+    </Stack>
+  );
+};

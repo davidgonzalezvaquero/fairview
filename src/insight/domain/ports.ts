@@ -36,6 +36,11 @@ export interface InsightDataReader {
    * itself, so it cannot be asked for the items of a peer answer.
    */
   listSelfEvidence(reviewId: string, revieweeId: string): Promise<readonly Evidence[]>;
+  /**
+   * How many evidence items the person's submitted peer reviews carry. A number only, never
+   * items (D-03). Ask only for a person with 3 of 3.
+   */
+  countPeerEvidenceItems(reviewId: string, revieweeId: string): Promise<number>;
 }
 
 /** Queue event body. Carries no accountId. */

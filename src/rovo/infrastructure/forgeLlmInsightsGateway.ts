@@ -13,6 +13,7 @@ const COMMON_RULES = [
   'Never give ratings, grades, scores or numbers about performance.',
   'Never rank, order or compare people. Never write the words "rating" or "rank".',
   'Never write names of people, and never try to guess who wrote a comment. No URLs.',
+  'Never mention peer labels (Peer A, B or C) and never quote a comment word for word.',
   'Never mention field names or the input data (such as contextNotes or "context notes").',
   'Write in English. Reply with raw JSON only, no code fence and no other keys or text.',
 ];

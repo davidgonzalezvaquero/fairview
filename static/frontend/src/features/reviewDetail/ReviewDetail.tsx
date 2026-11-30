@@ -1,32 +1,27 @@
 import Button from '@atlaskit/button/default/button';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
 import Tab from '@atlaskit/tabs/tab';
 import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
-import type { PersonSummaryView } from '@shared/types';
+import type { InsightsFilter } from '@shared/types';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
 import type { InsightsApi } from '../../ports/InsightsApi';
 import type { ReviewLaunchApi } from '../../ports/ReviewLaunchApi';
 import { InsightsTab } from '../insights/InsightsTab';
-import { SummaryByRovo } from '../insights/summary/SummaryByRovo';
 import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
 import { CloseReviewModal } from './components/CloseReviewModal';
 import { DetailsTab } from './components/DetailsTab';
 import { DraftInsights } from './components/DraftInsights';
 import { LaunchReviewModal } from './components/LaunchReviewModal';
 import { PeopleTab } from './components/PeopleTab';
+import { ReviewLoadError } from './components/ReviewLoadError';
 import { ReviewHeader } from './components/ReviewHeader';
 import { TabContent } from './components/TabContent';
 import { useCloseReview } from './hooks/useCloseReview';
 import { useLaunchReview } from './hooks/useLaunchReview';
-
-const renderSummary = (summary: PersonSummaryView): ReactElement => (
-  <SummaryByRovo summary={summary} />
-);
 
 export interface ReviewDetailProps {
   readonly api: FairviewApi;
@@ -34,6 +29,10 @@ export interface ReviewDetailProps {
   readonly reviewId: string;
   readonly onBack: () => void;
   readonly onEdit: (id: string) => void;
+  /** `View answers`: the person page replaces this one (D-05). */
+  readonly onOpenAnswers: (personKey: string, filter: InsightsFilter) => void;
+  readonly initialFilter?: InsightsFilter;
+  readonly focusPersonKey?: string;
   /** Without it, Launch review stays disabled. */
   readonly launchApi?: ReviewLaunchApi;
 }
@@ -45,6 +44,9 @@ export const ReviewDetail = ({
   onBack,
   onEdit,
   launchApi,
+  onOpenAnswers,
+  initialFilter,
+  focusPersonKey,
 }: ReviewDetailProps): ReactElement => {
   const { review, error, isLoading, applyReview, removePeer } = useReviewDetail(api, reviewId);
   const launch = useLaunchReview(launchApi, reviewId, applyReview);
@@ -60,8 +62,9 @@ export const ReviewDetail = ({
   }, [reviewIdLoaded, reviewStatus]);
 
   if (isLoading) return <Spinner label="Loading review" />;
-  if (error) return <SectionMessage appearance="error">{error}</SectionMessage>;
-  if (!review) return <SectionMessage appearance="error">Review not found</SectionMessage>;
+  if (error || !review) {
+    return <ReviewLoadError message={error ?? 'Review not found'} onBack={onBack} />;
+  }
 
   const isDraft = review.status === 'DRAFT';
   const onLaunch = launchApi ? launch.open : undefined;
@@ -80,7 +83,13 @@ export const ReviewDetail = ({
             {isDraft ? (
               <DraftInsights onLaunch={onLaunch} />
             ) : (
-              <InsightsTab api={insightsApi} reviewId={review.id} renderSummary={renderSummary} />
+              <InsightsTab
+                api={insightsApi}
+                reviewId={review.id}
+                initialFilter={initialFilter}
+                focusPersonKey={focusPersonKey}
+                onViewAnswers={onOpenAnswers}
+              />
             )}
           </TabContent>
         </TabPanel>

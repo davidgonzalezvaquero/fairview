@@ -14,7 +14,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | FV-5 | Cierre e Insights por review | Implementado, desplegado y probado en `david-dev`; falta ver el cierre automático | — |
 | FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Implementado y desplegado; faltan las acciones del agente con datos en el site | D-08 (prompts) |
 | FV-7 | Packaging de demo | En curso: guion en borrador y datos simulados en `david-dev` | D-07 |
-| FV-8 | My results + person answers page (nice to have) | Pendiente | D-05 |
+| FV-8 | My results + person answers page (nice to have) | Implementado en local (tests y navegador con datos falsos), sin desplegar ni probar en el site; autorizado antes de cerrar FV-0…FV-7 (D-19) | — |
 | FV-9 | Insights entre periodos (nice to have) | Implementado, desplegado y probado en `david-dev` salvo los temas; autorizado antes de cerrar FV-0…FV-7 (D-18) | — |
 
 ## FV-0 — App instalable y esqueleto por rol
@@ -142,4 +142,4 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **FV-9:** Insights entre periodos (selector de rango, variaciones, notas por competencia, % con evidencias, heatmap de equipos y temas a lo largo del tiempo).
 
-No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita.
+No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, salvo autorización del usuario (FV-9: D-18; FV-8: D-19).

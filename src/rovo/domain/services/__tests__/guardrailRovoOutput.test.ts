@@ -64,8 +64,15 @@ describe('guardrailSummary', () => {
     { ...summary, strengths: 'The best performer this quarter' },
     { ...summary, context: 'See https://site.example' },
     { ...summary, context: 'Works with lucia' },
+    { ...summary, strengths: 'Peer A says delivery is solid' },
+    { ...summary, whereToGrow: 'Delegate more, as peers B and C note' },
   ])('rejects %p', (raw) => {
     expect(guardrailSummary(raw, names, true).ok).toBe(false);
+  });
+
+  it('keeps ordinary text that only mentions a peer', () => {
+    const raw = { ...summary, strengths: 'Helps a peer a lot' };
+    expect(guardrailSummary(raw, names, true).ok).toBe(true);
   });
 });
 

@@ -5,6 +5,7 @@ import { AssessmentPage } from '../pages/AssessmentPage';
 import { CrossPeriodInsightsPage } from '../pages/CrossPeriodInsightsPage';
 import { MyReviewsPage } from '../pages/MyReviewsPage';
 import { ReviewsPage } from '../pages/ReviewsPage';
+import type { PersonRoute } from '../types/personRoute';
 import type { AppDependencies } from './dependencies';
 
 export interface SectionContentProps extends AppDependencies {
@@ -12,6 +13,8 @@ export interface SectionContentProps extends AppDependencies {
   readonly assignmentId: string | undefined;
   readonly onOpenAssessment: (assignmentId: string) => void;
   readonly onCloseAssessment: () => void;
+  readonly returnTo: PersonRoute | undefined;
+  readonly onOpenAnswers: (route: PersonRoute) => void;
 }
 
 /** Route switch. `section` always comes from the menu the backend sent for this user. */
@@ -20,24 +23,39 @@ export const SectionContent = ({
   assignmentId,
   onOpenAssessment,
   onCloseAssessment,
+  returnTo,
+  onOpenAnswers,
   api,
   launchApi,
   assessmentApi,
   evidenceApi,
   insightsApi,
   crossPeriodApi,
+  myResultsApi,
 }: SectionContentProps): ReactElement => {
   if (section === 'insights') {
     return <CrossPeriodInsightsPage api={crossPeriodApi} />;
   }
 
   if (section === 'reviews') {
-    return <ReviewsPage api={api} launchApi={launchApi} insightsApi={insightsApi} />;
+    return (
+      <ReviewsPage
+        api={api}
+        launchApi={launchApi}
+        insightsApi={insightsApi}
+        returnTo={returnTo}
+        onOpenAnswers={onOpenAnswers}
+      />
+    );
   }
 
   if (section === 'myReviews') {
     return assignmentId === undefined ? (
-      <MyReviewsPage api={assessmentApi} onOpenAssessment={onOpenAssessment} />
+      <MyReviewsPage
+        api={assessmentApi}
+        resultsApi={myResultsApi}
+        onOpenAssessment={onOpenAssessment}
+      />
     ) : (
       <AssessmentPage
         api={assessmentApi}

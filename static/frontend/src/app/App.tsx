@@ -8,8 +8,10 @@ import type { MenuKey } from '@shared/types';
 import { useEffect, useState, type ReactElement } from 'react';
 import { RoleMenu } from '../components/RoleMenu';
 import { useCurrentUser } from '../features/identity/hooks/useCurrentUser';
+import { PersonAnswersPage } from '../pages/PersonAnswersPage';
 import type { AppDependencies } from './dependencies';
 import { SectionContent } from './SectionContent';
+import { usePersonRoute } from './usePersonRoute';
 
 const styles = cssMap({
   shell: {
@@ -50,6 +52,9 @@ export const App = (props: AppProps): ReactElement => {
   const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
 
   const [visit, setVisit] = useState(0);
+  const canSeeReviews = user?.menu.includes('reviews') ?? false;
+  const person = usePersonRoute(props.navigationPort, canSeeReviews);
+  const { route } = person;
 
   // Choosing a menu item always lands on that section's first screen, also when it is the
   // current one: the new key remounts the section and drops its inner view.
@@ -57,32 +62,56 @@ export const App = (props: AppProps): ReactElement => {
     setVisit((previous) => previous + 1);
     setSelected(key);
     setAssignmentId(undefined);
+    person.reset();
   };
 
   useEffect(() => {
     const first = user?.menu[0];
-    if (first && selected === undefined) {
-      setSelected(first);
+    if (first) {
+      setSelected((current) => current ?? first);
     }
-  }, [user, selected]);
+  }, [user]);
+
+  // Loading or reloading a person URL opens the Reviews section.
+  useEffect(() => {
+    if (!route) return;
+    setSelected('reviews');
+    setAssignmentId(undefined);
+  }, [route]);
 
   return (
     <Box xcss={styles.shell}>
       {user && (
         <Box xcss={styles.sidebar}>
-          <RoleMenu menu={user.menu} selected={selected} onSelect={selectSection} />
+          <RoleMenu
+            menu={user.menu}
+            selected={route ? 'reviews' : selected}
+            onSelect={selectSection}
+          />
         </Box>
       )}
       <Box xcss={styles.content}>
         <Stack space="space.300">
-          {isLoading && <Spinner label="Loading" />}
+          {(isLoading || (user && !person.isReady)) && <Spinner label="Loading" />}
           {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-          {user && selected && (
+          {route && (
+            <PersonAnswersPage
+              key={route.reviewId}
+              api={props.insightsApi}
+              route={route}
+              onShowPerson={person.show}
+              onBack={person.backToInsights}
+              onBackToReviews={person.backToReviews}
+            />
+          )}
+          {user && selected && person.isReady && !route && (
             <SectionContent
               key={visit}
               {...props}
               section={selected}
               assignmentId={assignmentId}
+              returnTo={person.returnTo}
+              onOpenAnswers={person.open}
               onOpenAssessment={setAssignmentId}
               onCloseAssessment={() => setAssignmentId(undefined)}
             />

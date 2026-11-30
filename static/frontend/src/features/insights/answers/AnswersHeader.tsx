@@ -24,7 +24,7 @@ export const AnswersHeader = ({ person, action }: AnswersHeaderProps): ReactElem
       {person && <PersonAvatar name={person.displayName} />}
       {person && (
         <Stack>
-          <Heading as="h2" size="medium">
+          <Heading as="h1" size="large">
             {person.displayName}
           </Heading>
           <Text size="small" color="color.text.subtle">

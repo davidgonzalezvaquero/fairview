@@ -22,8 +22,13 @@
 | D-16 | **Generación de resúmenes y temas:** cuándo se generan, si se persisten y bajo qué etiqueta (el trigger no tiene usuario para leer nombres). | FV-5, FV-6 | Cerrada (2026-11-30) |
 | D-17 | **Textos de FV-5 sin definir:** datos ocultos, recuento de evidencia, modal de cierre, columna `Self-review` y estados de carga y error. | FV-5, FV-6 | Cerrada (2026-11-30) |
 | D-18 | **Insights entre periodos:** fórmulas, periodo anterior, tendencia de temas, anonimato por diferencia y textos que la Definición no recoge. | FV-9 | Cerrada (2026-11-30) |
+| D-19 | **FV-8:** recuento de `evidence items`, URL de la página de respuestas, flechas y textos que la Definición no recoge. | FV-8 | Cerrada (2026-11-30) |
 
 ## Decisiones cerradas
+
+### D-19 — My results y página de respuestas (FV-8, 2026-11-30)
+
+El usuario autorizó empezar FV-8 sin haber cerrado FV-0…FV-7 y decidió: `evidence items` suma las evidencias de la autoevaluación y las de compañeros (estas solo con 3 de 3, solo la cifra, D-03); la página de respuestas tiene URL real con `view.createHistory` y sustituye al panel de D-05. Aceptó como provisionales, sin respaldo en la Definición ni en los wireframes, los textos y reglas de [`contracts/block5.md`](../.claude/plans/contracts/block5.md).
 
 ### D-18 — Insights entre periodos (FV-9, 2026-11-30)
 

@@ -68,6 +68,19 @@ describe('sqlInsightDataReader', () => {
     expect(mockStatements.join(' ')).not.toMatch(/url|title|external_id|\bIN \(/);
   });
 
+  it('only counts the evidence of submitted, active peer reviews', async () => {
+    mockRows.mockReturnValue([{ items: '4' }]);
+
+    await expect(sqlInsightDataReader.countPeerEvidenceItems('r1', 'person')).resolves.toBe(4);
+
+    expect(mockStatements).toHaveLength(1);
+    expect(mockStatements[0]).toContain('SELECT COUNT(*) AS items FROM evidence');
+    expect(mockStatements[0]).toContain("s.type = 'PEER' AND s.status = 'SUBMITTED'");
+    expect(mockStatements[0]).toContain('s.removed_at IS NULL');
+    expect(mockStatements[0]).not.toMatch(/url|title|external_id|reviewer_id|;/);
+    expect(mockBindParams).toHaveBeenCalledWith('r1', 'person');
+  });
+
   it('asks for no evidence without a submitted self-review', async () => {
     await expect(sqlInsightDataReader.listSelfEvidence('r1', 'person')).resolves.toEqual([]);
 

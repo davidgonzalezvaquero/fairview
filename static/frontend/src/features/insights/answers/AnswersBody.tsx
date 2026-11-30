@@ -3,9 +3,10 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
-import type { PersonAnswersView, PersonSummaryView } from '@shared/types';
-import type { ReactElement, ReactNode } from 'react';
+import type { PersonAnswersView } from '@shared/types';
+import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
+import { SummaryByRovo } from '../summary/SummaryByRovo';
 import { PersonKpis } from './PersonKpis';
 import { QuestionAnswers } from './QuestionAnswers';
 
@@ -17,10 +18,9 @@ const styles = cssMap({
 
 export interface AnswersBodyProps {
   readonly person: PersonAnswersView;
-  readonly renderSummary?: (summary: PersonSummaryView) => ReactNode;
 }
 
-export const AnswersBody = ({ person, renderSummary }: AnswersBodyProps): ReactElement => (
+export const AnswersBody = ({ person }: AnswersBodyProps): ReactElement => (
   <Stack space="space.200">
     <PersonKpis person={person} />
     <Box xcss={styles.columns}>
@@ -36,8 +36,10 @@ export const AnswersBody = ({ person, renderSummary }: AnswersBodyProps): ReactE
           </Stack>
         </Card>
       </Box>
-      {person.summary && renderSummary && (
-        <Box xcss={styles.summary}>{renderSummary(person.summary)}</Box>
+      {person.summary && (
+        <Box xcss={styles.summary}>
+          <SummaryByRovo summary={person.summary} />
+        </Box>
       )}
     </Box>
   </Stack>

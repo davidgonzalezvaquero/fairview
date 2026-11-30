@@ -75,6 +75,7 @@ export const makeCrossDependencies = (
         ReturnType<CrossPeriodDependencies['data']['listSelfEvidence']>,
         [string, string]
       >(async () => []),
+      countPeerEvidenceItems: jest.fn(async () => 0),
     },
     teams: { listTeamNames: jest.fn(async () => overrides.teamNames ?? teamNames) },
     clock: { now: () => NOW },

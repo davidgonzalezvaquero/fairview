@@ -20,6 +20,7 @@ import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
 import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
+import type { PersonRoute } from '../types/personRoute';
 
 type View =
   | { readonly kind: 'list' }
@@ -31,10 +32,17 @@ export interface ReviewsPageProps {
   readonly api: FairviewApi;
   readonly launchApi: ReviewLaunchApi;
   readonly insightsApi: InsightsApi;
+  /** Set when coming back from a person page: opens that review on Insights. */
+  readonly returnTo?: PersonRoute;
+  readonly onOpenAnswers: (route: PersonRoute) => void;
 }
 
-export const ReviewsPage = ({ api, launchApi, insightsApi }: ReviewsPageProps): ReactElement => {
-  const [view, setView] = useState<View>({ kind: 'list' });
+export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
+  const { api, launchApi, insightsApi, onOpenAnswers } = props;
+  const [returnTo, setReturnTo] = useState(props.returnTo);
+  const [view, setView] = useState<View>(
+    returnTo ? { kind: 'detail', id: returnTo.reviewId } : { kind: 'list' },
+  );
   const { reviews, error, isLoading, reload } = useReviews(api);
 
   if (view.kind === 'new') {
@@ -65,13 +73,20 @@ export const ReviewsPage = ({ api, launchApi, insightsApi }: ReviewsPageProps): 
   }
 
   if (view.kind === 'detail') {
+    const back = returnTo?.reviewId === view.id ? returnTo : undefined;
     return (
       <ReviewDetail
         api={api}
         launchApi={launchApi}
         insightsApi={insightsApi}
         reviewId={view.id}
+        initialFilter={back && { teamId: back.teamId, projectKey: back.projectKey }}
+        focusPersonKey={back?.personKey}
+        onOpenAnswers={(personKey, filter) =>
+          onOpenAnswers({ reviewId: view.id, personKey, ...filter })
+        }
         onBack={() => {
+          setReturnTo(undefined);
           reload();
           setView({ kind: 'list' });
         }}

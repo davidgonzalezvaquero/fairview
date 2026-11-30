@@ -11,8 +11,12 @@ export interface InsightsState {
 }
 
 /** Themes have their own request so the LLM never delays the rest of the tab. */
-export const useInsights = (api: InsightsApi, reviewId: string): InsightsState => {
-  const [filter, setFilter] = useState<InsightsFilter>({});
+export const useInsights = (
+  api: InsightsApi,
+  reviewId: string,
+  initialFilter: InsightsFilter = {},
+): InsightsState => {
+  const [filter, setFilter] = useState<InsightsFilter>(initialFilter);
 
   const loadInsights = useCallback(
     () => api.getInsights({ reviewId, ...filter }),

@@ -43,6 +43,12 @@ const SELECT_ANSWERS_WITH_EVIDENCE = `SELECT DISTINCT e.answer_id FROM evidence 
   WHERE s.review_id = ? AND s.status = 'SUBMITTED' AND s.removed_at IS NULL`;
 const SELECT_SUBMITTED_SELF = `SELECT id FROM assignments WHERE review_id = ? AND reviewee_id = ?
   AND type = 'SELF' AND status = 'SUBMITTED' AND removed_at IS NULL LIMIT 1`;
+/** Counts only: no evidence column nor reviewer is selected (D-03). */
+const COUNT_PEER_EVIDENCE = `SELECT COUNT(*) AS items FROM evidence e
+  INNER JOIN answers a ON a.id = e.answer_id
+  INNER JOIN assignments s ON s.id = a.assignment_id
+  WHERE s.review_id = ? AND s.reviewee_id = ? AND s.type = 'PEER' AND s.status = 'SUBMITTED'
+  AND s.removed_at IS NULL`;
 const SELECT_ANSWER_IDS = `SELECT id FROM answers WHERE assignment_id = ?`;
 
 const toAssignment = (row: AssignmentRow): Assignment => ({
@@ -91,6 +97,14 @@ export const sqlInsightDataReader: InsightDataReader = {
       listSubmittedAnswers(reviewId),
     ]);
     return { participants, assignments, answers };
+  },
+
+  async countPeerEvidenceItems(reviewId, revieweeId): Promise<number> {
+    const result = await sql
+      .prepare<{ readonly items: number | string }>(COUNT_PEER_EVIDENCE)
+      .bindParams(reviewId, revieweeId)
+      .execute();
+    return Number(result.rows[0]?.items ?? 0);
   },
 
   async listSelfEvidence(reviewId, revieweeId): Promise<readonly Evidence[]> {

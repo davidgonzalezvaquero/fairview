@@ -1,44 +1,59 @@
+import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
 import Button from '@atlaskit/button/default/button';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
-import type { PersonSummaryView } from '@shared/types';
-import { useCallback, type ReactElement, type ReactNode } from 'react';
+import { useCallback, type ReactElement } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
+import type { PersonRoute } from '../../../types/personRoute';
+import { usePersonPosition } from '../hooks/usePersonPosition';
 import { useRemoteResult } from '../hooks/useRemoteResult';
 import { AnswersBody } from './AnswersBody';
 import { AnswersHeader } from './AnswersHeader';
+import { PersonPager } from './PersonPager';
 
 export interface PersonAnswersProps {
   readonly api: InsightsApi;
-  readonly reviewId: string;
-  readonly personKey: string;
+  readonly route: PersonRoute;
+  readonly onShowPerson: (personKey: string) => void;
   readonly onBack: () => void;
-  readonly renderSummary?: (summary: PersonSummaryView) => ReactNode;
+  readonly onBackToReviews: () => void;
 }
 
 export const PersonAnswers = (props: PersonAnswersProps): ReactElement => {
-  const { api, reviewId, personKey } = props;
+  const { api, route } = props;
+  const { reviewId, personKey } = route;
   const load = useCallback(
     () => api.getPersonAnswers({ reviewId, personKey }),
     [api, reviewId, personKey],
   );
   const { data, error, isLoading } = useRemoteResult(load, 'Unable to load the answers');
   const person = isLoading || error ? undefined : data;
+  const { reviewName, pager, error: positionError } = usePersonPosition(api, route);
 
   return (
     <Stack space="space.200">
+      <Breadcrumbs label="Breadcrumb">
+        <BreadcrumbsItem text="Reviews" onClick={props.onBackToReviews} />
+        {reviewName ? <BreadcrumbsItem text={reviewName} onClick={props.onBack} /> : null}
+        <BreadcrumbsItem text="Answers" />
+      </Breadcrumbs>
       <AnswersHeader
         person={person}
         action={
-          <Button autoFocus onClick={props.onBack}>
-            Back to insights
-          </Button>
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Button autoFocus onClick={props.onBack}>
+              Back to insights
+            </Button>
+            {pager && <PersonPager pager={pager} onShowPerson={props.onShowPerson} />}
+          </Inline>
         }
       />
       {isLoading && <Spinner label="Loading answers" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-      {person && <AnswersBody person={person} renderSummary={props.renderSummary} />}
+      {positionError && <SectionMessage appearance="error">{positionError}</SectionMessage>}
+      {person && <AnswersBody person={person} />}
     </Stack>
   );
 };

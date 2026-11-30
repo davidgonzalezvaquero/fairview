@@ -53,6 +53,9 @@ const FORBIDDEN_TEXT = [
   /\b(?:ratings?|rated)\b/i,
   /\brank(?:s|ed|ing|ings)?\b/i,
   /https?:\/\/|\bwww\./i,
+  // The reviewed person reads the summary: no single peer's answer is pointed out (FV-8).
+  // The letter stays case-sensitive so that "helps a peer a lot" passes.
+  /\b[Pp][Ee][Ee][Rr][Ss]?\s+[ABC]\b/,
 ];
 
 const rejectedText = <T>(): Result<T> => err('VALIDATION_ERROR', 'Rovo output rejected');

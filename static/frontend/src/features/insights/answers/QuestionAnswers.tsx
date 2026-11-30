@@ -16,7 +16,7 @@ export interface QuestionAnswersProps {
 export const QuestionAnswers = ({ question }: QuestionAnswersProps): ReactElement => (
   <Stack space="space.100">
     <Inline space="space.100" spread="space-between" alignBlock="center">
-      <Heading as="h3" size="xsmall">
+      <Heading as="h2" size="xsmall">
         {question.order}. {question.title}
       </Heading>
       {question.peersAverage !== null && (
