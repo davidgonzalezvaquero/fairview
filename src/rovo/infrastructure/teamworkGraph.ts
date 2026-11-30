@@ -1,4 +1,5 @@
-import api from '@forge/api';
+import api, { type APIResponse } from '@forge/api';
+import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
 
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
 const ACCOUNT_ID = /^[A-Za-z0-9:_-]+$/;
@@ -36,11 +37,11 @@ const requestPage = async <T>(
 ): Promise<GraphConnection<T>> => {
   let body: GraphResponse<T>;
   try {
-    const response = await api
-      .asUser()
-      .requestTeamworkGraph(query, variables, undefined, undefined);
-    if (!response.ok) throw new Error('status');
-    body = (await response.json()) as GraphResponse<T>;
+    const reply = await sendWithRetry<APIResponse, GraphResponse<T>>(() =>
+      api.asUser().requestTeamworkGraph(query, variables, undefined, undefined),
+    );
+    if (!reply.response.ok) throw new Error('status');
+    body = reply.body;
   } catch {
     throw new Error('Teamwork Graph request failed');
   }

@@ -1,4 +1,5 @@
-import api from '@forge/api';
+import api, { type APIResponse } from '@forge/api';
+import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
 import type {
   ManagerEntry,
   TeamDirectoryEntry,
@@ -57,8 +58,9 @@ const queryGraph = async <T>(
   query: string,
   variables: Record<string, unknown>,
 ): Promise<T> => {
-  const response = await api.asUser().requestTeamworkGraph(query, variables, undefined, undefined);
-  const body = (await response.json()) as GraphResponse<T>;
+  const { body } = await sendWithRetry<APIResponse, GraphResponse<T>>(() =>
+    api.asUser().requestTeamworkGraph(query, variables, undefined, undefined),
+  );
   if (body.errors?.length) {
     throw new Error(body.errors.map((error) => error.message).join('; '));
   }

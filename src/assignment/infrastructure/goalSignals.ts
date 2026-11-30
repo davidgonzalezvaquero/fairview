@@ -1,4 +1,5 @@
-import api from '@forge/api';
+import api, { type APIResponse } from '@forge/api';
+import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
 import { assertAccountId, mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
 
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
@@ -35,13 +36,12 @@ const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
   let after: string | undefined;
 
   for (let page = 0; page < SIGNAL_LIMITS.goalPages; page += 1) {
-    const response = await api
-      .asUser()
-      .requestTeamworkGraph(GOALS_QUERY, { userId, after }, undefined, undefined);
+    const { response, body } = await sendWithRetry<APIResponse, GoalsResponse>(() =>
+      api.asUser().requestTeamworkGraph(GOALS_QUERY, { userId, after }, undefined, undefined),
+    );
     if (!response.ok) {
       throw new Error(`Teamwork Graph goals query failed with status ${response.status}`);
     }
-    const body = (await response.json()) as GoalsResponse;
     const connection = body.data?.atlassianUserGoalsAndProjects;
     if (body.errors?.length || !connection) {
       throw new Error('Teamwork Graph goals query failed');

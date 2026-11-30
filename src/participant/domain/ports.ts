@@ -27,6 +27,11 @@ export interface TeamDirectoryGateway {
   listManagers(accountIds: readonly string[]): Promise<readonly ManagerEntry[]>;
 }
 
+/** Current names of known users, whatever team they belong to today. */
+export interface UserNameReader {
+  listDisplayNames(accountIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
+}
+
 export interface ParticipantRepository {
   replaceParticipants(reviewId: string, participants: readonly Participant[]): Promise<void>;
   listParticipants(reviewId: string): Promise<readonly Participant[]>;

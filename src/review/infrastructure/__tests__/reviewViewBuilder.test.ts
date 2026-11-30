@@ -59,13 +59,12 @@ const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
     },
     directory: {
       listTeamsForUser: jest.fn(),
-      listTeamMembers: async () =>
-        members.map((accountId) => ({
-          accountId,
-          displayName: NAMES[accountId] ?? '',
-          teamId: 'team-1',
-        })),
+      listTeamMembers: jest.fn(),
       listManagers: async () => [],
+    },
+    names: {
+      listDisplayNames: async () =>
+        new Map(members.map((accountId) => [accountId, NAMES[accountId] ?? ''])),
     },
   });
 

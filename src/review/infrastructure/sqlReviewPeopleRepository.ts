@@ -1,6 +1,10 @@
 import type { AssignmentRepository } from '../../assignment/domain/ports';
 import type { Assignment } from '../../shared/types';
-import type { ParticipantRepository, TeamDirectoryGateway } from '../../participant/domain/ports';
+import type {
+  ParticipantRepository,
+  TeamDirectoryGateway,
+  UserNameReader,
+} from '../../participant/domain/ports';
 import type { AssignedPeerView, ReviewParticipantView } from '../domain/entities';
 import type { ReviewPeopleRepository } from '../domain/ports';
 
@@ -8,6 +12,7 @@ export interface ReviewPeopleDependencies {
   readonly participants: ParticipantRepository;
   readonly assignments: AssignmentRepository;
   readonly directory: TeamDirectoryGateway;
+  readonly names: UserNameReader;
 }
 
 /** Never falls back to the accountId: a missing name is an error, not a label. */
@@ -28,12 +33,11 @@ const toPeerView = (peer: Assignment, names: ReadonlyMap<string, string>): Assig
 export const createReviewPeopleRepository = (
   dependencies: ReviewPeopleDependencies,
 ): ReviewPeopleRepository => {
-  const loadNames = async (reviewId: string): Promise<Map<string, string>> => {
+  const loadNames = async (reviewId: string): Promise<ReadonlyMap<string, string>> => {
     const participants = await dependencies.participants.listParticipants(reviewId);
-    const members = await dependencies.directory.listTeamMembers(
-      Array.from(new Set(participants.map((participant) => participant.teamId))),
+    return dependencies.names.listDisplayNames(
+      participants.map((participant) => participant.accountId),
     );
-    return new Map(members.map((member) => [member.accountId, member.displayName]));
   };
 
   return {

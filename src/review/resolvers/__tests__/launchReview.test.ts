@@ -24,11 +24,16 @@ jest.mock('../../../participant/infrastructure/sqlParticipantRepository', () => 
 }));
 jest.mock('../../../participant/infrastructure/teamworkGraphTeamDirectory', () => ({
   teamworkGraphTeamDirectory: {
-    listTeamMembers: async () => [
-      { accountId: 'acc-a', displayName: 'Ana', teamId: 'team-1' },
-      { accountId: 'acc-peer', displayName: 'Bruno', teamId: 'team-1' },
-    ],
     listManagers: async () => [],
+  },
+}));
+jest.mock('../../../participant/infrastructure/jiraUserNameReader', () => ({
+  jiraUserNameReader: {
+    listDisplayNames: async () =>
+      new Map([
+        ['acc-a', 'Ana'],
+        ['acc-peer', 'Bruno'],
+      ]),
   },
 }));
 jest.mock('../../../assignment/infrastructure/sqlAssignmentRepository', () => ({

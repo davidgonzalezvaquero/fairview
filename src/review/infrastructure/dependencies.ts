@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sqlAssignmentRepository } from '../../assignment/infrastructure/sqlAssignmentRepository';
 import { cryptoRandomSource } from '../../assignment/infrastructure/cryptoRandomSource';
 import { teamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
+import { jiraUserNameReader } from '../../participant/infrastructure/jiraUserNameReader';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
 import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
 import type { SaveReviewDependencies } from '../domain/services/saveReviewWithPeople';
@@ -19,6 +20,7 @@ export const reviewPeopleRepository = createReviewPeopleRepository({
   participants,
   assignments,
   directory,
+  names: jiraUserNameReader,
 });
 
 export const reviewViews = createReviewViewBuilder({
