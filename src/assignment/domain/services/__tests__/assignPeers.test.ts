@@ -110,7 +110,8 @@ describe('assignPeers', () => {
     const assignments = await assignPeers(many, { collaborators: gateway(), ids, random });
     for (const participant of many.participants) {
       const assignedCount = assignments.filter(
-        (assignment) => assignment.type === 'PEER' && assignment.reviewerId === participant.accountId,
+        (assignment) =>
+          assignment.type === 'PEER' && assignment.reviewerId === participant.accountId,
       ).length;
       expect(assignedCount).toBeLessThanOrEqual(3);
     }
@@ -155,7 +156,11 @@ describe('assignPeers', () => {
         { reviewId: 'review-1', accountId: 'outsider', teamId: 'team-2' },
       ],
     };
-    const assignments = await assignPeers(mixed, { collaborators: signalsForA({ b: 5 }), ids, random });
+    const assignments = await assignPeers(mixed, {
+      collaborators: signalsForA({ b: 5 }),
+      ids,
+      random,
+    });
     const reviewersOf = (revieweeId: string): readonly string[] =>
       peersOf(assignments, revieweeId).map((item) => item.reviewerId);
 
@@ -164,6 +169,32 @@ describe('assignPeers', () => {
     expect(reviewersOf('b')).toEqual(expect.arrayContaining(['a', 'e']));
     expect(reviewersOf('b')).not.toContain('outsider');
     expect(reviewersOf('outsider')).toEqual([]);
+  });
+
+  it('takes the three candidates with the highest score', async () => {
+    const collaborators = signalsForA({ b: 1, c: 4, d: 3, e: 2 });
+    const assignments = await assignPeers(input(), { collaborators, ids, random });
+    expect(
+      peersOf(assignments, 'a')
+        .map((item) => item.reviewerId)
+        .sort(),
+    ).toEqual(['c', 'd', 'e']);
+  });
+
+  it('serves reviewees from the highest total score down', async () => {
+    // Everyone worked with "e", who can only review three: the lowest total, "a", misses out.
+    const totals: Record<string, number> = { a: 1, b: 4, c: 3, d: 2 };
+    const collaborators: TeamworkGraphGateway = {
+      findCollaborators: async ({ revieweeId }) => {
+        const total = totals[revieweeId];
+        return total ? [signal('e', { workItemsShared: total })] : [];
+      },
+    };
+    const assignments = await assignPeers(input(), { collaborators, ids, random });
+    const reviewedByE = assignments
+      .filter((item) => item.type === 'PEER' && item.reviewerId === 'e')
+      .map((item) => item.revieweeId);
+    expect(reviewedByE.sort()).toEqual(['b', 'c', 'd']);
   });
 
   it('takes labels only from the random source, not from ids or score', async () => {

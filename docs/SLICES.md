@@ -58,7 +58,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 - [x] Candidatos: personas de la misma review, excluyendo a la propia persona y a su manager. (El manager queda sin resolver en el site, D-04; la exclusión se cubre con tests.)
 - [x] `score = 3·workItemsCompartidos + 1·comentariosCruzados + 2·páginasCoeditadas + 2·objetivosCompartidos` en el periodo evaluado. (En el site solo se han comprobado work items; objetivos sin filtro de periodo, D-10.)
-- [ ] Se asignan los 3 candidatos con mayor score, en orden descendente de score total de la persona evaluada. (Orden sin verificar.)
+- [x] Se asignan los 3 candidatos con mayor score, en orden descendente de score total de la persona evaluada. (Cubierto con tests.)
 - [x] Límite: un evaluador recibe como máximo 3 evaluaciones a compañeros; si está en el límite, se toma el siguiente.
 - [x] Si no hay 3 candidatos con score > 0, se completa con personas del mismo equipo con menos carga.
 - [x] Cada asignación guarda su motivo legible (p. ej. `"14 shared work items · 22 comments"`).

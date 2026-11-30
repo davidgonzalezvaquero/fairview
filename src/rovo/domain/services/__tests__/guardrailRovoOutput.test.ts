@@ -56,6 +56,12 @@ describe('guardrailSummary', () => {
     { ...summary, strengths: 'Four out of five' },
     { ...summary, whereToGrow: 'Improve the rating' },
     { ...summary, whereToGrow: 'Ranked first in the team' },
+    { ...summary, strengths: 'Delivery is 4/10' },
+    { ...summary, strengths: 'Eight out of ten' },
+    { ...summary, strengths: 'A 9 out of 10 on delivery' },
+    { ...summary, strengths: 'Communicates better than others' },
+    { ...summary, strengths: 'Faster than the rest of the team' },
+    { ...summary, strengths: 'The best performer this quarter' },
     { ...summary, context: 'See https://site.example' },
     { ...summary, context: 'Works with lucia' },
   ])('rejects %p', (raw) => {

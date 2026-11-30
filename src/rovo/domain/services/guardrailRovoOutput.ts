@@ -46,8 +46,10 @@ const MAX_THEMES = 4;
  * to be tried with the real LLM in W12.
  */
 const FORBIDDEN_TEXT = [
-  /\d\s*\/\s*5(?!\d)/,
-  /\b(?:\d+(?:[.,]\d+)?|one|two|three|four|five)\s+out\s+of\s+(?:5|five)\b/i,
+  /\d\s*\/\s*(?:5|10)(?!\d)/,
+  /\b(?:\d+(?:[.,]\d+)?|one|two|three|four|five|six|seven|eight|nine|ten)\s+out\s+of\s+(?:5|five|10|ten)\b/i,
+  /\b(?:better|worse|stronger|weaker|faster|slower)\s+than\s+(?:others|anyone|everyone|(?:the\s+)?(?:rest|peers|colleagues|teammates))\b/i,
+  /\b(?:best|worst|top|weakest|strongest)\s+performer\b/i,
   /\b(?:ratings?|rated)\b/i,
   /\brank(?:s|ed|ing|ings)?\b/i,
   /https?:\/\/|\bwww\./i,
