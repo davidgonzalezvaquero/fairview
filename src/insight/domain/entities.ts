@@ -1,9 +1,16 @@
-import type { Answer, Assignment, Participant } from '../../shared/types';
+import type { Answer, Assignment, Participant, Question, Review } from '../../shared/types';
 
 export type {
   Answer,
   Assignment,
   CalibrationGroupView,
+  CompetencyTrendRowView,
+  CrossPeriodFilter,
+  CrossPeriodInsightsView,
+  CrossPeriodKpisView,
+  CrossPeriodRange,
+  CrossPeriodThemesView,
+  CrossPeriodThemeView,
   InsightKpisView,
   InsightsFilter,
   Participant,
@@ -19,6 +26,8 @@ export type {
   ReviewInsightsView,
   ReviewThemesView,
   ReviewThemeView,
+  TeamTrendRowView,
+  ThemeTrend,
 } from '../../shared/types';
 
 /** An answer of a submitted assignment. Backend only. */
@@ -44,8 +53,7 @@ export interface InsightViewer {
 
 /** `TEAM` = the participants whose `managerAccountId` is the viewer (D-04). */
 export type InsightScope =
-  | { readonly kind: 'ALL' }
-  | { readonly kind: 'TEAM'; readonly accountIds: ReadonlySet<string> };
+  { readonly kind: 'ALL' } | { readonly kind: 'TEAM'; readonly accountIds: ReadonlySet<string> };
 
 /** A Jira project with issues of the period (D-13). */
 export interface ProjectMembership {
@@ -53,4 +61,13 @@ export interface ProjectMembership {
   readonly projectName: string;
   /** Participants of the review who worked on the project in the period. Backend only. */
   readonly memberAccountIds: readonly string[];
+}
+
+/** One CLOSED review of the comparison (FV-9). Holds accountIds: backend only (D-03). */
+export interface PeriodSlice {
+  readonly review: Review;
+  readonly questions: readonly Question[];
+  readonly data: ReviewInsightData;
+  /** accountIds of this review after scope and team filter. */
+  readonly personIds: readonly string[];
 }

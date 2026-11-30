@@ -1,9 +1,11 @@
 import { forgeBridgeAssessmentApi } from '../adapters/forgeBridgeAssessmentApi';
+import { forgeBridgeCrossPeriodApi } from '../adapters/forgeBridgeCrossPeriodApi';
 import { forgeBridgeEvidenceApi } from '../adapters/forgeBridgeEvidenceApi';
 import { forgeBridgeFairviewApi } from '../adapters/forgeBridgeFairviewApi';
 import { forgeBridgeInsightsApi } from '../adapters/forgeBridgeInsightsApi';
 import { forgeBridgeReviewLaunchApi } from '../adapters/forgeBridgeReviewLaunchApi';
 import type { AssessmentApi } from '../ports/AssessmentApi';
+import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
 import type { EvidenceApi } from '../ports/EvidenceApi';
 import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
@@ -15,6 +17,7 @@ export interface AppDependencies {
   readonly assessmentApi: AssessmentApi;
   readonly evidenceApi: EvidenceApi;
   readonly insightsApi: InsightsApi;
+  readonly crossPeriodApi: CrossPeriodInsightsApi;
 }
 
 /** Frontend composition root: components receive ports, never adapters directly. */
@@ -24,4 +27,5 @@ export const dependencies: AppDependencies = {
   assessmentApi: forgeBridgeAssessmentApi,
   evidenceApi: forgeBridgeEvidenceApi,
   insightsApi: forgeBridgeInsightsApi,
+  crossPeriodApi: forgeBridgeCrossPeriodApi,
 };

@@ -17,6 +17,12 @@ export const averageOf = (values: readonly number[]): number | null =>
 export const differenceOf = (left: number | null, right: number | null): number | null =>
   left === null || right === null ? null : (Math.round(left * 10) - Math.round(right * 10)) / 10;
 
+/** Mean of the per-person gaps, added in tenths to avoid floating point noise. */
+export const meanGapOf = (gaps: readonly (number | null)[]): number | null => {
+  const meanTenths = meanOf(gaps.flatMap((gap) => (gap === null ? [] : [Math.round(gap * 10)])));
+  return meanTenths === null ? null : Math.round(meanTenths) / 10 + 0;
+};
+
 /** Integer percentage. Null when there is nothing to count. */
 export const percentageOf = (part: number, total: number): number | null =>
   total === 0 ? null : Math.round((part / total) * 100);

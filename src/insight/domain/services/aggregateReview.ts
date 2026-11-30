@@ -10,7 +10,7 @@ import {
   averageOf,
   differenceOf,
   evidencePercentageOf,
-  meanOf,
+  meanGapOf,
   percentageOf,
 } from './calculateScores';
 import { groupAnswersByPerson, type PersonAnswerGroup } from './groupAnswersByPerson';
@@ -59,7 +59,7 @@ const buildRow = (
   };
 };
 
-const directionOf = (value: number | null): GapDirection | null => {
+export const directionOf = (value: number | null): GapDirection | null => {
   if (value === null) return null;
   if (value === 0) return 'EQUAL';
   return value > 0 ? 'SELF_HIGHER' : 'PEERS_HIGHER';
@@ -90,11 +90,7 @@ const buildKpis = (
   const eligible = people.filter(({ group }) => group.peerEligible);
   if (eligible.length < MIN_PEOPLE) return counts;
   const answers = eligible.flatMap(({ group }) => group.peerAnswers);
-  // Mean of the per-person gaps, added in tenths to avoid floating point noise.
-  const meanTenths = meanOf(
-    eligible.flatMap(({ row }) => (row.gap === null ? [] : [Math.round(row.gap * 10)])),
-  );
-  const value = meanTenths === null ? null : Math.round(meanTenths) / 10 + 0;
+  const value = meanGapOf(eligible.map(({ row }) => row.gap));
   return {
     ...counts,
     ratingsWithEvidence: {

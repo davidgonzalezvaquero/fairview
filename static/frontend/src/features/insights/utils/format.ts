@@ -1,5 +1,13 @@
 /** Display formatting only: every value arrives already calculated by the backend. */
+import type { GapDirection } from '@shared/types';
+
 const EMPTY = '—';
+
+export const GAP_DETAIL: Readonly<Record<GapDirection, string>> = {
+  SELF_HIGHER: 'People rate themselves higher',
+  PEERS_HIGHER: 'People rate themselves lower',
+  EQUAL: 'No difference',
+};
 
 export const formatValue = (value: number | null): string =>
   value === null ? EMPTY : value.toFixed(1);

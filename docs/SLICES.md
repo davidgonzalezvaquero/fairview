@@ -15,7 +15,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | FV-6 | Rovo: sugerencias, resúmenes, temas, heatmap y agente | Pendiente | D-03, D-08 |
 | FV-7 | Packaging de demo | Pendiente | D-07 |
 | FV-8 | My results + person answers page (nice to have) | Pendiente | D-05 |
-| FV-9 | Insights entre periodos (nice to have) | Pendiente | — |
+| FV-9 | Insights entre periodos (nice to have) | Implementado en local (2026-11-30), autorizado antes de cerrar FV-0…FV-7 (D-18); sin desplegar ni probar en el site | — |
 
 ## FV-0 — App instalable y esqueleto por rol
 

@@ -21,8 +21,13 @@
 | D-15 | **Fórmulas de Insights:** KPIs, `Evidence` por persona, gap global, ámbito de temas y bandas de color. | FV-5 | Cerrada (2026-11-30) |
 | D-16 | **Generación de resúmenes y temas:** cuándo se generan, si se persisten y bajo qué etiqueta (el trigger no tiene usuario para leer nombres). | FV-5, FV-6 | Cerrada (2026-11-30) |
 | D-17 | **Textos de FV-5 sin definir:** datos ocultos, recuento de evidencia, modal de cierre, columna `Self-review` y estados de carga y error. | FV-5, FV-6 | Cerrada (2026-11-30) |
+| D-18 | **Insights entre periodos:** fórmulas, periodo anterior, tendencia de temas, anonimato por diferencia y textos que la Definición no recoge. | FV-9 | Cerrada (2026-11-30) |
 
 ## Decisiones cerradas
+
+### D-18 — Insights entre periodos (FV-9, 2026-11-30)
+
+El usuario aceptó las quince propuestas (Q1–Q15) de [`contracts/block4.md`](../.claude/plans/contracts/block4.md) y autorizó empezar FV-9 sin haber cerrado FV-0…FV-7. No proceden de la Definición ni de los wireframes (no hay wireframe de esta pantalla). Resumen: fórmulas de D-15 por review; «periodo anterior» = la review cerrada mostrada anterior; el gap exige 3 personas; temas solo de las dos últimas reviews, sin persistir, con tendencia a ±10 puntos; se acepta la resta entre equipos y las medias 5,0/1,0 mientras exista `View answers`; textos en inglés provisionales; la app vuelve a abrir en `Insights`.
 
 ### D-03 — Anonimato absoluto de evaluaciones peer
 

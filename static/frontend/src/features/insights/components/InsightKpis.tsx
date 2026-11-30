@@ -1,14 +1,8 @@
-import type { GapDirection, InsightKpisView } from '@shared/types';
+import type { InsightKpisView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatPercent, formatSigned } from '../utils/format';
+import { formatPercent, formatSigned, GAP_DETAIL } from '../utils/format';
 import { KpiCard } from './KpiCard';
 import { KpiRow } from './KpiRow';
-
-const GAP_DETAIL: Readonly<Record<GapDirection, string>> = {
-  SELF_HIGHER: 'People rate themselves higher',
-  PEERS_HIGHER: 'People rate themselves lower',
-  EQUAL: 'No difference',
-};
 
 export interface InsightKpisProps {
   readonly kpis: InsightKpisView;

@@ -1,0 +1,200 @@
+import type { HeatCellView, PeriodKpiView } from '../../../shared/types';
+import type {
+  CompetencyTrendRowView,
+  CrossPeriodInsightsView,
+  CrossPeriodKpisView,
+  InsightAnswer,
+  PeriodSlice,
+  TeamTrendRowView,
+} from '../entities';
+import { directionOf } from './aggregateReview';
+import { cellOf } from './buildThemesAndHeatmap';
+import {
+  averageOf,
+  differenceOf,
+  evidencePercentageOf,
+  meanGapOf,
+  percentageOf,
+} from './calculateScores';
+import { groupAnswersByPerson, type PersonAnswerGroup } from './groupAnswersByPerson';
+
+const MIN_PEOPLE = 3;
+
+/** The figures of ONE review. Nothing here is pooled with another review (D-18). */
+interface PeriodFigures {
+  readonly peerAverage: number | null;
+  readonly evidence: number | null;
+  readonly completion: number | null;
+  readonly gap: number | null;
+  /** By competency key. */
+  readonly competencies: ReadonlyMap<string, number | null>;
+  /** By teamId. */
+  readonly teams: ReadonlyMap<string, HeatCellView | null>;
+}
+
+const EMPTY_FIGURES: PeriodFigures = {
+  peerAverage: null,
+  evidence: null,
+  completion: null,
+  gap: null,
+  competencies: new Map(),
+  teams: new Map(),
+};
+
+const collapse = (name: string): string => name.trim().replace(/\s+/g, ' ');
+
+/** Competencies of different reviews are the same one when their names match. */
+const competencyKey = (name: string): string => collapse(name).toLowerCase();
+
+const ratingsOf = (answers: readonly InsightAnswer[]): readonly number[] =>
+  answers.map((answer) => answer.rating);
+
+/** Peer answers of the eligible people, or none when fewer than 3 are eligible (D-03). */
+const visiblePeerAnswers = (groups: readonly PersonAnswerGroup[]): readonly InsightAnswer[] => {
+  const eligible = groups.filter((group) => group.peerEligible);
+  return eligible.length < MIN_PEOPLE ? [] : eligible.flatMap((group) => group.peerAnswers);
+};
+
+const gapOf = (groups: readonly PersonAnswerGroup[]): number | null => {
+  const gaps = groups
+    .filter((group) => group.peerEligible)
+    .flatMap((group) => {
+      const gap = differenceOf(
+        averageOf(ratingsOf(group.selfAnswers)),
+        averageOf(ratingsOf(group.peerAnswers)),
+      );
+      return gap === null ? [] : [gap];
+    });
+  return gaps.length < MIN_PEOPLE ? null : meanGapOf(gaps);
+};
+
+const figuresOf = (slice: PeriodSlice): PeriodFigures => {
+  const selected = new Set(slice.personIds);
+  if (selected.size < MIN_PEOPLE) return EMPTY_FIGURES;
+  const groupOf = groupAnswersByPerson(slice.data);
+  const groups = [...selected].map(groupOf);
+  const answers = visiblePeerAnswers(groups);
+  const active = slice.data.assignments.filter((a) => selected.has(a.revieweeId) && !a.removedAt);
+
+  const keyOfQuestion = new Map(slice.questions.map((q) => [q.id, competencyKey(q.competency)]));
+  const competencies = new Map(
+    [...new Set(keyOfQuestion.values())].map((key) => [
+      key,
+      averageOf(ratingsOf(answers.filter((a) => keyOfQuestion.get(a.questionId) === key))),
+    ]),
+  );
+
+  const members = new Map<string, Set<string>>();
+  for (const { accountId, teamId } of slice.data.participants) {
+    if (!selected.has(accountId)) continue;
+    members.set(teamId, (members.get(teamId) ?? new Set<string>()).add(accountId));
+  }
+  const teams = new Map(
+    [...members].map(([teamId, ids]) => [
+      teamId,
+      cellOf(visiblePeerAnswers([...ids].map(groupOf))),
+    ]),
+  );
+
+  return {
+    peerAverage: averageOf(ratingsOf(answers)),
+    evidence: evidencePercentageOf(answers),
+    completion: percentageOf(active.filter((a) => a.status === 'SUBMITTED').length, active.length),
+    gap: gapOf(groups),
+    competencies,
+    teams,
+  };
+};
+
+/** Latest review shown against the one before it, on already rounded values. */
+const kpiOf = (
+  latest: PeriodFigures,
+  previous: PeriodFigures | undefined,
+  pick: (figures: PeriodFigures) => number | null,
+): PeriodKpiView => ({
+  value: pick(latest),
+  change: differenceOf(pick(latest), previous ? pick(previous) : null),
+});
+
+const kpisOf = (figures: readonly PeriodFigures[]): CrossPeriodKpisView | undefined => {
+  const latest = figures[figures.length - 1];
+  if (!latest) return undefined;
+  const previous = figures[figures.length - 2];
+  return {
+    peerAverage: kpiOf(latest, previous, (f) => f.peerAverage),
+    ratingsWithEvidence: kpiOf(latest, previous, (f) => f.evidence),
+    completion: kpiOf(latest, previous, (f) => f.completion),
+    selfPeersGap: {
+      ...kpiOf(latest, previous, (f) => f.gap),
+      direction: directionOf(latest.gap),
+    },
+  };
+};
+
+const competencyRows = (
+  slices: readonly PeriodSlice[],
+  figures: readonly PeriodFigures[],
+): readonly CompetencyTrendRowView[] => {
+  // Slices are oldest first, so the label of the most recent review is the one that stays.
+  const labels = new Map(
+    slices.flatMap((slice) =>
+      slice.questions.map((q) => [competencyKey(q.competency), collapse(q.competency)] as const),
+    ),
+  );
+  return [...labels]
+    .map(([key, competency]) => ({
+      competency,
+      values: figures.map((f) => f.competencies.get(key) ?? null),
+    }))
+    .sort((left, right) => left.competency.localeCompare(right.competency));
+};
+
+/** Teams without a readable name have no row. Sorted by name, never by value. */
+const teamRows = (
+  slices: readonly PeriodSlice[],
+  figures: readonly PeriodFigures[],
+  teamNames: ReadonlyMap<string, string>,
+  teamId: string | undefined,
+): readonly TeamTrendRowView[] => {
+  const present = slices.flatMap((slice) => {
+    const selected = new Set(slice.personIds);
+    return slice.data.participants.filter((p) => selected.has(p.accountId)).map((p) => p.teamId);
+  });
+  return [...new Set(present)]
+    .filter((id) => teamId === undefined || id === teamId)
+    .flatMap((id): TeamTrendRowView[] => {
+      const teamName = teamNames.get(id)?.trim();
+      return teamName
+        ? [{ teamId: id, teamName, cells: figures.map((f) => f.teams.get(id) ?? null) }]
+        : [];
+    })
+    .sort(
+      (left, right) =>
+        left.teamName.localeCompare(right.teamName) || left.teamId.localeCompare(right.teamId),
+    );
+};
+
+/** One column per review, oldest first. Pure; every threshold is decided here (D-18). */
+export const aggregateAcrossReviews = (input: {
+  readonly slices: readonly PeriodSlice[];
+  readonly teamNames: ReadonlyMap<string, string>;
+  readonly teamId?: string;
+}): Pick<
+  CrossPeriodInsightsView,
+  'reviews' | 'kpis' | 'competencies' | 'evidenceByReview' | 'teams'
+> => {
+  const { slices, teamNames, teamId } = input;
+  const figures = slices.map(figuresOf);
+  return {
+    reviews: slices.map(({ review }) => ({
+      reviewId: review.id,
+      reviewName: review.name,
+      periodFrom: review.periodFrom,
+      periodTo: review.periodTo,
+    })),
+    kpis: kpisOf(figures),
+    competencies: competencyRows(slices, figures),
+    evidenceByReview: figures.map((f) => f.evidence),
+    teams: teamRows(slices, figures, teamNames, teamId),
+  };
+};

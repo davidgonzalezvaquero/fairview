@@ -1,0 +1,108 @@
+/**
+ * FV-9 views: comparison between CLOSED reviews (.claude/plans/contracts/block4.md).
+ *
+ * D-03: no DTO here carries a person, a personKey, a count of people or comments, or any
+ * other identifier of a reviewer or reviewee. Every number belongs to ONE review: nothing
+ * is pooled across reviews. All values and changes are calculated in the backend.
+ *
+ * `null` = no value or hidden (fewer than 3 people); the two are never told apart.
+ *
+ * Formulas, `previous period`, trend rule and history of themes are not in the Definition:
+ * accepted by the user as D-18 (docs/DECISIONS.md).
+ */
+import type { IsoDateTime } from './domain';
+import type { FilterOptionView, GapDirection, HeatCellView, ThemeTone } from './insights';
+
+/** `Last 3 reviews` or `Last 2 years`. */
+export type CrossPeriodRange = 'LAST_3_REVIEWS' | 'LAST_2_YEARS';
+
+export interface CrossPeriodFilter {
+  readonly range: CrossPeriodRange;
+  /** Team of the reviewed people. Never the team of the reviewers (D-03). */
+  readonly teamId?: string;
+}
+
+/** One column of the comparison: one CLOSED review. */
+export interface CrossPeriodReviewView {
+  readonly reviewId: string;
+  readonly reviewName: string;
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+}
+
+/** Value of the latest review shown and its change against the one before it. */
+export interface PeriodKpiView {
+  readonly value: number | null;
+  /** Latest minus previous, in the unit of `value`. Null if either side has no value. */
+  readonly change: number | null;
+}
+
+export interface PeriodGapKpiView extends PeriodKpiView {
+  readonly direction: GapDirection | null;
+}
+
+export interface CrossPeriodKpisView {
+  /** Average peer rating, one decimal. */
+  readonly peerAverage: PeriodKpiView;
+  /** Percentage of peer answers with evidence; `change` in percentage points. */
+  readonly ratingsWithEvidence: PeriodKpiView;
+  /** Submitted over expected assignments, percentage; `change` in percentage points. */
+  readonly completion: PeriodKpiView;
+  /** Self minus peers, one decimal. */
+  readonly selfPeersGap: PeriodGapKpiView;
+}
+
+export interface CompetencyTrendRowView {
+  readonly competency: string;
+  /** Average peer rating. Same order and length as `reviews`. */
+  readonly values: readonly (number | null)[];
+}
+
+/** One row of the team heatmap. */
+export interface TeamTrendRowView {
+  readonly teamId: string;
+  readonly teamName: string;
+  /** Average peer rating and band. Same order and length as `reviews`. */
+  readonly cells: readonly (HeatCellView | null)[];
+}
+
+export interface CrossPeriodInsightsView {
+  readonly filters: {
+    readonly selected: CrossPeriodFilter;
+    /** Teams with a readable name in the viewer's scope, in any CLOSED review. By name. */
+    readonly teams: readonly FilterOptionView[];
+  };
+  /** Oldest first. Empty when no CLOSED review matches. */
+  readonly reviews: readonly CrossPeriodReviewView[];
+  /** Absent when `reviews` is empty. */
+  readonly kpis?: CrossPeriodKpisView;
+  /** Sorted by name. */
+  readonly competencies: readonly CompetencyTrendRowView[];
+  /** Percentage of peer answers with evidence. Same order and length as `reviews`. */
+  readonly evidenceByReview: readonly (number | null)[];
+  /** Sorted by team name. Never by value. */
+  readonly teams: readonly TeamTrendRowView[];
+}
+
+export type ThemeTrend = 'UP' | 'STABLE' | 'DOWN';
+
+/** No mentions or per-period counts: only the direction. */
+export interface CrossPeriodThemeView {
+  readonly title: string;
+  readonly tone: ThemeTone;
+  readonly trend: ThemeTrend;
+}
+
+export interface CrossPeriodThemesView {
+  /** True without two reviews, each with comments about 3 or more people. */
+  readonly hidden: boolean;
+  readonly themes: readonly CrossPeriodThemeView[];
+}
+
+export type GetCrossPeriodInsightsRequest = CrossPeriodFilter;
+
+export type GetCrossPeriodInsightsResponse = CrossPeriodInsightsView;
+
+export type GetCrossPeriodThemesRequest = CrossPeriodFilter;
+
+export type GetCrossPeriodThemesResponse = CrossPeriodThemesView;

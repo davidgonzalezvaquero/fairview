@@ -19,6 +19,8 @@ import { handler as getInsightsHandler } from '../insight/resolvers/getInsights'
 import { handler as getPersonAnswersHandler } from '../insight/resolvers/getPersonAnswers';
 import { handler as getReviewThemesHandler } from '../insight/resolvers/getReviewThemes';
 import { handler as closeReviewHandler } from '../insight/resolvers/closeReview';
+import { handler as getCrossPeriodInsightsHandler } from '../insight/resolvers/getCrossPeriodInsights';
+import { handler as getCrossPeriodThemesHandler } from '../insight/resolvers/getCrossPeriodThemes';
 
 type DefinitionsHandler = ReturnType<Resolver['getDefinitions']>;
 
@@ -47,6 +49,8 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   getPersonAnswers: getPersonAnswersHandler,
   getReviewThemes: getReviewThemesHandler,
   closeReview: closeReviewHandler,
+  getCrossPeriodInsights: getCrossPeriodInsightsHandler,
+  getCrossPeriodThemes: getCrossPeriodThemesHandler,
 };
 
 export const handler: DefinitionsHandler = async (request, backendPayload) => {

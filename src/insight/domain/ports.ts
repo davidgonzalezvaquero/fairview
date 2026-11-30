@@ -2,6 +2,7 @@ import type { SummaryDraft, ThemeDraft } from '../../rovo/domain/entities';
 import type {
   Evidence,
   IsoDateTime,
+  Participant,
   PeerLabel,
   PersonSummary,
   Question,
@@ -17,6 +18,14 @@ export interface InsightReviewRepository {
   listReviewsByStatus(status: 'OPEN' | 'CLOSED'): Promise<readonly Review[]>;
   /** Sets CLOSED and `closedAt` only if still OPEN. Returns false when nothing changed. */
   markClosed(reviewId: string, closedAt: IsoDateTime): Promise<boolean>;
+}
+
+/**
+ * Participants only, so the comparison (FV-9) can apply scope and team filter to every
+ * CLOSED review without loading its answers.
+ */
+export interface ParticipantListReader {
+  listParticipants(reviewId: string): Promise<readonly Participant[]>;
 }
 
 export interface InsightDataReader {

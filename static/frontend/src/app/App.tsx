@@ -56,8 +56,7 @@ export const App = (props: AppProps): ReactElement => {
   };
 
   useEffect(() => {
-    // `Insights` is only a placeholder until FV-9, so it is not the landing screen.
-    const first = user?.menu.find((key) => key !== 'insights') ?? user?.menu[0];
+    const first = user?.menu[0];
     if (first && selected === undefined) {
       setSelected(first);
     }

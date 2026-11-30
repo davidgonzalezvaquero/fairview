@@ -25,7 +25,7 @@ const bandOf = (value: number): HeatBand => {
   return value < 4 ? 'GOOD' : 'HIGH';
 };
 
-const cellOf = (answers: readonly InsightAnswer[]): HeatCellView | null => {
+export const cellOf = (answers: readonly InsightAnswer[]): HeatCellView | null => {
   const value = averageOf(answers.map((answer) => answer.rating));
   return value === null ? null : { value, band: bandOf(value) };
 };

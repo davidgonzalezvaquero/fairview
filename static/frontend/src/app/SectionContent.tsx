@@ -2,6 +2,7 @@ import type { MenuKey } from '@shared/types';
 import type { ReactElement } from 'react';
 import { SectionPlaceholder } from '../components/SectionPlaceholder';
 import { AssessmentPage } from '../pages/AssessmentPage';
+import { CrossPeriodInsightsPage } from '../pages/CrossPeriodInsightsPage';
 import { MyReviewsPage } from '../pages/MyReviewsPage';
 import { ReviewsPage } from '../pages/ReviewsPage';
 import type { AppDependencies } from './dependencies';
@@ -24,7 +25,12 @@ export const SectionContent = ({
   assessmentApi,
   evidenceApi,
   insightsApi,
+  crossPeriodApi,
 }: SectionContentProps): ReactElement => {
+  if (section === 'insights') {
+    return <CrossPeriodInsightsPage api={crossPeriodApi} />;
+  }
+
   if (section === 'reviews') {
     return <ReviewsPage api={api} launchApi={launchApi} insightsApi={insightsApi} />;
   }
