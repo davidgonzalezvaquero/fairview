@@ -4,6 +4,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
+import type { MenuKey } from '@shared/types';
 import { useEffect, useState, type ReactElement } from 'react';
 import { useCurrentUser } from '../features/identity/hooks/useCurrentUser';
 import { PersonAnswersPage } from '../pages/PersonAnswersPage';
@@ -26,11 +27,12 @@ const styles = cssMap({
 
 export type AppProps = AppDependencies;
 
+const NO_MENU: readonly MenuKey[] = [];
+
 export const App = (props: AppProps): ReactElement => {
   const { user, error, isLoading } = useCurrentUser(props.api);
   const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
-  const canSeeReviews = user?.menu.includes('reviews') ?? false;
-  const person = usePersonRoute(props.navigationPort, canSeeReviews);
+  const person = usePersonRoute(props.navigationPort, user?.menu ?? NO_MENU);
   const { route, visit } = person;
 
   // The URL only picks a section the backend put in this user's menu.
@@ -64,6 +66,9 @@ export const App = (props: AppProps): ReactElement => {
             section={section}
             assignmentId={assignmentId}
             reviewId={person.reviewId}
+            teamReviewId={person.teamReviewId}
+            onOpenTeamReview={person.openTeamReview}
+            onOpenInsightsList={person.openInsightsList}
             onOpenReview={person.openReview}
             onOpenReviewList={person.openReviewList}
             returnTo={person.returnTo}

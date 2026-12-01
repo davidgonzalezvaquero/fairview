@@ -67,6 +67,7 @@ export const makeCrossDependencies = (
       // Returns every status, to prove the domain keeps CLOSED only.
       listReviewsByStatus: jest.fn(async () => all),
       markClosed: jest.fn(async () => true),
+      listReviewsManagedBy: jest.fn(async () => []),
     },
     participants: { listParticipants: jest.fn(async (id: string) => dataOf(id).participants) },
     data: {

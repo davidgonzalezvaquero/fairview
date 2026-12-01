@@ -1,17 +1,12 @@
 import type { AssignmentRepository } from '../../assignment/domain/ports';
 import type { Assignment } from '../../shared/types';
-import type {
-  ParticipantRepository,
-  TeamDirectoryGateway,
-  UserNameReader,
-} from '../../participant/domain/ports';
+import type { ParticipantRepository, UserNameReader } from '../../participant/domain/ports';
 import type { AssignedPeerView, ReviewParticipantView } from '../domain/entities';
 import type { ReviewPeopleRepository } from '../domain/ports';
 
 export interface ReviewPeopleDependencies {
   readonly participants: ParticipantRepository;
   readonly assignments: AssignmentRepository;
-  readonly directory: TeamDirectoryGateway;
   readonly names: UserNameReader;
 }
 
@@ -53,16 +48,14 @@ export const createReviewPeopleRepository = (
         loadNames(reviewId),
         dependencies.assignments.listSubmittedSelfRevieweeIds(reviewId),
       ]);
-      const managerEntries = await dependencies.directory.listManagers(
-        participants.flatMap((participant) =>
-          participant.managerAccountId ? [participant.managerAccountId] : [],
-        ),
+      // A manager without a visible name is shown as none, not as an error.
+      const managerIds = participants.flatMap((participant) =>
+        participant.managerAccountId ? [participant.managerAccountId] : [],
       );
-      const managers = new Map(
-        managerEntries.flatMap((entry) =>
-          entry.managerDisplayName ? [[entry.accountId, entry.managerDisplayName] as const] : [],
-        ),
-      );
+      const managers =
+        managerIds.length > 0
+          ? await dependencies.names.listDisplayNames(managerIds)
+          : new Map<string, string>();
 
       return participants.map((participant) => ({
         accountId: participant.accountId,

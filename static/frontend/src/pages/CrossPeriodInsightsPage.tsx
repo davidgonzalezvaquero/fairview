@@ -7,14 +7,22 @@ import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import { CrossPeriodContent } from '../features/crossPeriod/components/CrossPeriodContent';
 import { CrossPeriodFilters } from '../features/crossPeriod/components/CrossPeriodFilters';
+import { TeamReviewsBlock } from '../features/crossPeriod/components/TeamReviewsBlock';
 import { useCrossPeriodInsights } from '../features/crossPeriod/hooks/useCrossPeriodInsights';
 import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
+import type { InsightsApi } from '../ports/InsightsApi';
 
 export interface CrossPeriodInsightsPageProps {
   readonly api: CrossPeriodInsightsApi;
+  readonly insightsApi: InsightsApi;
+  readonly onOpenTeamReview: (reviewId: string) => void;
 }
 
-export const CrossPeriodInsightsPage = ({ api }: CrossPeriodInsightsPageProps): ReactElement => {
+export const CrossPeriodInsightsPage = ({
+  api,
+  insightsApi,
+  onOpenTeamReview,
+}: CrossPeriodInsightsPageProps): ReactElement => {
   const { filter, setFilter, insights, themes } = useCrossPeriodInsights(api);
   const view = insights.data;
 
@@ -26,6 +34,7 @@ export const CrossPeriodInsightsPage = ({ api }: CrossPeriodInsightsPageProps): 
         </Heading>
         <Text color="color.text.subtle">Comparison across closed reviews</Text>
       </Stack>
+      <TeamReviewsBlock api={insightsApi} onOpenReview={onOpenTeamReview} />
       <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
         <Text size="small" color="color.text.subtle">
           Aggregated data only. Groups under 3 people are hidden. No rankings.

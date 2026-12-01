@@ -28,6 +28,7 @@ const repository = (reviews: Review[]) => ({
   listReviewsByStatus: jest.fn(async (status: 'OPEN' | 'CLOSED') =>
     reviews.filter((r) => r.status === status),
   ),
+  listReviewsManagedBy: jest.fn(async () => []),
   markClosed: jest.fn(async (id: string, closedAt: string) => {
     const index = reviews.findIndex((r) => r.id === id && r.status === 'OPEN');
     const found = reviews[index];

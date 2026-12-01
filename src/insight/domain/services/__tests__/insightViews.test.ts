@@ -198,6 +198,21 @@ describe('getInsights', () => {
     }
   });
 
+  it('does not reveal a Draft to its managers: FORBIDDEN in every read', async () => {
+    const draft = { ...review, status: 'DRAFT' as const };
+    const deps = makeDependencies(
+      dataset({ n: 1, manager: 'acc-boss' }, { n: 2, manager: 'acc-boss' }, { n: 3 }),
+      { review: draft },
+    );
+    const input = { reviewId: 'r1', viewer: manager };
+
+    expect(codeOf(await getInsights(input, deps))).toBe('FORBIDDEN');
+    expect(codeOf(await getPersonAnswers({ ...input, personKey: keyOf(1) }, deps))).toBe(
+      'FORBIDDEN',
+    );
+    expect(codeOf(await getReviewThemes(input, { ...deps, detect }))).toBe('FORBIDDEN');
+  });
+
   it.each([
     [{ review: { ...review, status: 'DRAFT' as const } }, {}, 'VALIDATION_ERROR'],
     [{ review: null }, {}, 'NOT_FOUND'],

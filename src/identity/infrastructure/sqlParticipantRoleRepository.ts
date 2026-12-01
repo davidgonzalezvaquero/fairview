@@ -3,7 +3,10 @@ import type { AppRole } from '../../shared/types';
 import type { ParticipantRoleRepository } from '../domain/ports';
 
 const FIND_AS_PARTICIPANT = `SELECT 1 AS marker FROM participants WHERE account_id = ? LIMIT 1`;
-const FIND_AS_MANAGER = `SELECT 1 AS marker FROM participants WHERE manager_account_id = ? LIMIT 1`;
+// A Draft is not a launched review: managing someone there gives no Insights yet.
+const FIND_AS_MANAGER = `SELECT 1 AS marker FROM participants p
+  JOIN reviews r ON r.id = p.review_id
+  WHERE p.manager_account_id = ? AND r.status <> 'DRAFT' LIMIT 1`;
 
 interface MarkerRow {
   readonly marker: number;

@@ -70,7 +70,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
         reviewId={reviewId}
         initialFilter={back && { teamId: back.teamId, projectKey: back.projectKey }}
         focusPersonKey={back?.personKey}
-        onOpenAnswers={(personKey, filter) => onOpenAnswers({ reviewId, personKey, ...filter })}
+        onOpenAnswers={(personKey, filter) => onOpenAnswers({ base: 'reviews', reviewId, personKey, ...filter })}
         onBack={props.onOpenList}
         onEdit={() => setWizard('edit')}
         onShare={share}

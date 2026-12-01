@@ -41,6 +41,7 @@ const setup = (
     ids: { newId: () => `id-${(nextId += 1)}` },
     participants: {
       listParticipants: async () => [],
+      setManager: async () => undefined,
       replaceParticipants: jest.fn(async () => {
         writes.push('participants');
       }),
@@ -81,21 +82,24 @@ describe('saveReviewWithPeople', () => {
   it.each([
     ['a new review', null],
     ['an edited Draft', previous],
-  ])('writes nothing when a signal source fails for %s, and a retry recalculates', async (_name, existing) => {
-    const { dependencies, writes } = setup(existing);
-    jest
-      .mocked(dependencies.collaborators.findCollaborators)
-      .mockRejectedValueOnce(new Error('Jira search failed with status 500'));
-    const request = existing ? { ...input, id: existing.id } : input;
+  ])(
+    'writes nothing when a signal source fails for %s, and a retry recalculates',
+    async (_name, existing) => {
+      const { dependencies, writes } = setup(existing);
+      jest
+        .mocked(dependencies.collaborators.findCollaborators)
+        .mockRejectedValueOnce(new Error('Jira search failed with status 500'));
+      const request = existing ? { ...input, id: existing.id } : input;
 
-    const failed = await saveReviewWithPeople(request, dependencies);
-    expect(failed).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
-    expect(writes).toEqual([]);
+      const failed = await saveReviewWithPeople(request, dependencies);
+      expect(failed).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
+      expect(writes).toEqual([]);
 
-    const retried = await saveReviewWithPeople(request, dependencies);
-    expect(retried).toMatchObject({ ok: true, value: { recalculated: true } });
-    expect(writes).toEqual(['clear', 'participants', 'assignments', 'draft']);
-  });
+      const retried = await saveReviewWithPeople(request, dependencies);
+      expect(retried).toMatchObject({ ok: true, value: { recalculated: true } });
+      expect(writes).toEqual(['clear', 'participants', 'assignments', 'draft']);
+    },
+  );
 
   it('keeps the stored Draft unchanged when writing assignments fails', async () => {
     const { dependencies } = setup(previous);
@@ -104,9 +108,9 @@ describe('saveReviewWithPeople', () => {
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('SQL failed'));
 
-    await expect(
-      saveReviewWithPeople({ ...input, id: previous.id }, dependencies),
-    ).rejects.toThrow('SQL failed');
+    await expect(saveReviewWithPeople({ ...input, id: previous.id }, dependencies)).rejects.toThrow(
+      'SQL failed',
+    );
     expect(dependencies.reviews.saveDraft).not.toHaveBeenCalled();
   });
 
@@ -164,6 +168,54 @@ describe('saveReviewWithPeople', () => {
 
     expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
     expect(writes).toEqual([]);
+  });
+
+  describe('managers chosen by hand (D-04)', () => {
+    const stored = [
+      { reviewId: 'review-1', accountId: 'acc-a', teamId: 'team-1', managerAccountId: 'acc-b' },
+      { reviewId: 'review-1', accountId: 'acc-b', teamId: 'team-1' },
+    ];
+
+    it('keeps the stored manager of each member when saving a Draft again', async () => {
+      const { dependencies } = setup(previous);
+      dependencies.participants.listParticipants = async () => stored;
+
+      await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+      const saved = jest.mocked(dependencies.participants.replaceParticipants).mock.calls[0]![1];
+      expect(saved.map((p) => [p.accountId, p.managerAccountId])).toEqual([
+        ['acc-a', 'acc-b'],
+        ['acc-b', undefined],
+      ]);
+    });
+
+    it('starts a new member without manager and does not read the directory for managers', async () => {
+      const { dependencies } = setup(previous);
+      dependencies.participants.listParticipants = async () => [stored[0]!];
+      const listManagers = jest.fn(async () => []);
+      dependencies.directory.listManagers = listManagers;
+
+      await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+      const saved = jest.mocked(dependencies.participants.replaceParticipants).mock.calls[0]![1];
+      expect(saved.find((p) => p.accountId === 'acc-b')?.managerAccountId).toBeUndefined();
+      expect(listManagers).not.toHaveBeenCalled();
+    });
+
+    it('excludes the kept manager from the recalculated peers of that person', async () => {
+      const { dependencies } = setup(previous);
+      dependencies.participants.listParticipants = async () => stored;
+
+      // The period changed, so the whole assignment is recalculated.
+      await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+      const written = jest.mocked(dependencies.assignments.replaceAssignments).mock.calls[1]![1];
+      expect(
+        written.filter(
+          (a) => a.type === 'PEER' && a.revieweeId === 'acc-a' && a.reviewerId === 'acc-b',
+        ),
+      ).toEqual([]);
+    });
   });
 
   it('does not touch assignments when period and teams are unchanged', async () => {

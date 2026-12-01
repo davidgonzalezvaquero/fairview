@@ -49,6 +49,7 @@ jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
     listQuestions: jest.fn(),
     listReviewsByStatus: jest.fn(),
     markClosed: jest.fn(),
+    listReviewsManagedBy: jest.fn(),
   },
 }));
 jest.mock('../../infrastructure/sqlInsightDataReader', () => ({

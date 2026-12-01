@@ -41,14 +41,16 @@ Presentación elegida por el usuario (2026-12-01): acordeón cerrado por defecto
 | Máximo 3 evaluaciones a compañeros por persona | El límite de carga |
 | En Draft RRHH ve y quita compañeros, no añade | D-12 o la edición de la Draft |
 | `Peer A/B/C`, nunca con nombre | D-03 o las etiquetas |
+| El manager nunca evalúa como compañero | La elección del manager (D-04) o `assignPeers` |
 | Resultados de compañeros solo con 3 de 3; con menos de 3 asignados no hay | El umbral (`listPeerEligibleReviewees`) |
+| Los managers ven los resultados de sus reportes, con las mismas reglas | El alcance del rol `MANAGER` en insights (D-04) |
 | Equipos y proyectos con 3 personas o más | El umbral de agregados (D-15, D-18) |
 | Evidencia obligatoria en 1 y 5 de compañeros; opcional en Self | La validación de evidencias |
 | Rovo sugiere y resume; no puntúa ni ordena | El agente o los prompts (D-08) |
 | Draft → Open → Closed; nada editable tras lanzar | Los estados |
 | Cierre automático o `Close review`; cada persona ve sus resultados | D-02, `Close review` o My results (D-19) |
 
-El texto no menciona la exclusión del manager (hoy sin resolver, D-04) ni las invitaciones (no se envían, D-01): si cualquiera de las dos cambia, valorar añadirlo.
+El texto no menciona las invitaciones (no se envían, D-01): si cambia, valorar añadirlo.
 
 ### D-20 — Acceso por `global:ui` (2026-12-01)
 
@@ -68,7 +70,7 @@ A ningún evaluador —incluido HR admin y manager— se le puede decir qué per
 
 ### D-04 — Manager desde Teamwork Graph
 
-> **2026-12-01, decisión del usuario:** el manager se elegirá a mano. Pendiente: aprobar el diseño (dónde se elige, efecto en la asignación y cómo llega el manager a los insights de una review) antes de implementar.
+> **2026-12-01, decisión del usuario (sustituye lo anterior):** el manager se elige a mano en la pestaña People de una Draft (solo HR admin), entre los usuarios del site; se puede quitar. Detalle en [`contracts/block6-manager.md`](../.claude/plans/contracts/block6-manager.md). Reglas: nadie es su propio manager; el manager nunca es compañero evaluador de esa persona (si lo era, se recalcula toda la asignación y se avisa); re-guardar la Draft en el wizard conserva los managers. El rol de manager solo cuenta con reviews que no estén en Draft. Un manager ve en `Insights` el bloque `Reviews with your team` (Open y Closed) y, al abrir una, solo sus reportes, sin calibración (rutas `/insights/reviews/<id>` y `/insights/reviews/<id>/people/<personKey>`). Textos aprobados por el usuario: `Select a manager`, `Reviews with your team`, `A person can't be their own manager.`, `Peers were reassigned because the manager was one of them.`, la miga `Insights` > review y los errores `Unable to save the manager`, `Unable to load your team reviews` y `Unable to load insights`; con ellos, las dos frases nuevas de `Review rules` (D-11). Una review con un HR admin que además es manager le da su alcance de HR. `accountId` del candidato a manager solo viaja en `searchUsers` y `setManager`. Sin verificar en el site: la vista del manager (necesita una segunda cuenta y una review lanzada).
 
 > Revisada el 2026-11-28 (spike S1): no se encontró la relación `reports-to` en el catálogo de Teamwork Graph. En el MVP el manager queda sin resolver y no se registra ninguna consulta. El texto siguiente es la decisión original.
 

@@ -22,6 +22,7 @@ import { ReviewHeader } from './components/ReviewHeader';
 import { TabContent } from './components/TabContent';
 import { useCloseReview } from './hooks/useCloseReview';
 import { useLaunchReview } from './hooks/useLaunchReview';
+import { useManagerAssignment } from './hooks/useManagerAssignment';
 
 export interface ReviewDetailProps {
   readonly api: FairviewApi;
@@ -53,6 +54,7 @@ export const ReviewDetail = ({
   const { review, error, isLoading, applyReview, removePeer } = useReviewDetail(api, reviewId);
   const launch = useLaunchReview(launchApi, reviewId, applyReview);
   const loadReview = useCallback(() => api.getReview({ id: reviewId }), [api, reviewId]);
+  const manager = useManagerAssignment(api, reviewId, applyReview);
   const close = useCloseReview(insightsApi, reviewId, applyReview, loadReview);
   const [selected, setSelected] = useState(0);
   const reviewIdLoaded = review?.id;
@@ -107,6 +109,7 @@ export const ReviewDetail = ({
               people={review.people}
               completion={review.completion}
               isDraft={isDraft}
+              manager={manager}
               onRemovePeer={(assignmentId) => {
                 void removePeer(assignmentId);
               }}

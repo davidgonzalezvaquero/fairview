@@ -8,6 +8,7 @@ import type {
   GetPersonAnswersResponse,
   GetReviewThemesRequest,
   GetReviewThemesResponse,
+  ListTeamReviewsResponse,
   Result,
 } from '@shared/types';
 import type { InsightsApi } from '../ports/InsightsApi';
@@ -39,6 +40,11 @@ export const forgeBridgeInsightsApi: InsightsApi = {
         'getPersonAnswers',
         request,
       ),
+    ),
+
+  listTeamReviews: async (): Promise<Result<ListTeamReviewsResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, never>, Result<ListTeamReviewsResponse>>('listTeamReviews', {}),
     ),
 
   closeReview: async (request: CloseReviewRequest): Promise<Result<CloseReviewResponse>> =>

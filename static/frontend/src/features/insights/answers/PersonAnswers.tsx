@@ -35,7 +35,9 @@ export const PersonAnswers = (props: PersonAnswersProps): ReactElement => {
   return (
     <Stack space="space.200">
       <Breadcrumbs label="Breadcrumb">
-        <BreadcrumbsItem text="Reviews" onClick={props.onBackToReviews} />
+        <BreadcrumbsItem
+          text={route.base === 'insights' ? 'Insights' : 'Reviews'}
+          onClick={props.onBackToReviews} />
         {reviewName ? <BreadcrumbsItem text={reviewName} onClick={props.onBack} /> : null}
         <BreadcrumbsItem text="Answers" />
       </Breadcrumbs>

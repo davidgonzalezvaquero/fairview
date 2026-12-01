@@ -1,9 +1,15 @@
+import type { MenuKey } from '@shared/types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '../hooks/useNavigation';
 import type { NavigationLocation, NavigationPort } from '../ports/NavigationPort';
 import { parsePersonRoute, toPersonPath, type PersonRoute } from '../types/personRoute';
-import { parseReviewId, toReviewPath } from '../types/reviewRoute';
-import { REVIEWS_PATH } from '../types/sectionPaths';
+import {
+  parseReviewId,
+  parseTeamReviewId,
+  toReviewPath,
+  toTeamReviewPath,
+} from '../types/reviewRoute';
+import { INSIGHTS_PATH, REVIEWS_PATH } from '../types/sectionPaths';
 
 export interface PersonRouteState {
   readonly isReady: boolean;
@@ -23,6 +29,10 @@ export interface PersonRouteState {
   readonly reviewId?: string;
   readonly openReview: (reviewId: string) => void;
   readonly openReviewList: () => void;
+  /** The team review on screen (`/insights/reviews/<id>`), if the user may see Insights. */
+  readonly teamReviewId?: string;
+  readonly openTeamReview: (reviewId: string) => void;
+  readonly openInsightsList: () => void;
 }
 
 const FROM_INSIGHTS = { fromInsights: true } as const;
@@ -35,12 +45,19 @@ const hasMark = (state: unknown, mark: 'fromInsights' | 'fromPerson'): boolean =
 const isNewVisit = (location: NavigationLocation): boolean =>
   !location.isBack && !hasMark(location.state, 'fromPerson') && !parsePersonRoute(location);
 
-export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): PersonRouteState => {
+export const usePersonRoute = (
+  port: NavigationPort,
+  menu: readonly MenuKey[],
+): PersonRouteState => {
   const { navigation, location } = useNavigation(port);
-  const route = useMemo(
-    () => (isAllowed && location ? parsePersonRoute(location) : undefined),
-    [isAllowed, location],
-  );
+  const canSeeReviews = menu.includes('reviews');
+  const canSeeInsights = menu.includes('insights');
+  // A person page needs the section its URL belongs to.
+  const route = useMemo(() => {
+    const parsed = location ? parsePersonRoute(location) : undefined;
+    const isAllowed = parsed?.base === 'insights' ? canSeeInsights : canSeeReviews;
+    return isAllowed ? parsed : undefined;
+  }, [canSeeInsights, canSeeReviews, location]);
   const [returnTo, setReturnTo] = useState<PersonRoute | undefined>();
   const [visit, setVisit] = useState(0);
   const [seen, setSeen] = useState(location);
@@ -74,10 +91,16 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
   const backToInsights = (): void =>
     move(() => {
       if (hasMark(navigation?.location().state, 'fromInsights')) navigation?.back();
-      else navigation?.replace(route ? toReviewPath(route.reviewId) : REVIEWS_PATH, FROM_PERSON);
+      else if (route?.base === 'insights') {
+        navigation?.replace(toTeamReviewPath(route.reviewId), FROM_PERSON);
+      } else {
+        navigation?.replace(route ? toReviewPath(route.reviewId) : REVIEWS_PATH, FROM_PERSON);
+      }
     });
 
   const openReviewList = (): void => move(() => navigation?.push(REVIEWS_PATH));
+  const backToRoot = (): void =>
+    move(() => navigation?.push(route?.base === 'insights' ? INSIGHTS_PATH : REVIEWS_PATH));
 
   return {
     isReady: navigation !== undefined,
@@ -92,9 +115,12 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
     },
     backToInsights,
     // The new visit it opens forgets `returnTo`.
-    backToReviews: openReviewList,
-    reviewId: isAllowed && location ? parseReviewId(location.pathname) : undefined,
+    backToReviews: backToRoot,
+    reviewId: canSeeReviews && location ? parseReviewId(location.pathname) : undefined,
     openReview: (reviewId) => move(() => navigation?.push(toReviewPath(reviewId))),
     openReviewList,
+    teamReviewId: canSeeInsights && location ? parseTeamReviewId(location.pathname) : undefined,
+    openTeamReview: (reviewId) => move(() => navigation?.push(toTeamReviewPath(reviewId))),
+    openInsightsList: () => move(() => navigation?.push(INSIGHTS_PATH)),
   };
 };

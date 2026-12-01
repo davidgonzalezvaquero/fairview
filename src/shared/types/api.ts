@@ -12,7 +12,9 @@ import type {
   ReviewDetailView,
   ReviewStatus,
   ReviewSummaryView,
+  TeamReviewView,
   TeamView,
+  UserCandidateView,
 } from './domain';
 
 export interface HealthRequest {
@@ -93,6 +95,32 @@ export interface RemovePeerRequest {
 export type RemovePeerResponse = ReviewDetailView;
 
 export type SaveDraftReviewResponse = ReviewDetailView;
+
+export interface SearchUsersRequest {
+  readonly query: string;
+}
+
+export interface SearchUsersResponse {
+  readonly users: readonly UserCandidateView[];
+}
+
+export interface SetManagerRequest {
+  readonly reviewId: string;
+  /** Opaque key from `ReviewPersonView.personKey`; never an accountId. */
+  readonly personKey: string;
+  /** `null` removes the manager. */
+  readonly managerAccountId: string | null;
+}
+
+export interface SetManagerResponse {
+  readonly review: ReviewDetailView;
+  /** True when the manager was one of the person's peers and the assignment was recalculated. */
+  readonly recalculated: boolean;
+}
+
+export type ListTeamReviewsRequest = EmptyRequest;
+
+export type ListTeamReviewsResponse = readonly TeamReviewView[];
 
 export interface LaunchReviewRequest {
   readonly reviewId: string;

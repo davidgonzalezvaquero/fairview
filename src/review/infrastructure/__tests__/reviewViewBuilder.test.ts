@@ -30,6 +30,7 @@ const NAMES: Readonly<Record<string, string>> = {
   'reviewee-account': 'Lucía',
   'reviewer-account': 'Marta',
   'second-account': 'Álvaro',
+  'manager-account': 'Nora',
 };
 const ALL_MEMBERS = Object.keys(NAMES);
 
@@ -42,12 +43,20 @@ const secondPeer: Assignment = {
   status: 'SUBMITTED',
 };
 
-const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
+const keys = {
+  keyFor: (reviewId: string, accountId: string): string => `opaque-${reviewId}-${accountId.length}`,
+};
+
+const peopleWith = (
+  members: readonly string[],
+  managerAccountId?: string,
+): ReviewPeopleRepository =>
   createReviewPeopleRepository({
     participants: {
       replaceParticipants: jest.fn(),
+      setManager: jest.fn(),
       listParticipants: async () => [
-        { reviewId: 'review-1', accountId: 'reviewee-account', teamId: 'team-1' },
+        { reviewId: 'review-1', accountId: 'reviewee-account', teamId: 'team-1', managerAccountId },
       ],
     },
     assignments: {
@@ -57,11 +66,6 @@ const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
       findAssignment: jest.fn(),
       listActivePeers: async () => [peer, secondPeer],
       removePeer: jest.fn(),
-    },
-    directory: {
-      listTeams: jest.fn(),
-      listTeamMembers: jest.fn(),
-      listManagers: async () => [],
     },
     names: {
       listDisplayNames: async () =>
@@ -83,6 +87,7 @@ const builder = createReviewViewBuilder({
     countExpectedByType: async () => 0,
   },
   people: peopleWith(ALL_MEMBERS),
+  keys,
 });
 
 describe('review summary view', () => {
@@ -102,6 +107,7 @@ describe('review summary view', () => {
         countExpectedByType: async () => 0,
       },
       people: peopleWith([]),
+      keys,
     });
 
     await expect(summaries.buildSummary(review('DRAFT'))).resolves.toMatchObject({
@@ -155,5 +161,48 @@ describe('review detail view', () => {
     await expect(peopleWith(['reviewee-account']).listPeople('review-1')).rejects.toThrow(
       'A participant has no visible name',
     );
+  });
+
+  it('gives each person an opaque personKey, only while Draft', async () => {
+    const draft = await builder.buildDetail(review('DRAFT'));
+    const open = await builder.buildDetail(review('OPEN'));
+
+    expect(draft.people[0]?.personKey).toBe('opaque-review-1-16');
+    expect(open.people[0]).not.toHaveProperty('personKey');
+  });
+
+  it('shows the manager name and never the manager or person accountId in the view', async () => {
+    const withManager = createReviewViewBuilder({
+      reviews: {
+        listReviews: jest.fn(),
+        getReview: jest.fn(),
+        saveDraft: jest.fn(),
+        listQuestions: async () => [],
+      },
+      completion: {
+        countSubmitted: async () => 0,
+        countExpected: async () => 0,
+        countSubmittedByType: async () => 0,
+        countExpectedByType: async () => 0,
+      },
+      people: peopleWith(ALL_MEMBERS, 'manager-account'),
+      keys: { keyFor: () => 'opaque-key' },
+    });
+
+    const view = await withManager.buildDetail(review('DRAFT'));
+
+    expect(view.people[0]?.managerName).toBe('Nora');
+    expect(JSON.stringify(view)).not.toMatch(/manager-account|reviewee-account|accountId/);
+  });
+
+  it('shows no manager, and no error, when the manager has no visible name', async () => {
+    const people = peopleWith(
+      ['reviewee-account', 'reviewer-account', 'second-account'],
+      'ghost-account',
+    );
+
+    const listed = await people.listPeople('review-1');
+
+    expect(listed[0]?.managerDisplayName).toBeUndefined();
   });
 });

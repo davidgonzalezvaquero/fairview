@@ -14,6 +14,7 @@ import { logError } from '../../../shared/logError';
 import { err, ok } from '../../../shared/result';
 import type { IdProvider, ReviewRepository, SaveDraftReviewInput } from '../ports';
 import { hasCompleteAssignments } from './hasCompleteAssignments';
+import { replaceReviewAssignments } from './replaceReviewAssignments';
 import { saveDraftReview } from './saveDraftReview';
 
 export interface SaveReviewDependencies {
@@ -73,8 +74,11 @@ export const saveReviewWithPeople = async (
   if (!saved.ok) return saved;
 
   const { review, recalculateAssignments } = saved.value;
-  const managers = await dependencies.directory.listManagers([...uniqueMembers.keys()]);
-  const managerById = new Map(managers.map((entry) => [entry.accountId, entry.managerAccountId]));
+  // Managers are chosen by hand (D-04): re-saving keeps them, a new member starts without one.
+  const stored = input.id ? await dependencies.participants.listParticipants(review.id) : [];
+  const managerById = new Map(
+    stored.map((participant) => [participant.accountId, participant.managerAccountId]),
+  );
   const participants: readonly Participant[] = [...uniqueMembers.values()].map((member) => ({
     reviewId: review.id,
     accountId: member.accountId,
@@ -117,15 +121,17 @@ export const saveReviewWithPeople = async (
     }
   }
 
-  // Old assignments are cleared first so a failed write cannot leave them behind.
-  if (assignments) await dependencies.assignments.replaceAssignments(review.id, []);
-  await dependencies.participants.replaceParticipants(review.id, participants);
+  const writeParticipants = (): Promise<void> =>
+    dependencies.participants.replaceParticipants(review.id, participants);
   if (assignments) {
-    // Self rows go last: they mark the set as complete (see hasCompleteAssignments).
-    await dependencies.assignments.replaceAssignments(review.id, [
-      ...assignments.filter((assignment) => assignment.type !== 'SELF'),
-      ...assignments.filter((assignment) => assignment.type === 'SELF'),
-    ]);
+    await replaceReviewAssignments(
+      dependencies.assignments,
+      review.id,
+      assignments,
+      writeParticipants,
+    );
+  } else {
+    await writeParticipants();
   }
   try {
     await dependencies.reviews.saveDraft(review, questions);

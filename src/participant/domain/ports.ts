@@ -33,7 +33,14 @@ export interface UserNameReader {
   listDisplayNames(accountIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }
 
+/** Jira users the current user can pick as a manager. Active Atlassian accounts only. */
+export interface UserSearch {
+  searchUsers(query: string): Promise<readonly { accountId: string; displayName: string }[]>;
+}
+
 export interface ParticipantRepository {
   replaceParticipants(reviewId: string, participants: readonly Participant[]): Promise<void>;
   listParticipants(reviewId: string): Promise<readonly Participant[]>;
+  /** Sets or, without `managerAccountId`, clears the manager of one participant. */
+  setManager(reviewId: string, accountId: string, managerAccountId?: string): Promise<void>;
 }

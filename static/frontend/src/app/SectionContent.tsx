@@ -5,6 +5,7 @@ import { AssessmentPage } from '../pages/AssessmentPage';
 import { CrossPeriodInsightsPage } from '../pages/CrossPeriodInsightsPage';
 import { MyReviewsPage } from '../pages/MyReviewsPage';
 import { ReviewsPage } from '../pages/ReviewsPage';
+import { TeamReviewInsightsPage } from '../pages/TeamReviewInsightsPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import type { PersonRoute } from '../types/personRoute';
 import type { AppDependencies } from './dependencies';
@@ -15,6 +16,10 @@ export interface SectionContentProps extends AppDependencies {
   readonly onOpenAssessment: (assignmentId: string) => void;
   readonly onCloseAssessment: () => void;
   readonly reviewId: string | undefined;
+  /** The team review the URL points to, in Insights. */
+  readonly teamReviewId: string | undefined;
+  readonly onOpenTeamReview: (reviewId: string) => void;
+  readonly onOpenInsightsList: () => void;
   readonly onOpenReview: (reviewId: string) => void;
   readonly onOpenReviewList: () => void;
   readonly returnTo: PersonRoute | undefined;
@@ -28,6 +33,9 @@ export const SectionContent = ({
   onOpenAssessment,
   onCloseAssessment,
   reviewId,
+  teamReviewId,
+  onOpenTeamReview,
+  onOpenInsightsList,
   onOpenReview,
   onOpenReviewList,
   returnTo,
@@ -43,7 +51,21 @@ export const SectionContent = ({
   settingsApi,
 }: SectionContentProps): ReactElement => {
   if (section === 'insights') {
-    return <CrossPeriodInsightsPage api={crossPeriodApi} />;
+    return teamReviewId === undefined ? (
+      <CrossPeriodInsightsPage
+        api={crossPeriodApi}
+        insightsApi={insightsApi}
+        onOpenTeamReview={onOpenTeamReview}
+      />
+    ) : (
+      <TeamReviewInsightsPage
+        api={insightsApi}
+        reviewId={teamReviewId}
+        returnTo={returnTo}
+        onOpenAnswers={onOpenAnswers}
+        onBack={onOpenInsightsList}
+      />
+    );
   }
 
   if (section === 'settings') {

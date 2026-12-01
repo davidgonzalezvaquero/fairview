@@ -1,3 +1,4 @@
+import type { PersonKeyProvider } from '../../insight/domain/ports';
 import type {
   Review,
   ReviewBaseView,
@@ -17,6 +18,8 @@ export interface ReviewViewDependencies {
   readonly reviews: ReviewRepository;
   readonly completion: ReviewCompletionRepository;
   readonly people: ReviewPeopleRepository;
+  /** The opaque person key of Draft views (D-03: never an accountId). */
+  readonly keys: PersonKeyProvider;
 }
 
 const buildCompletion = async (
@@ -73,6 +76,9 @@ export const createReviewViewBuilder = (
       questions,
       people: people.map((person) => ({
         displayName: person.displayName,
+        ...(review.status === 'DRAFT'
+          ? { personKey: dependencies.keys.keyFor(review.id, person.accountId) }
+          : {}),
         managerName: person.managerDisplayName,
         ...buildPersonPeers(review.status, person.peers, person.selfReviewSubmitted),
       })),

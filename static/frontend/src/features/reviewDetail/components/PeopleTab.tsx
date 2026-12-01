@@ -2,11 +2,17 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewCompletionView, ReviewPersonView } from '@shared/types';
+import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { PersonAvatar } from '../../../components/PersonAvatar';
 import { ScrollArea } from '../../../components/ScrollArea';
+import {
+  RECALCULATED_NOTICE,
+  type ManagerAssignment,
+} from '../hooks/useManagerAssignment';
+import { ManagerSelect } from './ManagerSelect';
 import { PeerChip } from './PeerChip';
 import { ReviewKpis } from './ReviewKpis';
 
@@ -16,6 +22,7 @@ export interface PeopleTabProps {
   /** Draft shows KPIs and removable peer chips; Open/Closed shows peer review progress. */
   readonly isDraft: boolean;
   readonly onRemovePeer: (assignmentId: string) => void;
+  readonly manager: ManagerAssignment;
 }
 
 export const PeopleTab = ({
@@ -23,8 +30,13 @@ export const PeopleTab = ({
   completion,
   isDraft,
   onRemovePeer,
+  manager,
 }: PeopleTabProps): ReactElement => (
   <Stack space="space.200">
+    {manager.error && <SectionMessage appearance="error">{manager.error}</SectionMessage>}
+    {manager.recalculated && (
+      <SectionMessage appearance="information">{RECALCULATED_NOTICE}</SectionMessage>
+    )}
     {isDraft && <ReviewKpis completion={completion} />}
     <Card>
       <ScrollArea>
@@ -38,13 +50,26 @@ export const PeopleTab = ({
         >
           {people.map((person) => (
             <TableRow
-              key={person.displayName}
+              key={person.personKey ?? person.displayName}
               cells={[
                 <Inline key="name" space="space.100" alignBlock="center">
                   <PersonAvatar name={person.displayName} />
                   <Text weight="bold">{person.displayName}</Text>
                 </Inline>,
-                <Text key="manager">{person.managerName ?? '—'}</Text>,
+                isDraft && person.personKey ? (
+                  <ManagerSelect
+                    key="manager"
+                    inputId={`manager-${person.personKey}`}
+                    managerName={person.managerName}
+                    isDisabled={manager.isSaving}
+                    searchUsers={manager.searchUsers}
+                    onChange={(accountId) => {
+                      if (person.personKey) void manager.setManager(person.personKey, accountId);
+                    }}
+                  />
+                ) : (
+                  <Text key="manager">{person.managerName ?? '—'}</Text>
+                ),
                 ...(isDraft
                   ? []
                   : [

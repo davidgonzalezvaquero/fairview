@@ -15,6 +15,9 @@ const DELETE_PARTICIPANTS = `DELETE FROM participants WHERE review_id = ?`;
 const INSERT_PARTICIPANT = `INSERT INTO participants
   (review_id, account_id, team_id, manager_account_id) VALUES (?, ?, ?, ?)`;
 
+const UPDATE_MANAGER = `UPDATE participants SET manager_account_id = ?
+  WHERE review_id = ? AND account_id = ?`;
+
 const toParticipant = (row: ParticipantRow): Participant => ({
   reviewId: row.review_id,
   accountId: row.account_id,
@@ -28,13 +31,28 @@ export const sqlParticipantRepository: ParticipantRepository = {
     for (const participant of participants) {
       await sql
         .prepare<UpdateQueryResponse>(INSERT_PARTICIPANT)
-        .bindParams(reviewId, participant.accountId, participant.teamId, participant.managerAccountId ?? '')
+        .bindParams(
+          reviewId,
+          participant.accountId,
+          participant.teamId,
+          participant.managerAccountId ?? '',
+        )
         .execute();
     }
   },
 
   async listParticipants(reviewId: string): Promise<readonly Participant[]> {
-    const result = await sql.prepare<ParticipantRow>(SELECT_PARTICIPANTS).bindParams(reviewId).execute();
+    const result = await sql
+      .prepare<ParticipantRow>(SELECT_PARTICIPANTS)
+      .bindParams(reviewId)
+      .execute();
     return result.rows.map(toParticipant);
+  },
+
+  async setManager(reviewId: string, accountId: string, managerAccountId?: string): Promise<void> {
+    await sql
+      .prepare<UpdateQueryResponse>(UPDATE_MANAGER)
+      .bindParams(managerAccountId ?? '', reviewId, accountId)
+      .execute();
   },
 };

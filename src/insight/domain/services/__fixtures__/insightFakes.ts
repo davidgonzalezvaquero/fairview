@@ -163,6 +163,7 @@ export const makeDependencies = (
       listQuestions: jest.fn(async () => questions),
       listReviewsByStatus: jest.fn(async () => (stored ? [stored] : [])),
       markClosed: jest.fn(async () => true),
+      listReviewsManagedBy: jest.fn(async () => []),
     },
     data: {
       loadReviewData: jest.fn(async () => data),

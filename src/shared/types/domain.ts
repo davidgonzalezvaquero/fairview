@@ -164,6 +164,8 @@ export interface ReviewPeerView {
 
 export interface ReviewPersonView {
   readonly displayName: string;
+  /** Only in Draft. Same value as `PersonKeyProvider.keyFor(reviewId, accountId)`; never an accountId. */
+  readonly personKey?: string;
   readonly managerName?: string;
   /** Sorted by name. Always empty once the review leaves Draft (D-12). */
   readonly peers: readonly ReviewPeerView[];
@@ -185,6 +187,26 @@ export interface ReviewDetailView extends ReviewBaseView {
   readonly questions: readonly Question[];
   readonly people: readonly ReviewPersonView[];
   readonly completion: ReviewCompletionView;
+}
+
+/**
+ * A candidate for manager of a person (D-04). Not a peer author (D-03): the same id Jira
+ * already shows to the HR admin in the user picker. Used only by `searchUsers`.
+ */
+export interface UserCandidateView {
+  readonly accountId: string;
+  readonly displayName: string;
+}
+
+export type TeamReviewStatus = Exclude<ReviewStatus, 'DRAFT'>;
+
+/** A launched review where the viewer manages someone. */
+export interface TeamReviewView {
+  readonly id: string;
+  readonly name: string;
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+  readonly status: TeamReviewStatus;
 }
 
 /** Submitted assignments never reach My reviews. `NOT_STARTED` = no saved answers. */

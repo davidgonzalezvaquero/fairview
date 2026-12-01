@@ -13,6 +13,10 @@ import type {
   Result,
   SaveDraftReviewRequest,
   SaveDraftReviewResponse,
+  SearchUsersRequest,
+  SearchUsersResponse,
+  SetManagerRequest,
+  SetManagerResponse,
 } from '@shared/types';
 import type { FairviewApi } from '../ports/FairviewApi';
 import { unwrapResponse } from './unwrapResponse';
@@ -48,5 +52,15 @@ export const forgeBridgeFairviewApi: FairviewApi = {
   removePeer: async (request: RemovePeerRequest): Promise<Result<RemovePeerResponse>> =>
     unwrapResponse(
       await invoke<RemovePeerRequest, Result<RemovePeerResponse>>('removePeer', request),
+    ),
+
+  searchUsers: async (request: SearchUsersRequest): Promise<Result<SearchUsersResponse>> =>
+    unwrapResponse(
+      await invoke<SearchUsersRequest, Result<SearchUsersResponse>>('searchUsers', request),
+    ),
+
+  setManager: async (request: SetManagerRequest): Promise<Result<SetManagerResponse>> =>
+    unwrapResponse(
+      await invoke<SetManagerRequest, Result<SetManagerResponse>>('setManager', request),
     ),
 };

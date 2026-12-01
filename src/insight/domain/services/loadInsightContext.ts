@@ -47,7 +47,12 @@ export const loadInsightContext = async (
   const data = await dependencies.data.loadReviewData(review.id);
   const scope = resolveInsightScope(input.viewer, data.participants);
   if (!scope.ok) return scope;
-  if (!isLaunched(review)) return err('VALIDATION_ERROR', 'Insights are not available yet');
+  if (!isLaunched(review)) {
+    // A manager must not learn that a Draft exists: only HR sees why there are no insights.
+    return input.viewer.isHrAdmin
+      ? err('VALIDATION_ERROR', 'Insights are not available yet')
+      : err('FORBIDDEN', 'You do not have access to these insights');
+  }
   const visible = scope.value;
   return ok({
     review,

@@ -16,6 +16,8 @@ export interface InsightReviewRepository {
   listQuestions(reviewId: string): Promise<readonly Question[]>;
   /** Used by the scheduled trigger. */
   listReviewsByStatus(status: 'OPEN' | 'CLOSED'): Promise<readonly Review[]>;
+  /** OPEN or CLOSED reviews with a participant whose manager is `accountId`. Never DRAFT. */
+  listReviewsManagedBy(accountId: string): Promise<readonly Review[]>;
   /** Sets CLOSED and `closedAt` only if still OPEN. Returns false when nothing changed. */
   markClosed(reviewId: string, closedAt: IsoDateTime): Promise<boolean>;
 }

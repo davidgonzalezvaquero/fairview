@@ -9,6 +9,9 @@ import { handler as listReviewsHandler } from '../review/resolvers/listReviews';
 import { handler as getReviewHandler } from '../review/resolvers/getReview';
 import { handler as saveDraftReviewHandler } from '../review/resolvers/saveDraftReview';
 import { handler as listTeamsHandler } from '../review/resolvers/listTeams';
+import { handler as setManagerHandler } from '../review/resolvers/setManager';
+import { handler as searchUsersHandler } from '../participant/resolvers/searchUsers';
+import { handler as listTeamReviewsHandler } from '../insight/resolvers/listTeamReviews';
 import { handler as removePeerHandler } from '../review/resolvers/removePeer';
 import { handler as launchReviewHandler } from '../review/resolvers/launchReview';
 import { handler as getMyAssignmentsHandler } from '../answer/resolvers/getMyAssignments';
@@ -44,6 +47,9 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   saveDraftReview: saveDraftReviewHandler,
   listTeams: listTeamsHandler,
   removePeer: removePeerHandler,
+  setManager: setManagerHandler,
+  searchUsers: searchUsersHandler,
+  listTeamReviews: listTeamReviewsHandler,
   launchReview: launchReviewHandler,
   getMyAssignments: getMyAssignmentsHandler,
   getAssessment: getAssessmentHandler,

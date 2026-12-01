@@ -7,6 +7,7 @@ import type {
   GetPersonAnswersResponse,
   GetReviewThemesRequest,
   GetReviewThemesResponse,
+  ListTeamReviewsResponse,
   Result,
 } from '@shared/types';
 
@@ -15,5 +16,6 @@ export interface InsightsApi {
   getInsights(r: GetInsightsRequest): Promise<Result<GetInsightsResponse>>;
   getReviewThemes(r: GetReviewThemesRequest): Promise<Result<GetReviewThemesResponse>>;
   getPersonAnswers(r: GetPersonAnswersRequest): Promise<Result<GetPersonAnswersResponse>>;
+  listTeamReviews(): Promise<Result<ListTeamReviewsResponse>>;
   closeReview(r: CloseReviewRequest): Promise<Result<CloseReviewResponse>>;
 }
