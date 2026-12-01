@@ -148,7 +148,7 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 
 **Desarrollo**
 
-- **Share** (detalle de review): copia `window.location.href`, que dentro del `Frame` no es el enlace de la review. El detalle no tiene URL propia.
+- **Share** (detalle de review): implementado, sin desplegar. El detalle tiene URL `/reviews/<reviewId>` y `Share` copia el enlace completo del site; falta comprobarlo en `david-dev`.
 - **Review rules** (wizard): el acordeón está vacío (D-11, faltan los textos).
 - **Prompts** definitivos de resúmenes, temas, sugerencias y agente (D-08).
 - Menú nativo sin iconos, app con icono genérico y franja blanca en pantallas cortas (D-20).

@@ -17,80 +17,63 @@ import { ReviewDetail } from '../features/reviewDetail/ReviewDetail';
 import { useReviews } from '../features/reviews/hooks/useReviews';
 import { formatPeriod } from '../features/reviews/utils/format';
 import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
+import { useShareLink } from '../hooks/useShareLink';
 import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
+import type { NavigationPort } from '../ports/NavigationPort';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 import type { PersonRoute } from '../types/personRoute';
-
-type View =
-  | { readonly kind: 'list' }
-  | { readonly kind: 'new' }
-  | { readonly kind: 'edit'; readonly id: string }
-  | { readonly kind: 'detail'; readonly id: string };
+import { toReviewPath } from '../types/reviewRoute';
 
 export interface ReviewsPageProps {
   readonly api: FairviewApi;
   readonly launchApi: ReviewLaunchApi;
   readonly insightsApi: InsightsApi;
-  /** Set when coming back from a person page: opens that review on Insights. */
+  readonly navigationPort: NavigationPort;
+  /** The review the URL points to; without it, the list. */
+  readonly reviewId?: string;
+  readonly onOpenReview: (id: string) => void;
+  readonly onOpenList: () => void;
+  /** Set when coming back from a person page: keeps its filters and person. */
   readonly returnTo?: PersonRoute;
   readonly onOpenAnswers: (route: PersonRoute) => void;
 }
 
+/** The wizard has no URL of its own: it covers the list or the detail underneath. */
+type Wizard = 'new' | 'edit';
+
 export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
-  const { api, launchApi, insightsApi, onOpenAnswers } = props;
-  const [returnTo, setReturnTo] = useState(props.returnTo);
-  const [view, setView] = useState<View>(
-    returnTo ? { kind: 'detail', id: returnTo.reviewId } : { kind: 'list' },
-  );
-  const { reviews, error, isLoading, reload } = useReviews(api);
+  const { api, launchApi, insightsApi, reviewId, returnTo, onOpenReview, onOpenAnswers } = props;
+  const [wizard, setWizard] = useState<Wizard | undefined>();
+  const { reviews, error, isLoading } = useReviews(api);
+  const share = useShareLink(props.navigationPort, reviewId && toReviewPath(reviewId));
 
-  if (view.kind === 'new') {
+  if (wizard) {
     return (
       <ReviewWizard
         api={api}
-        onCancel={() => setView({ kind: 'list' })}
-        onSaved={(id) => {
-          reload();
-          setView({ kind: 'detail', id });
-        }}
+        reviewId={wizard === 'edit' ? reviewId : undefined}
+        onCancel={() => setWizard(undefined)}
+        // An edited review is already on its URL; a new one has to go to it.
+        onSaved={(id) => (wizard === 'edit' ? setWizard(undefined) : onOpenReview(id))}
       />
     );
   }
 
-  if (view.kind === 'edit') {
-    return (
-      <ReviewWizard
-        api={api}
-        reviewId={view.id}
-        onCancel={() => setView({ kind: 'detail', id: view.id })}
-        onSaved={(id) => {
-          reload();
-          setView({ kind: 'detail', id });
-        }}
-      />
-    );
-  }
-
-  if (view.kind === 'detail') {
-    const back = returnTo?.reviewId === view.id ? returnTo : undefined;
+  if (reviewId) {
+    const back = returnTo?.reviewId === reviewId ? returnTo : undefined;
     return (
       <ReviewDetail
         api={api}
         launchApi={launchApi}
         insightsApi={insightsApi}
-        reviewId={view.id}
+        reviewId={reviewId}
         initialFilter={back && { teamId: back.teamId, projectKey: back.projectKey }}
         focusPersonKey={back?.personKey}
-        onOpenAnswers={(personKey, filter) =>
-          onOpenAnswers({ reviewId: view.id, personKey, ...filter })
-        }
-        onBack={() => {
-          setReturnTo(undefined);
-          reload();
-          setView({ kind: 'list' });
-        }}
-        onEdit={(id) => setView({ kind: 'edit', id })}
+        onOpenAnswers={(personKey, filter) => onOpenAnswers({ reviewId, personKey, ...filter })}
+        onBack={props.onOpenList}
+        onEdit={() => setWizard('edit')}
+        onShare={share}
       />
     );
   }
@@ -101,7 +84,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
         <Heading as="h1" size="large">
           Reviews
         </Heading>
-        <Button appearance="primary" onClick={() => setView({ kind: 'new' })}>
+        <Button appearance="primary" onClick={() => setWizard('new')}>
           + Create review
         </Button>
       </Inline>
@@ -117,7 +100,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
               <TableRow
                 key={review.id}
                 cells={[
-                  <TextLink key="name" onClick={() => setView({ kind: 'detail', id: review.id })}>
+                  <TextLink key="name" onClick={() => onOpenReview(review.id)}>
                     {review.name}
                   </TextLink>,
                   <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,

@@ -20,4 +20,6 @@ export interface Navigation {
 /** Access to the browser URL of the app. */
 export interface NavigationPort {
   connect(): Promise<Navigation>;
+  /** Full site link to an app path, or `undefined` where there is no host to link to. */
+  linkTo(path: string): Promise<string | undefined>;
 }

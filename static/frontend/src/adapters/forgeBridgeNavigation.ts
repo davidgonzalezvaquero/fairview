@@ -89,6 +89,23 @@ const connectWithTimeout = (): Promise<Navigation> => {
   });
 };
 
+/** `https://<site>/apps/<installation>`: what precedes the app's own path in the host URL. */
+const APP_BASE = /^https:\/\/[^?#]+?\/apps\/[^/?#]+/;
+
+// The Frame has its own URL; the host page URL comes in the context. Only its base is used,
+// so it does not matter that it keeps the page where the app was first opened.
+const linkTo = async (path: string): Promise<string | undefined> => {
+  try {
+    const { extension } = await view.getContext();
+    const location: unknown = extension?.location;
+    const base = typeof location === 'string' ? APP_BASE.exec(location)?.[0] : undefined;
+    return base && `${base}${path}`;
+  } catch (error) {
+    console.warn('App link unavailable', error);
+    return undefined;
+  }
+};
+
 let connection: Promise<Navigation> | undefined;
 
 export const forgeBridgeNavigation: NavigationPort = {
@@ -96,4 +113,5 @@ export const forgeBridgeNavigation: NavigationPort = {
     connection ??= connectWithTimeout();
     return connection;
   },
+  linkTo,
 };

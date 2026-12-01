@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '../hooks/useNavigation';
 import type { NavigationLocation, NavigationPort } from '../ports/NavigationPort';
 import { parsePersonRoute, toPersonPath, type PersonRoute } from '../types/personRoute';
+import { parseReviewId, toReviewPath } from '../types/reviewRoute';
 import { REVIEWS_PATH } from '../types/sectionPaths';
 
 export interface PersonRouteState {
@@ -18,6 +19,10 @@ export interface PersonRouteState {
   readonly show: (personKey: string) => void;
   readonly backToInsights: () => void;
   readonly backToReviews: () => void;
+  /** The review detail on screen, if the URL points to one and the user may see Reviews. */
+  readonly reviewId?: string;
+  readonly openReview: (reviewId: string) => void;
+  readonly openReviewList: () => void;
 }
 
 const FROM_INSIGHTS = { fromInsights: true } as const;
@@ -69,8 +74,10 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
   const backToInsights = (): void =>
     move(() => {
       if (hasMark(navigation?.location().state, 'fromInsights')) navigation?.back();
-      else navigation?.replace(REVIEWS_PATH, FROM_PERSON);
+      else navigation?.replace(route ? toReviewPath(route.reviewId) : REVIEWS_PATH, FROM_PERSON);
     });
+
+  const openReviewList = (): void => move(() => navigation?.push(REVIEWS_PATH));
 
   return {
     isReady: navigation !== undefined,
@@ -84,9 +91,10 @@ export const usePersonRoute = (port: NavigationPort, isAllowed: boolean): Person
       navigation.replace(toPersonPath({ ...route, personKey }), navigation.location().state);
     },
     backToInsights,
-    backToReviews: () => {
-      setReturnTo(undefined);
-      backToInsights();
-    },
+    // The new visit it opens forgets `returnTo`.
+    backToReviews: openReviewList,
+    reviewId: isAllowed && location ? parseReviewId(location.pathname) : undefined,
+    openReview: (reviewId) => move(() => navigation?.push(toReviewPath(reviewId))),
+    openReviewList,
   };
 };

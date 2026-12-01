@@ -29,6 +29,7 @@ export interface ReviewDetailProps {
   readonly reviewId: string;
   readonly onBack: () => void;
   readonly onEdit: (id: string) => void;
+  readonly onShare?: () => void;
   /** `View answers`: the person page replaces this one (D-05). */
   readonly onOpenAnswers: (personKey: string, filter: InsightsFilter) => void;
   readonly initialFilter?: InsightsFilter;
@@ -43,6 +44,7 @@ export const ReviewDetail = ({
   reviewId,
   onBack,
   onEdit,
+  onShare,
   launchApi,
   onOpenAnswers,
   initialFilter,
@@ -71,7 +73,13 @@ export const ReviewDetail = ({
 
   return (
     <Stack space="space.300">
-      <ReviewHeader review={review} onBack={onBack} onLaunch={onLaunch} onClose={close.open} />
+      <ReviewHeader
+        review={review}
+        onBack={onBack}
+        onShare={onShare}
+        onLaunch={onLaunch}
+        onClose={close.open}
+      />
       <Tabs id={`review-${review.id}`} selected={selected} onChange={(index) => setSelected(index)}>
         <TabList>
           <Tab>Insights</Tab>

@@ -13,6 +13,9 @@ export interface SectionContentProps extends AppDependencies {
   readonly assignmentId: string | undefined;
   readonly onOpenAssessment: (assignmentId: string) => void;
   readonly onCloseAssessment: () => void;
+  readonly reviewId: string | undefined;
+  readonly onOpenReview: (reviewId: string) => void;
+  readonly onOpenReviewList: () => void;
   readonly returnTo: PersonRoute | undefined;
   readonly onOpenAnswers: (route: PersonRoute) => void;
 }
@@ -23,8 +26,12 @@ export const SectionContent = ({
   assignmentId,
   onOpenAssessment,
   onCloseAssessment,
+  reviewId,
+  onOpenReview,
+  onOpenReviewList,
   returnTo,
   onOpenAnswers,
+  navigationPort,
   api,
   launchApi,
   assessmentApi,
@@ -43,6 +50,10 @@ export const SectionContent = ({
         api={api}
         launchApi={launchApi}
         insightsApi={insightsApi}
+        navigationPort={navigationPort}
+        reviewId={reviewId}
+        onOpenReview={onOpenReview}
+        onOpenList={onOpenReviewList}
         returnTo={returnTo}
         onOpenAnswers={onOpenAnswers}
       />

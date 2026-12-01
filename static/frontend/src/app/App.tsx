@@ -57,10 +57,14 @@ export const App = (props: AppProps): ReactElement => {
         )}
         {user && section && person.isReady && !route && (
           <SectionContent
-            key={`${section}-${visit}`}
+            // The path is part of the key so that Back also leaves an open wizard.
+            key={`${section}-${visit}-${person.pathname}`}
             {...props}
             section={section}
             assignmentId={assignmentId}
+            reviewId={person.reviewId}
+            onOpenReview={person.openReview}
+            onOpenReviewList={person.openReviewList}
             returnTo={person.returnTo}
             onOpenAnswers={person.open}
             onOpenAssessment={setAssignmentId}

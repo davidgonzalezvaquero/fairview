@@ -14,6 +14,8 @@ import { LaunchReviewButton } from './LaunchReviewButton';
 export interface ReviewHeaderProps {
   readonly review: ReviewDetailView;
   readonly onBack: () => void;
+  /** Copies the link to this review. Without a link `Share` stays disabled. */
+  readonly onShare?: () => void;
   readonly onLaunch?: () => void;
   /** Open reviews only. Without a handler `Close review` is not shown. */
   readonly onClose?: () => void;
@@ -27,15 +29,10 @@ const periodLine = (review: ReviewDetailView): string => {
   return `Period under review ${period} · answered ${answered}${suffix}`;
 };
 
-const share = (): void => {
-  const clipboard = navigator.clipboard;
-  if (!clipboard) return;
-  void clipboard.writeText(window.location.href).catch(() => undefined);
-};
-
 export const ReviewHeader = ({
   review,
   onBack,
+  onShare,
   onLaunch,
   onClose,
 }: ReviewHeaderProps): ReactElement => (
@@ -52,7 +49,9 @@ export const ReviewHeader = ({
         <StatusLozenge status={review.status} />
       </Inline>
       <Inline space="space.100">
-        <Button onClick={share}>Share</Button>
+        <Button onClick={onShare} isDisabled={!onShare}>
+          Share
+        </Button>
         {review.status === 'DRAFT' && <LaunchReviewButton onLaunch={onLaunch} />}
         {review.status === 'OPEN' && onClose && <CloseReviewButton onClose={onClose} />}
       </Inline>
