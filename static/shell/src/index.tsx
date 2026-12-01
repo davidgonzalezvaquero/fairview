@@ -27,17 +27,25 @@ const App = (): ReactElement => {
   const items: ReactElement[] = [];
 
   if (menu.includes('insights')) {
-    items.push(<LinkMenuItem key="insights" label="Insights" href="/insights" />);
+    items.push(
+      <LinkMenuItem key="insights" label="Insights" href="/insights" icon="chart-bar" />,
+    );
   }
   if (menu.includes('reviews')) {
     items.push(
-      <LinkMenuItem key="reviews" label="Reviews" href="/reviews" activePath="/reviews/**" />,
+      <LinkMenuItem
+        key="reviews"
+        label="Reviews"
+        href="/reviews"
+        activePath="/reviews/**"
+        icon="clipboard"
+      />,
     );
   }
   if (menu.includes('myReviews')) {
     items.push(
       <MenuSection key="me" label="Me">
-        <LinkMenuItem label="My reviews" href="/my-reviews" />
+        <LinkMenuItem label="My reviews" href="/my-reviews" icon="person" />
       </MenuSection>,
     );
   }
@@ -46,7 +54,8 @@ const App = (): ReactElement => {
     <Global>
       <Sidebar forYouMenuItem={false}>{items}</Sidebar>
       <Main>
-        <Frame resource="fairview-ui" />
+        {/* A set height turns auto-resize off: the app fills the main area and scrolls inside. */}
+        <Frame resource="fairview-ui" height="100%" />
       </Main>
     </Global>
   );

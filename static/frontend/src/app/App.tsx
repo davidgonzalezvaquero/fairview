@@ -12,11 +12,12 @@ import type { AppDependencies } from './dependencies';
 import { SectionContent } from './SectionContent';
 import { usePersonRoute } from './usePersonRoute';
 
-// The menu is the native Atlassian sidebar (`static/shell`). The frame grows with the content,
-// so viewport units do not work here; the minimum height keeps short screens and modals usable.
+// The menu is the native Atlassian sidebar (`static/shell`). Its Frame has a fixed height, so the
+// viewport is the main area: the background fills it and longer pages scroll inside the frame.
 const styles = cssMap({
   content: {
-    minHeight: '720px',
+    boxSizing: 'border-box',
+    minHeight: '100vh',
     padding: token('space.400'),
     backgroundColor: token('elevation.surface.sunken'),
     '@media not all and (min-width: 48rem)': { padding: token('space.200') },
