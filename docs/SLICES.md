@@ -153,9 +153,9 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 - **Prompts** definitivos de resúmenes, temas, sugerencias y agente (D-08).
 - Menú nativo sin iconos, app con icono genérico y franja blanca en pantallas cortas (D-20).
 
-**Verificación (aplazada por el usuario hasta el ensayo)**
+**Verificación**
 
-- Resumen en dos llamadas con el LLM real: hace falta cerrar una review con alguien en 3 de 3. En `Q4 check-in (simulated)` falta una respuesta sobre Elena; no se cierra por ahora.
+- Aplazado por el usuario. Resumen en dos llamadas con el LLM real: hace falta cerrar una review con alguien en 3 de 3. En `Q4 check-in (simulated)` falta una respuesta sobre Elena; no se cierra por ahora.
 - Agente Rovo en el site, incluidas preguntas para saltarse las reglas (FV-6).
 - Cierre automático en `windowCloses` (FV-5).
 - Participante o manager sin rol HR; reconexión del menú cuando el historial del host tarda.
