@@ -143,3 +143,25 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 **FV-9:** Insights entre periodos (selector de rango, variaciones, notas por competencia, % con evidencias, heatmap de equipos y temas a lo largo del tiempo).
 
 No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, salvo autorización del usuario (FV-9: D-18; FV-8: D-19).
+
+## Pendiente (a 2026-12-01)
+
+**Desarrollo**
+
+- **Share** (detalle de review): copia `window.location.href`, que dentro del `Frame` no es el enlace de la review. El detalle no tiene URL propia.
+- **Review rules** (wizard): el acordeón está vacío (D-11, faltan los textos).
+- **Prompts** definitivos de resúmenes, temas, sugerencias y agente (D-08).
+- Menú nativo sin iconos, app con icono genérico y franja blanca en pantallas cortas (D-20).
+
+**Verificación (aplazada por el usuario hasta el ensayo)**
+
+- Resumen en dos llamadas con el LLM real: hace falta cerrar una review con alguien en 3 de 3. En `Q4 check-in (simulated)` falta una respuesta sobre Elena; no se cierra por ahora.
+- Agente Rovo en el site, incluidas preguntas para saltarse las reglas (FV-6).
+- Cierre automático en `windowCloses` (FV-5).
+- Participante o manager sin rol HR; reconexión del menú cuando el historial del host tarda.
+- Antes de `production`: restricciones de página en Teamwork Graph, site sin instalación previa en Confluence (D-10) y enlace de instalación con `global:ui` (D-20).
+
+**Al terminar el desarrollo**
+
+- Revisión conjunta de flujo, permisos, HR admins y origen de equipos y usuarios.
+- Reinstalación desde cero, datos semilla y ensayo (FV-7).
