@@ -4,6 +4,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
+import SectionMessageAction from '@atlaskit/section-message/section-message-action';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { ReviewDetailView } from '@shared/types';
 import { useState, type ReactElement } from 'react';
@@ -108,7 +109,18 @@ const WizardForm = ({
         </Heading>
       </Stack>
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-      {teams.error && <SectionMessage appearance="error">{teams.error}</SectionMessage>}
+      {teams.error && (
+        <SectionMessage
+          appearance="error"
+          actions={[
+            <SectionMessageAction key="retry" onClick={teams.retry}>
+              Try again
+            </SectionMessageAction>,
+          ]}
+        >
+          {teams.error}
+        </SectionMessage>
+      )}
       <Box xcss={styles.wizardLayout}>
         <Stack space="space.200">
           <WizardSteps steps={STEPS} active={active} visited={visited} onSelect={goTo} />

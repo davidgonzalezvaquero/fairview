@@ -4,13 +4,14 @@
  * Only that answer is retried.
  */
 const TRANSIENT_ERROR = /not permitted to query this organization/i;
-const DELAYS_MS: readonly number[] = [200, 400, 800, 1200];
+/** About 7.6 s in total: 2.6 s was not enough on david-dev. Resolvers have 25 s. */
+const DELAYS_MS: readonly number[] = [200, 400, 800, 1200, 2000, 3000];
 
 interface JsonResponse {
   json(): Promise<unknown>;
 }
 
-const isTransient = (body: unknown): boolean => {
+export const isTransient =(body: unknown): boolean => {
   const errors = (body as { errors?: unknown } | null)?.errors;
   return (
     Array.isArray(errors) &&

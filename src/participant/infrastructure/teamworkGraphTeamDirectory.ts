@@ -1,5 +1,5 @@
 import api, { type APIResponse } from '@forge/api';
-import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
+import { isTransient, sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
 import type {
   ManagerEntry,
   TeamDirectoryEntry,
@@ -59,7 +59,9 @@ const queryGraph = async <T>(query: string, variables: Record<string, unknown>):
     api.asUser().requestTeamworkGraph(query, variables, undefined, undefined),
   );
   if (body.errors?.length) {
-    throw new Error(body.errors.map((error) => error.message).join('; '));
+    const failure = new Error(body.errors.map((error) => error.message).join('; '));
+    // logError keeps the code but never the message: this tells the known intermittent error apart.
+    throw isTransient(body) ? Object.assign(failure, { code: 'TWG_NOT_PERMITTED' }) : failure;
   }
   if (!body.data) {
     throw new Error('Teamwork Graph returned no data');

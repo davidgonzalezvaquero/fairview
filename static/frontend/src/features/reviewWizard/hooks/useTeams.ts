@@ -6,12 +6,21 @@ export interface TeamsState {
   readonly teams: readonly TeamView[];
   readonly error?: string;
   readonly isLoading: boolean;
+  readonly retry: () => void;
 }
 
 export const useTeams = (api: FairviewApi): TeamsState => {
   const [teams, setTeams] = useState<readonly TeamView[]>([]);
   const [error, setError] = useState<string | undefined>();
   const [isLoading, setIsLoading] = useState(true);
+
+  const [attempt, setAttempt] = useState(0);
+
+  const retry = (): void => {
+    setError(undefined);
+    setIsLoading(true);
+    setAttempt((current) => current + 1);
+  };
 
   useEffect(() => {
     let active = true;
@@ -35,7 +44,7 @@ export const useTeams = (api: FairviewApi): TeamsState => {
     return () => {
       active = false;
     };
-  }, [api]);
+  }, [api, attempt]);
 
-  return { teams, error, isLoading };
+  return { teams, error, isLoading, retry };
 };
