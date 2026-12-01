@@ -24,6 +24,7 @@
     "@atlaskit/link": "^5.1.7",
     "@atlaskit/lozenge": "^17.0.11",
     "@atlaskit/modal-dialog": "^17.3.4",
+    "@atlaskit/popup": "^11.0.6",
     "@atlaskit/primitives": "^22.9.0",
     "@atlaskit/progress-bar": "^5.3.7",
     "@atlaskit/radio": "^10.2.7",
