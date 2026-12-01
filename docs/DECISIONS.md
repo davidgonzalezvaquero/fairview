@@ -31,7 +31,7 @@
 
 Aprobados por el usuario; no proceden de la Definición (solo da el título) ni de los wireframes. Están en [`reviewRulesTopics.ts`](../static/frontend/src/features/reviewWizard/components/reviewRulesTopics.ts).
 
-Presentación elegida por el usuario (2026-12-01): acordeón cerrado por defecto con cuatro titulares (`Who reviews whom`, `Anonymity`, `Evidence and AI`, `Timeline`), icono de información y un popup por tema.
+Presentación elegida por el usuario (2026-12-01): acordeón cerrado por defecto con cuatro titulares (`Who reviews whom`, `Anonymity`, `Evidence and AI`, `Timeline`), cada uno con un icono del tema a la izquierda y, a la derecha, un botón de solo icono (información en contorno) que abre su popup.
 
 **Revisarlos siempre que cambie algo de lo que afirman.** Un cambio así incluye actualizar el texto (con aprobación del usuario) o confirmar que sigue siendo cierto:
 
