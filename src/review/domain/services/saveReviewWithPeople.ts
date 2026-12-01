@@ -43,7 +43,7 @@ export const saveReviewWithPeople = async (
   input: SaveDraftReviewInput,
   dependencies: SaveReviewDependencies,
 ): Promise<Result<SaveReviewOutcome>> => {
-  const availableTeams = await dependencies.directory.listTeamsForUser(input.actorAccountId);
+  const availableTeams = await dependencies.directory.listTeams();
   const selectedTeamIds = new Set(input.teamIds);
   const selectedTeams = availableTeams.filter((team) => selectedTeamIds.has(team.id));
   if (selectedTeams.length !== selectedTeamIds.size) {

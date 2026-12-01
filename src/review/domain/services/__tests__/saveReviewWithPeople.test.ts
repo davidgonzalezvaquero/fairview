@@ -46,7 +46,7 @@ const setup = (
       }),
     },
     directory: {
-      listTeamsForUser: async () => [{ id: 'team-1', name: 'Atlas' }],
+      listTeams: async () => [{ id: 'team-1', name: 'Atlas' }],
       listTeamMembers: async () => [
         { accountId: 'acc-a', displayName: 'Ana', teamId: 'team-1' },
         { accountId: 'acc-b', displayName: 'Ben', teamId: 'team-1' },

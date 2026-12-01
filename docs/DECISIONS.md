@@ -76,6 +76,8 @@ El `managerAccountId` de cada participante se obtiene de la relación `reports-t
 
 El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. Por defecto se usa `administrators`, que es el grupo de administradores del sitio verificado en `one-atlas-aklz` (no `jira-administrators`; este site usa `jira-admins-one-atlas-aklz` para permisos de Jira, pero la Definición dice «administradores del sitio»). Solo los administradores del sitio pueden cambiar el nombre del grupo mediante el resolver `setHrGroup`; la configuración se persiste en Forge SQL y el backend la consulta en cada resolución de identidad. La UI de configuración no se inventa: no aparece en los wireframes y queda fuera del MVP. El origen canónico de equipos para el paso People es **Jira Teams de Teamwork Graph** (`AtlassianTeam`); los grupos de Jira no se usan como equipos en el MVP.
 
+> **Actualizada el 2026-12-01, a petición del usuario:** el wizard e Insights muestran todos los equipos del site que ve quien consulta, no solo los suyos (un HR admin no tiene por qué pertenecer a los equipos que evalúa). Las consultas curadas no los listan, así que se usa una consulta persistida de Cypher, `MATCH (team:AtlassianTeam) RETURN team`, registrada con autorización del usuario para la app (`queryKey` `b859d83d-3381-451b-836f-cb26fe862e05`) y ejecutada con `customQuery` como el usuario actual. En el Query Builder devolvió los 23 equipos de `one-atlas-aklz`. Riesgos: API en Preview; la consulta es inmutable; la documentación no dice si la clave sirve en otros sites o entornos.
+
 ### D-09 — Plantilla de preguntas
 
 > Actualizada el 2026-11-29 con los nombres confirmados por el usuario.

@@ -9,23 +9,32 @@ jest.mock('@forge/api', () => ({
   },
 }));
 
-const emptyResponse = {
-  json: async () => ({
-    data: {
-      atlassianUserInTeams: { edges: [] },
-      atlassianTeamMembers: { edges: [] },
-    },
-  }),
-};
+const respond = (body: unknown) => ({ json: async () => body });
 
-describe('teamworkGraphTeamDirectory queries', () => {
-  beforeEach(() => {
-    mockRequestTeamworkGraph.mockReset();
-    mockRequestTeamworkGraph.mockResolvedValue(emptyResponse);
-  });
+const page = (nodes: readonly unknown[], endCursor?: string) => ({
+  edges: nodes.map((node) => ({ node })),
+  pageInfo: { hasNextPage: Boolean(endCursor), endCursor: endCursor ?? null },
+});
+
+const teamRow = (id: string, displayName: string) => ({
+  columns: [{ key: 'team', value: { data: { id, displayName } } }],
+});
+
+const teamsPage = (nodes: readonly unknown[], endCursor?: string) =>
+  respond({ data: { customQuery: page(nodes, endCursor) } });
+
+const membersPage = (nodes: readonly unknown[], endCursor?: string) =>
+  respond({ data: { atlassianTeamMembers: page(nodes, endCursor) } });
+
+describe('teamworkGraphTeamDirectory', () => {
+  beforeEach(() => mockRequestTeamworkGraph.mockReset());
 
   it('uses operation names accepted by Teamwork Graph', async () => {
-    await teamworkGraphTeamDirectory.listTeamsForUser('account-id');
+    mockRequestTeamworkGraph
+      .mockResolvedValueOnce(teamsPage([]))
+      .mockResolvedValueOnce(membersPage([]));
+
+    await teamworkGraphTeamDirectory.listTeams();
     await teamworkGraphTeamDirectory.listTeamMembers(['team-ari']);
 
     const queries = mockRequestTeamworkGraph.mock.calls.map((call) => call[0] as string);
@@ -33,6 +42,72 @@ describe('teamworkGraphTeamDirectory queries', () => {
     for (const query of queries) {
       expect(query).toMatch(/\bquery\s+[A-Za-z][A-Za-z0-9]*_[A-Za-z][A-Za-z0-9]+\s*\(/);
     }
+  });
+
+  it('lists every team of the site through the registered query, page after page', async () => {
+    mockRequestTeamworkGraph
+      .mockResolvedValueOnce(teamsPage([teamRow('team-1', 'Atlas')], 'cursor-1'))
+      .mockResolvedValueOnce(teamsPage([teamRow('team-2', 'Nova')]));
+
+    await expect(teamworkGraphTeamDirectory.listTeams()).resolves.toEqual([
+      { id: 'team-1', name: 'Atlas' },
+      { id: 'team-2', name: 'Nova' },
+    ]);
+    expect(mockRequestTeamworkGraph.mock.calls.map((call) => call[1])).toEqual([
+      { queryKey: 'b859d83d-3381-451b-836f-cb26fe862e05', after: null },
+      { queryKey: 'b859d83d-3381-451b-836f-cb26fe862e05', after: 'cursor-1' },
+    ]);
+  });
+
+  it('follows the cursor after a page emptied by permission filtering', async () => {
+    mockRequestTeamworkGraph
+      .mockResolvedValueOnce(teamsPage([], 'cursor-1'))
+      .mockResolvedValueOnce(teamsPage([teamRow('team-2', 'Nova')]));
+
+    await expect(teamworkGraphTeamDirectory.listTeams()).resolves.toEqual([
+      { id: 'team-2', name: 'Nova' },
+    ]);
+  });
+
+  it('lists every member of each team, page after page', async () => {
+    mockRequestTeamworkGraph
+      .mockResolvedValueOnce(membersPage([{ accountId: 'a', name: 'Ana' }], 'cursor-1'))
+      .mockResolvedValueOnce(membersPage([{ accountId: 'b', name: 'Ben' }]));
+
+    await expect(teamworkGraphTeamDirectory.listTeamMembers(['team-1'])).resolves.toEqual([
+      { accountId: 'a', displayName: 'Ana', teamId: 'team-1' },
+      { accountId: 'b', displayName: 'Ben', teamId: 'team-1' },
+    ]);
+    expect(mockRequestTeamworkGraph.mock.calls[1]?.[1]).toEqual({
+      teamAri: 'team-1',
+      after: 'cursor-1',
+    });
+  });
+
+  it('keeps the team order when there are more teams than parallel requests', async () => {
+    mockRequestTeamworkGraph.mockImplementation(
+      async (_query: string, { teamAri }: { teamAri: string }) =>
+        membersPage([{ accountId: `user-${teamAri}`, name: teamAri }]),
+    );
+    const teamIds = Array.from({ length: 23 }, (_, index) => `team-${index}`);
+
+    const members = await teamworkGraphTeamDirectory.listTeamMembers(teamIds);
+
+    expect(members.map((member) => member.teamId)).toEqual(teamIds);
+  });
+
+  it('fails instead of returning a partial list when the pages never end', async () => {
+    mockRequestTeamworkGraph.mockResolvedValue(teamsPage([], 'same-cursor'));
+
+    await expect(teamworkGraphTeamDirectory.listTeams()).rejects.toThrow('Too many pages');
+  });
+
+  it('fails instead of showing no teams when the query returns nothing', async () => {
+    mockRequestTeamworkGraph.mockResolvedValue(respond({ data: { customQuery: null } }));
+
+    await expect(teamworkGraphTeamDirectory.listTeams()).rejects.toThrow(
+      'Teamwork Graph returned no data',
+    );
   });
 
   it('leaves managers unresolved without querying the graph (D-04)', async () => {
@@ -45,10 +120,8 @@ describe('teamworkGraphTeamDirectory queries', () => {
 
   describe('errors', () => {
     const failureOf = async (message: string): Promise<unknown> => {
-      mockRequestTeamworkGraph.mockResolvedValue({
-        json: async () => ({ errors: [{ message }] }),
-      });
-      const outcome = teamworkGraphTeamDirectory.listTeamsForUser('abc').catch((error) => error);
+      mockRequestTeamworkGraph.mockResolvedValue(respond({ errors: [{ message }] }));
+      const outcome = teamworkGraphTeamDirectory.listTeams().catch((error) => error);
       await jest.runAllTimersAsync();
       return outcome;
     };
@@ -70,16 +143,5 @@ describe('teamworkGraphTeamDirectory queries', () => {
       expect(error).not.toHaveProperty('code');
       expect(mockRequestTeamworkGraph).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('sends the user ARI when listing teams', async () => {
-    await teamworkGraphTeamDirectory.listTeamsForUser('557058:example');
-
-    expect(mockRequestTeamworkGraph).toHaveBeenCalledWith(
-      expect.any(String),
-      { userId: 'ari:cloud:identity::user/557058:example' },
-      undefined,
-      undefined,
-    );
   });
 });

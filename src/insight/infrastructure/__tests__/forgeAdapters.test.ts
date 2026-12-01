@@ -17,7 +17,7 @@ jest.mock('@forge/events', () => ({
 jest.mock('@forge/api', () => ({ __esModule: true, default: {}, route: jest.fn() }));
 jest.mock('../../../participant/infrastructure/teamworkGraphTeamDirectory', () => ({
   teamworkGraphTeamDirectory: {
-    listTeamsForUser: async () => [{ id: 'team-1', name: 'Atlas' }],
+    listTeams: async () => [{ id: 'team-1', name: 'Atlas' }],
   },
 }));
 

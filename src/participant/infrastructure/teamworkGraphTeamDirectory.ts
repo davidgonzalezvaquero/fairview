@@ -7,29 +7,45 @@ import type {
   TeamMemberEntry,
 } from '../domain/ports';
 
-const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
+/**
+ * Persisted Cypher query `MATCH (team:AtlassianTeam) RETURN team`, registered for this app
+ * (D-06). Registered queries are immutable: changing the text means registering a new key.
+ */
+const TEAMS_QUERY_KEY = 'b859d83d-3381-451b-836f-cb26fe862e05';
+/** Both queries return 25 rows per page, so this is 1000 rows. */
+const MAX_PAGES = 40;
+const PARALLEL_TEAMS = 10;
 
 const TEAMS_QUERY = `
-query Fairview_ListTeams($userId: ID!) {
-  atlassianUserInTeams(userId: $userId, first: 25) {
+query Fairview_ListTeams($queryKey: String!, $after: String) {
+  customQuery(queryKey: $queryKey, first: 25, after: $after) {
     edges {
       node {
-        __typename
-        ... on AtlassianTeam { id displayName }
+        columns {
+          value {
+            ... on CypherQueryResultNode {
+              data {
+                ... on AtlassianTeam { id displayName }
+              }
+            }
+          }
+        }
       }
     }
+    pageInfo { hasNextPage endCursor }
   }
 }`;
 
 const MEMBERS_QUERY = `
-query Fairview_ListTeamMembers($teamAri: ID!) {
-  atlassianTeamMembers(teamAri: $teamAri, first: 25) {
+query Fairview_ListTeamMembers($teamAri: ID!, $after: String) {
+  atlassianTeamMembers(teamAri: $teamAri, first: 25, after: $after) {
     edges {
       node {
         __typename
         ... on AtlassianUser { accountId name }
       }
     }
+    pageInfo { hasNextPage endCursor }
   }
 }`;
 
@@ -38,20 +54,22 @@ interface GraphResponse<T> {
   readonly errors?: readonly { readonly message: string }[];
 }
 
-interface TeamsData {
-  readonly atlassianUserInTeams?: {
-    readonly edges?: readonly {
-      readonly node?: { readonly id?: string; readonly displayName?: string };
-    }[];
-  };
+interface Connection<N> {
+  readonly edges?: readonly { readonly node?: N }[];
+  readonly pageInfo?: { readonly hasNextPage?: boolean; readonly endCursor?: string | null };
 }
 
-interface MembersData {
-  readonly atlassianTeamMembers?: {
-    readonly edges?: readonly {
-      readonly node?: { readonly accountId?: string; readonly name?: string };
-    }[];
-  };
+interface TeamRow {
+  readonly columns?: readonly {
+    readonly value?: {
+      readonly data?: { readonly id?: string; readonly displayName?: string };
+    };
+  }[];
+}
+
+interface MemberNode {
+  readonly accountId?: string;
+  readonly name?: string;
 }
 
 const queryGraph = async <T>(query: string, variables: Record<string, unknown>): Promise<T> => {
@@ -69,33 +87,67 @@ const queryGraph = async <T>(query: string, variables: Record<string, unknown>):
   return body.data;
 };
 
+/** A page can be short or empty after permission filtering: only `hasNextPage` ends the list. */
+const readAllPages = async <N>(
+  readPage: (after: string | null) => Promise<Connection<N> | null | undefined>,
+): Promise<readonly N[]> => {
+  const nodes: N[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const connection: Connection<N> | null | undefined = await readPage(after);
+    if (!connection) throw new Error('Teamwork Graph returned no data');
+    nodes.push(...(connection.edges ?? []).flatMap((edge) => (edge.node ? [edge.node] : [])));
+    const { hasNextPage, endCursor } = connection.pageInfo ?? {};
+    if (!hasNextPage || !endCursor) return nodes;
+    after = endCursor;
+  }
+  throw new Error('Too many pages from Teamwork Graph');
+};
+
 const asText = (value: string | undefined): string | undefined =>
   typeof value === 'string' && value.trim().length > 0 ? value : undefined;
 
+const listMembersOf = async (teamId: string): Promise<readonly TeamMemberEntry[]> => {
+  const nodes = await readAllPages<MemberNode>(async (after) => {
+    const data = await queryGraph<{ readonly atlassianTeamMembers?: Connection<MemberNode> }>(
+      MEMBERS_QUERY,
+      { teamAri: teamId, after },
+    );
+    return data.atlassianTeamMembers;
+  });
+  return nodes.flatMap((node) => {
+    const accountId = asText(node.accountId);
+    const displayName = asText(node.name);
+    return accountId && displayName ? [{ accountId, displayName, teamId }] : [];
+  });
+};
+
 export const teamworkGraphTeamDirectory: TeamDirectoryGateway = {
-  async listTeamsForUser(accountId: string): Promise<readonly TeamDirectoryEntry[]> {
-    const data = await queryGraph<TeamsData>(TEAMS_QUERY, {
-      userId: `${USER_ARI_PREFIX}${accountId}`,
+  /** Every team of the site the current user can see, not only the ones they belong to. */
+  async listTeams(): Promise<readonly TeamDirectoryEntry[]> {
+    const rows = await readAllPages<TeamRow>(async (after) => {
+      const data = await queryGraph<{ readonly customQuery?: Connection<TeamRow> | null }>(
+        TEAMS_QUERY,
+        { queryKey: TEAMS_QUERY_KEY, after },
+      );
+      return data.customQuery;
     });
-    return (data.atlassianUserInTeams?.edges ?? []).flatMap((edge) => {
-      const id = asText(edge.node?.id);
-      const name = asText(edge.node?.displayName);
+    return rows.flatMap((row) => {
+      const team = row.columns?.[0]?.value?.data;
+      const id = asText(team?.id);
+      const name = asText(team?.displayName);
       return id && name ? [{ id, name }] : [];
     });
   },
 
+  /** A site can have many teams: they are read in batches, keeping the order given. */
   async listTeamMembers(teamIds: readonly string[]): Promise<readonly TeamMemberEntry[]> {
-    const groups = await Promise.all(
-      teamIds.map(async (teamId) => {
-        const data = await queryGraph<MembersData>(MEMBERS_QUERY, { teamAri: teamId });
-        return (data.atlassianTeamMembers?.edges ?? []).flatMap((edge) => {
-          const accountId = asText(edge.node?.accountId);
-          const displayName = asText(edge.node?.name);
-          return accountId && displayName ? [{ accountId, displayName, teamId }] : [];
-        });
-      }),
-    );
-    return groups.flat();
+    const members: TeamMemberEntry[] = [];
+    for (let start = 0; start < teamIds.length; start += PARALLEL_TEAMS) {
+      const batch = teamIds.slice(start, start + PARALLEL_TEAMS);
+      members.push(...(await Promise.all(batch.map(listMembersOf))).flat());
+    }
+    return members;
   },
 
   /**

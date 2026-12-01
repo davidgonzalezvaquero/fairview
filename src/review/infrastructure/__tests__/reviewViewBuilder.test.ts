@@ -59,7 +59,7 @@ const peopleWith = (members: readonly string[]): ReviewPeopleRepository =>
       removePeer: jest.fn(),
     },
     directory: {
-      listTeamsForUser: jest.fn(),
+      listTeams: jest.fn(),
       listTeamMembers: jest.fn(),
       listManagers: async () => [],
     },
