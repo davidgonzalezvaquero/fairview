@@ -149,7 +149,7 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 **Desarrollo**
 
 - **Share** (detalle de review): hecho y probado en `david-dev` 12.2.0 como HR admin. El detalle tiene URL `/reviews/<reviewId>` y `Share` copia el enlace completo del site; recarga, Atrás y enlace directo funcionan. Al copiar, el botón muestra `Copied` 2 s (texto pedido por el usuario; la Definición no lo da), probado en `david-dev` 12.3.0. Mientras dice `Copied` queda deshabilitado (pedido por el usuario), probado en `david-dev` 12.4.0.
-- **Review rules** (wizard): hecho con los textos aprobados (D-11); sin desplegar ni comprobar en el site. Revisar los textos si cambia alguna regla que describen.
+- **Review rules** (wizard): hecho con los textos aprobados (D-11) y probado en `david-dev` 12.5.0 como HR admin: cerrado por defecto y, abierto, las diez reglas se leen enteras. Revisar los textos si cambia alguna regla que describen.
 - **Prompts** definitivos de resúmenes, temas, sugerencias y agente (D-08).
 - Menú nativo sin iconos, app con icono genérico y franja blanca en pantallas cortas (D-20).
 
