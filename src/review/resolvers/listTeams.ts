@@ -15,9 +15,7 @@ resolver.define<EmptyRequest, Result<ListTeamsResponse>>('listTeams', async () =
     const members = await teamworkGraphTeamDirectory.listTeamMembers(teams.map((team) => team.id));
     const counts = new Map<string, number>();
     for (const member of members) counts.set(member.teamId, (counts.get(member.teamId) ?? 0) + 1);
-    return ok(
-      teams.map((team) => ({ ...team, memberCount: counts.get(team.id) ?? 0 })),
-    );
+    return ok(teams.map((team) => ({ ...team, memberCount: counts.get(team.id) ?? 0 })));
   } catch (error) {
     logError('listTeams failed', error);
     return err('INTERNAL_ERROR', 'Unable to list teams');
