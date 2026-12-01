@@ -1,5 +1,4 @@
 import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
-import Button from '@atlaskit/button/default/button';
 import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -10,12 +9,13 @@ import { StatusLozenge } from '../../../components/StatusLozenge';
 import { formatPeriod } from '../../reviews/utils/format';
 import { CloseReviewButton } from './CloseReviewButton';
 import { LaunchReviewButton } from './LaunchReviewButton';
+import { ShareButton } from './ShareButton';
 
 export interface ReviewHeaderProps {
   readonly review: ReviewDetailView;
   readonly onBack: () => void;
   /** Copies the link to this review. Without a link `Share` stays disabled. */
-  readonly onShare?: () => void;
+  readonly onShare?: () => Promise<boolean>;
   readonly onLaunch?: () => void;
   /** Open reviews only. Without a handler `Close review` is not shown. */
   readonly onClose?: () => void;
@@ -49,9 +49,7 @@ export const ReviewHeader = ({
         <StatusLozenge status={review.status} />
       </Inline>
       <Inline space="space.100">
-        <Button onClick={onShare} isDisabled={!onShare}>
-          Share
-        </Button>
+        <ShareButton onShare={onShare} />
         {review.status === 'DRAFT' && <LaunchReviewButton onLaunch={onLaunch} />}
         {review.status === 'OPEN' && onClose && <CloseReviewButton onClose={onClose} />}
       </Inline>

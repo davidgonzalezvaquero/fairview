@@ -8,7 +8,7 @@ import type { NavigationPort } from '../ports/NavigationPort';
 export const useShareLink = (
   port: NavigationPort,
   path: string | undefined,
-): (() => void) | undefined => {
+): (() => Promise<boolean>) | undefined => {
   const [link, setLink] = useState<{ readonly path: string; readonly url: string }>();
 
   useEffect(() => {
@@ -24,9 +24,14 @@ export const useShareLink = (
   }, [port, path]);
 
   if (!link || link.path !== path) return undefined;
-  return () => {
-    void navigator.clipboard
-      ?.writeText(link.url)
-      .catch((error: unknown) => console.warn('Link not copied', error));
+  // Resolves to whether the link reached the clipboard, so the button never claims it did not.
+  return async () => {
+    try {
+      await navigator.clipboard.writeText(link.url);
+      return true;
+    } catch (error) {
+      console.warn('Link not copied', error);
+      return false;
+    }
   };
 };

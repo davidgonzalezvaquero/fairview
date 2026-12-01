@@ -29,7 +29,7 @@ export interface ReviewDetailProps {
   readonly reviewId: string;
   readonly onBack: () => void;
   readonly onEdit: (id: string) => void;
-  readonly onShare?: () => void;
+  readonly onShare?: () => Promise<boolean>;
   /** `View answers`: the person page replaces this one (D-05). */
   readonly onOpenAnswers: (personKey: string, filter: InsightsFilter) => void;
   readonly initialFilter?: InsightsFilter;
