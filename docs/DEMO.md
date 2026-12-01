@@ -43,7 +43,7 @@ https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 3. Con un usuario manager (debe existir como `manager_account_id` en `participants`), el menú debe mostrar solo **Insights** y **Me → My reviews**.
 4. Con un participante (debe existir como `account_id` en `participants`), el menú debe mostrar solo **Me → My reviews**.
 5. Un usuario sin rol no debe ver elementos de menú.
-6. `setHrGroup` solo debe aceptar el nombre de grupo si el usuario pertenece a `administrators`; no hay UI para esta configuración en el MVP.
+6. `setHrGroup` solo acepta un grupo existente si quien llama es administrador de Jira (permiso `ADMINISTER`); la pantalla `Settings` lo usa (D-06).
 
 ### Cómo ver logs en local
 

@@ -50,6 +50,12 @@ const App = (): ReactElement => {
     );
   }
 
+  if (menu.includes('settings')) {
+    items.push(
+      <LinkMenuItem key="settings" label="Settings" href="/settings" icon="settings" />,
+    );
+  }
+
   return (
     <Global>
       <Sidebar forYouMenuItem={false}>{items}</Sidebar>

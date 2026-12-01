@@ -6,6 +6,7 @@ const LABELS: Readonly<Record<MenuKey, string>> = {
   insights: 'Insights',
   reviews: 'Reviews',
   myReviews: 'My reviews',
+  settings: 'Settings',
 };
 
 export const SectionPlaceholder = ({ section }: { readonly section: MenuKey }): ReactElement => (

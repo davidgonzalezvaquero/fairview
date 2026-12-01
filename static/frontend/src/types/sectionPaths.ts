@@ -5,6 +5,7 @@ const SECTION_PATHS: Readonly<Record<MenuKey, string>> = {
   insights: '/insights',
   reviews: '/reviews',
   myReviews: '/my-reviews',
+  settings: '/settings',
 };
 
 export const REVIEWS_PATH = SECTION_PATHS.reviews;

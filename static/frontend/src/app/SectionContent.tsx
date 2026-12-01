@@ -5,6 +5,7 @@ import { AssessmentPage } from '../pages/AssessmentPage';
 import { CrossPeriodInsightsPage } from '../pages/CrossPeriodInsightsPage';
 import { MyReviewsPage } from '../pages/MyReviewsPage';
 import { ReviewsPage } from '../pages/ReviewsPage';
+import { SettingsPage } from '../pages/SettingsPage';
 import type { PersonRoute } from '../types/personRoute';
 import type { AppDependencies } from './dependencies';
 
@@ -39,9 +40,14 @@ export const SectionContent = ({
   insightsApi,
   crossPeriodApi,
   myResultsApi,
+  settingsApi,
 }: SectionContentProps): ReactElement => {
   if (section === 'insights') {
     return <CrossPeriodInsightsPage api={crossPeriodApi} />;
+  }
+
+  if (section === 'settings') {
+    return <SettingsPage api={settingsApi} />;
   }
 
   if (section === 'reviews') {

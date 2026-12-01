@@ -1,6 +1,5 @@
 import { invoke } from '@forge/bridge';
 import type {
-  AppConfigResponse,
   CurrentUserView,
   GetReviewRequest,
   GetReviewResponse,
@@ -14,7 +13,6 @@ import type {
   Result,
   SaveDraftReviewRequest,
   SaveDraftReviewResponse,
-  SetHrGroupRequest,
 } from '@shared/types';
 import type { FairviewApi } from '../ports/FairviewApi';
 import { unwrapResponse } from './unwrapResponse';
@@ -25,11 +23,6 @@ export const forgeBridgeFairviewApi: FairviewApi = {
 
   getCurrentUser: async (): Promise<Result<CurrentUserView>> =>
     unwrapResponse(await invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {})),
-
-  setHrGroup: async (request: SetHrGroupRequest): Promise<Result<AppConfigResponse>> =>
-    unwrapResponse(
-      await invoke<SetHrGroupRequest, Result<AppConfigResponse>>('setHrGroup', request),
-    ),
 
   listReviews: async (request?: ListReviewsRequest): Promise<Result<ListReviewsResponse>> =>
     unwrapResponse(

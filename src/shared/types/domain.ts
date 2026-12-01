@@ -1,5 +1,5 @@
 /** Internal representation of the three roles described in the functional definition. */
-export type AppRole = 'HR_ADMIN' | 'MANAGER' | 'PARTICIPANT';
+export type AppRole = 'HR_ADMIN' | 'JIRA_ADMIN' | 'MANAGER' | 'PARTICIPANT';
 
 export type ReviewStatus = 'DRAFT' | 'OPEN' | 'CLOSED';
 export type AssignmentType = 'SELF' | 'PEER';
@@ -19,7 +19,7 @@ export interface CurrentUser {
 }
 
 /** Navigation keys derived in the backend from the current user's roles. */
-export type MenuKey = 'insights' | 'reviews' | 'myReviews';
+export type MenuKey = 'insights' | 'reviews' | 'myReviews' | 'settings';
 
 /** View model returned by `getCurrentUser`. The UI never computes roles or menu items. */
 export interface CurrentUserView extends CurrentUser {
@@ -30,6 +30,8 @@ export interface CurrentUserView extends CurrentUser {
 export interface JiraIdentity {
   readonly accountId: string;
   readonly groups: readonly string[];
+  /** Holds the Jira `ADMINISTER` global permission. Absent means no. */
+  readonly isJiraAdmin?: boolean;
 }
 
 export interface Review {

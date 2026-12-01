@@ -6,6 +6,7 @@ import { forgeBridgeInsightsApi } from '../adapters/forgeBridgeInsightsApi';
 import { forgeBridgeMyResultsApi } from '../adapters/forgeBridgeMyResultsApi';
 import { forgeBridgeNavigation } from '../adapters/forgeBridgeNavigation';
 import { forgeBridgeReviewLaunchApi } from '../adapters/forgeBridgeReviewLaunchApi';
+import { forgeBridgeSettingsApi } from '../adapters/forgeBridgeSettingsApi';
 import type { AssessmentApi } from '../ports/AssessmentApi';
 import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
 import type { EvidenceApi } from '../ports/EvidenceApi';
@@ -14,6 +15,7 @@ import type { InsightsApi } from '../ports/InsightsApi';
 import type { MyResultsApi } from '../ports/MyResultsApi';
 import type { NavigationPort } from '../ports/NavigationPort';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
+import type { SettingsApi } from '../ports/SettingsApi';
 
 export interface AppDependencies {
   readonly api: FairviewApi;
@@ -23,6 +25,7 @@ export interface AppDependencies {
   readonly insightsApi: InsightsApi;
   readonly crossPeriodApi: CrossPeriodInsightsApi;
   readonly myResultsApi: MyResultsApi;
+  readonly settingsApi: SettingsApi;
   readonly navigationPort: NavigationPort;
 }
 
@@ -35,5 +38,6 @@ export const dependencies: AppDependencies = {
   insightsApi: forgeBridgeInsightsApi,
   crossPeriodApi: forgeBridgeCrossPeriodApi,
   myResultsApi: forgeBridgeMyResultsApi,
+  settingsApi: forgeBridgeSettingsApi,
   navigationPort: forgeBridgeNavigation,
 };

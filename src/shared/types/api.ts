@@ -37,6 +37,20 @@ export interface AppConfigResponse {
   readonly hrGroup: string;
 }
 
+export interface SettingsResponse {
+  /** Absent until a Jira administrator chooses a group. */
+  readonly hrGroup?: string;
+}
+
+export interface SearchGroupsRequest {
+  readonly query: string;
+}
+
+export interface SearchGroupsResponse {
+  /** Jira group names. */
+  readonly groups: readonly string[];
+}
+
 /** Editable question draft. Blank rows from the template are ignored by the backend. */
 export interface ReviewQuestionInput {
   readonly id?: string;

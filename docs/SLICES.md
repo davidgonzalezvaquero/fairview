@@ -156,7 +156,8 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 - **Aspecto** (D-20): iconos en el menú nativo y `Frame` a la altura de la zona principal (sin franja blanca; las páginas largas hacen scroll dentro), probado en `david-dev` 12.9.0 como HR admin.
 - La app sigue con icono genérico: falta el SVG de `fairview-app-icon` (la página de marca no lo tiene adjunto).
 - **My reviews para todos** (Definición, 05): quien no es HR ni está en una review ya no recibe un menú vacío; ve `My reviews` con `No pending reviews`. Hecho en backend con tests; sin ver en el site.
-- **Manager elegido a mano** (D-04) y **pantalla de Settings para HR admin** (D-06): decididos por el usuario el 2026-12-01; pendientes de diseño aprobado.
+- **Settings** (D-06): hecho en código con tests (HR admin por defecto = administradores de Jira por el permiso `ADMINISTER`; grupo elegible en `Settings`). Probado en `david-dev` 12.15.0 como administrador de Jira: aparece `Settings` en el menú, el desplegable lista los grupos del site (`groups/picker` y `mypermissions` funcionan con los scopes actuales), guardar `administrators` muestra `Settings saved` y Reviews sigue accesible. Sin ver como usuario que no sea administrador de Jira. En `david-dev` queda guardado `administrators` como grupo HR.
+- **Manager elegido a mano** (D-04): decidido por el usuario el 2026-12-01; diseño aprobado, pendiente de implementar (queda proponer los textos de la lista de reviews del manager y la revisión de `Review rules`).
 
 **Verificación**
 

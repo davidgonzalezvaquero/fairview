@@ -3,6 +3,8 @@ import { err } from '../shared/result';
 import { handler as healthHandler } from '../shared/resolvers/health';
 import { handler as getCurrentUserHandler } from '../identity/resolvers/getCurrentUser';
 import { handler as setHrGroupHandler } from '../identity/resolvers/setHrGroup';
+import { handler as getSettingsHandler } from '../identity/resolvers/getSettings';
+import { handler as searchGroupsHandler } from '../identity/resolvers/searchGroups';
 import { handler as listReviewsHandler } from '../review/resolvers/listReviews';
 import { handler as getReviewHandler } from '../review/resolvers/getReview';
 import { handler as saveDraftReviewHandler } from '../review/resolvers/saveDraftReview';
@@ -35,6 +37,8 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   health: healthHandler,
   getCurrentUser: getCurrentUserHandler,
   setHrGroup: setHrGroupHandler,
+  getSettings: getSettingsHandler,
+  searchGroups: searchGroupsHandler,
   listReviews: listReviewsHandler,
   getReview: getReviewHandler,
   saveDraftReview: saveDraftReviewHandler,

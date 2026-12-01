@@ -6,22 +6,24 @@ const config = (hrGroup?: string): AppConfigStore => ({
   setHrGroup: async () => undefined,
 });
 
-const participants = (roles: readonly ('MANAGER' | 'PARTICIPANT')[] = []): ParticipantRoleRepository => ({
+const participants = (
+  roles: readonly ('MANAGER' | 'PARTICIPANT')[] = [],
+): ParticipantRoleRepository => ({
   findRoles: async () => roles,
 });
 
 describe('resolveCurrentUser', () => {
-  it('uses the default HR group when no configuration is stored', async () => {
+  it('makes Jira administrators HR admins when no group is stored', async () => {
     const user = await resolveCurrentUser(
-      { accountId: 'acc-1', groups: ['administrators'] },
+      { accountId: 'acc-1', groups: [], isJiraAdmin: true },
       { config: config(), participants: participants() },
     );
 
-    expect(user.roles).toEqual(['HR_ADMIN']);
-    expect(user.menu).toEqual(['insights', 'reviews', 'myReviews']);
+    expect(user.roles).toEqual(['HR_ADMIN', 'JIRA_ADMIN']);
+    expect(user.menu).toEqual(['insights', 'reviews', 'myReviews', 'settings']);
   });
 
-  it('uses the configured HR group instead of the default', async () => {
+  it('uses the configured HR group', async () => {
     const user = await resolveCurrentUser(
       { accountId: 'acc-2', groups: ['custom-hr'] },
       { config: config('custom-hr'), participants: participants(['PARTICIPANT']) },

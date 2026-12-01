@@ -10,6 +10,17 @@ describe('resolveMenuForUser', () => {
     expect(resolveMenuForUser(['PARTICIPANT'])).toEqual(['myReviews']);
   });
 
+  it('adds Settings for Jira administrators, HR admin or not', () => {
+    expect(resolveMenuForUser(['HR_ADMIN', 'JIRA_ADMIN'])).toEqual([
+      'insights',
+      'reviews',
+      'myReviews',
+      'settings',
+    ]);
+    expect(resolveMenuForUser(['JIRA_ADMIN'])).toEqual(['myReviews', 'settings']);
+    expect(resolveMenuForUser(['HR_ADMIN'])).not.toContain('settings');
+  });
+
   it('shows only My reviews to users without a Fairview role', () => {
     expect(resolveMenuForUser([])).toEqual(['myReviews']);
   });
