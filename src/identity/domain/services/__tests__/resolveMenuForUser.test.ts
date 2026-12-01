@@ -10,8 +10,8 @@ describe('resolveMenuForUser', () => {
     expect(resolveMenuForUser(['PARTICIPANT'])).toEqual(['myReviews']);
   });
 
-  it('shows nothing to users without a Fairview role', () => {
-    expect(resolveMenuForUser([])).toEqual([]);
+  it('shows only My reviews to users without a Fairview role', () => {
+    expect(resolveMenuForUser([])).toEqual(['myReviews']);
   });
 
   it('does not leak an unauthorized section to a manager who is also a participant', () => {

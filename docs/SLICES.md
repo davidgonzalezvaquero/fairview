@@ -155,6 +155,8 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 - **Todos los equipos en el wizard** (D-06): hecho en código con la consulta persistida y equipos y miembros paginados; probado en `david-dev` 12.11.0 como HR admin: el paso People muestra los 23 equipos del site con su número de personas (sin guardar ninguna review). Selector rediseñado como tarjetas en rejilla, con buscador, recuento y `Clear selection` (textos aprobados por el usuario, incluido `No teams match your search`), probado en `david-dev` 12.13.0. Después, a petición del usuario, sin casillas (la tarjeta entera es el botón) y con el avatar de cada equipo, como en el directorio de Atlassian; probado en `david-dev` 12.14.0. Antes de `production`: comprobar que la misma `queryKey` funciona en otro site y entorno, y qué ve un HR admin que no es administrador del site.
 - **Aspecto** (D-20): iconos en el menú nativo y `Frame` a la altura de la zona principal (sin franja blanca; las páginas largas hacen scroll dentro), probado en `david-dev` 12.9.0 como HR admin.
 - La app sigue con icono genérico: falta el SVG de `fairview-app-icon` (la página de marca no lo tiene adjunto).
+- **My reviews para todos** (Definición, 05): quien no es HR ni está en una review ya no recibe un menú vacío; ve `My reviews` con `No pending reviews`. Hecho en backend con tests; sin ver en el site.
+- **Manager elegido a mano** (D-04) y **pantalla de Settings para HR admin** (D-06): decididos por el usuario el 2026-12-01; pendientes de diseño aprobado.
 
 **Verificación**
 

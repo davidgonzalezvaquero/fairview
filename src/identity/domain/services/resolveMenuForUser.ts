@@ -10,8 +10,6 @@ export const resolveMenuForUser = (roles: readonly AppRole[]): readonly MenuKey[
   if (has('MANAGER')) {
     return ['insights', 'myReviews'];
   }
-  if (has('PARTICIPANT')) {
-    return ['myReviews'];
-  }
-  return [];
+  // The Definition (05 Navegación) gives My reviews to everyone, with or without a role.
+  return ['myReviews'];
 };

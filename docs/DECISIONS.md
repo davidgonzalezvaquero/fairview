@@ -68,6 +68,8 @@ A ningún evaluador —incluido HR admin y manager— se le puede decir qué per
 
 ### D-04 — Manager desde Teamwork Graph
 
+> **2026-12-01, decisión del usuario:** el manager se elegirá a mano. Pendiente: aprobar el diseño (dónde se elige, efecto en la asignación y cómo llega el manager a los insights de una review) antes de implementar.
+
 > Revisada el 2026-11-28 (spike S1): no se encontró la relación `reports-to` en el catálogo de Teamwork Graph. En el MVP el manager queda sin resolver y no se registra ninguna consulta. El texto siguiente es la decisión original.
 
 El `managerAccountId` de cada participante se obtiene de la relación `reports-to` de `AtlassianUser` en Teamwork Graph. No se añade un campo de usuario, no se pide selección manual en el wizard y no se inventa un estado nuevo. Si un usuario no tiene manager en el grafo, el campo queda sin resolver y se documenta en el reporte del slice.
@@ -76,6 +78,8 @@ El `managerAccountId` de cada participante se obtiene de la relación `reports-t
 
 El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. Por defecto se usa `administrators`, que es el grupo de administradores del sitio verificado en `one-atlas-aklz` (no `jira-administrators`; este site usa `jira-admins-one-atlas-aklz` para permisos de Jira, pero la Definición dice «administradores del sitio»). Solo los administradores del sitio pueden cambiar el nombre del grupo mediante el resolver `setHrGroup`; la configuración se persiste en Forge SQL y el backend la consulta en cada resolución de identidad. La UI de configuración no se inventa: no aparece en los wireframes y queda fuera del MVP. El origen canónico de equipos para el paso People es **Jira Teams de Teamwork Graph** (`AtlassianTeam`); los grupos de Jira no se usan como equipos en el MVP.
 
+> **2026-12-01, decisión del usuario:** habrá una pantalla de Settings, o similar, para que los administradores de Jira decidan quiénes son HR admin. Sustituye «La UI de configuración no se inventa». Pendiente: aprobar el diseño y los textos; el usuario pregunta además si puede incluir la carga de datos iniciales.
+>
 > **Actualizada el 2026-12-01, a petición del usuario:** el wizard e Insights muestran todos los equipos del site que ve quien consulta, no solo los suyos (un HR admin no tiene por qué pertenecer a los equipos que evalúa). Las consultas curadas no los listan, así que se usa una consulta persistida de Cypher, `MATCH (team:AtlassianTeam) RETURN team`, registrada con autorización del usuario para la app (`queryKey` `b859d83d-3381-451b-836f-cb26fe862e05`) y ejecutada con `customQuery` como el usuario actual. En el Query Builder devolvió los 23 equipos de `one-atlas-aklz`. Riesgos: API en Preview; la consulta es inmutable; la documentación no dice si la clave sirve en otros sites o entornos.
 
 ### D-09 — Plantilla de preguntas
