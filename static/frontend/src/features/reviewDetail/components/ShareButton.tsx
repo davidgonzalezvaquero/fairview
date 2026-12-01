@@ -19,7 +19,8 @@ export const ShareButton = ({ onShare }: ShareButtonProps): ReactElement => {
 
   return (
     <Button
-      isDisabled={!onShare}
+      // Also disabled while it says `Copied`, so that it is not pressed again.
+      isDisabled={!onShare || isCopied}
       onClick={() => {
         void onShare?.().then(setIsCopied);
       }}
