@@ -1,4 +1,3 @@
-import { route } from '@forge/api';
 import type { EvidenceCandidate } from '../../evidence/domain/entities';
 import type {
   EvidenceLookup,
@@ -6,7 +5,6 @@ import type {
   EvidenceSource,
 } from '../../evidence/domain/ports';
 import { compactDates, found, parseWebUrl, selectCandidates } from './candidates';
-import { loadSiteUrl, readSiteJson } from './siteRequest';
 import { listNodes, toUserAri } from '../../shared/infrastructure/teamworkGraph';
 
 // The work query also returns issues and comments; only pages match the fragment.
@@ -27,16 +25,8 @@ interface PageNode {
   readonly lastUpdatedAt?: string | null;
 }
 
-interface RestPage {
-  readonly id?: string;
-  readonly title?: string;
-  readonly createdAt?: string;
-  readonly version?: { readonly createdAt?: string };
-  readonly _links?: { readonly webui?: string };
-}
-
 const toCandidate = (node: PageNode): readonly EvidenceCandidate[] => {
-  // The same numeric id the REST lookup returns, whatever shape the graph id has.
+  // The numeric page id, whatever shape the graph id has.
   const pageId = node.pageId || /(\d+)$/.exec(node.id ?? '')?.[1];
   return pageId && node.title && node.webUrl
     ? [
@@ -57,33 +47,32 @@ const pageIdOf = (url: URL): string | undefined => {
   return fromPath ?? (fromQuery && /^\d+$/.test(fromQuery) ? fromQuery : undefined);
 };
 
+const listPages = async (subjectAccountId: string): Promise<readonly EvidenceCandidate[]> => {
+  const userId = toUserAri(subjectAccountId);
+  const nodes = await listNodes<PageNode>(PAGES_QUERY, { userId }, 'atlassianUserWorkQuery');
+  return nodes.flatMap(toCandidate);
+};
+
 export const confluenceEvidenceSource: EvidenceSource = {
   type: 'CONFLUENCE',
 
   async searchItems(query: EvidenceSearchQuery): Promise<readonly EvidenceCandidate[]> {
-    const userId = toUserAri(query.subjectAccountId);
-    const nodes = await listNodes<PageNode>(PAGES_QUERY, { userId }, 'atlassianUserWorkQuery');
-    return selectCandidates(nodes.flatMap(toCandidate), query);
+    return selectCandidates(await listPages(query.subjectAccountId), query);
   },
 
-  async findByUrl(value: string): Promise<EvidenceLookup> {
+  /**
+   * Only used to verify a suggested page, against the same graph list it came from. Pasted
+   * Confluence links are not checked (D-08).
+   */
+  async findByUrl(value: string, query: EvidenceSearchQuery): Promise<EvidenceLookup> {
     const url = parseWebUrl(value);
-    if (!url || !/^\/wiki(\/|$)/.test(url.pathname)) return { kind: 'NOT_RECOGNISED' };
-    const site = await loadSiteUrl();
-    if (url.host !== site.host) return { kind: 'NOT_RECOGNISED' };
+    if (!url || !/^\/wiki\//.test(url.pathname)) return { kind: 'NOT_RECOGNISED' };
     const pageId = pageIdOf(url);
-    if (!pageId) return { kind: 'UNVERIFIABLE' };
-
-    const page = await readSiteJson<RestPage>('confluence', route`/wiki/api/v2/pages/${pageId}`);
-    const activityDates = compactDates(page?.createdAt, page?.version?.createdAt);
-    if (!page?.id || !page.title || activityDates.length === 0) return { kind: 'UNVERIFIABLE' };
-    const path = page._links?.webui ?? `/pages/viewpage.action?pageId=${pageId}`;
-    return found({
-      type: 'CONFLUENCE',
-      externalId: page.id,
-      title: page.title,
-      url: `${site.origin}/wiki${path}`,
-      activityDates,
-    });
+    const page = (await listPages(query.subjectAccountId)).find(
+      (candidate) =>
+        parseWebUrl(candidate.url)?.host === url.host &&
+        (candidate.externalId === pageId || parseWebUrl(candidate.url)?.href === url.href),
+    );
+    return page ? found(page) : { kind: 'NOT_RECOGNISED' };
   },
 };

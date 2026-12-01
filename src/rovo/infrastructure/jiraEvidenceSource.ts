@@ -102,7 +102,6 @@ export const jiraEvidenceSource: EvidenceSource = {
     if (!key) return { kind: 'UNVERIFIABLE' };
 
     const issue = await readSiteJson<RestIssue>(
-      'jira',
       route`/rest/api/3/issue/${key}?fields=summary,created,updated,resolutiondate,comment`,
     );
     const fields = issue?.fields;

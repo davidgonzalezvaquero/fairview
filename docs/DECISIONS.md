@@ -94,6 +94,8 @@ Pendiente tras W6 (2026-11-29):
 - **D-10:** resuelto en parte el 2026-11-30 (ver «D-10 — Señales desde Teamwork Graph»).
 - **D-08:** confirmados por el usuario la etiqueta `Link` para enlaces externos y que los comentarios de Jira cuentan para sugerir incidencias. También los textos `1 item attached` y `A 1 needs evidence.`. La acción de Rovo identifica al usuario por el contexto; `reviewId` y `questionId` son opcionales y, si hay varias opciones, devuelve la lista de sus propias asignaciones (detalle en [`contracts/block2.md`](../.claude/plans/contracts/block2.md)).
 
+> **D-08, enlaces de Confluence (2026-12-01):** un enlace de Confluence pegado a mano se acepta sin comprobar el periodo, como un enlace externo (tipo `LINK`). Decisión del usuario para poder quitar la instalación en Confluence; se aparta de la regla de evidencias solo del periodo. Las páginas sugeridas se siguen verificando, contra Teamwork Graph.
+
 ### D-10 — Señales desde Teamwork Graph (parcial, 2026-11-30)
 
 > Actualizada el 2026-12-01, por decisión del usuario de leer todo de Teamwork Graph: las páginas coeditadas salen de `atlassianUserWorkQuery` (páginas creadas antes del fin del periodo y modificadas desde su inicio; 4 páginas de 25 elementos por usuario), ya no de CQL. Probado en `david-dev` que el grafo devuelve páginas de otros usuarios sin la app instalada en Confluence, y se desinstaló esa instalación. No está verificado qué cuenta el grafo como «trabajo» de una persona en una página.

@@ -7,7 +7,6 @@ import { jiraEvidenceSource } from '../jiraEvidenceSource';
 
 const mockGraph = jest.fn();
 const mockJira = jest.fn();
-const mockConfluence = jest.fn();
 
 jest.mock('@forge/api', () => ({
   __esModule: true,
@@ -16,7 +15,6 @@ jest.mock('@forge/api', () => ({
     asUser: () => ({
       requestTeamworkGraph: mockGraph,
       requestJira: mockJira,
-      requestConfluence: mockConfluence,
     }),
   },
 }));
@@ -56,7 +54,6 @@ const issue = (key: string, createdAt: string, resolvedAt?: string) => ({
 beforeEach(() => {
   mockGraph.mockReset();
   mockJira.mockReset();
-  mockConfluence.mockReset();
   mockJira.mockImplementation(async (path: { value: string }) =>
     path.value.includes('serverInfo') ? ok({ baseUrl: SITE }) : failed(404),
   );
@@ -260,36 +257,38 @@ describe('confluence', () => {
     expect(items[0]?.externalId).toBe('123');
   });
 
-  it('dates a pasted page link', async () => {
-    mockConfluence.mockResolvedValue(
-      ok({
-        id: '123',
-        title: 'Design',
-        createdAt: '2026-08-01',
-        version: { createdAt: '2026-09-01' },
-        _links: { webui: '/spaces/X/pages/123/Design' },
-      }),
-    );
+  it('verifies a suggested page against the work query, with its graph dates', async () => {
+    const page = {
+      pageId: '123',
+      title: 'Design',
+      webUrl: `${SITE}/wiki/spaces/X/pages/123/Design`,
+      createdAt: '2026-08-01',
+      lastUpdatedAt: '2026-09-01',
+    };
+    mockGraph.mockResolvedValue(connection('atlassianUserWorkQuery', [page]));
 
-    const lookup = await confluenceEvidenceSource.findByUrl(
-      `${SITE}/wiki/spaces/X/pages/123/Design`,
-      query,
-    );
+    const lookup = await confluenceEvidenceSource.findByUrl(page.webUrl, query);
 
     expect(lookup).toMatchObject({
       kind: 'FOUND',
-      candidate: { url: `${SITE}/wiki/spaces/X/pages/123/Design` },
+      candidate: { url: page.webUrl, activityDates: ['2026-08-01', '2026-09-01'] },
     });
   });
 
-  it('cannot verify a site link that is not a page, and ignores external ones', async () => {
-    await expect(
-      confluenceEvidenceSource.findByUrl(`${SITE}/wiki/spaces/X/overview`, query),
-    ).resolves.toEqual({ kind: 'UNVERIFIABLE' });
-    await expect(
-      confluenceEvidenceSource.findByUrl('https://other.com/wiki/spaces/X/pages/1', query),
-    ).resolves.toEqual({ kind: 'NOT_RECOGNISED' });
-    expect(mockConfluence).not.toHaveBeenCalled();
+  it('does not recognise a page missing from the work query, nor other links', async () => {
+    const page = { pageId: '123', title: 'Design', webUrl: `${SITE}/wiki/spaces/X/pages/123` };
+    mockGraph.mockResolvedValue(connection('atlassianUserWorkQuery', [page]));
+
+    for (const url of [
+      `${SITE}/wiki/spaces/X/pages/999`,
+      `${SITE}/wiki/spaces/X/overview`,
+      'https://other.com/wiki/spaces/X/pages/123',
+      `${SITE}/browse/C-1`,
+    ]) {
+      await expect(confluenceEvidenceSource.findByUrl(url, query)).resolves.toEqual({
+        kind: 'NOT_RECOGNISED',
+      });
+    }
   });
 });
 

@@ -16,7 +16,8 @@ export type ResolvedEvidence = Omit<Evidence, 'id' | 'answerId'>;
 const SOURCE_TIMEOUT_MS = 8_000;
 const CANDIDATES_PER_SOURCE = 10;
 const MAX_TITLE_LENGTH = 500;
-const MANUAL_LINK_SOURCES: readonly SourcedEvidenceType[] = ['JIRA', 'CONFLUENCE'];
+/** Pasted links verified against the period; any other one, Confluence included, is not (D-08). */
+const MANUAL_LINK_SOURCES: readonly SourcedEvidenceType[] = ['JIRA'];
 const REJECTED_LINK =
   "This link can't be added. It's outside the review period or can't be checked.";
 

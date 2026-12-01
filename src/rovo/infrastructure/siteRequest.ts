@@ -1,17 +1,12 @@
 import api, { route, type Route } from '@forge/api';
 
-type Product = 'jira' | 'confluence';
-
-/** Returns `undefined` when the item does not exist or the user cannot see it. */
-export const readSiteJson = async <T>(product: Product, path: Route): Promise<T | undefined> => {
+/** A Jira REST read. Returns `undefined` when the item does not exist or the user cannot see it. */
+export const readSiteJson = async <T>(path: Route): Promise<T | undefined> => {
   let status: number;
   try {
-    const client = api.asUser();
-    const options = { headers: { Accept: 'application/json' } };
-    const response =
-      product === 'jira'
-        ? await client.requestJira(path, options)
-        : await client.requestConfluence(path, options);
+    const response = await api
+      .asUser()
+      .requestJira(path, { headers: { Accept: 'application/json' } });
     if (response.ok) return (await response.json()) as T;
     status = response.status;
   } catch {
@@ -23,10 +18,7 @@ export const readSiteJson = async <T>(product: Product, path: Route): Promise<T 
 
 /** Not cached: a warm function instance can serve other sites. */
 export const loadSiteUrl = async (): Promise<URL> => {
-  const info = await readSiteJson<{ readonly baseUrl?: string }>(
-    'jira',
-    route`/rest/api/3/serverInfo`,
-  );
+  const info = await readSiteJson<{ readonly baseUrl?: string }>(route`/rest/api/3/serverInfo`);
   if (!info?.baseUrl) throw new Error('Site address unavailable');
   return new URL(info.baseUrl);
 };
