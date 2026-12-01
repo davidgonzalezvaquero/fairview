@@ -3,7 +3,6 @@ import Heading from '@atlaskit/heading/heading';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { ReviewDetailView } from '@shared/types';
@@ -13,6 +12,7 @@ import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
 import { DetailsStep } from './components/DetailsStep';
 import { PeopleStep } from './components/PeopleStep';
 import { QuestionsStep } from './components/QuestionsStep';
+import { ReviewRules } from './components/ReviewRules';
 import { WizardSteps, type WizardStep } from './components/WizardSteps';
 import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
 import { cssMap } from '@atlaskit/css';
@@ -112,14 +112,7 @@ const WizardForm = ({
       <Box xcss={styles.wizardLayout}>
         <Stack space="space.200">
           <WizardSteps steps={STEPS} active={active} visited={visited} onSelect={goTo} />
-          <Card>
-            {/* TODO(D-11): the accordion body copy is not in the wireframes. */}
-            <details>
-              <summary>
-                <Text weight="bold">Review rules</Text>
-              </summary>
-            </details>
-          </Card>
+          <ReviewRules />
         </Stack>
         <Card>
           <Stack space="space.300">

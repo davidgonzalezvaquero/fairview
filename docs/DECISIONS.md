@@ -14,7 +14,7 @@
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-29): `rovo:agent` + módulos `action`; Forge LLM aceptado bajo la etiqueta «by Rovo» en sugerencias y resúmenes, con su coste y la versión major. Pendiente: prompts definitivos y viabilidad de Bitbucket y Goals |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
 | D-10 | **Señales de colaboración (asignación de FV-2):** de dónde se leen y qué cuenta dentro del periodo. | FV-2 | Parcial (2026-11-30): incidencias y comentarios de Jira y objetivos desde consultas curadas de Teamwork Graph; páginas con CQL de Confluence. Sin pasos manuales del evaluador. Pendiente: páginas coeditadas en Teamwork Graph; los objetivos no se filtran por periodo |
-| D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Se deja vacío hasta que producto aporte los textos; no se inventan reglas visibles. | FV-1 | Abierta |
+| D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Textos aprobados por el usuario; **hay que revisarlos si cambia alguna regla** (ver «D-11» abajo). | FV-1 | Cerrada (2026-12-01) |
 | D-12 | **Peers en el detalle de la review:** qué ve RRHH sobre los evaluadores asignados en Draft, Open y Closed. | FV-2, FV-5 | Cerrada (2026-11-29) |
 | D-13 | **Proyectos, cliente y señal de contexto:** qué es un proyecto o cliente, qué hace su filtro y cuándo salta la señal del heatmap. | FV-5, FV-6 | Cerrada (2026-11-30) |
 | D-14 | **Forma de la calibración:** el wireframe 04 muestra nombres de revisor con su media, incompatible con D-03. | FV-5 | Cerrada (2026-11-30) |
@@ -26,6 +26,27 @@
 | D-20 | **Punto de acceso:** `global:ui` en lugar de `global:fullPage`. | FV-0, FV-7 | Cerrada (2026-12-01) |
 
 ## Decisiones cerradas
+
+### D-11 — Textos de `Review rules` (2026-12-01)
+
+Aprobados por el usuario; no proceden de la Definición (solo da el título) ni de los wireframes. Están en [`ReviewRules.tsx`](../static/frontend/src/features/reviewWizard/components/ReviewRules.tsx).
+
+**Revisarlos siempre que cambie algo de lo que afirman.** Un cambio así incluye actualizar el texto (con aprobación del usuario) o confirmar que sigue siendo cierto:
+
+| El texto afirma | Se revisa si cambia |
+| --- | --- |
+| Autoevaluación y hasta 3 compañeros según la colaboración del periodo | La asignación (`src/assignment`, D-10) |
+| Máximo 3 evaluaciones a compañeros por persona | El límite de carga |
+| En Draft RRHH ve y quita compañeros, no añade | D-12 o la edición de la Draft |
+| `Peer A/B/C`, nunca con nombre | D-03 o las etiquetas |
+| Resultados de compañeros solo con 3 de 3; con menos de 3 asignados no hay | El umbral (`listPeerEligibleReviewees`) |
+| Equipos y proyectos con 3 personas o más | El umbral de agregados (D-15, D-18) |
+| Evidencia obligatoria en 1 y 5 de compañeros; opcional en Self | La validación de evidencias |
+| Rovo sugiere y resume; no puntúa ni ordena | El agente o los prompts (D-08) |
+| Draft → Open → Closed; nada editable tras lanzar | Los estados |
+| Cierre automático o `Close review`; cada persona ve sus resultados | D-02, `Close review` o My results (D-19) |
+
+El texto no menciona la exclusión del manager (hoy sin resolver, D-04) ni las invitaciones (no se envían, D-01): si cualquiera de las dos cambia, valorar añadirlo.
 
 ### D-20 — Acceso por `global:ui` (2026-12-01)
 

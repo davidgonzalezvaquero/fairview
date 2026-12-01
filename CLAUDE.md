@@ -33,6 +33,7 @@ Antes de dar una tarea por terminada: `npm run validate` y `forge lint` deben pa
 - **Permisos en resolvers**, nunca solo en la UI.
 - **Resolvers no lanzan excepciones:** devuelven `Result<T>` y hacen `console.error` antes de devolver el error.
 - **UI en inglés**, textos copiados de wireframes o de la Definición.
+- **`Review rules` al día (D-11):** si cambias asignación, anonimato, umbrales de 3, evidencias, estados, cierre o lo que hace Rovo, revisa los textos del acordeón con la tabla de D-11 en [docs/DECISIONS.md](docs/DECISIONS.md).
 - **Sin `any` nuevo.** Colores y estilos vienen de tokens ADS, no de estilos inline.
 - **Dependencias hexagonales:** `domain` nunca importa Forge, SQL, React ni adapters.
 - **`cssMap` en el mismo fichero:** define los estilos en el `.tsx` que los usa. Si se importan de otro módulo, Compiled no extrae las reglas y la app se ve sin márgenes ni rejillas, aunque `validate` pase.
