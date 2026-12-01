@@ -16,8 +16,8 @@ const page = (nodes: readonly unknown[], endCursor?: string) => ({
   pageInfo: { hasNextPage: Boolean(endCursor), endCursor: endCursor ?? null },
 });
 
-const teamRow = (id: string, displayName: string) => ({
-  columns: [{ key: 'team', value: { data: { id, displayName } } }],
+const teamRow = (id: string, displayName: string, smallAvatarImageUrl?: string) => ({
+  columns: [{ key: 'team', value: { data: { id, displayName, smallAvatarImageUrl } } }],
 });
 
 const teamsPage = (nodes: readonly unknown[], endCursor?: string) =>
@@ -56,6 +56,16 @@ describe('teamworkGraphTeamDirectory', () => {
     expect(mockRequestTeamworkGraph.mock.calls.map((call) => call[1])).toEqual([
       { queryKey: 'b859d83d-3381-451b-836f-cb26fe862e05', after: null },
       { queryKey: 'b859d83d-3381-451b-836f-cb26fe862e05', after: 'cursor-1' },
+    ]);
+  });
+
+  it('keeps the team avatar when the graph gives one', async () => {
+    mockRequestTeamworkGraph.mockResolvedValueOnce(
+      teamsPage([teamRow('team-1', 'Atlas', 'https://example.test/atlas.svg')]),
+    );
+
+    await expect(teamworkGraphTeamDirectory.listTeams()).resolves.toEqual([
+      { id: 'team-1', name: 'Atlas', avatarUrl: 'https://example.test/atlas.svg' },
     ]);
   });
 

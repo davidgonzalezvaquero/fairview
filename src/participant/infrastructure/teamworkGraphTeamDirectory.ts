@@ -25,7 +25,7 @@ query Fairview_ListTeams($queryKey: String!, $after: String) {
           value {
             ... on CypherQueryResultNode {
               data {
-                ... on AtlassianTeam { id displayName }
+                ... on AtlassianTeam { id displayName smallAvatarImageUrl }
               }
             }
           }
@@ -62,7 +62,11 @@ interface Connection<N> {
 interface TeamRow {
   readonly columns?: readonly {
     readonly value?: {
-      readonly data?: { readonly id?: string; readonly displayName?: string };
+      readonly data?: {
+        readonly id?: string;
+        readonly displayName?: string;
+        readonly smallAvatarImageUrl?: string;
+      };
     };
   }[];
 }
@@ -136,7 +140,8 @@ export const teamworkGraphTeamDirectory: TeamDirectoryGateway = {
       const team = row.columns?.[0]?.value?.data;
       const id = asText(team?.id);
       const name = asText(team?.displayName);
-      return id && name ? [{ id, name }] : [];
+      const avatarUrl = asText(team?.smallAvatarImageUrl);
+      return id && name ? [{ id, name, ...(avatarUrl && { avatarUrl }) }] : [];
     });
   },
 

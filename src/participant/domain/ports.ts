@@ -3,6 +3,7 @@ import type { Participant } from '../../shared/types';
 export interface TeamDirectoryEntry {
   readonly id: string;
   readonly name: string;
+  readonly avatarUrl?: string;
 }
 
 export interface TeamMemberEntry {

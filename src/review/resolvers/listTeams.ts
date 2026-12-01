@@ -16,11 +16,7 @@ resolver.define<EmptyRequest, Result<ListTeamsResponse>>('listTeams', async () =
     const counts = new Map<string, number>();
     for (const member of members) counts.set(member.teamId, (counts.get(member.teamId) ?? 0) + 1);
     return ok(
-      teams.map((team) => ({
-        id: team.id,
-        name: team.name,
-        memberCount: counts.get(team.id) ?? 0,
-      })),
+      teams.map((team) => ({ ...team, memberCount: counts.get(team.id) ?? 0 })),
     );
   } catch (error) {
     logError('listTeams failed', error);
