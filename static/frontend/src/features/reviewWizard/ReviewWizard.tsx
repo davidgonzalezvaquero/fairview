@@ -135,6 +135,8 @@ const WizardForm = ({
             {active === 1 && (
               <PeopleStep
                 teams={teams.teams}
+                isLoading={teams.isLoading}
+                hasError={Boolean(teams.error)}
                 selected={form.teamIds}
                 onToggle={wizard.toggleTeam}
               />
