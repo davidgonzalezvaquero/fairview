@@ -1,32 +1,46 @@
-import api, { route } from '@forge/api';
-import { assertAccountId, mapWithLimit, SIGNAL_LIMITS, type Period } from './signalQuery';
+import { listNodes, toUserAri } from '../../shared/infrastructure/teamworkGraph';
+import { mapWithLimit, SIGNAL_LIMITS, type Period } from './signalQuery';
 
-interface ContentSearch {
-  readonly results?: readonly { readonly content?: { readonly id?: string } }[];
+// The work query also returns issues and comments; only pages match the fragment.
+const PAGES_QUERY = `
+query Fairview_ListCoeditPages($userId: ID!, $after: String) {
+  atlassianUserWorkQuery(userId: $userId, first: 25, after: $after) {
+    edges { node { ... on ConfluencePage { pageId createdAt lastUpdatedAt } } }
+    pageInfo { hasNextPage endCursor }
+  }
+}`;
+
+interface PageNode {
+  readonly pageId?: string | null;
+  readonly createdAt?: string | null;
+  readonly lastUpdatedAt?: string | null;
 }
 
+/** Same window as the evidence: created before the period ends, touched after it starts. */
+const touchesPeriod = (node: PageNode, period: Period): boolean => {
+  const lastActivity = node.lastUpdatedAt ?? node.createdAt;
+  return (
+    !!node.createdAt &&
+    !!lastActivity &&
+    node.createdAt < period.toExclusive &&
+    lastActivity >= period.from
+  );
+};
+
 /**
- * `contributor` means the user created or edited the page at some point, not
- * necessarily inside the period: an approximation taken from spike-d10.md.
- *
- * TODO(D-10): stays on CQL. Teamwork Graph has no verified equivalent of
- * co-edited pages: `atlassianUserWorkQuery` was probed for the current user only,
- * and `confluencePageContributors` returns no dates. See docs/DECISIONS.md.
+ * Pages in the user's Teamwork Graph work. The graph does not say when this user worked on
+ * a page, so the page's own dates are an approximation (D-10), as `contributor` was before.
  */
 const listPageIds = async (accountId: string, period: Period): Promise<ReadonlySet<string>> => {
-  const cql =
-    `type = page AND contributor = "${assertAccountId(accountId)}"` +
-    ` AND created < "${period.toExclusive}" AND lastmodified >= "${period.from}"`;
-  const response = await api
-    .asUser()
-    .requestConfluence(
-      route`/wiki/rest/api/search?cql=${cql}&limit=${SIGNAL_LIMITS.pagesPerUser}`,
-      { headers: { Accept: 'application/json' } },
-    );
-  if (!response.ok) throw new Error(`Confluence search failed with status ${response.status}`);
-  const body = (await response.json()) as ContentSearch;
+  const nodes = await listNodes<PageNode>(
+    PAGES_QUERY,
+    { userId: toUserAri(accountId) },
+    'atlassianUserWorkQuery',
+    () => false,
+    SIGNAL_LIMITS.pageActivityPages,
+  );
   return new Set(
-    (body.results ?? []).flatMap((result) => (result.content?.id ? [result.content.id] : [])),
+    nodes.flatMap((node) => (node.pageId && touchesPeriod(node, period) ? [node.pageId] : [])),
   );
 };
 

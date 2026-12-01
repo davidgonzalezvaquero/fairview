@@ -96,6 +96,8 @@ Pendiente tras W6 (2026-11-29):
 
 ### D-10 — Señales desde Teamwork Graph (parcial, 2026-11-30)
 
+> Actualizada el 2026-12-01, por decisión del usuario de leer todo de Teamwork Graph: las páginas coeditadas salen de `atlassianUserWorkQuery` (páginas creadas antes del fin del periodo y modificadas desde su inicio; 4 páginas de 25 elementos por usuario), ya no de CQL. Probado en `david-dev` que el grafo devuelve páginas de otros usuarios sin la app instalada en Confluence, y se desinstaló esa instalación. No está verificado qué cuenta el grafo como «trabajo» de una persona en una página.
+
 Prueba en `david-dev` (2026-11-30) con esta app: `atlassianUserAssignedJiraWorkItems` y `atlassianUserReportedJiraWorkItems` devuelven incidencias recientes de **otros** usuarios (el 100 % de las que tiene Jira). Las incidencias antiguas de ejemplo no están indexadas (aceptado).
 
 - Incidencias compartidas y comentarios cruzados salen solo de Teamwork Graph (`jiraWorkItemComments` para los comentarios). Páginas (CQL) y objetivos no cambian.

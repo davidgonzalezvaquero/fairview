@@ -15,7 +15,8 @@ export const SIGNAL_LIMITS = {
   issuesWithComments: 40,
   /** Pages of 25. */
   commentPages: 4,
-  pagesPerUser: 100,
+  /** Pages of 25 of the user's work, which mixes Confluence pages with other items. */
+  pageActivityPages: 4,
   goalPages: 2,
   concurrency: 8,
 } as const;

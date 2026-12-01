@@ -1,7 +1,6 @@
 import { teamworkGraphCollaboratorsGateway } from '../collaboratorsGateway';
 
 const mockRequestJira = jest.fn();
-const mockRequestConfluence = jest.fn();
 const mockRequestTeamworkGraph = jest.fn();
 
 jest.mock('@forge/api', () => ({
@@ -9,7 +8,6 @@ jest.mock('@forge/api', () => ({
   default: {
     asUser: () => ({
       requestJira: mockRequestJira,
-      requestConfluence: mockRequestConfluence,
       requestTeamworkGraph: mockRequestTeamworkGraph,
     }),
   },
@@ -68,9 +66,28 @@ const defaultJira: Jira = {
   },
 };
 
-const givenTeamworkGraph = (jira: Jira = defaultJira): void => {
+const page = (pageId: string, createdAt = '2027-01-10T10:00:00Z', lastUpdatedAt = createdAt) => ({
+  pageId,
+  createdAt,
+  lastUpdatedAt,
+});
+const defaultPages: Record<string, readonly unknown[]> = {
+  // Issues of the same query do not match the page fragment and arrive empty.
+  r: [page('1'), page('2'), {}],
+  c: [
+    page('2'),
+    page('3'),
+    page('1', '2026-05-01T00:00:00Z', '2026-12-31T23:00:00Z'),
+    page('4', '2027-04-01T00:00:00Z'),
+  ],
+};
+
+const givenTeamworkGraph = (jira: Jira = defaultJira, pages = defaultPages): void => {
   mockRequestTeamworkGraph.mockImplementation(async (query: string, variables: Variables) => {
     const userId = variables.userId?.split('/')[1] ?? '';
+    if (query.includes('atlassianUserWorkQuery')) {
+      return connection('atlassianUserWorkQuery', pages[userId] ?? []);
+    }
     if (query.includes('atlassianUserAssignedJiraWorkItems')) {
       return connection('atlassianUserAssignedJiraWorkItems', jira.assigned[userId] ?? []);
     }
@@ -98,10 +115,6 @@ const input = {
 };
 
 const givenActivity = (): void => {
-  mockRequestConfluence.mockImplementation(async (path: string) => {
-    const ids = path.includes('"r"') ? ['1', '2'] : path.includes('"c"') ? ['2', '3'] : [];
-    return json({ results: ids.map((id) => ({ content: { id } })) });
-  });
   givenTeamworkGraph();
 };
 
@@ -110,7 +123,6 @@ describe('teamworkGraphCollaboratorsGateway', () => {
     // `since` is relative to today, so today is fixed after the period.
     jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2027-04-10T00:00:00Z'));
     mockRequestJira.mockReset();
-    mockRequestConfluence.mockReset();
     mockRequestTeamworkGraph.mockReset();
     givenActivity();
   });
@@ -125,7 +137,7 @@ describe('teamworkGraphCollaboratorsGateway', () => {
     ]);
   });
 
-  it('reads work items and comments only from Teamwork Graph, as named operations', async () => {
+  it('reads work items, comments and pages only from Teamwork Graph, as named operations', async () => {
     await teamworkGraphCollaboratorsGateway.findCollaborators(input);
 
     expect(mockRequestJira).not.toHaveBeenCalled();
@@ -136,7 +148,7 @@ describe('teamworkGraphCollaboratorsGateway', () => {
       expect.objectContaining({ issueId: 'FV-1', since: 'P100D' }),
       expect.objectContaining({ issueId: 'FV-2' }),
     ]);
-    expect(mockRequestConfluence.mock.calls[0]?.[0]).toContain('created < "2027-04-01"');
+    expect(callsTo('atlassianUserWorkQuery')).toHaveLength(3);
   });
 
   it('counts a shared item by its dates or a comment of the two users in the period', async () => {
@@ -180,10 +192,11 @@ describe('teamworkGraphCollaboratorsGateway', () => {
         teamworkGraphCollaboratorsGateway.findCollaborators({ ...input, revieweeId }),
       ),
     );
-    expect(mockRequestConfluence).toHaveBeenCalledTimes(3);
+    expect(callsTo('atlassianUserWorkQuery')).toHaveLength(3);
+    mockRequestTeamworkGraph.mockClear();
 
     await teamworkGraphCollaboratorsGateway.findCollaborators(input);
-    expect(mockRequestConfluence).toHaveBeenCalledTimes(6);
+    expect(callsTo('atlassianUserWorkQuery')).toHaveLength(3);
   });
 
   it('bounds work item pages, commented items and users', async () => {
@@ -192,6 +205,7 @@ describe('teamworkGraphCollaboratorsGateway', () => {
       const field = /\{\s*(\w+)\(/.exec(query)?.[1] ?? '';
       if (field === 'jiraWorkItemComments') return connection(field, [], true);
       if (field === 'atlassianUserGoalsAndProjects') return connection(field, []);
+      if (field === 'atlassianUserWorkQuery') return connection(field, [], true);
       const own = items.map((node) => ({ ...node, id: `${variables.userId}-${node.id}` }));
       return connection(field, own, true);
     });
@@ -201,18 +215,16 @@ describe('teamworkGraphCollaboratorsGateway', () => {
 
     expect(callsTo('JiraWorkItems(')).toHaveLength(30 * 2 * 2);
     expect(callsTo('jiraWorkItemComments')).toHaveLength(40 * 4);
-    expect(mockRequestConfluence).toHaveBeenCalledTimes(30);
+    expect(callsTo('atlassianUserWorkQuery')).toHaveLength(30 * 4);
   });
 
   it('rejects instead of returning zeros when a source fails', async () => {
-    mockRequestConfluence.mockResolvedValue({ ok: false, status: 403 });
-    await expect(teamworkGraphCollaboratorsGateway.findCollaborators(input)).rejects.toThrow('403');
-
     for (const field of [
       'atlassianUserAssignedJiraWorkItems',
       'atlassianUserReportedJiraWorkItems',
       'jiraWorkItemComments',
       'atlassianUserGoalsAndProjects',
+      'atlassianUserWorkQuery',
     ]) {
       givenActivity();
       const succeed = mockRequestTeamworkGraph.getMockImplementation();
