@@ -40,13 +40,14 @@
 5. **Todo cálculo en backend**: medias, gaps, umbrales de anonimato (3/3, ≥3), completitud y validaciones. El frontend solo pinta lo que recibe.
 6. **Permisos en resolvers**, nunca solo en la interfaz. HR admin / manager / participante se comprueban en backend.
 7. **Anonimato absoluto (D-03):** a ningún evaluador —HR admin, manager, participante, Rovo ni nadie— se le revela jamás qué persona escribió una evaluación de compañero. Ningún resolver, DTO, log de UI, export ni pantalla puede incluir el `accountId` (ni otro identificador equivalente) del autor de una respuesta peer. Las respuestas peer se muestran siempre como `Peer A/B/C`, estables, aleatorias y generadas en backend. La asignación no es una respuesta (D-12): solo con la review en Draft, HR admin ve el nombre y el motivo de cada evaluador, sin etiqueta A/B/C y en orden alfabético; en Open y Closed solo ve el progreso `x of N`. Nada puede permitir relacionar ese nombre con una etiqueta o una respuesta (tampoco `assignmentId` ni el orden). Esta regla no se relaja bajo ningún concepto, ni siquiera para "calibración".
-8. **Evidencias solo del periodo** `periodFrom..periodTo`; toda evidencia se guarda con URL y se abre en pestaña nueva.
+8. **Evidencias solo del periodo** `periodFrom..periodTo`; toda evidencia se guarda con URL y se abre en pestaña nueva. Excepción (D-08, 2026-12-01): los enlaces pegados a mano que no sean de Jira del site —externos y de Confluence— se aceptan como `Link` sin comprobar el periodo. Las sugerencias se verifican siempre.
 9. **Resolvers no lanzan excepciones:** devuelven `Result<T>`; registran el error con `console.error` antes de devolverlo.
 10. **Sin errores en consola** y con datos semilla antes de dar un slice por terminado.
 
 ## 3. Stack
 
-- Forge **Custom UI** (no UI Kit): React + TypeScript estricto.
+- Forge **Custom UI** (React + TypeScript estricto) para todas las pantallas.
+- Única excepción en UI Kit (D-20, 2026-12-01): la carcasa de `global:ui` en `static/shell/`, que solo pinta el menú nativo y el `Frame` con la Custom UI. Tiene su propio `package.json`; no contiene pantallas ni reglas de negocio, y llama a `getCurrentUser` directamente para el menú.
 - **Atlassian Design System / Atlaskit** para todos los componentes. No usar otras librerías de UI.
 - **Forge SQL** para persistencia. MySQL-compatible, ANSI SQL, sin foreign keys.
 - **Rovo Agent** (`rovo:agent`) para sugerencias y resúmenes; acciones añadidas en FV-6.

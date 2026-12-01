@@ -23,17 +23,22 @@ const loadSnapshot = async (userIds: readonly string[], period: Period): Promise
 /**
  * Peer assignment asks once per reviewee over the same users and period, all at
  * the same time. Only requests still in flight are shared: nothing is kept after
- * they settle, because the data depends on what the current user can see.
+ * they settle, because the data depends on what the current user can see. For the same
+ * reason each gateway has its own cache: one per request, never shared between users.
  */
-const inFlight = new Map<string, Promise<Snapshot>>();
-
-const sharedSnapshot = (userIds: readonly string[], period: Period): Promise<Snapshot> => {
-  const key = JSON.stringify([period.from, period.to, userIds]);
-  const pending = inFlight.get(key);
-  if (pending) return pending;
-  const created = loadSnapshot(userIds, period).finally(() => inFlight.delete(key));
-  inFlight.set(key, created);
-  return created;
+const createSharedSnapshot = (): ((
+  userIds: readonly string[],
+  period: Period,
+) => Promise<Snapshot>) => {
+  const inFlight = new Map<string, Promise<Snapshot>>();
+  return (userIds, period) => {
+    const key = JSON.stringify([period.from, period.to, userIds]);
+    const pending = inFlight.get(key);
+    if (pending) return pending;
+    const created = loadSnapshot(userIds, period).finally(() => inFlight.delete(key));
+    inFlight.set(key, created);
+    return created;
+  };
 };
 
 const countShared = (
@@ -77,18 +82,23 @@ const toSignal = (
 const hasActivity = (signal: CollaborationSignal): boolean =>
   signal.workItemsShared + signal.commentsCrossed + signal.pagesCoedited + signal.goalsShared > 0;
 
-export const teamworkGraphCollaboratorsGateway: CollaborationSignalsGateway = {
-  async findCollaborators(input: FindCollaboratorsInput): Promise<readonly CollaborationSignal[]> {
-    const candidates = [...new Set(input.candidateIds)].filter((id) => id !== input.revieweeId);
-    if (candidates.length === 0) return [];
+export const createTeamworkGraphCollaboratorsGateway = (): CollaborationSignalsGateway => {
+  const sharedSnapshot = createSharedSnapshot();
+  return {
+    async findCollaborators(
+      input: FindCollaboratorsInput,
+    ): Promise<readonly CollaborationSignal[]> {
+      const candidates = [...new Set(input.candidateIds)].filter((id) => id !== input.revieweeId);
+      if (candidates.length === 0) return [];
 
-    const userIds = [...new Set([input.revieweeId, ...candidates])]
-      .sort()
-      .slice(0, SIGNAL_LIMITS.users);
-    const snapshot = await sharedSnapshot(userIds, toPeriod(input.periodFrom, input.periodTo));
+      const userIds = [...new Set([input.revieweeId, ...candidates])]
+        .sort()
+        .slice(0, SIGNAL_LIMITS.users);
+      const snapshot = await sharedSnapshot(userIds, toPeriod(input.periodFrom, input.periodTo));
 
-    return candidates
-      .map((candidateId) => toSignal(snapshot, input.revieweeId, candidateId))
-      .filter(hasActivity);
-  },
+      return candidates
+        .map((candidateId) => toSignal(snapshot, input.revieweeId, candidateId))
+        .filter(hasActivity);
+    },
+  };
 };

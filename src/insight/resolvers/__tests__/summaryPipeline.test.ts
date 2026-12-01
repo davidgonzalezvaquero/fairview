@@ -56,7 +56,11 @@ jest.mock('../../infrastructure/forgeSummaryJobQueue', () => ({
   forgeSummaryJobQueue: { enqueue: jest.fn() },
 }));
 jest.mock('../../../rovo/infrastructure/forgeLlmInsightsGateway', () => ({
-  forgeLlmInsightsGateway: { summarizePerson: jest.fn(), detectThemes: jest.fn() },
+  forgeLlmInsightsGateway: {
+    summarizePerson: jest.fn(),
+    describeContext: jest.fn(),
+    detectThemes: jest.fn(),
+  },
 }));
 
 // Person 2 has 2 of 3 submitted peer reviews: not eligible.
@@ -96,7 +100,7 @@ beforeEach(() => {
   jest.mocked(appRedactionNameReader.listRedactionNames).mockResolvedValue(['Lucia Perez']);
   jest.mocked(appProjectMembershipReader.listProjects).mockResolvedValue([]);
   jest.mocked(forgeSummaryJobQueue.enqueue).mockResolvedValue(undefined);
-  llm.mockResolvedValue('{"strengths":"Clear","whereToGrow":"Estimates","context":""}');
+  llm.mockResolvedValue('{"strengths":"Clear","whereToGrow":"Estimates"}');
 });
 afterEach(() => jest.restoreAllMocks());
 

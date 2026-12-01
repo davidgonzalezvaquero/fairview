@@ -1,4 +1,9 @@
-import { guardrailRovoOutput, guardrailSummary, guardrailThemes } from '../guardrailRovoOutput';
+import {
+  guardrailContext,
+  guardrailRovoOutput,
+  guardrailSummary,
+  guardrailThemes,
+} from '../guardrailRovoOutput';
 
 const allowed = ['e1', 'e2', 'e3'];
 
@@ -28,25 +33,22 @@ describe('guardrailRovoOutput', () => {
 });
 
 const names = ['Lucía García'];
-const summary = { strengths: ' Clear updates ', whereToGrow: 'Delegate more', context: 'Atlas' };
+const summary = { strengths: ' Clear updates ', whereToGrow: 'Delegate more' };
 
 describe('guardrailSummary', () => {
   it.each([summary, JSON.stringify(summary)])('accepts and trims %p', (raw) => {
-    expect(guardrailSummary(raw, names, true)).toEqual({
+    expect(guardrailSummary(raw, names)).toEqual({
       ok: true,
       value: { ...summary, strengths: 'Clear updates' },
     });
-  });
-
-  it('discards context when there are no signals', () => {
-    expect(guardrailSummary(summary, names, false)).toMatchObject({ value: { context: '' } });
   });
 
   it.each([
     'not json',
     null,
     [summary],
-    { strengths: 'a', whereToGrow: 'b' },
+    { strengths: 'a' },
+    { ...summary, context: 'Atlas' },
     { ...summary, score: 4 },
     { ...summary, strengths: '  ' },
     { ...summary, whereToGrow: 3 },
@@ -62,17 +64,39 @@ describe('guardrailSummary', () => {
     { ...summary, strengths: 'Communicates better than others' },
     { ...summary, strengths: 'Faster than the rest of the team' },
     { ...summary, strengths: 'The best performer this quarter' },
-    { ...summary, context: 'See https://site.example' },
-    { ...summary, context: 'Works with lucia' },
+    { ...summary, strengths: 'See https://site.example' },
+    { ...summary, strengths: 'Works with lucia' },
     { ...summary, strengths: 'Peer A says delivery is solid' },
     { ...summary, whereToGrow: 'Delegate more, as peers B and C note' },
+    { ...summary, strengths: 'Peer-A praises the delivery' },
+    { ...summary, strengths: 'One peer (B) praises the delivery' },
+    { ...summary, strengths: 'Peer "C" praises the delivery' },
+    { ...summary, strengths: 'Reviewer A praises the delivery' },
   ])('rejects %p', (raw) => {
-    expect(guardrailSummary(raw, names, true).ok).toBe(false);
+    expect(guardrailSummary(raw, names).ok).toBe(false);
   });
 
   it('keeps ordinary text that only mentions a peer', () => {
     const raw = { ...summary, strengths: 'Helps a peer a lot' };
-    expect(guardrailSummary(raw, names, true).ok).toBe(true);
+    expect(guardrailSummary(raw, names).ok).toBe(true);
+  });
+});
+
+describe('guardrailContext', () => {
+  it('accepts a trimmed context, also empty', () => {
+    expect(guardrailContext('{"context":" Atlas "}', names)).toEqual({ ok: true, value: 'Atlas' });
+    expect(guardrailContext({ context: '' }, names)).toEqual({ ok: true, value: '' });
+  });
+
+  it.each([
+    'not json',
+    {},
+    { context: 'Atlas', strengths: 'x' },
+    { context: 'See https://site.example' },
+    { context: 'Works with lucia' },
+    { context: 'Peer A is on Atlas' },
+  ])('rejects %p', (raw) => {
+    expect(guardrailContext(raw, names).ok).toBe(false);
   });
 });
 

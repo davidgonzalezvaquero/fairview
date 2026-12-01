@@ -55,7 +55,7 @@ const FORBIDDEN_TEXT = [
   /https?:\/\/|\bwww\./i,
   // The reviewed person reads the summary: no single peer's answer is pointed out (FV-8).
   // The letter stays case-sensitive so that "helps a peer a lot" passes.
-  /\b[Pp][Ee][Ee][Rr][Ss]?\s+[ABC]\b/,
+  /\b(?:[Pp][Ee][Ee][Rr]|[Rr][Ee][Vv][Ii][Ee][Ww][Ee][Rr])[Ss]?[\s\-–—_(["'“‘]+[ABC]\b/,
 ];
 
 const rejectedText = <T>(): Result<T> => err('VALIDATION_ERROR', 'Rovo output rejected');
@@ -84,22 +84,24 @@ const safeText = (
   return redactNames(text, names) === text ? text : undefined;
 };
 
-/**
- * Only `{ strengths, whereToGrow, context }` passes. Without context notes any `context`
- * written by the LLM is discarded.
- */
+/** Only `{ strengths, whereToGrow }` passes. */
 export const guardrailSummary = (
   raw: unknown,
   names: readonly string[],
-  hasContext: boolean,
-): Result<SummaryDraft> => {
-  const value = withExactKeys(parseJson(raw), ['strengths', 'whereToGrow', 'context']);
+): Result<Omit<SummaryDraft, 'context'>> => {
+  const value = withExactKeys(parseJson(raw), ['strengths', 'whereToGrow']);
   if (!value) return rejectedText();
   const strengths = safeText(value.strengths, MAX_SUMMARY_LENGTH, names);
   const whereToGrow = safeText(value.whereToGrow, MAX_SUMMARY_LENGTH, names);
-  const context = hasContext ? safeText(value.context, MAX_SUMMARY_LENGTH, names) : '';
-  if (!strengths || !whereToGrow || context === undefined) return rejectedText();
-  return ok({ strengths, whereToGrow, context });
+  if (!strengths || !whereToGrow) return rejectedText();
+  return ok({ strengths, whereToGrow });
+};
+
+/** Only `{ context }` passes. May be empty. */
+export const guardrailContext = (raw: unknown, names: readonly string[]): Result<string> => {
+  const value = withExactKeys(parseJson(raw), ['context']);
+  const context = value ? safeText(value.context, MAX_SUMMARY_LENGTH, names) : undefined;
+  return context === undefined ? rejectedText() : ok(context);
 };
 
 const toThemeDraft = (

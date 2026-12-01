@@ -38,6 +38,8 @@ describe('parseEvidenceUrl', () => {
     'javascript:alert(1)',
     'data:text/html,x',
     'ftp://example.com',
+    'https://site.atlassian.net@evil.example/a',
+    'https://user:secret@example.com/a',
     '/browse/FV-1',
     '',
     `https://example.com/${'a'.repeat(2048)}`,

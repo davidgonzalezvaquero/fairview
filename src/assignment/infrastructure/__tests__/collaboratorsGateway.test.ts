@@ -1,4 +1,6 @@
-import { teamworkGraphCollaboratorsGateway } from '../collaboratorsGateway';
+import { createTeamworkGraphCollaboratorsGateway } from '../collaboratorsGateway';
+
+const teamworkGraphCollaboratorsGateway = createTeamworkGraphCollaboratorsGateway();
 
 const mockRequestJira = jest.fn();
 const mockRequestTeamworkGraph = jest.fn();

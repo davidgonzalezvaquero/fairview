@@ -22,9 +22,14 @@ const COMMON_RULES = [
 const SUMMARY_PROMPT = [
   'You summarise the peer comments of one performance review for the person reviewed.',
   ...COMMON_RULES,
-  'Reply exactly {"strengths":"","whereToGrow":"","context":""},',
+  'Reply exactly {"strengths":"","whereToGrow":""},',
   'each text at most 400 characters. Use only what the data says.',
-  '"context" is based only on contextNotes and is "" when contextNotes is empty.',
+].join(' ');
+
+const CONTEXT_PROMPT = [
+  'You describe the project context of one performance review from the signals given.',
+  ...COMMON_RULES,
+  'Reply exactly {"context":""}, at most 400 characters. Use only what the data says.',
 ].join(' ');
 
 const THEMES_PROMPT = [
@@ -37,10 +42,9 @@ const THEMES_PROMPT = [
 ].join(' ');
 
 /** Rebuilt field by field so nothing beyond the contract reaches the model (D-03). */
-const toSummaryData = ({ comments, contextNotes }: PersonSummaryInput): string =>
+const toSummaryData = ({ comments }: PersonSummaryInput): string =>
   JSON.stringify({
-    comments: comments.map(({ label, competency, comment }) => ({ label, competency, comment })),
-    contextNotes,
+    comments: comments.map(({ competency, comment }) => ({ competency, comment })),
   });
 
 const toThemesData = ({ comments, maxThemes }: ThemeDetectionInput): string =>
@@ -74,6 +78,9 @@ const complete = async (system: string, data: string, maxTokens: number): Promis
 export const forgeLlmInsightsGateway: RovoInsightsGateway = {
   async summarizePerson(input: PersonSummaryInput): Promise<unknown> {
     return complete(SUMMARY_PROMPT, toSummaryData(input), SUMMARY_MAX_TOKENS);
+  },
+  async describeContext(contextNotes: readonly string[]): Promise<unknown> {
+    return complete(CONTEXT_PROMPT, JSON.stringify({ contextNotes }), SUMMARY_MAX_TOKENS);
   },
   async detectThemes(input: ThemeDetectionInput): Promise<unknown> {
     return complete(THEMES_PROMPT, toThemesData(input), THEMES_MAX_TOKENS);

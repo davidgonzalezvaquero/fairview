@@ -15,7 +15,11 @@ const theme = { title: 'Missed deadlines', tone: 'CONCERN', refs: ['c1'] };
 
 const gateway = (answer: () => Promise<unknown>) => {
   const detect = jest.fn<Promise<unknown>, [ThemeDetectionInput]>(answer);
-  const rovo: RovoInsightsGateway = { summarizePerson: jest.fn(), detectThemes: detect };
+  const rovo: RovoInsightsGateway = {
+    summarizePerson: jest.fn(),
+    describeContext: jest.fn(),
+    detectThemes: detect,
+  };
   return { rovo, detect };
 };
 

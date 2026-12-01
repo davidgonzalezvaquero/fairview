@@ -35,7 +35,9 @@ export const parseEvidenceUrl = (url: unknown): Result<string> => {
   try {
     const parsed = new URL(url.trim());
     const isWeb = parsed.protocol === 'http:' || parsed.protocol === 'https:';
-    return isWeb && parsed.href.length <= MAX_URL_LENGTH ? ok(parsed.href) : invalid;
+    // `user:password@host` can disguise where a link really goes.
+    const isPlain = parsed.username === '' && parsed.password === '';
+    return isWeb && isPlain && parsed.href.length <= MAX_URL_LENGTH ? ok(parsed.href) : invalid;
   } catch {
     // Not a URL. The value is not logged: it may carry personal data.
     return invalid;

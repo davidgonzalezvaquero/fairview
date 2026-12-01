@@ -96,6 +96,12 @@ Pendiente tras W6 (2026-11-29):
 
 > **D-08, enlaces de Confluence (2026-12-01):** un enlace de Confluence pegado a mano se acepta sin comprobar el periodo, como un enlace externo (tipo `LINK`). Decisión del usuario para poder quitar la instalación en Confluence; se aparta de la regla de evidencias solo del periodo. Las páginas sugeridas se siguen verificando, contra Teamwork Graph.
 
+> **Tras las revisiones del 2026-12-01.** Decisiones del usuario: el `Context` del resumen se escribe en una llamada propia al LLM, que recibe solo las señales de proyecto (D-19); la llamada de `Strengths` y `Where to grow` ya no recibe ni señales ni etiquetas `Peer`. La asignación depende de lo que ve quien guarda el borrador, porque todo se lee con sus permisos: dos HR admin pueden obtener compañeros y motivos distintos; se acepta por ahora.
+>
+> **Revisión pendiente al terminar el desarrollo (pedida por el usuario):** flujo completo, permisos, quiénes son los HR admin y cómo se obtienen equipos y usuarios.
+>
+> **Sin verificar, antes de `production`:** que Teamwork Graph aplique las restricciones de página de Confluence a quien consulta (títulos en sugerencias y recuentos de coedición); que funcione en un site donde la app nunca estuvo en Confluence; y que un resumen guardado antes del filtro de etiquetas no las contenga.
+
 ### D-10 — Señales desde Teamwork Graph (parcial, 2026-11-30)
 
 > Actualizada el 2026-12-01, por decisión del usuario de leer todo de Teamwork Graph: las páginas coeditadas salen de `atlassianUserWorkQuery` (páginas creadas antes del fin del periodo y modificadas desde su inicio; 4 páginas de 25 elementos por usuario), ya no de CQL. Probado en `david-dev` que el grafo devuelve páginas de otros usuarios sin la app instalada en Confluence, y se desinstaló esa instalación. No está verificado qué cuenta el grafo como «trabajo» de una persona en una página.

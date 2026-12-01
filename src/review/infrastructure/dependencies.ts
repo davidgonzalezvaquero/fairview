@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sqlAssignmentRepository } from '../../assignment/infrastructure/sqlAssignmentRepository';
 import { cryptoRandomSource } from '../../assignment/infrastructure/cryptoRandomSource';
-import { teamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
+import { createTeamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
 import { jiraUserNameReader } from '../../participant/infrastructure/jiraUserNameReader';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
 import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
@@ -29,12 +29,13 @@ export const reviewViews = createReviewViewBuilder({
   people: reviewPeopleRepository,
 });
 
-export const saveReviewDependencies: SaveReviewDependencies = {
+/** Per request: the collaborators cache holds what the current user can see. */
+export const createSaveReviewDependencies = (): SaveReviewDependencies => ({
   reviews: sqlReviewRepository,
   ids,
   participants,
   directory,
   assignments,
-  collaborators: teamworkGraphCollaboratorsGateway,
+  collaborators: createTeamworkGraphCollaboratorsGateway(),
   random: cryptoRandomSource,
-};
+});

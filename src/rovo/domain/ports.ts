@@ -14,8 +14,10 @@ export interface RovoEvidenceGateway {
  * guardrails and throw when the LLM is unavailable. Prompt and output are never logged.
  */
 export interface RovoInsightsGateway {
-  /** Expected `{"strengths":"","whereToGrow":"","context":""}`. */
+  /** Expected `{"strengths":"","whereToGrow":""}`. */
   summarizePerson(input: PersonSummaryInput): Promise<unknown>;
+  /** Expected `{"context":""}`. Gets only the project signals, never the comments. */
+  describeContext(contextNotes: readonly string[]): Promise<unknown>;
   /** Expected `{"themes":[{"title":"","tone":"CONCERN","refs":["c1"]}]}`. */
   detectThemes(input: ThemeDetectionInput): Promise<unknown>;
 }

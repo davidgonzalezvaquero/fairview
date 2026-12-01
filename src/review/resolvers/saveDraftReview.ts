@@ -4,7 +4,7 @@ import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import type { Result, SaveDraftReviewRequest, SaveDraftReviewResponse } from '../../shared/types';
 import { saveReviewWithPeople } from '../domain/services/saveReviewWithPeople';
-import { reviewViews, saveReviewDependencies } from '../infrastructure/dependencies';
+import { createSaveReviewDependencies, reviewViews } from '../infrastructure/dependencies';
 import { sqlReviewRepository } from '../infrastructure/sqlReviewRepository';
 
 const resolver = new Resolver();
@@ -17,7 +17,7 @@ resolver.define<SaveDraftReviewRequest, Result<SaveDraftReviewResponse>>(
     try {
       const saved = await saveReviewWithPeople(
         { ...payload, actorAccountId: guard.value.accountId },
-        saveReviewDependencies,
+        createSaveReviewDependencies(),
       );
       if (!saved.ok) {
         console.error('saveDraftReview rejected', saved.error.code);

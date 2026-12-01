@@ -1,6 +1,5 @@
 import type {
   ContextSignalKind,
-  PeerLabel,
   PersonSummaryView,
   ReviewThemeView,
   SourcedEvidenceType,
@@ -56,15 +55,16 @@ export type SuggestEvidenceActionResponse =
   | SuggestEvidenceResponse
   | { readonly choices: readonly SuggestEvidenceChoice[] };
 
-/** The only data of a person summary that reaches the LLM. No names, ids or ratings. */
+/**
+ * The only data of `Strengths` and `Where to grow` that reaches the LLM. No names, ids,
+ * ratings or peer labels, and no project signals: those go in a call of their own (D-19).
+ */
 export interface PersonSummaryInput {
   readonly comments: readonly {
-    readonly label: PeerLabel;
     readonly competency: string;
     /** Participant names already redacted. */
     readonly comment: string;
   }[];
-  readonly contextNotes: readonly string[];
 }
 
 /** Validated LLM text. `context` is empty when there are no context notes. */

@@ -14,39 +14,60 @@ const material: SummaryMaterial = {
   contextNotes: ['Atlas led by Lucia: possible context issue'],
 };
 
-const draft = { strengths: 'Reliable delivery', whereToGrow: 'Share earlier', context: 'Atlas' };
+const written = { strengths: 'Reliable delivery', whereToGrow: 'Share earlier' };
+const draft = { ...written, context: 'Atlas' };
 
-const gateway = (answer: () => Promise<unknown>) => {
+const gateway = (
+  answer: () => Promise<unknown>,
+  context: () => Promise<unknown> = async () => ({ context: 'Atlas' }),
+) => {
   const summarize = jest.fn<Promise<unknown>, [PersonSummaryInput]>(answer);
-  const rovo: RovoInsightsGateway = { summarizePerson: summarize, detectThemes: jest.fn() };
-  return { rovo, summarize };
+  const describeContext = jest.fn<Promise<unknown>, [readonly string[]]>(context);
+  const rovo: RovoInsightsGateway = {
+    summarizePerson: summarize,
+    describeContext,
+    detectThemes: jest.fn(),
+  };
+  return { rovo, summarize, describeContext };
 };
 
 describe('summarizePerson', () => {
-  it('sends only redacted comments and signals, and returns the validated draft', async () => {
-    const { rovo, summarize } = gateway(async () => JSON.stringify(draft));
+  it('sends comments and signals in separate calls, redacted and without labels', async () => {
+    const { rovo, summarize, describeContext } = gateway(async () => JSON.stringify(written));
 
     await expect(summarizePerson(material, { rovo })).resolves.toEqual({ ok: true, value: draft });
 
     const input = summarize.mock.calls[0]?.[0];
-    expect(Object.keys(input ?? {})).toEqual(['comments', 'contextNotes']);
-    expect(JSON.stringify(input)).not.toMatch(/luc[ií]a|garc[ií]a|https?:/i);
+    expect(Object.keys(input ?? {})).toEqual(['comments']);
+    expect(JSON.stringify(input)).not.toMatch(/luc[ií]a|garc[ií]a|https?:|context|"label"/i);
     expect(input?.comments[0]).toEqual({
-      label: 'A',
       competency: 'Delivery',
       comment: '[name] ships on time, ask [name]',
     });
     expect(input?.comments[2]?.comment).toHaveLength(500);
+    expect(describeContext.mock.calls[0]?.[0]).toEqual([
+      'Atlas led by [name]: possible context issue',
+    ]);
     expect(findPeerAuthorLeak(input)).toBeFalsy();
   });
 
-  it('leaves context empty without signals', async () => {
-    const { rovo } = gateway(async () => draft);
+  it('leaves context empty and does not ask for it without signals', async () => {
+    const { rovo, describeContext } = gateway(async () => written);
 
     await expect(summarizePerson({ ...material, contextNotes: [] }, { rovo })).resolves.toEqual({
       ok: true,
-      value: { ...draft, context: '' },
+      value: { ...written, context: '' },
     });
+    expect(describeContext).not.toHaveBeenCalled();
+  });
+
+  it('fails as a whole when the context cannot be written', async () => {
+    const { rovo } = gateway(
+      async () => written,
+      async () => 'not json',
+    );
+
+    await expect(summarizePerson(material, { rovo })).resolves.toMatchObject({ ok: false });
   });
 
   it.each([[[]], [['Lucia Garcia', ' ']]])(
@@ -73,7 +94,7 @@ describe('summarizePerson', () => {
   it.each<[string, () => Promise<unknown>, number | undefined]>([
     ['is down', () => Promise.reject(new Error('prompt text')), undefined],
     ['is too slow', () => new Promise<unknown>(() => undefined), 5],
-    ['returns a name', async () => ({ ...draft, strengths: 'Lucia delivers' }), undefined],
+    ['returns a name', async () => ({ ...written, strengths: 'Lucia delivers' }), undefined],
     ['returns invalid JSON', async () => 'not json', undefined],
   ])('fails without any text when the LLM %s', async (_case, answer, timeoutMs) => {
     const result = await summarizePerson(material, { rovo: gateway(answer).rovo, timeoutMs });

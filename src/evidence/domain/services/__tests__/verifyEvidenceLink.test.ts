@@ -57,6 +57,32 @@ describe('verifyEvidenceLink', () => {
     expect(bitbucket.findByUrl).not.toHaveBeenCalled();
   });
 
+  it('accepts a pasted Confluence link unchecked, without asking Confluence (D-08)', async () => {
+    const confluence = source('CONFLUENCE');
+    const page = 'https://site.atlassian.net/wiki/spaces/X/pages/123';
+
+    const result = await verify([source('JIRA'), confluence], page);
+
+    expect(result).toEqual({ ok: true, value: { type: 'LINK', title: page, url: page } });
+    expect(confluence.findByUrl).not.toHaveBeenCalled();
+  });
+
+  it('still verifies a suggested Confluence page against its source', async () => {
+    const page = 'https://site.atlassian.net/wiki/spaces/X/pages/123';
+    const confluence = source('CONFLUENCE', {
+      [page]: found({ type: 'CONFLUENCE', externalId: '123', url: page }),
+    });
+    const period = { periodFrom: '2026-07-01', periodTo: '2026-12-31' };
+
+    const result = await resolveEvidence(
+      { url: page, suggestedByRovo: true, subjectAccountId: 'acc-lucia', ...period },
+      { sources: [confluence], filterByPeriod: (items) => items },
+    );
+
+    expect(result).toMatchObject({ ok: true, value: { type: 'CONFLUENCE', externalId: '123' } });
+    expect(confluence.findByUrl).toHaveBeenCalled();
+  });
+
   it('rejects javascript links without calling any source', async () => {
     const jira = source('JIRA');
 

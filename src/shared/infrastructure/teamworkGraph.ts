@@ -68,7 +68,10 @@ export const listNodes = async <T>(
     after = connection.pageInfo?.hasNextPage
       ? (connection.pageInfo.endCursor ?? undefined)
       : undefined;
-    if (!after || isLastPage(nodes) || Date.now() - startedAt >= PAGINATION_BUDGET_MS) break;
+    if (!after || isLastPage(nodes)) return found;
+    if (Date.now() - startedAt >= PAGINATION_BUDGET_MS) break;
   }
+  // Partial results: leave a trace, with the query field only (no ids or content).
+  if (after) console.warn(`Teamwork Graph list truncated: ${field}`);
   return found;
 };
