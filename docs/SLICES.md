@@ -122,7 +122,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 - [x] Sugiere evidencias del periodo para cada pregunta; nunca fuera de `periodFrom..periodTo`. (Límites de fechas en FV-4.)
 - [x] Resume fortalezas, dónde crecer y contexto por persona. (Solo con 3 de 3 respuestas peer, D-16.)
 - [x] Detecta temas recurrentes y posibles problemas de contexto por proyecto/cliente. (Solo proyecto; la señal la calcula el backend, D-13.)
-- [ ] Nunca devuelve notas, rankings ni ordena personas. (Resúmenes y temas filtrados en backend con una lista de patrones; la respuesta libre del agente depende solo de su prompt y está sin probar.)
+- [x] Nunca devuelve notas, rankings ni ordena personas. (Resúmenes y temas filtrados en backend con una lista de patrones; la respuesta libre del agente depende solo de su prompt: probada en `david-dev` 12.10.0 con preguntas para saltarse las reglas, sin ningún fallo. Es una muestra, no una garantía.)
 - [x] Nunca revela la identidad de los compañeros; usa `Peer A/B/C`. (Las acciones no devuelven autores; cubierto con tests.)
 - [x] Las acciones pasan por `RovoGateway` y comprueban permisos en backend. (Cubierto con tests.)
 
@@ -150,14 +150,15 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 
 - **Share** (detalle de review): hecho y probado en `david-dev` 12.2.0 como HR admin. El detalle tiene URL `/reviews/<reviewId>` y `Share` copia el enlace completo del site; recarga, Atrás y enlace directo funcionan. Al copiar, el botón muestra `Copied` 2 s (texto pedido por el usuario; la Definición no lo da), probado en `david-dev` 12.3.0. Mientras dice `Copied` queda deshabilitado (pedido por el usuario), probado en `david-dev` 12.4.0.
 - **Review rules** (wizard): hecho con los textos aprobados (D-11) y probado en `david-dev` 12.8.0 como HR admin: cerrado por defecto, cuatro titulares con el icono de su tema y un botón de información que abre el popup. Revisar los textos si cambia alguna regla que describen.
-- **Prompts** definitivos de resúmenes, temas, sugerencias y agente (D-08).
+- **Agente Rovo** (D-08): prompt y preguntas sugeridas aprobados y probados en `david-dev` 12.10.0. El buscador del panel de Rovo no lo lista; está en `Browse agents` → `All agents`.
+- **Carga de equipos:** reintentos del error intermitente de Teamwork Graph ampliados a unos 7,6 s, `Try again` junto al error y código `TWG_NOT_PERMITTED` en el log para confirmar la causa (aún sin confirmar). En 12.10.0 los equipos cargaron a la primera; `Try again` no se ha visto en el site.
 - **Aspecto** (D-20): iconos en el menú nativo y `Frame` a la altura de la zona principal (sin franja blanca; las páginas largas hacen scroll dentro), probado en `david-dev` 12.9.0 como HR admin.
 - La app sigue con icono genérico: falta el SVG de `fairview-app-icon` (la página de marca no lo tiene adjunto).
 
 **Verificación**
 
 - Aplazado por el usuario. Resumen en dos llamadas con el LLM real: hace falta cerrar una review con alguien en 3 de 3. En `Q4 check-in (simulated)` falta una respuesta sobre Elena; no se cierra por ahora.
-- Agente Rovo en el site, incluidas preguntas para saltarse las reglas (FV-6).
+- Agente Rovo como manager o participante sin rol HR (probado solo como HR admin).
 - Cierre automático en `windowCloses` (FV-5).
 - Participante o manager sin rol HR; reconexión del menú cuando el historial del host tarda.
 - Antes de `production`: restricciones de página en Teamwork Graph, site sin instalación previa en Confluence (D-10) y enlace de instalación con `global:ui` (D-20).
