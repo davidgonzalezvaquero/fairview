@@ -35,7 +35,7 @@ const three: readonly PersonSeed[] = [{ n: 1 }, { n: 2 }, { n: 3 }];
 const request = { reviewId: 'r1', viewer: hr };
 const detect = jest.fn(async () => ({
   ok: true as const,
-  value: [{ title: 'Estimates', tone: 'CONCERN' as const, refs: ['c1', 'c7', 'c13'] }],
+  value: [{ title: 'Estimates', tone: 'CONCERN' as const, refs: ['c1', 'c2', 'c3'] }],
 }));
 
 describe('eligibility', () => {
@@ -306,6 +306,62 @@ describe('getReviewThemes', () => {
     const result = await getReviewThemes(request, { ...makeDependencies(data), detect });
     expect(unwrap(result)).toEqual({ hidden: true, themes: [] });
     expect(detect).not.toHaveBeenCalled();
+  });
+
+  it('shows no themes while the review is Open and never calls the LLM', async () => {
+    const deps = {
+      ...makeDependencies(dataset(...three), { review: { ...review, status: 'OPEN' } }),
+      detect,
+    };
+    expect(unwrap(await getReviewThemes(request, deps))).toEqual({ hidden: true, themes: [] });
+    expect(detect).not.toHaveBeenCalled();
+    expect(deps.themes.findThemes).not.toHaveBeenCalled();
+  });
+
+  it('calls the LLM once per closed review and stores only the refs it used', async () => {
+    const deps = { ...makeDependencies(dataset(...three)), detect };
+    const first = unwrap(await getReviewThemes(request, deps));
+    const second = unwrap(await getReviewThemes(request, deps));
+    expect(second).toEqual(first);
+    expect(detect).toHaveBeenCalledTimes(1);
+    expect(deps.themes.saveThemes).toHaveBeenCalledTimes(1);
+    const stored = deps.themes.saveThemes.mock.calls[0]?.[1];
+    expect([...(stored?.revieweeByRef ?? [])]).toEqual([
+      ['c1', idOf(1)],
+      ['c2', idOf(2)],
+      ['c3', idOf(3)],
+    ]);
+  });
+
+  it('filters the stored themes by scope without calling the LLM', async () => {
+    const data = dataset(
+      { n: 1 },
+      { n: 2 },
+      { n: 3 },
+      { n: 4, teamId: 't2' },
+      { n: 5, teamId: 't2' },
+      { n: 6, teamId: 't2' },
+    );
+    const storedThemes = {
+      drafts: [
+        { title: 'Estimates', tone: 'CONCERN' as const, refs: ['c1', 'c2', 'c3', 'c4', 'c5'] },
+        { title: 'Mentoring', tone: 'STRENGTH' as const, refs: ['c1', 'c2', 'c4', 'c6'] },
+      ],
+      revieweeByRef: new Map([1, 2, 3, 4, 5, 6].map((n) => [`c${n}`, idOf(n)])),
+    };
+    const deps = { ...makeDependencies(data, { storedThemes }), detect };
+
+    const team = unwrap(await getReviewThemes({ ...request, teamId: 't1' }, deps));
+    expect(team.themes).toEqual([
+      { title: 'Estimates', tone: 'CONCERN', mentions: 3, scope: { kind: 'TEAM', name: 'Atlas' } },
+    ]);
+    const all = unwrap(await getReviewThemes(request, deps));
+    expect(all.themes.map((theme) => [theme.title, theme.mentions])).toEqual([
+      ['Estimates', 5],
+      ['Mentoring', 4],
+    ]);
+    expect(detect).not.toHaveBeenCalled();
+    expect(deps.themes.saveThemes).not.toHaveBeenCalled();
   });
 
   it('never calls the LLM without every name', async () => {

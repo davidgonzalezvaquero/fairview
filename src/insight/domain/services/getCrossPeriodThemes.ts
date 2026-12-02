@@ -2,7 +2,12 @@ import type { ParticipantNameReader } from '../../../answer/domain/ports';
 import { err, ok } from '../../../shared/result';
 import type { Result } from '../../../shared/types';
 import type { CrossPeriodThemesView, PeriodSlice } from '../entities';
-import type { DetectThemes, PeerComment, ThemeComment } from '../ports';
+import type {
+  CrossPeriodThemeRepository,
+  DetectThemes,
+  PeerComment,
+  ThemeComment,
+} from '../ports';
 import { classifyThemeTrends } from './classifyThemeTrends';
 import { listPeerComments } from './listPeerComments';
 import {
@@ -104,14 +109,16 @@ const redactionNames = async (
 };
 
 /**
- * Themes of the two latest reviews shown, in one LLM call. Computed on every visit and
- * never stored (D-16, D-18).
+ * Themes of the two latest reviews shown, in one LLM call. Both are closed, so the result is
+ * stored per reviews and people and the same comparison never calls the LLM again (D-16,
+ * revised 2026-12-02; D-18).
  */
 export const getCrossPeriodThemes = async (
   input: CrossPeriodInput,
   deps: CrossPeriodDependencies & {
     readonly names: ParticipantNameReader;
     readonly detect: DetectThemes;
+    readonly themes: CrossPeriodThemeRepository;
   },
 ): Promise<Result<CrossPeriodThemesView>> => {
   const loaded = await loadCrossPeriodContext(input, deps, { latest: REVIEWS_COMPARED });
@@ -125,6 +132,15 @@ export const getCrossPeriodThemes = async (
     people: commentsByPerson(slice),
   }));
   if (candidates.some(({ people }) => people.length < MIN_PEOPLE)) return hidden();
+  const key = {
+    reviews: candidates.map(({ reviewId, people }) => ({
+      reviewId,
+      personIds: people.map((person) => person.revieweeId),
+    })),
+  };
+  const stored = await deps.themes.findThemes(key);
+  if (stored) return ok({ hidden: false, themes: stored });
+
   const reviews = candidates.map(({ reviewId, people }) => ({
     reviewId,
     comments: takeByTurns(people),
@@ -137,14 +153,14 @@ export const getCrossPeriodThemes = async (
   const detected = await deps.detect({ comments, redactedNames });
   if (!detected.ok) return unavailable();
 
-  return ok({
-    hidden: false,
-    themes: classifyThemeTrends({
-      drafts: detected.value,
-      refs,
-      previousId: previous.review.id,
-      latestId: latest.review.id,
-      sent: new Map(reviews.map((review) => [review.reviewId, review.comments.length])),
-    }),
+  const themes = classifyThemeTrends({
+    drafts: detected.value,
+    refs,
+    previousId: previous.review.id,
+    latestId: latest.review.id,
+    sent: new Map(reviews.map((review) => [review.reviewId, review.comments.length])),
   });
+  await deps.themes.saveThemes(key, themes, deps.clock.now());
+  // A concurrent first visit may have stored first: everyone reads that one.
+  return ok({ hidden: false, themes: (await deps.themes.findThemes(key)) ?? themes });
 };

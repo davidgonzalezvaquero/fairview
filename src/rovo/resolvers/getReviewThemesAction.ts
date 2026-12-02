@@ -1,7 +1,10 @@
 import { logFailure, logRejection } from '../../answer/resolvers/logFailure';
 import { getInsights } from '../../insight/domain/services/getInsights';
 import { getReviewThemes } from '../../insight/domain/services/getReviewThemes';
-import { detect, insightReadDependencies } from '../../insight/resolvers/dependencies';
+import {
+  insightReadDependencies,
+  reviewThemeDependencies,
+} from '../../insight/resolvers/dependencies';
 import { assertNoPeerAuthorLeak } from '../../shared/anonymity';
 import { runMigrations } from '../../shared/infrastructure/sql/migration';
 import { err, ok } from '../../shared/result';
@@ -45,7 +48,7 @@ export const handler = async (
 
     const input = { reviewId: target.review.id, viewer: viewer.value };
     const [themes, insights] = await Promise.all([
-      getReviewThemes(input, { ...insightReadDependencies, detect }),
+      getReviewThemes(input, reviewThemeDependencies),
       getInsights(input, insightReadDependencies),
     ]);
     if (!themes.ok) return logRejection(NAME, themes);

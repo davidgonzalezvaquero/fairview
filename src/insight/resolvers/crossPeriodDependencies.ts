@@ -1,6 +1,7 @@
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
 import type { CrossPeriodFilter, CrossPeriodRange } from '../../shared/types';
 import type { CrossPeriodDependencies } from '../domain/services/loadCrossPeriodContext';
+import { sqlCrossPeriodThemeRepository } from '../infrastructure/sqlCrossPeriodThemeRepository';
 import { closeDependencies, detect, insightReadDependencies } from './dependencies';
 import { parsePayload } from './parsePayload';
 
@@ -16,7 +17,12 @@ export const crossPeriodDependencies: CrossPeriodDependencies = {
   clock: closeDependencies.clock,
 };
 
-export const crossPeriodThemeDependencies = { ...crossPeriodDependencies, names, detect };
+export const crossPeriodThemeDependencies = {
+  ...crossPeriodDependencies,
+  names,
+  detect,
+  themes: sqlCrossPeriodThemeRepository,
+};
 
 const isRange = (value: string): value is CrossPeriodRange =>
   value === 'LAST_3_REVIEWS' || value === 'LAST_2_YEARS';

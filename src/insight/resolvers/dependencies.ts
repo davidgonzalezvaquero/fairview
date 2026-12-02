@@ -6,6 +6,7 @@ import { sqlParticipantRepository } from '../../participant/infrastructure/sqlPa
 import { logError } from '../../shared/logError';
 import type { Clock, DetectThemes, TeamNameReader } from '../domain/ports';
 import type { GeneratePersonSummaryDependencies } from '../domain/services/generatePersonSummary';
+import type { ReviewThemeDependencies } from '../domain/services/getReviewThemes';
 import type { InsightReadDependencies } from '../domain/services/loadInsightContext';
 import { appRedactionNameReader } from '../infrastructure/appRedactionNameReader';
 import { forgeSummaryJobQueue } from '../infrastructure/forgeSummaryJobQueue';
@@ -17,6 +18,7 @@ import { sha256PersonKeyProvider } from '../infrastructure/sha256PersonKeyProvid
 import { sqlInsightDataReader } from '../infrastructure/sqlInsightDataReader';
 import { sqlInsightReviewRepository } from '../infrastructure/sqlInsightReviewRepository';
 import { sqlPersonSummaryRepository } from '../infrastructure/sqlPersonSummaryRepository';
+import { sqlReviewThemeRepository } from '../infrastructure/sqlReviewThemeRepository';
 import { teamworkGraphTeamNameReader } from '../infrastructure/teamworkGraphTeamNameReader';
 
 /** Composition root of the insight resolvers, the trigger, the consumer and the Rovo actions. */
@@ -55,6 +57,14 @@ export const myResultsDependencies = { ...stores, participants: sqlParticipantRe
 
 export const detect: DetectThemes = (material) =>
   detectThemes(material, { rovo: forgeLlmInsightsGateway });
+
+/** Themes of a closed review: found once, then read from SQL (D-16, revised 2026-12-02). */
+export const reviewThemeDependencies: ReviewThemeDependencies = {
+  ...insightReadDependencies,
+  detect,
+  themes: sqlReviewThemeRepository,
+  clock,
+};
 
 export const closeDependencies = { reviews: sqlInsightReviewRepository, clock };
 

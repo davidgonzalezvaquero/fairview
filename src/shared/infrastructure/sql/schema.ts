@@ -79,6 +79,20 @@ export const CREATE_PERSON_SUMMARIES_TABLE = `CREATE TABLE IF NOT EXISTS person_
   PRIMARY KEY (review_id, account_id)
 )`;
 
+/** Themes of a closed review as JSON: drafts and the reviewed person of each ref (D-16). */
+export const CREATE_REVIEW_THEMES_TABLE = `CREATE TABLE IF NOT EXISTS review_themes (
+  review_id VARCHAR(36) NOT NULL PRIMARY KEY,
+  themes MEDIUMTEXT NOT NULL,
+  generated_at VARCHAR(40) NOT NULL
+)`;
+
+/** Comparison themes as JSON, keyed by a hash of the reviews and people sent (D-18). */
+export const CREATE_CROSS_PERIOD_THEMES_TABLE = `CREATE TABLE IF NOT EXISTS cross_period_themes (
+  cache_key VARCHAR(64) NOT NULL PRIMARY KEY,
+  themes MEDIUMTEXT NOT NULL,
+  generated_at VARCHAR(40) NOT NULL
+)`;
+
 /** App settings written by Jira admins (D-06). Not a business entity. */
 export const CREATE_APP_CONFIG_TABLE = `CREATE TABLE IF NOT EXISTS app_config (
   config_key VARCHAR(64) NOT NULL PRIMARY KEY,

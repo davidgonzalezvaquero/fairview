@@ -3,11 +3,13 @@ import {
   CREATE_ANSWERS_TABLE,
   CREATE_APP_CONFIG_TABLE,
   CREATE_ASSIGNMENTS_TABLE,
+  CREATE_CROSS_PERIOD_THEMES_TABLE,
   CREATE_EVIDENCE_TABLE,
   CREATE_PARTICIPANTS_TABLE,
   CREATE_PERSON_SUMMARIES_TABLE,
   CREATE_QUESTIONS_TABLE,
   CREATE_REVIEWS_TABLE,
+  CREATE_REVIEW_THEMES_TABLE,
 } from './schema';
 
 /** Exactly one migrationRunner invocation for the whole app. */
@@ -19,7 +21,9 @@ const migrations = migrationRunner
   .enqueue('v005_create_answers_table', CREATE_ANSWERS_TABLE)
   .enqueue('v006_create_evidence_table', CREATE_EVIDENCE_TABLE)
   .enqueue('v007_create_person_summaries_table', CREATE_PERSON_SUMMARIES_TABLE)
-  .enqueue('v008_create_app_config_table', CREATE_APP_CONFIG_TABLE);
+  .enqueue('v008_create_app_config_table', CREATE_APP_CONFIG_TABLE)
+  .enqueue('v009_create_review_themes_table', CREATE_REVIEW_THEMES_TABLE)
+  .enqueue('v010_create_cross_period_themes_table', CREATE_CROSS_PERIOD_THEMES_TABLE);
 
 let migrationsPromise: Promise<void> | undefined;
 

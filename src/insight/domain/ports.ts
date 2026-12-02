@@ -9,7 +9,7 @@ import type {
   Result,
   Review,
 } from '../../shared/types';
-import type { ProjectMembership, ReviewInsightData } from './entities';
+import type { CrossPeriodThemeView, ProjectMembership, ReviewInsightData } from './entities';
 
 export interface InsightReviewRepository {
   getReview(id: string): Promise<Review | null>;
@@ -125,6 +125,38 @@ export interface ThemeMaterial {
 
 /** Implemented by `rovo/domain/services/detectThemes.ts`. Counting and scope stay in insight. */
 export type DetectThemes = (material: ThemeMaterial) => Promise<Result<readonly ThemeDraft[]>>;
+
+/** Themes of a closed review, found once over all its peer comments (D-16, revised 2026-12-02). */
+export interface StoredReviewThemes {
+  readonly drafts: readonly ThemeDraft[];
+  /** Reviewed person of each ref the drafts point at. Never who wrote the comment (D-03). */
+  readonly revieweeByRef: ReadonlyMap<string, string>;
+}
+
+export interface ReviewThemeRepository {
+  findThemes(reviewId: string): Promise<StoredReviewThemes | null>;
+  /** Insert, ignoring an existing row: the first stored themes stay. */
+  saveThemes(reviewId: string, themes: StoredReviewThemes, generatedAt: IsoDateTime): Promise<void>;
+}
+
+/** The people whose comments were sent, per closed review. The adapter turns it into a hash. */
+export interface CrossPeriodThemeKey {
+  readonly reviews: readonly {
+    readonly reviewId: string;
+    readonly personIds: readonly string[];
+  }[];
+}
+
+/** Comparison themes stored per key, so the same reviews and people never call the LLM twice. */
+export interface CrossPeriodThemeRepository {
+  findThemes(key: CrossPeriodThemeKey): Promise<readonly CrossPeriodThemeView[] | null>;
+  /** Insert, ignoring an existing row: the first stored themes stay. */
+  saveThemes(
+    key: CrossPeriodThemeKey,
+    themes: readonly CrossPeriodThemeView[],
+    generatedAt: IsoDateTime,
+  ): Promise<void>;
+}
 
 export interface Clock {
   now(): IsoDateTime;

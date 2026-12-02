@@ -1,24 +1,36 @@
 import { err, ok } from '../../../shared/result';
 import type { GetReviewThemesRequest, Result } from '../../../shared/types';
 import type { InsightViewer, ReviewThemesView } from '../entities';
-import type { DetectThemes, ThemeComment } from '../ports';
 import { buildThemes } from './buildThemesAndHeatmap';
+import {
+  findOrGenerateReviewThemes,
+  type ReviewThemeGenerationDependencies,
+} from './findOrGenerateReviewThemes';
 import { listPeerComments } from './listPeerComments';
 import { loadInsightContext, type InsightReadDependencies } from './loadInsightContext';
 import { selectInsightPeople } from './selectInsightPeople';
 
 const MIN_PEOPLE = 3;
 
+const hidden = (): Result<ReviewThemesView> => ok({ hidden: true, themes: [] });
+
 const unavailable = (): Result<ReviewThemesView> => err('INTERNAL_ERROR', 'Unable to load themes');
 
-/** Computed on every visit and never stored (D-16). */
+export type ReviewThemeDependencies = InsightReadDependencies & ReviewThemeGenerationDependencies;
+
+/**
+ * Only for a Closed review: the comments of an Open one still change. The themes are found
+ * once for the whole review and stored; filters only count the mentions in scope, so they
+ * never call the LLM (D-16, revised 2026-12-02).
+ */
 export const getReviewThemes = async (
   input: GetReviewThemesRequest & { readonly viewer: InsightViewer },
-  dependencies: InsightReadDependencies & { readonly detect: DetectThemes },
+  dependencies: ReviewThemeDependencies,
 ): Promise<Result<ReviewThemesView>> => {
   const loaded = await loadInsightContext(input, dependencies);
   if (!loaded.ok) return loaded;
   const { review, data } = loaded.value;
+  if (review.status !== 'CLOSED') return hidden();
   const selection = await selectInsightPeople(
     {
       teamId: input.teamId,
@@ -32,33 +44,27 @@ export const getReviewThemes = async (
   const { personIds, teamNames, projects } = selection.value;
 
   const questions = await dependencies.reviews.listQuestions(review.id);
-  const people = personIds
-    .map((revieweeId) => ({
-      revieweeId,
-      comments: listPeerComments(data, questions, revieweeId),
-    }))
-    .filter((person) => person.comments.length > 0);
-  if (people.length < MIN_PEOPLE) return ok({ hidden: true, themes: [] });
+  const inScope = new Set(
+    personIds.filter((id) => listPeerComments(data, questions, id).length > 0),
+  );
+  if (inScope.size < MIN_PEOPLE) return hidden();
+
+  const stored = await findOrGenerateReviewThemes({ review, data, questions }, dependencies);
+  if (!stored.ok) return unavailable();
 
   const teamOf = new Map(data.participants.map((p) => [p.accountId, p.teamId]));
   const refs = new Map<string, { revieweeId: string; teamId: string }>();
-  const comments: ThemeComment[] = [];
-  for (const { revieweeId, comments: own } of people) {
-    for (const { competency, text } of own) {
-      const ref = `c${comments.length + 1}`;
-      refs.set(ref, { revieweeId, teamId: teamOf.get(revieweeId) ?? '' });
-      comments.push({ ref, competency, text });
-    }
+  for (const [ref, revieweeId] of stored.value.revieweeByRef) {
+    if (inScope.has(revieweeId)) refs.set(ref, { revieweeId, teamId: teamOf.get(revieweeId) ?? '' });
   }
-
-  // Without every name the comments cannot be redacted, so the LLM is not called (D-03).
-  const names = await dependencies.names.listDisplayNames(review.id);
-  if (!data.participants.every((p) => names.get(p.accountId)?.trim())) return unavailable();
-  const detected = await dependencies.detect({ comments, redactedNames: [...names.values()] });
-  if (!detected.ok) return unavailable();
 
   return ok({
     hidden: false,
-    themes: buildThemes({ drafts: detected.value, refs, teamNames, projects: projects ?? [] }),
+    themes: buildThemes({
+      drafts: stored.value.drafts,
+      refs,
+      teamNames,
+      projects: projects ?? [],
+    }),
   });
 };
