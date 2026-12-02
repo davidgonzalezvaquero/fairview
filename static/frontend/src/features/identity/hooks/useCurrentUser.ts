@@ -1,43 +1,74 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { CurrentUserView } from '@shared/types';
 import type { FairviewApi } from '../../../ports/FairviewApi';
+
+/** Waits before each new attempt while the backend answers NOT_READY (about 30 s in all). */
+const RETRY_DELAYS_MS = [2000, 4000, 8000, 8000, 8000] as const;
+
+export const NOT_READY_MESSAGE = 'Fairview is taking longer than usual to get ready.';
 
 export interface CurrentUserState {
   readonly user?: CurrentUserView;
   readonly error?: string;
   readonly isLoading: boolean;
+  /** The database is still being set up after an install or upgrade: retrying. */
+  readonly isPreparing: boolean;
+  /** Starts again after the retries ran out. */
+  readonly retry: () => void;
 }
 
+type LoadState = Omit<CurrentUserState, 'retry'>;
+
+const LOADING: LoadState = { isLoading: true, isPreparing: false };
+
 export const useCurrentUser = (api: FairviewApi): CurrentUserState => {
-  const [state, setState] = useState<CurrentUserState>({ isLoading: true });
+  const [state, setState] = useState<LoadState>(LOADING);
+  const [round, setRound] = useState(0);
+  const retry = useCallback(() => setRound((value) => value + 1), []);
 
   useEffect(() => {
     let active = true;
-    setState({ isLoading: true });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setState(LOADING);
 
-    api.getCurrentUser()
-      .then((result) => {
-        if (!active) {
-          return;
-        }
-        setState(
-          result.ok
-            ? { user: result.value, isLoading: false }
-            : { error: result.error.message, isLoading: false },
-        );
-      })
-      .catch((error: unknown) => {
-        if (!active) {
-          return;
-        }
-        setState({ error: 'Unable to load the current user', isLoading: false });
-        console.error('useCurrentUser failed', error);
-      });
+    const attempt = (index: number): void => {
+      api
+        .getCurrentUser()
+        .then((result) => {
+          if (!active) return;
+          if (result.ok) {
+            setState({ user: result.value, isLoading: false, isPreparing: false });
+            return;
+          }
+          if (result.error.code !== 'NOT_READY') {
+            setState({ error: result.error.message, isLoading: false, isPreparing: false });
+            return;
+          }
+          const delay = RETRY_DELAYS_MS[index];
+          if (delay === undefined) {
+            setState({ error: NOT_READY_MESSAGE, isLoading: false, isPreparing: false });
+            return;
+          }
+          setState({ isLoading: true, isPreparing: true });
+          timer = setTimeout(() => attempt(index + 1), delay);
+        })
+        .catch((error: unknown) => {
+          if (!active) return;
+          setState({
+            error: 'Unable to load the current user',
+            isLoading: false,
+            isPreparing: false,
+          });
+          console.error('useCurrentUser failed', error);
+        });
+    };
 
+    attempt(0);
     return () => {
       active = false;
+      if (timer) clearTimeout(timer);
     };
-  }, [api]);
+  }, [api, round]);
 
-  return state;
+  return { ...state, retry };
 };

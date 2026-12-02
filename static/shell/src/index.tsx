@@ -4,18 +4,41 @@ import { Global, LinkMenuItem, Main, MenuSection, Sidebar } from '@forge/react/g
 import React, { useEffect, useState, type ReactElement } from 'react';
 import type { CurrentUserView, MenuKey, Result } from '../../../src/shared/types';
 
+/** Same waits as the app: the database may still be getting ready after an install. */
+const RETRY_DELAYS_MS = [2000, 4000, 8000, 8000, 8000];
+
 /** The backend decides the menu; until it answers, no entry is offered. */
 const useMenu = (): readonly MenuKey[] => {
   const [menu, setMenu] = useState<readonly MenuKey[]>([]);
 
   useEffect(() => {
-    invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {})
-      .then((response) => {
-        const result = 'body' in response ? response.body : response;
-        if (result.ok) setMenu(result.value.menu);
-        else console.error('Menu not available', result.error.code);
-      })
-      .catch((error: unknown) => console.error('Menu not available', error));
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const attempt = (index: number): void => {
+      invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {})
+        .then((response) => {
+          if (!active) return;
+          const result = 'body' in response ? response.body : response;
+          if (result.ok) {
+            setMenu(result.value.menu);
+            return;
+          }
+          const delay = RETRY_DELAYS_MS[index];
+          if (result.error.code === 'NOT_READY' && delay !== undefined) {
+            timer = setTimeout(() => attempt(index + 1), delay);
+            return;
+          }
+          console.error('Menu not available', result.error.code);
+        })
+        .catch((error: unknown) => console.error('Menu not available', error));
+    };
+
+    attempt(0);
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   return menu;

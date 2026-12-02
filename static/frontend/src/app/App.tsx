@@ -1,12 +1,15 @@
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
+import SectionMessageAction from '@atlaskit/section-message/section-message-action';
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
 import type { MenuKey } from '@shared/types';
 import { useEffect, useState, type ReactElement } from 'react';
-import { useCurrentUser } from '../features/identity/hooks/useCurrentUser';
+import { NOT_READY_MESSAGE, useCurrentUser } from '../features/identity/hooks/useCurrentUser';
 import { PersonAnswersPage } from '../pages/PersonAnswersPage';
 import { sectionOfPath } from '../types/sectionPaths';
 import type { AppDependencies } from './dependencies';
@@ -30,7 +33,7 @@ export type AppProps = AppDependencies;
 const NO_MENU: readonly MenuKey[] = [];
 
 export const App = (props: AppProps): ReactElement => {
-  const { user, error, isLoading } = useCurrentUser(props.api);
+  const { user, error, isLoading, isPreparing, retry } = useCurrentUser(props.api);
   const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
   const person = usePersonRoute(props.navigationPort, user?.menu ?? NO_MENU);
   const { route, visit } = person;
@@ -46,8 +49,30 @@ export const App = (props: AppProps): ReactElement => {
   return (
     <Box xcss={styles.content}>
       <Stack space="space.300">
-        {(isLoading || (user && !person.isReady)) && <Spinner label="Loading" />}
-        {error && <SectionMessage appearance="error">{error}</SectionMessage>}
+        {isPreparing ? (
+          <Inline space="space.100" alignBlock="center">
+            <Spinner label="Getting Fairview ready" />
+            <Text>Getting Fairview ready… The first time can take up to a minute.</Text>
+          </Inline>
+        ) : (
+          (isLoading || (user && !person.isReady)) && <Spinner label="Loading" />
+        )}
+        {error && (
+          <SectionMessage
+            appearance="error"
+            actions={
+              error === NOT_READY_MESSAGE
+                ? [
+                    <SectionMessageAction key="retry" onClick={retry}>
+                      Try again
+                    </SectionMessageAction>,
+                  ]
+                : []
+            }
+          >
+            {error}
+          </SectionMessage>
+        )}
         {route && (
           <PersonAnswersPage
             key={route.reviewId}
