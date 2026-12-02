@@ -159,7 +159,7 @@ export interface ReviewInsightsView {
   /** True when the selection has fewer than 3 people: no aggregate below is sent. */
   readonly aggregatesHidden: boolean;
   readonly kpis?: InsightKpisView;
-  /** Sorted by team name and then person name. Never by rating. */
+  /** Sorted by person name, so `View answers` pages in the same order. Never by rating. */
   readonly people: readonly PersonRatingRowView[];
   readonly distribution?: RatingDistributionView;
   readonly projects?: ProjectHeatmapView;

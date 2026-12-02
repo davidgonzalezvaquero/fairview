@@ -131,8 +131,10 @@ modules:
     - key: fairview-summary-fn
       handler: insight/resolvers/summaryConsumer.handler
       timeoutSeconds: 120
+    # Only scheduled triggers and consumers accept more than 25 s; resolvers cannot.
     - key: fairview-close-fn
       handler: insight/resolvers/closeReviewsTrigger.handler
+      timeoutSeconds: 120
 
   scheduledTrigger:
     - key: fairview-sql-schema

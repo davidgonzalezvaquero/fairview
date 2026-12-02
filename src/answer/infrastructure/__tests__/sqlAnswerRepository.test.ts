@@ -23,29 +23,61 @@ const answer: Answer = {
   updatedAt: '2026-01-02T00:00:00.000Z',
 };
 
+interface WriteResult {
+  readonly rows: { readonly affectedRows: number };
+}
+interface StoredRow {
+  readonly rows: readonly { readonly id: string; readonly updated_at: string }[];
+}
+
+const written = (affectedRows: number): WriteResult => ({ rows: { affectedRows } });
+const stored = (id: string, updatedAt: string): StoredRow => ({
+  rows: [{ id, updated_at: updatedAt }],
+});
+
 beforeEach(() => {
   mockCalls.length = 0;
   mockExecute.mockReset().mockResolvedValue({ rows: [] });
 });
 
 describe('sqlAnswerRepository', () => {
-  it('inserts when the assignment has no answer for the question', async () => {
+  it('upserts in one guarded statement', async () => {
+    mockExecute
+      .mockResolvedValueOnce(written(1))
+      .mockResolvedValueOnce(stored('new-id', answer.updatedAt));
+
     await expect(sqlAnswerRepository.saveAnswer(answer)).resolves.toEqual(answer);
 
-    expect(mockCalls[0]?.params).toEqual(['a1', 'q1']);
-    expect(mockCalls[1]?.statement).toContain('INSERT INTO answers');
-    expect(mockCalls[1]?.params).toEqual(['new-id', 'a1', 'q1', 4, null, answer.updatedAt]);
+    const [upsert] = mockCalls;
+    expect(upsert?.statement).toContain('INSERT INTO answers');
+    expect(upsert?.statement).toContain('ON DUPLICATE KEY UPDATE');
+    expect(upsert?.statement).toContain("assignments.status <> 'SUBMITTED'");
+    expect(upsert?.statement).toContain("reviews.status = 'OPEN'");
+    expect(upsert?.params).toEqual(['new-id', 'a1', 'q1', 4, null, answer.updatedAt, 'a1']);
   });
 
-  it('updates the existing row and keeps its id', async () => {
-    mockExecute.mockResolvedValueOnce({ rows: [{ id: 'old-id' }] });
+  it('keeps the id of the existing row', async () => {
+    mockExecute
+      .mockResolvedValueOnce(written(2))
+      .mockResolvedValueOnce(stored('old-id', answer.updatedAt));
 
     const saved = await sqlAnswerRepository.saveAnswer({ ...answer, comment: 'Solid' });
 
-    expect(saved.id).toBe('old-id');
-    expect(mockCalls).toHaveLength(2);
-    expect(mockCalls[1]?.statement).toContain('UPDATE answers');
-    expect(mockCalls[1]?.params).toEqual([4, 'Solid', answer.updatedAt, 'old-id']);
+    expect(saved).toEqual({ ...answer, id: 'old-id', comment: 'Solid' });
+  });
+
+  it('returns null when the guard blocks a new answer', async () => {
+    mockExecute.mockResolvedValueOnce(written(0)).mockResolvedValueOnce({ rows: [] });
+
+    await expect(sqlAnswerRepository.saveAnswer(answer)).resolves.toBeNull();
+  });
+
+  it('returns null when the guard keeps an earlier answer', async () => {
+    mockExecute
+      .mockResolvedValueOnce(written(0))
+      .mockResolvedValueOnce(stored('old-id', '2026-01-01T00:00:00.000Z'));
+
+    await expect(sqlAnswerRepository.saveAnswer(answer)).resolves.toBeNull();
   });
 
   it('maps a null comment to absent', async () => {

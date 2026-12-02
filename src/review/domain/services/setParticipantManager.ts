@@ -78,7 +78,7 @@ export const setParticipantManager = async (
 
   if (!managerIsPeer) {
     await dependencies.participants.setManager(review.id, person.accountId, managerId ?? undefined);
-    return ok({ recalculated: false });
+    return stillDraft(review.id, dependencies, { recalculated: false });
   }
 
   const updated: readonly Participant[] = participants.map((participant) =>
@@ -109,5 +109,17 @@ export const setParticipantManager = async (
   await replaceReviewAssignments(dependencies.assignments, review.id, assignments, () =>
     dependencies.participants.setManager(review.id, person.accountId, managerId),
   );
-  return ok({ recalculated: true });
+  return stillDraft(review.id, dependencies, { recalculated: true });
+};
+
+/** The SQL writes are ignored once the review is launched: report it instead of success. */
+const stillDraft = async (
+  reviewId: string,
+  dependencies: SetParticipantManagerDependencies,
+  outcome: SetParticipantManagerOutcome,
+): Promise<Result<SetParticipantManagerOutcome>> => {
+  const current = await dependencies.reviews.getReview(reviewId);
+  return current?.status === 'DRAFT'
+    ? ok(outcome)
+    : err('VALIDATION_ERROR', 'The manager can only be changed in a Draft review');
 };

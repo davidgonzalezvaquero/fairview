@@ -80,6 +80,11 @@ export const saveAnswer = async (
     comment: comment?.trim() ? comment : undefined,
     updatedAt: dependencies.clock.now(),
   });
+  if (!saved) {
+    // Submitted or closed after the first check: report the current reason.
+    const reloaded = await loadOpenAssignment(input, dependencies);
+    return reloaded.ok ? err('INTERNAL_ERROR', 'Unable to save the answer') : reloaded;
+  }
   if (assignment.status === 'NOT_STARTED') {
     await dependencies.assignments.updateStatus(assignment.id, 'IN_PROGRESS');
   }

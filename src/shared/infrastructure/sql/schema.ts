@@ -84,3 +84,22 @@ export const CREATE_APP_CONFIG_TABLE = `CREATE TABLE IF NOT EXISTS app_config (
   config_key VARCHAR(64) NOT NULL PRIMARY KEY,
   config_value VARCHAR(255) NOT NULL
 )`;
+
+/**
+ * Concurrent autosaves could insert the same answer twice. Keeps the latest row of each
+ * (assignment, question) pair so the unique index below can be created.
+ */
+export const DELETE_DUPLICATE_ANSWERS = `DELETE older FROM answers older
+  JOIN answers newer
+    ON older.assignment_id = newer.assignment_id
+   AND older.question_id = newer.question_id
+   AND (older.updated_at < newer.updated_at
+     OR (older.updated_at = newer.updated_at AND older.id < newer.id))`;
+
+/** Evidence of the answers removed above. */
+export const DELETE_ORPHAN_EVIDENCE = `DELETE FROM evidence
+  WHERE answer_id NOT IN (SELECT id FROM answers)`;
+
+/** One answer per question and assignment: makes the answer upsert atomic. */
+export const CREATE_ANSWERS_UNIQUE_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS
+  answers_assignment_question ON answers (assignment_id, question_id)`;

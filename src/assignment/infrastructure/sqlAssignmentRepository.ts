@@ -17,15 +17,21 @@ interface AssignmentRow {
 
 const SELECT_ASSIGNMENTS = `SELECT id, review_id, reviewee_id, reviewer_id, type, peer_label,
   collaboration_score, reason, status, removed_at FROM assignments`;
-const DELETE_ASSIGNMENTS = `DELETE FROM assignments WHERE review_id = ?`;
+/**
+ * Assignments are only rewritten while the review is a Draft (or not stored yet). The
+ * condition lives in each statement, so a write that races with Launch changes nothing.
+ */
+const WHILE_DRAFT = `NOT EXISTS (SELECT 1 FROM reviews WHERE id = ? AND status <> 'DRAFT')`;
+const DELETE_ASSIGNMENTS = `DELETE FROM assignments WHERE review_id = ? AND ${WHILE_DRAFT}`;
 const INSERT_ASSIGNMENT = `INSERT INTO assignments
   (id, review_id, reviewee_id, reviewer_id, type, peer_label, collaboration_score, reason, status, removed_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE ${WHILE_DRAFT}`;
 const SELECT_ASSIGNMENT = `${SELECT_ASSIGNMENTS} WHERE id = ? LIMIT 1`;
 const SELECT_SELF_REVIEWEES = `SELECT reviewee_id FROM assignments
   WHERE review_id = ? AND type = 'SELF' AND removed_at IS NULL`;
 const SELECT_SUBMITTED_SELF_REVIEWEES = `${SELECT_SELF_REVIEWEES} AND status = 'SUBMITTED'`;
-const SOFT_DELETE_PEER = `UPDATE assignments SET removed_at = ? WHERE id = ? AND type = 'PEER'`;
+const SOFT_DELETE_PEER = `UPDATE assignments SET removed_at = ? WHERE id = ? AND type = 'PEER'
+  AND review_id IN (SELECT id FROM reviews WHERE status = 'DRAFT')`;
 
 const toAssignment = (row: AssignmentRow): Assignment => ({
   id: row.id,
@@ -42,7 +48,10 @@ const toAssignment = (row: AssignmentRow): Assignment => ({
 
 export const sqlAssignmentRepository: AssignmentRepository = {
   async replaceAssignments(reviewId: string, assignments: readonly Assignment[]): Promise<void> {
-    await sql.prepare<UpdateQueryResponse>(DELETE_ASSIGNMENTS).bindParams(reviewId).execute();
+    await sql
+      .prepare<UpdateQueryResponse>(DELETE_ASSIGNMENTS)
+      .bindParams(reviewId, reviewId)
+      .execute();
     for (const assignment of assignments) {
       await sql
         .prepare<UpdateQueryResponse>(INSERT_ASSIGNMENT)
@@ -57,6 +66,7 @@ export const sqlAssignmentRepository: AssignmentRepository = {
           assignment.reason ?? null,
           assignment.status,
           assignment.removedAt ?? null,
+          reviewId,
         )
         .execute();
     }

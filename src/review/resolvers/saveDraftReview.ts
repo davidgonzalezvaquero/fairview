@@ -17,7 +17,7 @@ resolver.define<SaveDraftReviewRequest, Result<SaveDraftReviewResponse>>(
     try {
       const saved = await saveReviewWithPeople(
         { ...payload, actorAccountId: guard.value.accountId },
-        createSaveReviewDependencies(),
+        createSaveReviewDependencies(guard.value.accountId),
       );
       if (!saved.ok) {
         console.error('saveDraftReview rejected', saved.error.code);

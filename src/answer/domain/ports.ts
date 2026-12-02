@@ -10,10 +10,11 @@ import type {
 export interface AnswerRepository {
   listAnswers(assignmentId: string): Promise<readonly Answer[]>;
   /**
-   * Upsert by `assignmentId` + `questionId`. An existing row keeps its `id`;
-   * returns the persisted answer.
+   * Atomic upsert by `assignmentId` + `questionId`. An existing row keeps its `id`;
+   * returns the persisted answer. Writes nothing and returns `null` when, at write time,
+   * the assignment is no longer pending or its review is no longer Open.
    */
-  saveAnswer(answer: Answer): Promise<Answer>;
+  saveAnswer(answer: Answer): Promise<Answer | null>;
 }
 
 /** Assignments as seen by their reviewer. Removed assignments are never returned. */

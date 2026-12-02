@@ -22,7 +22,11 @@ const people = (
 ): Pick<LaunchReviewDependencies, 'participants' | 'assignments'> => ({
   participants: {
     listParticipants: async () =>
-      ['acc-a', 'acc-b'].map((accountId) => ({ reviewId: 'review-1', accountId, teamId: 'team-1' })),
+      ['acc-a', 'acc-b'].map((accountId) => ({
+        reviewId: 'review-1',
+        accountId,
+        teamId: 'team-1',
+      })),
   },
   assignments: { listSelfRevieweeIds: async () => selfIds },
 });
@@ -83,9 +87,30 @@ describe('launchReview', () => {
 
   it('rejects when the review stopped being Draft before the write', async () => {
     const reviews = repository(review('DRAFT'), false);
+    jest
+      .mocked(reviews.getReview)
+      .mockResolvedValueOnce(review('DRAFT'))
+      .mockResolvedValueOnce(review('OPEN'));
 
     const result = await launchReview({ reviewId: 'review-1' }, { reviews, clock, ...people() });
 
-    expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
+    expect(result).toEqual({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR', message: 'Only Draft reviews can be launched' },
+    });
+  });
+
+  it('asks to save again when a Draft save emptied the assignments before the write', async () => {
+    const reviews = repository(review('DRAFT'), false);
+
+    const result = await launchReview({ reviewId: 'review-1' }, { reviews, clock, ...people() });
+
+    expect(result).toEqual({
+      ok: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Assignments are incomplete. Save the draft again before launching.',
+      },
+    });
   });
 });

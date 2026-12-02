@@ -144,14 +144,20 @@ describe('getInsights', () => {
     expect(view.distribution?.buckets.map((bucket) => bucket.count)).toEqual([0, 0, 0, 3, 0]);
   });
 
-  it('orders by team and name, never by rating', async () => {
+  it('orders by name only, never by rating or team, so a missing team name cannot reorder it', async () => {
     const data = dataset(
+      { n: 3, peers: [1, 1, 1] },
       { n: 1, teamId: 't2', peers: [5, 5, 5] },
       { n: 2, peers: [5, 5, 5] },
-      { n: 3, peers: [1, 1, 1] },
     );
-    const view = unwrap(await getInsights(request, makeDependencies(data)));
-    expect(view.people.map((row) => row.displayName)).toEqual(['Person 2', 'Person 3', 'Person 1']);
+    const withTeams = unwrap(await getInsights(request, makeDependencies(data)));
+    const deps = makeDependencies(data);
+    jest.spyOn(deps.teams, 'listTeamNames').mockResolvedValue(new Map());
+    const withoutTeams = unwrap(await getInsights(request, deps));
+
+    const order = ['Person 1', 'Person 2', 'Person 3'];
+    expect(withTeams.people.map((row) => row.displayName)).toEqual(order);
+    expect(withoutTeams.people.map((row) => row.displayName)).toEqual(order);
   });
 
   it('sends calibration only once the review is Closed (D-03)', async () => {

@@ -34,10 +34,12 @@ export interface SaveReviewOutcome {
 
 const SIGNALS_FAILED_MESSAGE =
   'Unable to read collaboration signals, so nothing was saved. Try saving again.';
+const LAUNCHED_WHILE_SAVING_MESSAGE =
+  'The review was launched while saving, so your changes were not saved.';
 
 /**
  * Orchestrates the Draft write, Jira Team members, managers and peer assignment.
- * Signals are read before anything is written, and the Draft is written last. A
+ * Signals are read before anything is written; the Self assignments are written last. A
  * failed write leaves the assignments incomplete, so saving again recalculates them.
  */
 export const saveReviewWithPeople = async (
@@ -121,29 +123,28 @@ export const saveReviewWithPeople = async (
     }
   }
 
-  const writeParticipants = (): Promise<void> =>
-    dependencies.participants.replaceParticipants(review.id, participants);
+  // Every write below is ignored by SQL once the review is no longer a Draft, and Launch
+  // needs complete assignments. Clearing them first means a Launch that lands mid-save
+  // fails instead of opening a review with a mix of old and new data. If a write fails,
+  // the assignments stay incomplete, so saving again recalculates them.
+  const writeDraftAndParticipants = async (): Promise<void> => {
+    await dependencies.reviews.saveDraft(review, questions);
+    await dependencies.participants.replaceParticipants(review.id, participants);
+  };
   if (assignments) {
     await replaceReviewAssignments(
       dependencies.assignments,
       review.id,
       assignments,
-      writeParticipants,
+      writeDraftAndParticipants,
     );
   } else {
-    await writeParticipants();
-  }
-  try {
-    await dependencies.reviews.saveDraft(review, questions);
-  } catch (error) {
-    // The new assignments do not match the stored Draft: drop them so a retry recalculates.
-    if (assignments) {
-      await dependencies.assignments
-        .replaceAssignments(review.id, [])
-        .catch((cleanupError: unknown) => logError('Assignment cleanup failed', cleanupError));
-    }
-    throw error;
+    await writeDraftAndParticipants();
   }
 
+  const after = await dependencies.reviews.getReview(review.id);
+  if (after?.status !== 'DRAFT') {
+    return err('VALIDATION_ERROR', LAUNCHED_WHILE_SAVING_MESSAGE);
+  }
   return ok({ reviewId: review.id, recalculated: recalculate });
 };

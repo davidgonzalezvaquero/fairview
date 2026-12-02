@@ -56,6 +56,28 @@ describe('saveAnswer', () => {
     expect(write).not.toHaveBeenCalled();
   });
 
+  it('reports a submission that won the race and leaves the status alone', async () => {
+    const dependencies = makeDependencies();
+    jest.spyOn(dependencies.answers, 'saveAnswer').mockImplementationOnce(async () => {
+      jest
+        .spyOn(dependencies.assignments, 'findAssignment')
+        .mockResolvedValue(assignment({ status: 'SUBMITTED' }));
+      return null;
+    });
+
+    const result = await saveAnswer(input, dependencies);
+
+    expect(result).toEqual({
+      ok: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'This assessment has already been submitted',
+      },
+    });
+    expect(dependencies.assignments.updateStatus).not.toHaveBeenCalled();
+    expect(dependencies.evidence.replaceForAnswer).not.toHaveBeenCalled();
+  });
+
   it('treats a blank comment as absent', async () => {
     const result = await saveAnswer({ ...input, comment: '   ' }, makeDependencies());
 

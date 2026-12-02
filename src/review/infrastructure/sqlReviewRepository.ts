@@ -1,10 +1,6 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Question, Review, ReviewStatus } from '../../shared/types';
-import type {
-  ListReviewsQuery,
-  ReviewLaunchRepository,
-  ReviewRepository,
-} from '../domain/ports';
+import type { ListReviewsQuery, ReviewLaunchRepository, ReviewRepository } from '../domain/ports';
 
 interface ReviewRow {
   readonly id: string;
@@ -36,18 +32,42 @@ const SELECT_REVIEWS = `SELECT id, name, status, period_from, period_to, window_
 const SELECT_REVIEW = `${SELECT_REVIEWS} WHERE id = ? LIMIT 1`;
 const SELECT_QUESTIONS = `SELECT id, review_id, order_index, title, help_text, competency,
   scale_min, scale_max FROM questions WHERE review_id = ? ORDER BY order_index ASC`;
+/** Each Draft write carries this condition, so one that races with Launch changes nothing. */
+const WHILE_DRAFT = `NOT EXISTS (SELECT 1 FROM reviews WHERE id = ? AND status <> 'DRAFT')`;
+const DRAFT_ONLY = (column: string): string =>
+  `${column} = IF(status = 'DRAFT', VALUES(${column}), ${column})`;
 const UPSERT_REVIEW = `INSERT INTO reviews
   (id, name, status, period_from, period_to, window_opens, window_closes, team_ids, created_by, launched_at, closed_at)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  ON DUPLICATE KEY UPDATE name = VALUES(name), period_from = VALUES(period_from),
-  period_to = VALUES(period_to), window_opens = VALUES(window_opens),
-  window_closes = VALUES(window_closes), team_ids = VALUES(team_ids)`;
+  ON DUPLICATE KEY UPDATE ${[
+    'name',
+    'period_from',
+    'period_to',
+    'window_opens',
+    'window_closes',
+    'team_ids',
+  ]
+    .map(DRAFT_ONLY)
+    .join(', ')}`;
+/**
+ * Draft -> Open in one statement, and only with a complete set: at least one question, and
+ * people and Self assignments matching one to one (Self rows are written last). A launch
+ * that lands in the middle of a Draft save therefore fails instead of opening half a review.
+ */
 const LAUNCH_REVIEW = `UPDATE reviews SET status = 'OPEN', launched_at = ?
-  WHERE id = ? AND status = 'DRAFT'`;
-const DELETE_QUESTIONS = `DELETE FROM questions WHERE review_id = ?`;
+  WHERE id = ? AND status = 'DRAFT'
+  AND EXISTS (SELECT 1 FROM questions WHERE review_id = ?)
+  AND (SELECT COUNT(*) FROM participants WHERE review_id = ?) > 0
+  AND (SELECT COUNT(*) FROM participants WHERE review_id = ?) =
+      (SELECT COUNT(*) FROM assignments
+        WHERE review_id = ? AND type = 'SELF' AND removed_at IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM participants p WHERE p.review_id = ?
+    AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.review_id = p.review_id
+      AND a.reviewee_id = p.account_id AND a.type = 'SELF' AND a.removed_at IS NULL))`;
+const DELETE_QUESTIONS = `DELETE FROM questions WHERE review_id = ? AND ${WHILE_DRAFT}`;
 const INSERT_QUESTION = `INSERT INTO questions
   (id, review_id, order_index, title, help_text, competency, scale_min, scale_max)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+  SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE ${WHILE_DRAFT}`;
 
 const parseTeams = (raw: string): readonly string[] => {
   try {
@@ -118,7 +138,10 @@ export const sqlReviewRepository: ReviewRepository = {
       )
       .execute();
 
-    await sql.prepare<UpdateQueryResponse>(DELETE_QUESTIONS).bindParams(review.id).execute();
+    await sql
+      .prepare<UpdateQueryResponse>(DELETE_QUESTIONS)
+      .bindParams(review.id, review.id)
+      .execute();
     for (const question of questions) {
       await sql
         .prepare<UpdateQueryResponse>(INSERT_QUESTION)
@@ -131,6 +154,7 @@ export const sqlReviewRepository: ReviewRepository = {
           question.competency,
           question.scaleMin,
           question.scaleMax,
+          review.id,
         )
         .execute();
     }
@@ -149,7 +173,7 @@ export const sqlReviewLaunchRepository: ReviewLaunchRepository = {
   async markLaunched(reviewId, launchedAt): Promise<boolean> {
     const result = await sql
       .prepare<UpdateQueryResponse>(LAUNCH_REVIEW)
-      .bindParams(launchedAt, reviewId)
+      .bindParams(launchedAt, ...Array<string>(6).fill(reviewId))
       .execute();
     return result.rows.affectedRows > 0;
   },

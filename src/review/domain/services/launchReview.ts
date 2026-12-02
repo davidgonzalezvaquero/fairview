@@ -39,9 +39,14 @@ export const launchReview = async (
   }
 
   const launchedAt = dependencies.clock.now();
+  // markLaunched re-checks Draft and completeness atomically: a save may be under way.
   const launched = await dependencies.reviews.markLaunched(review.id, launchedAt);
   if (!launched) {
-    return err('VALIDATION_ERROR', NOT_DRAFT_MESSAGE);
+    const current = await dependencies.reviews.getReview(review.id);
+    return err(
+      'VALIDATION_ERROR',
+      current?.status === 'DRAFT' ? INCOMPLETE_MESSAGE : NOT_DRAFT_MESSAGE,
+    );
   }
 
   return ok({ ...review, status: 'OPEN', launchedAt });

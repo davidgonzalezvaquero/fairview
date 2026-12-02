@@ -13,11 +13,21 @@ interface AnswerRow {
 
 const SELECT_ANSWERS = `SELECT id, assignment_id, question_id, rating, comment, updated_at
   FROM answers WHERE assignment_id = ?`;
-const SELECT_ANSWER_ID = `SELECT id FROM answers
+const SELECT_ANSWER = `SELECT id, updated_at FROM answers
   WHERE assignment_id = ? AND question_id = ? LIMIT 1`;
-const UPDATE_ANSWER = `UPDATE answers SET rating = ?, comment = ?, updated_at = ? WHERE id = ?`;
-const INSERT_ANSWER = `INSERT INTO answers
-  (id, assignment_id, question_id, rating, comment, updated_at) VALUES (?, ?, ?, ?, ?, ?)`;
+/**
+ * One statement, so two autosaves cannot create two rows (unique index v011). The SELECT
+ * yields a row only while the assignment is pending and its review Open: a save that races
+ * with Submit or with closing the review writes nothing.
+ */
+const UPSERT_ANSWER = `INSERT INTO answers
+  (id, assignment_id, question_id, rating, comment, updated_at)
+  SELECT ?, ?, ?, ?, ?, ? FROM assignments
+  JOIN reviews ON reviews.id = assignments.review_id
+  WHERE assignments.id = ? AND assignments.status <> 'SUBMITTED'
+    AND assignments.removed_at IS NULL AND reviews.status = 'OPEN'
+  ON DUPLICATE KEY UPDATE rating = VALUES(rating), comment = VALUES(comment),
+    updated_at = VALUES(updated_at)`;
 
 const toAnswer = (row: AnswerRow): Answer => ({
   id: row.id,
@@ -34,24 +44,9 @@ export const sqlAnswerRepository: AnswerRepository = {
     return result.rows.map(toAnswer);
   },
 
-  /** `answers` has no unique index on the pair, so the upsert is a lookup then a write. */
-  async saveAnswer(answer: Answer): Promise<Answer> {
-    const found = await sql
-      .prepare<Pick<AnswerRow, 'id'>>(SELECT_ANSWER_ID)
-      .bindParams(answer.assignmentId, answer.questionId)
-      .execute();
-    const existingId = found.rows[0]?.id;
-
-    if (existingId) {
-      await sql
-        .prepare<UpdateQueryResponse>(UPDATE_ANSWER)
-        .bindParams(answer.rating, answer.comment ?? null, answer.updatedAt, existingId)
-        .execute();
-      return { ...answer, id: existingId };
-    }
-
-    await sql
-      .prepare<UpdateQueryResponse>(INSERT_ANSWER)
+  async saveAnswer(answer: Answer): Promise<Answer | null> {
+    const write = await sql
+      .prepare<UpdateQueryResponse>(UPSERT_ANSWER)
       .bindParams(
         answer.id,
         answer.assignmentId,
@@ -59,8 +54,17 @@ export const sqlAnswerRepository: AnswerRepository = {
         answer.rating,
         answer.comment ?? null,
         answer.updatedAt,
+        answer.assignmentId,
       )
       .execute();
-    return answer;
+    const found = await sql
+      .prepare<Pick<AnswerRow, 'id' | 'updated_at'>>(SELECT_ANSWER)
+      .bindParams(answer.assignmentId, answer.questionId)
+      .execute();
+    const row = found.rows[0];
+    if (!row) return null;
+    // No affected rows and another timestamp: the guard blocked the write.
+    if (write.rows.affectedRows === 0 && row.updated_at !== answer.updatedAt) return null;
+    return { ...answer, id: row.id };
   },
 };

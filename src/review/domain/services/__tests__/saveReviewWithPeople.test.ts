@@ -27,14 +27,16 @@ const setup = (
 ): { dependencies: SaveReviewDependencies; writes: string[] } => {
   const writes: string[] = [];
   let selfIds = storedSelfIds;
+  let storedReview = existing;
   let nextId = 0;
   const dependencies: SaveReviewDependencies = {
     reviews: {
       listReviews: async () => [],
-      getReview: async () => existing,
+      getReview: async () => storedReview,
       listQuestions: async () => [],
       saveDraft: jest.fn(async (review) => {
         writes.push('draft');
+        storedReview = review;
         return review;
       }),
     },
@@ -97,21 +99,48 @@ describe('saveReviewWithPeople', () => {
 
       const retried = await saveReviewWithPeople(request, dependencies);
       expect(retried).toMatchObject({ ok: true, value: { recalculated: true } });
-      expect(writes).toEqual(['clear', 'participants', 'assignments', 'draft']);
+      expect(writes).toEqual(['clear', 'draft', 'participants', 'assignments']);
     },
   );
 
-  it('keeps the stored Draft unchanged when writing assignments fails', async () => {
+  it('leaves the assignments incomplete when writing them fails, so Launch refuses', async () => {
     const { dependencies } = setup(previous);
-    jest
-      .mocked(dependencies.assignments.replaceAssignments)
-      .mockResolvedValueOnce(undefined)
-      .mockRejectedValueOnce(new Error('SQL failed'));
+    const replace = jest.mocked(dependencies.assignments.replaceAssignments);
+    const succeed = replace.getMockImplementation()!;
+    replace.mockImplementationOnce(succeed).mockRejectedValueOnce(new Error('SQL failed'));
 
     await expect(saveReviewWithPeople({ ...input, id: previous.id }, dependencies)).rejects.toThrow(
       'SQL failed',
     );
-    expect(dependencies.reviews.saveDraft).not.toHaveBeenCalled();
+    await expect(dependencies.assignments.listSelfRevieweeIds(previous.id)).resolves.toEqual([]);
+  });
+
+  it('clears the assignments before writing the Draft, so a Launch cannot land halfway', async () => {
+    const { dependencies, writes } = setup(previous);
+
+    await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+    expect(writes.indexOf('clear')).toBeLessThan(writes.indexOf('draft'));
+    expect(writes.at(-1)).toBe('assignments');
+  });
+
+  it('reports a Launch that landed while the writes were running', async () => {
+    const { dependencies } = setup(previous);
+    dependencies.reviews.getReview = jest
+      .fn()
+      .mockResolvedValueOnce(previous)
+      .mockResolvedValueOnce(previous)
+      .mockResolvedValue({ ...previous, status: 'OPEN' });
+
+    const result = await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
+
+    expect(result).toEqual({
+      ok: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'The review was launched while saving, so your changes were not saved.',
+      },
+    });
   });
 
   const unchanged: Review = { ...previous, periodFrom: input.periodFrom };
@@ -145,7 +174,7 @@ describe('saveReviewWithPeople', () => {
 
     await saveReviewWithPeople({ ...input, id: unchanged.id }, dependencies);
 
-    expect(writes).toEqual(['clear', 'participants', 'assignments', 'draft']);
+    expect(writes).toEqual(['clear', 'draft', 'participants', 'assignments']);
   });
 
   it('writes Self assignments after the peers', async () => {
@@ -223,6 +252,6 @@ describe('saveReviewWithPeople', () => {
 
     await saveReviewWithPeople({ ...input, id: previous.id }, dependencies);
 
-    expect(writes).toEqual(['participants', 'draft']);
+    expect(writes).toEqual(['draft', 'participants']);
   });
 });

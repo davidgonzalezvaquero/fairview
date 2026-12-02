@@ -5,7 +5,7 @@ import { createTeamworkGraphCollaboratorsGateway } from '../../assignment/infras
 import { sha256PersonKeyProvider } from '../../insight/infrastructure/sha256PersonKeyProvider';
 import { jiraUserNameReader } from '../../participant/infrastructure/jiraUserNameReader';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
-import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
+import { teamDirectoryFor } from '../../participant/infrastructure/viewerTeamCache';
 import type { SaveReviewDependencies } from '../domain/services/saveReviewWithPeople';
 import type { SetParticipantManagerDependencies } from '../domain/services/setParticipantManager';
 import { sqlReviewCompletionRepository } from './sqlReviewCompletionRepository';
@@ -16,7 +16,6 @@ import { createReviewViewBuilder } from './reviewViewBuilder';
 const ids = { newId: () => randomUUID() };
 const participants = sqlParticipantRepository;
 const assignments = sqlAssignmentRepository;
-const directory = teamworkGraphTeamDirectory;
 
 export const reviewPeopleRepository = createReviewPeopleRepository({
   participants,
@@ -31,12 +30,15 @@ export const reviewViews = createReviewViewBuilder({
   keys: sha256PersonKeyProvider,
 });
 
-/** Per request: the collaborators cache holds what the current user can see. */
-export const createSaveReviewDependencies = (): SaveReviewDependencies => ({
+/**
+ * Per request: the collaborators cache holds what the current user can see. The team list
+ * is cached for a few minutes per user (viewerTeamCache), so saving does not page it again.
+ */
+export const createSaveReviewDependencies = (actorAccountId: string): SaveReviewDependencies => ({
   reviews: sqlReviewRepository,
   ids,
   participants,
-  directory,
+  directory: teamDirectoryFor(actorAccountId),
   assignments,
   collaborators: createTeamworkGraphCollaboratorsGateway(),
   random: cryptoRandomSource,

@@ -128,12 +128,12 @@ export const aggregateReview = (
     const group = groupOf(accountId);
     return { group, row: buildRow(accountId, group, input) };
   });
-  // By team and name, never by rating.
+  // By name, never by rating. Not by team: team names come from Teamwork Graph and are
+  // missing when it fails, so the table and the answers pager would disagree on the order.
   const people = scores
     .map(({ row }) => row)
     .sort(
       (left, right) =>
-        (left.teamName ?? '').localeCompare(right.teamName ?? '') ||
         left.displayName.localeCompare(right.displayName) ||
         left.personKey.localeCompare(right.personKey),
     );
