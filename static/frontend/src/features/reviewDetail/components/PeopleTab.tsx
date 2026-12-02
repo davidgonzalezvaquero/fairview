@@ -60,11 +60,16 @@ export const PeopleTab = ({
                   <ManagerSelect
                     key="manager"
                     inputId={`manager-${person.personKey}`}
-                    managerName={person.managerName}
-                    isDisabled={manager.isSaving}
+                    managerName={
+                      manager.isSaving(person.personKey)
+                        ? (manager.pendingName(person.personKey) ?? undefined)
+                        : person.managerName
+                    }
+                    isDisabled={manager.isSaving(person.personKey)}
+                    defaultOptions={manager.defaultOptions}
                     searchUsers={manager.searchUsers}
-                    onChange={(accountId) => {
-                      if (person.personKey) void manager.setManager(person.personKey, accountId);
+                    onChange={(option) => {
+                      if (person.personKey) manager.setManager(person.personKey, option);
                     }}
                   />
                 ) : (

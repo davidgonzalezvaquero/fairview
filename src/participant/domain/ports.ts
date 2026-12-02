@@ -37,6 +37,8 @@ export interface UserNameReader {
 /** Jira users the current user can pick as a manager. Active Atlassian accounts only. */
 export interface UserSearch {
   searchUsers(query: string): Promise<readonly { accountId: string; displayName: string }[]>;
+  /** The first active people of the site, shown before anything is typed. */
+  listUsers(): Promise<readonly { accountId: string; displayName: string }[]>;
 }
 
 export interface ParticipantRepository {

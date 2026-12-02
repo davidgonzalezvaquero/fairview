@@ -1,7 +1,7 @@
 import { invoke } from '@forge/bridge';
 import ForgeReconciler, { Frame } from '@forge/react';
 import { Global, LinkMenuItem, Main, MenuSection, Sidebar } from '@forge/react/global';
-import React, { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import type { CurrentUserView, MenuKey, Result } from '../../../src/shared/types';
 
 /** The backend decides the menu; until it answers, no entry is offered. */
@@ -42,17 +42,18 @@ const App = (): ReactElement => {
       />,
     );
   }
+
+  if (menu.includes('settings')) {
+    items.push(
+      <LinkMenuItem key="settings" label="Settings" href="/settings" icon="settings" />,
+    );
+  }
+  
   if (menu.includes('myReviews')) {
     items.push(
       <MenuSection key="me" label="Me">
         <LinkMenuItem label="My reviews" href="/my-reviews" icon="person" />
       </MenuSection>,
-    );
-  }
-
-  if (menu.includes('settings')) {
-    items.push(
-      <LinkMenuItem key="settings" label="Settings" href="/settings" icon="settings" />,
     );
   }
 
