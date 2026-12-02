@@ -119,6 +119,7 @@ static/frontend/
 - Los servicios van en `<entity>/domain/services/` con un fichero por caso de uso; no agrupes reglas de varias entidades en el mismo fichero.
 - Reducir `context` a los campos needed al inicio del resolver; nunca pasar el `context` crudo al dominio.
 - Forge SQL: DDL idempotente (`CREATE TABLE IF NOT EXISTS`), un único `migrationRunner`, sin `AUTO_INCREMENT`, una sola query por statement, sin claves foráneas. Añadir scopes con la MCP de Forge, nunca a ojo.
+- Forge SQL: nada de una consulta por elemento de una lista en paralelo (`Promise.all` sobre `rows.map(...)`). Una invocación con demasiadas consultas a la vez falla con `CONNECTION_QUEUE_LIMIT_REACHED`. Usa `IN (...)` con `GROUP BY` para que el número de consultas no dependa del número de elementos. Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#consultas-por-invocación).
 - Teamwork Graph: los nombres de operación GraphQL deben tener forma `[company]_[operation]` (empresa ≥ 3 caracteres, operación ≥ 4, total ≤ 100), p. ej. `Fairview_ListTeams`. Un nombre sin guion bajo hace que el resolver devuelva `Unable to list teams`.
 - Resolver = máximo 25 s. Si el trabajo es largo (asignación 360, resúmenes, cierre), va a un `consumer`/`scheduledTrigger` (55 s–900 s).
 - `scheduledTrigger` corre sin contexto de usuario: si necesita identidad, usar impersonación explícita y scope correspondiente, o mover la lógica a un evento con contexto.

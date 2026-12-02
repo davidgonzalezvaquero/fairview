@@ -138,6 +138,8 @@ export interface TeamView {
   readonly memberCount: number;
   /** The team picture shown by Atlassian, when it has one. */
   readonly avatarUrl?: string;
+  /** The team description from Atlassian, when it has one. */
+  readonly description?: string;
 }
 
 /** Completion is always calculated in the backend. Draft reviews show no percentage. */

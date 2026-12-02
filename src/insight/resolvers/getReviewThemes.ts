@@ -5,7 +5,7 @@ import { logError } from '../../shared/logError';
 import { err } from '../../shared/result';
 import type { GetReviewThemesRequest, GetReviewThemesResponse, Result } from '../../shared/types';
 import { getReviewThemes } from '../domain/services/getReviewThemes';
-import { detect, insightReadDependencies } from './dependencies';
+import { reviewThemeDependencies } from './dependencies';
 import { guardInsightViewer } from './guardInsightViewer';
 import { parsePayload } from './parsePayload';
 
@@ -22,7 +22,7 @@ resolver.define<GetReviewThemesRequest, Result<GetReviewThemesResponse>>(
       if (!input) return logRejection(NAME, err('VALIDATION_ERROR', 'Invalid request'));
       const result = await getReviewThemes(
         { ...input, viewer: guard.value },
-        { ...insightReadDependencies, detect },
+        reviewThemeDependencies,
       );
       if (result.ok) assertNoPeerAuthorLeak(result.value);
       return logRejection(NAME, result);

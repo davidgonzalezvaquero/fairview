@@ -38,14 +38,14 @@ export type ListTeamReviewsResponse = readonly TeamReviewView[];
 | `setManager` | `guardHrAdmin`; review `DRAFT` | `NOT_FOUND` (review o `personKey` desconocidos); `VALIDATION_ERROR` (no Draft; manager = la propia persona; usuario inexistente o inactivo); `INTERNAL_ERROR` (señales TWG fallan: no se escribe nada) |
 | `listTeamReviews` | `guardInsightViewer`; solo reviews `OPEN`/`CLOSED` con algún participante cuyo `manager_account_id` = actor (también para HR admin) | `INTERNAL_ERROR` |
 
-- `searchUsers`: `query.trim()` vacío → `[]` sin llamar a Jira. `GET /rest/api/3/user/search?query=…&maxResults=20` con `asUser()`; solo `accountType === 'atlassian'` y `active`. Orden de Jira.
+- `searchUsers`: con texto, `GET /rest/api/3/user/search?query=…&maxResults=20` con `asUser()`; orden de Jira. *(Cambiado el 2026-12-02, ver D-04 en `docs/DECISIONS.md`.)* Con `query.trim()` vacío → `UserSearch.listUsers()`: `GET /rest/api/3/users/search?startAt=…&maxResults=100` con `asUser()`, hasta 100 personas y como mucho 5 páginas, ordenadas por nombre. En ambos casos, solo `accountType === 'atlassian'` y `active`.
 - `setManager`: resuelve la persona por `personKey` entre los participantes; valida el manager con `UserNameReader` (debe tener nombre). Guarda `manager_account_id`. **Recálculo:** solo si el manager elegido es hoy un peer activo (no retirado) de esa persona → `assignPeers` de toda la review con los participantes actualizados (managers excluidos), escrito igual que en `saveReviewWithPeople` (vaciar, participantes, no-SELF, SELF al final). Si no, no toca asignaciones. Devuelve `buildDetail` y `recalculated`.
 - Todos: `Result<T>`, sin excepciones, `logError` sin ids de persona; `assertNoPeerAuthorLeak` en `listTeamReviews`. Registrar en `src/app/resolvers.ts`. Sin cambios en `manifest.yml` (`read:jira-user` ya está).
 
 ## Backend (`domain-impl`): posee `src/**`
 
 - `src/shared/types/{domain,api}.ts`, lo primero; `ui-impl` empieza después.
-- `src/participant/domain/ports.ts`: `UserSearch.searchUsers(query): Promise<readonly { accountId: string; displayName: string }[]>`; `ParticipantRepository.setManager(reviewId, accountId, managerAccountId?)`.
+- `src/participant/domain/ports.ts`: `UserSearch.searchUsers(query)` y `UserSearch.listUsers()`, ambos `Promise<readonly { accountId: string; displayName: string }[]>`; `ParticipantRepository.setManager(reviewId, accountId, managerAccountId?)`.
 - `src/participant/infrastructure/{jiraUserSearch.ts, sqlParticipantRepository.ts}`, `src/participant/domain/services/searchUsers.ts`, `src/participant/resolvers/searchUsers.ts`.
 - `src/review/domain/services/setParticipantManager.ts` (+ helper opcional `replaceReviewAssignments.ts`, compartido con `saveReviewWithPeople.ts`), `src/review/resolvers/setManager.ts`, `src/review/infrastructure/dependencies.ts`.
 - `saveReviewWithPeople.ts`: deja de usar `directory.listManagers`; con `input.id` conserva el `managerAccountId` guardado de cada miembro que sigue en la review y se lo pasa a `assignPeers`.

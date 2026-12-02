@@ -1,5 +1,4 @@
 import type {
-  AssignmentType,
   IsoDateTime,
   Question,
   Review,
@@ -34,16 +33,26 @@ export interface ReviewRepository {
   listQuestions(reviewId: string): Promise<readonly Question[]>;
 }
 
-export interface ReviewCompletionRepository {
-  countSubmitted(reviewId: string): Promise<number>;
-  countExpected(reviewId: string): Promise<number>;
-  countSubmittedByType(reviewId: string, type: AssignmentType): Promise<number>;
-  countExpectedByType(reviewId: string, type: AssignmentType): Promise<number>;
+/** Persisted counts of one review: participants and active assignments by type. */
+export interface ReviewCounts {
+  readonly peopleCount: number;
+  readonly submittedSelf: number;
+  readonly expectedSelf: number;
+  readonly submittedPeers: number;
+  readonly expectedPeers: number;
+}
+
+/**
+ * Reads the counts of many reviews with a fixed number of queries, whatever their number.
+ * Forge SQL rejects an invocation that opens too many queries at once
+ * (`CONNECTION_QUEUE_LIMIT_REACHED`): see docs/ARCHITECTURE.md, "Consultas por invocación".
+ */
+export interface ReviewCountsRepository {
+  /** A review with no participants or assignments gets all counts at zero. */
+  countByReview(reviewIds: readonly string[]): Promise<ReadonlyMap<string, ReviewCounts>>;
 }
 
 export interface ReviewPeopleRepository {
-  /** Reads only persisted participants, so listing never depends on the team directory. */
-  countPeople(reviewId: string): Promise<number>;
   listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]>;
   getPeerReviewId(assignmentId: string): Promise<string | null>;
   removePeer(assignmentId: string): Promise<void>;
@@ -54,7 +63,8 @@ export interface IdProvider {
 }
 
 export interface ReviewSummaryBuilder {
-  buildSummary(review: Review): Promise<ReviewSummaryView>;
+  /** One batch for the whole list: never one round of queries per review. */
+  buildSummaries(reviews: readonly Review[]): Promise<readonly ReviewSummaryView[]>;
   buildDetail(review: Review): Promise<ReviewDetailView>;
 }
 

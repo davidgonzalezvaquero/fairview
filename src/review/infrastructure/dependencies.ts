@@ -8,7 +8,7 @@ import { sqlParticipantRepository } from '../../participant/infrastructure/sqlPa
 import { teamDirectoryFor } from '../../participant/infrastructure/viewerTeamCache';
 import type { SaveReviewDependencies } from '../domain/services/saveReviewWithPeople';
 import type { SetParticipantManagerDependencies } from '../domain/services/setParticipantManager';
-import { sqlReviewCompletionRepository } from './sqlReviewCompletionRepository';
+import { sqlReviewCountsRepository } from './sqlReviewCountsRepository';
 import { createReviewPeopleRepository } from './sqlReviewPeopleRepository';
 import { sqlReviewRepository } from './sqlReviewRepository';
 import { createReviewViewBuilder } from './reviewViewBuilder';
@@ -25,7 +25,7 @@ export const reviewPeopleRepository = createReviewPeopleRepository({
 
 export const reviewViews = createReviewViewBuilder({
   reviews: sqlReviewRepository,
-  completion: sqlReviewCompletionRepository,
+  counts: sqlReviewCountsRepository,
   people: reviewPeopleRepository,
   keys: sha256PersonKeyProvider,
 });

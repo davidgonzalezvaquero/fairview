@@ -62,6 +62,12 @@ jest.mock('../../infrastructure/sqlPersonSummaryRepository', () => ({
     saveSummary: jest.fn(),
   },
 }));
+jest.mock('../../infrastructure/sqlReviewThemeRepository', () => ({
+  sqlReviewThemeRepository: {
+    findThemes: jest.fn(async () => null),
+    saveThemes: jest.fn(async () => undefined),
+  },
+}));
 jest.mock('../../infrastructure/teamworkGraphTeamNameReader', () => ({
   teamworkGraphTeamNameReader: { listTeamNames: jest.fn() },
 }));
@@ -183,7 +189,7 @@ beforeEach(() => {
   jest
     .mocked(forgeLlmInsightsGateway.detectThemes)
     .mockResolvedValue(
-      '{"themes":[{"title":"Estimates","tone":"CONCERN","refs":["c1","c7","c13"]}]}',
+      '{"themes":[{"title":"Estimates","tone":"CONCERN","refs":["c1","c2","c3"]}]}',
     );
   jest.mocked(reviewViews.buildDetail).mockResolvedValue(detail);
   asHr();

@@ -13,24 +13,29 @@ export interface TeamTrendProps {
   readonly rows: readonly TeamTrendRowView[];
 }
 
-export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => (
-  <SectionCard title="Teams over time">
-    <ScrollArea>
-      <DataTable label="Teams over time" headers={['Team', ...reviewHeaders(reviews)]}>
-        {rows.map((row) => (
-          <TableRow
-            key={row.teamId}
-            cells={[
-              <Text key="team" weight="bold">
-                {row.teamName}
-              </Text>,
-              ...reviews.map((review, index) => (
-                <HeatCell key={review.reviewId} cell={row.cells[index] ?? null} />
-              )),
-            ]}
-          />
-        ))}
-      </DataTable>
-    </ScrollArea>
-  </SectionCard>
-);
+export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
+  // Every column after Team is a heat cell.
+  const heatColumns = new Set(reviews.map((_, index) => index + 1));
+  return (
+    <SectionCard title="Teams over time">
+      <ScrollArea>
+        <DataTable label="Teams over time" headers={['Team', ...reviewHeaders(reviews)]}>
+          {rows.map((row) => (
+            <TableRow
+              key={row.teamId}
+              flushCells={heatColumns}
+              cells={[
+                <Text key="team" weight="bold">
+                  {row.teamName}
+                </Text>,
+                ...reviews.map((review, index) => (
+                  <HeatCell key={review.reviewId} cell={row.cells[index] ?? null} />
+                )),
+              ]}
+            />
+          ))}
+        </DataTable>
+      </ScrollArea>
+    </SectionCard>
+  );
+};

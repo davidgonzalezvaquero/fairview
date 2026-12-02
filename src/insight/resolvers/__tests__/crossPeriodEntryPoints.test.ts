@@ -16,6 +16,12 @@ import { teamworkGraphTeamNameReader } from '../../infrastructure/teamworkGraphT
 import { handler as getCrossPeriodInsights } from '../getCrossPeriodInsights';
 import { handler as getCrossPeriodThemes } from '../getCrossPeriodThemes';
 
+jest.mock('../../infrastructure/sqlCrossPeriodThemeRepository', () => ({
+  sqlCrossPeriodThemeRepository: {
+    findThemes: jest.fn(async () => null),
+    saveThemes: jest.fn(async () => undefined),
+  },
+}));
 jest.mock('../../../shared/infrastructure/sql/migration', () => ({
   runMigrations: jest.fn(async () => undefined),
 }));

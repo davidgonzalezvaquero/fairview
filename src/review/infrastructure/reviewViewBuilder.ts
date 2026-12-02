@@ -7,7 +7,8 @@ import type {
   ReviewSummaryView,
 } from '../../shared/types';
 import type {
-  ReviewCompletionRepository,
+  ReviewCounts,
+  ReviewCountsRepository,
   ReviewPeopleRepository,
   ReviewRepository,
   ReviewSummaryBuilder,
@@ -16,25 +17,16 @@ import { buildPersonPeers } from '../domain/services/buildPersonPeers';
 
 export interface ReviewViewDependencies {
   readonly reviews: ReviewRepository;
-  readonly completion: ReviewCompletionRepository;
+  readonly counts: ReviewCountsRepository;
   readonly people: ReviewPeopleRepository;
   /** The opaque person key of Draft views (D-03: never an accountId). */
   readonly keys: PersonKeyProvider;
 }
 
-const buildCompletion = async (
-  review: Review,
-  completion: ReviewCompletionRepository,
-): Promise<ReviewCompletionView> => {
-  const [submitted, expected, submittedSelf, expectedSelf, submittedPeers, expectedPeers] =
-    await Promise.all([
-      completion.countSubmitted(review.id),
-      completion.countExpected(review.id),
-      completion.countSubmittedByType(review.id, 'SELF'),
-      completion.countExpectedByType(review.id, 'SELF'),
-      completion.countSubmittedByType(review.id, 'PEER'),
-      completion.countExpectedByType(review.id, 'PEER'),
-    ]);
+const toCompletion = (review: Review, counts: ReviewCounts): ReviewCompletionView => {
+  const { submittedSelf, expectedSelf, submittedPeers, expectedPeers } = counts;
+  const submitted = submittedSelf + submittedPeers;
+  const expected = expectedSelf + expectedPeers;
   return {
     submitted,
     expected,
@@ -47,6 +39,14 @@ const buildCompletion = async (
   };
 };
 
+const ZERO_COUNTS: ReviewCounts = {
+  peopleCount: 0,
+  submittedSelf: 0,
+  expectedSelf: 0,
+  submittedPeers: 0,
+  expectedPeers: 0,
+};
+
 const toBaseView = (review: Review): ReviewBaseView => {
   const view = { ...review };
   Reflect.deleteProperty(view, 'createdBy');
@@ -57,19 +57,25 @@ const toBaseView = (review: Review): ReviewBaseView => {
 export const createReviewViewBuilder = (
   dependencies: ReviewViewDependencies,
 ): ReviewSummaryBuilder => ({
-  async buildSummary(review: Review): Promise<ReviewSummaryView> {
-    const [peopleCount, completion] = await Promise.all([
-      dependencies.people.countPeople(review.id),
-      buildCompletion(review, dependencies.completion),
-    ]);
-    return { ...toBaseView(review), peopleCount, completion };
+  async buildSummaries(reviews: readonly Review[]): Promise<readonly ReviewSummaryView[]> {
+    const counts = await dependencies.counts.countByReview(reviews.map((review) => review.id));
+    return reviews.map((review) => {
+      const reviewCounts = counts.get(review.id) ?? ZERO_COUNTS;
+      return {
+        ...toBaseView(review),
+        peopleCount: reviewCounts.peopleCount,
+        completion: toCompletion(review, reviewCounts),
+      };
+    });
   },
 
   async buildDetail(review: Review): Promise<ReviewDetailView> {
     const [questions, people, completion] = await Promise.all([
       dependencies.reviews.listQuestions(review.id),
       dependencies.people.listPeople(review.id),
-      buildCompletion(review, dependencies.completion),
+      dependencies.counts
+        .countByReview([review.id])
+        .then((counts) => toCompletion(review, counts.get(review.id) ?? ZERO_COUNTS)),
     ]);
     return {
       ...toBaseView(review),

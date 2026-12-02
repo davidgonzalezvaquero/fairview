@@ -4,6 +4,7 @@ import {
   CREATE_ANSWERS_UNIQUE_INDEX,
   CREATE_APP_CONFIG_TABLE,
   CREATE_ASSIGNMENTS_TABLE,
+  CREATE_CROSS_PERIOD_THEMES_TABLE,
   CREATE_EVIDENCE_TABLE,
   CREATE_PARTICIPANTS_TABLE,
   CREATE_PERSON_SUMMARIES_TABLE,
@@ -11,6 +12,7 @@ import {
   CREATE_REVIEWS_TABLE,
   DELETE_DUPLICATE_ANSWERS,
   DELETE_ORPHAN_EVIDENCE,
+  CREATE_REVIEW_THEMES_TABLE,
 } from './schema';
 
 /** Exactly one migrationRunner invocation for the whole app. */
@@ -23,9 +25,11 @@ const migrations = migrationRunner
   .enqueue('v006_create_evidence_table', CREATE_EVIDENCE_TABLE)
   .enqueue('v007_create_person_summaries_table', CREATE_PERSON_SUMMARIES_TABLE)
   .enqueue('v008_create_app_config_table', CREATE_APP_CONFIG_TABLE)
-  .enqueue('v009_delete_duplicate_answers', DELETE_DUPLICATE_ANSWERS)
-  .enqueue('v010_delete_orphan_evidence', DELETE_ORPHAN_EVIDENCE)
-  .enqueue('v011_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX);
+  .enqueue('v009_create_review_themes_table', CREATE_REVIEW_THEMES_TABLE)
+  .enqueue('v010_create_cross_period_themes_table', CREATE_CROSS_PERIOD_THEMES_TABLE)
+  .enqueue('v011_delete_duplicate_answers', DELETE_DUPLICATE_ANSWERS)
+  .enqueue('v012_delete_orphan_evidence', DELETE_ORPHAN_EVIDENCE)
+  .enqueue('v013_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX);
 
 let migrationsPromise: Promise<void> | undefined;
 

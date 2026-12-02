@@ -45,4 +45,38 @@ describe('jiraUserSearch', () => {
       'Jira user search failed with status 500',
     );
   });
+
+  it('lists the site page by page and stops at the last page', async () => {
+    const full = Array.from({ length: 100 }, (_, index) => ({
+      accountId: index === 0 ? 'u0' : `app-${index}`,
+      displayName: index === 0 ? 'Ana' : 'Bot',
+      accountType: index === 0 ? 'atlassian' : 'app',
+      active: true,
+    }));
+    mockRequestJira
+      .mockResolvedValueOnce({ ok: true, json: async () => full })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          { accountId: 'u1', displayName: 'Ben', accountType: 'atlassian', active: true },
+        ],
+      });
+
+    const users = await jiraUserSearch.listUsers();
+
+    expect(users).toEqual([
+      { accountId: 'u0', displayName: 'Ana' },
+      { accountId: 'u1', displayName: 'Ben' },
+    ]);
+    expect(mockRequestJira.mock.calls.map((call) => call[0])).toEqual([
+      '/rest/api/3/users/search?startAt=0&maxResults=100',
+      '/rest/api/3/users/search?startAt=100&maxResults=100',
+    ]);
+  });
+
+  it('fails with the status only when Jira refuses the list', async () => {
+    mockRequestJira.mockResolvedValue({ ok: false, status: 403 });
+
+    await expect(jiraUserSearch.listUsers()).rejects.toThrow('Jira user list failed with status 403');
+  });
 });

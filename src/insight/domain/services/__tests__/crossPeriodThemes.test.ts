@@ -169,6 +169,17 @@ describe('getCrossPeriodThemes', () => {
     expect(JSON.stringify(result)).not.toMatch(/acc-|Person \d|revieweeId|reviewId/);
   });
 
+  it('stores the comparison and never calls the LLM again for the same people', async () => {
+    const deps = makeCrossDependencies([older, newer], {
+      drafts: [{ title: 'Estimates', tone: 'CONCERN', refs: ['c1', 'c3', 'c5'] }],
+    });
+    const first = await run(deps);
+    expect(await run(deps)).toEqual(first);
+    expect(deps.detect).toHaveBeenCalledTimes(1);
+    expect(deps.themes.saveThemes).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(deps.themes.saveThemes.mock.calls[0]?.[1])).not.toMatch(/acc-|Person/);
+  });
+
   it('is FORBIDDEN to a viewer who manages nobody', async () => {
     const deps = makeCrossDependencies([older, newer]);
     await expect(run(deps, manager)).resolves.toMatchObject({ error: { code: 'FORBIDDEN' } });

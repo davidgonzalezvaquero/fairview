@@ -34,7 +34,7 @@ describe('sortReviews', () => {
 });
 
 describe('listReviews', () => {
-  it('builds summaries in the sorted order', async () => {
+  it('builds every summary in one batch, in the sorted order', async () => {
     const repository: ReviewRepository = {
       listReviews: async () => [review('open', 'OPEN', '2027-01-01'), review('draft', 'DRAFT', '2027-02-01')],
       getReview: async () => null,
@@ -42,7 +42,11 @@ describe('listReviews', () => {
       listQuestions: async () => [],
     };
     const views: ReviewSummaryBuilder = {
-      buildSummary: async (value) => ({ ...value, peopleCount: 1, completion: { submitted: 0, expected: 1, submittedSelf: 0, expectedSelf: 1, submittedPeers: 0, expectedPeers: 0, percentage: 0 } }) as ReviewSummaryView,
+      buildSummaries: async (values) =>
+        values.map(
+          (value) =>
+            ({ ...value, peopleCount: 1, completion: { submitted: 0, expected: 1, submittedSelf: 0, expectedSelf: 1, submittedPeers: 0, expectedPeers: 0, percentage: 0 } }) as ReviewSummaryView,
+        ),
       buildDetail: async () => {
         throw new Error('not used');
       },

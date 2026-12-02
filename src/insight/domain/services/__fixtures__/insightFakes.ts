@@ -8,6 +8,7 @@ import type {
   Review,
   ReviewInsightData,
 } from '../../entities';
+import type { StoredReviewThemes } from '../../ports';
 import type { InsightReadDependencies } from '../loadInsightContext';
 
 export const review: Review = {
@@ -153,8 +154,10 @@ export const makeDependencies = (
     readonly projects?: readonly ProjectMembership[];
     readonly names?: ReadonlyMap<string, string>;
     readonly summary?: PersonSummary | null;
+    readonly storedThemes?: StoredReviewThemes;
   } = {},
 ) => {
+  let storedThemes = overrides.storedThemes ?? null;
   const stored = overrides.review === undefined ? review : overrides.review;
   const projects = overrides.projects;
   return {
@@ -182,6 +185,14 @@ export const makeDependencies = (
       saveSummary: jest.fn(async () => undefined),
     },
     projects: projects ? { listProjects: jest.fn(async () => projects) } : undefined,
+    // Keeps the first themes saved, as the SQL adapter does.
+    themes: {
+      findThemes: jest.fn(async () => storedThemes),
+      saveThemes: jest.fn(async (_reviewId: string, themes: StoredReviewThemes) => {
+        storedThemes ??= themes;
+      }),
+    },
+    clock: { now: () => '2026-07-20T00:00:00.000Z' },
   };
 };
 

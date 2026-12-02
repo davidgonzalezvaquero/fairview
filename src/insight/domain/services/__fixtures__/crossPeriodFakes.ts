@@ -1,8 +1,8 @@
 import type { ThemeDraft } from '../../../../rovo/domain/entities';
 import { ok } from '../../../../shared/result';
-import type { Result } from '../../../../shared/types';
+import type { CrossPeriodThemeView, Result } from '../../../../shared/types';
 import type { PeriodSlice, Question, Review, ReviewInsightData } from '../../entities';
-import type { ThemeMaterial } from '../../ports';
+import type { CrossPeriodThemeKey, ThemeMaterial } from '../../ports';
 import type { CrossPeriodDependencies } from '../loadCrossPeriodContext';
 import { dataset, namesFor, questions, review, teamNames, type PersonSeed } from './insightFakes';
 
@@ -49,6 +49,21 @@ export const peopleOf = (
   extra: Omit<PersonSeed, 'n'> = {},
 ): readonly PersonSeed[] => numbers.map((n) => ({ n, ...extra }));
 
+/** In-memory store that keeps the first themes saved for a key, as the SQL adapter does. */
+export const crossPeriodThemeStore = () => {
+  const stored = new Map<string, readonly CrossPeriodThemeView[]>();
+  const keyOf = ({ reviews }: CrossPeriodThemeKey): string =>
+    JSON.stringify(reviews.map(({ reviewId, personIds }) => [reviewId, [...personIds].sort()]));
+  return {
+    findThemes: jest.fn(async (key: CrossPeriodThemeKey) => stored.get(keyOf(key)) ?? null),
+    saveThemes: jest.fn(
+      async (key: CrossPeriodThemeKey, themes: readonly CrossPeriodThemeView[]) => {
+        if (!stored.has(keyOf(key))) stored.set(keyOf(key), themes);
+      },
+    ),
+  };
+};
+
 export const makeCrossDependencies = (
   seeds: readonly PeriodSeed[],
   overrides: {
@@ -84,5 +99,6 @@ export const makeCrossDependencies = (
     detect: jest.fn<Promise<Result<readonly ThemeDraft[]>>, [ThemeMaterial]>(async () =>
       ok(overrides.drafts ?? []),
     ),
+    themes: crossPeriodThemeStore(),
   };
 };

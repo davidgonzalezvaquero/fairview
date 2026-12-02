@@ -19,10 +19,12 @@ export interface ManagerSelectProps {
   /** The manager saved so far. */
   readonly managerName?: string;
   readonly isDisabled: boolean;
+  /** Shown when the menu opens, before anything is typed. */
+  readonly defaultOptions: readonly ManagerOption[];
   /** Candidates for the typed text; empty when the search fails. */
   readonly searchUsers: (query: string) => Promise<readonly ManagerOption[]>;
   /** `null` removes the manager. */
-  readonly onChange: (managerAccountId: string | null) => void;
+  readonly onChange: (option: ManagerOption | null) => void;
 }
 
 /** Draft only: the HR admin picks the manager of a person (D-04). */
@@ -30,6 +32,7 @@ export const ManagerSelect = ({
   inputId,
   managerName,
   isDisabled,
+  defaultOptions,
   searchUsers,
   onChange,
 }: ManagerSelectProps): ReactElement => (
@@ -41,9 +44,14 @@ export const ManagerSelect = ({
       isClearable
       isDisabled={isDisabled}
       cacheOptions
+      defaultOptions={[...defaultOptions]}
+      // The last rows have no room below inside the card: open upwards there.
+      menuPlacement="auto"
+      // Out of the table card, so the card's edge does not cut the menu.
+      menuPortalTarget={document.body}
       loadOptions={(query) => searchUsers(query).then((options) => [...options])}
       value={managerName ? { label: managerName, value: '' } : null}
-      onChange={(option) => onChange(option ? option.value : null)}
+      onChange={(option) => onChange(option ? { label: option.label, value: option.value } : null)}
     />
   </Box>
 );
