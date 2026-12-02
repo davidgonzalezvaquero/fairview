@@ -9,12 +9,15 @@ jest.mock('../../infrastructure/sqlReviewRepository', () => ({
   sqlReviewRepository: { listQuestions: async () => [] },
   sqlReviewLaunchRepository: { getReview: jest.fn(), markLaunched: jest.fn() },
 }));
-jest.mock('../../infrastructure/sqlReviewCompletionRepository', () => ({
-  sqlReviewCompletionRepository: {
-    countSubmitted: async () => 0,
-    countExpected: async () => 2,
-    countSubmittedByType: async () => 0,
-    countExpectedByType: async () => 1,
+jest.mock('../../infrastructure/sqlReviewCountsRepository', () => ({
+  sqlReviewCountsRepository: {
+    countByReview: async () =>
+      new Map([
+        [
+          'review-1',
+          { peopleCount: 1, submittedSelf: 0, expectedSelf: 1, submittedPeers: 0, expectedPeers: 1 },
+        ],
+      ]),
   },
 }));
 jest.mock('../../../participant/infrastructure/sqlParticipantRepository', () => ({

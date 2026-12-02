@@ -36,11 +36,6 @@ export const createReviewPeopleRepository = (
   };
 
   return {
-    async countPeople(reviewId: string): Promise<number> {
-      const participants = await dependencies.participants.listParticipants(reviewId);
-      return participants.length;
-    },
-
     async listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]> {
       const [participants, peers, names, selfSubmitted] = await Promise.all([
         dependencies.participants.listParticipants(reviewId),

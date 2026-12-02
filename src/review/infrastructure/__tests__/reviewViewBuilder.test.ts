@@ -73,6 +73,8 @@ const peopleWith = (
     },
   });
 
+const noCounts = { countByReview: async () => new Map() };
+
 const builder = createReviewViewBuilder({
   reviews: {
     listReviews: jest.fn(),
@@ -80,19 +82,21 @@ const builder = createReviewViewBuilder({
     saveDraft: jest.fn(),
     listQuestions: async () => [],
   },
-  completion: {
-    countSubmitted: async () => 0,
-    countExpected: async () => 0,
-    countSubmittedByType: async () => 0,
-    countExpectedByType: async () => 0,
-  },
+  counts: noCounts,
   people: peopleWith(ALL_MEMBERS),
   keys,
 });
 
 describe('review summary view', () => {
-  it('counts people without needing the team directory', async () => {
-    // No member names resolve here, which makes listPeople fail.
+  it('reads the counts of every review in one call and keeps the order', async () => {
+    const countByReview = jest.fn(async (ids: readonly string[]) =>
+      new Map(
+        ids.map((id) => [
+          id,
+          { peopleCount: 4, submittedSelf: 1, expectedSelf: 4, submittedPeers: 3, expectedPeers: 8 },
+        ]),
+      ),
+    );
     const summaries = createReviewViewBuilder({
       reviews: {
         listReviews: jest.fn(),
@@ -100,26 +104,59 @@ describe('review summary view', () => {
         saveDraft: jest.fn(),
         listQuestions: jest.fn(),
       },
+      counts: { countByReview },
+      people: peopleWith([]),
+      keys,
+    });
+    const open = { ...review('OPEN'), id: 'review-2' };
+
+    const result = await summaries.buildSummaries([review('DRAFT'), open]);
+
+    expect(countByReview).toHaveBeenCalledTimes(1);
+    expect(countByReview).toHaveBeenCalledWith(['review-1', 'review-2']);
+    expect(result.map((item) => item.id)).toEqual(['review-1', 'review-2']);
+    expect(result[1]).toMatchObject({
+      peopleCount: 4,
       completion: {
-        countSubmitted: async () => 0,
-        countExpected: async () => 0,
-        countSubmittedByType: async () => 0,
-        countExpectedByType: async () => 0,
+        submitted: 4,
+        expected: 12,
+        submittedSelf: 1,
+        expectedSelf: 4,
+        submittedPeers: 3,
+        expectedPeers: 8,
+        percentage: 33,
       },
+    });
+    // Draft reviews show no percentage.
+    expect(result[0]?.completion.percentage).toBeNull();
+  });
+
+  it('counts zero for a review the counts do not mention', async () => {
+    const [summary] = await builder.buildSummaries([review('OPEN')]);
+
+    expect(summary).toMatchObject({ peopleCount: 0, completion: { expected: 0, percentage: null } });
+  });
+
+  it('reads nothing for an empty list', async () => {
+    const countByReview = jest.fn();
+    const summaries = createReviewViewBuilder({
+      reviews: { listReviews: jest.fn(), getReview: jest.fn(), saveDraft: jest.fn(), listQuestions: jest.fn() },
+      counts: { countByReview },
       people: peopleWith([]),
       keys,
     });
 
-    await expect(summaries.buildSummary(review('DRAFT'))).resolves.toMatchObject({
-      peopleCount: 1,
-    });
+    await expect(summaries.buildSummaries([])).resolves.toEqual([]);
+    expect(countByReview).toHaveBeenCalledWith([]);
   });
 });
 
 describe('review detail view', () => {
   it('never exposes createdBy, which is an accountId', async () => {
     await expect(builder.buildDetail(review('DRAFT'))).resolves.not.toHaveProperty('createdBy');
-    await expect(builder.buildSummary(review('DRAFT'))).resolves.not.toHaveProperty('createdBy');
+    await expect(builder.buildSummaries([review('DRAFT')])).resolves.not.toContainEqual(
+      expect.objectContaining({ createdBy: expect.anything() }),
+    );
   });
 
   it('shows real names and reasons sorted by name, without labels, while Draft (D-12)', async () => {
@@ -179,12 +216,7 @@ describe('review detail view', () => {
         saveDraft: jest.fn(),
         listQuestions: async () => [],
       },
-      completion: {
-        countSubmitted: async () => 0,
-        countExpected: async () => 0,
-        countSubmittedByType: async () => 0,
-        countExpectedByType: async () => 0,
-      },
+      counts: noCounts,
       people: peopleWith(ALL_MEMBERS, 'manager-account'),
       keys: { keyFor: () => 'opaque-key' },
     });

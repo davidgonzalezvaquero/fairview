@@ -29,6 +29,7 @@ export const useTeams = (api: FairviewApi): TeamsState => {
       .then((result) => {
         if (!active) return;
         if (result.ok) {
+          console.log(result.value);
           setTeams(result.value);
           setError(undefined);
         } else {

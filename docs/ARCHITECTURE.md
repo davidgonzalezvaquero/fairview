@@ -100,6 +100,28 @@ Restricciones confirmadas con la MCP de Forge:
 
 Los scopes y permisos de egress se añaden con `tools.forge.get-api-required-scopes` y se validan con `forge lint`.
 
+### Consultas por invocación
+
+Forge SQL rechaza una invocación que abre demasiadas consultas a la vez con `ForgeSQLError CONNECTION_QUEUE_LIMIT_REACHED`. El error se vio el 2026-12-02 en `listReviews` con pocas reviews. Ni la [referencia de la API](https://developer.atlassian.com/platform/forge/storage-reference/sql-api/) ni la de [errores](https://developer.atlassian.com/platform/forge/storage-reference/sql-handling-errors/) mencionan ese código ni dan un número máximo de conexiones simultáneas. Los [límites de Forge SQL](https://developer.atlassian.com/platform/forge/limits-sql/) sí fijan, entre otros, 150 peticiones DML por segundo y 62,5 s de ejecución total por minuto.
+
+Causa: `listReviews` construía cada resumen con `Promise.all` y cada resumen lanzaba 7 consultas en paralelo (personas y 6 recuentos de completitud). Con N reviews eran 7×N consultas simultáneas en una sola invocación. En desarrollo, React StrictMode duplica la llamada y empeora el pico.
+
+Solución: `ReviewCountsRepository.countByReview(reviewIds)` (`src/review/infrastructure/sqlReviewCountsRepository.ts`) lee todas las reviews con **2 consultas** agrupadas, una tras otra:
+
+- `participants`: `COUNT(*)` por `review_id`.
+- `assignments` activas (`removed_at IS NULL`): `COUNT(*)` por `review_id`, `type` y `status`.
+
+El builder (`buildSummaries`) calcula a partir de ahí los totales y el porcentaje; una review sin filas cuenta 0. El detalle de una review usa el mismo método con un solo id.
+
+Regla para cualquier lectura nueva:
+
+- No lances consultas SQL por cada elemento de una lista con `Promise.all`. Lee la lista con `WHERE ... IN (...)` y `GROUP BY`, y reparte el resultado en memoria.
+- Mantén fijo el número de consultas de una invocación, sea cual sea el número de elementos. Si no se puede, ejecútalas en serie o por lotes pequeños.
+- El `IN` se construye con un `?` por id y `bindParams(...ids)`; nunca concatenando valores.
+- Un `COUNT(*)` puede volver como texto: conviértelo con `Number()`.
+
+Pendiente de revisar con la misma regla (mismo patrón de consultas por elemento en paralelo): `src/rovo/resolvers/listVisibleReviews.ts`, `src/rovo/domain/services/selectSuggestionTarget.ts` e `src/insight/domain/services/loadCrossPeriodContext.ts`.
+
 ## Frontend
 
 El frontend es un proyecto independiente con raíz en `static/frontend/`. Tiene su propio `package.json`, `tsconfig.json` y `vite.config.ts`; Forge consume `static/frontend/build`.

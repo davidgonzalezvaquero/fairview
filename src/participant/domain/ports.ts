@@ -4,6 +4,7 @@ export interface TeamDirectoryEntry {
   readonly id: string;
   readonly name: string;
   readonly avatarUrl?: string;
+  readonly description?: string;
 }
 
 export interface TeamMemberEntry {

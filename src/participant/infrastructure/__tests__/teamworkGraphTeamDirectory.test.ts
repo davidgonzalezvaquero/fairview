@@ -16,8 +16,15 @@ const page = (nodes: readonly unknown[], endCursor?: string) => ({
   pageInfo: { hasNextPage: Boolean(endCursor), endCursor: endCursor ?? null },
 });
 
-const teamRow = (id: string, displayName: string, smallAvatarImageUrl?: string) => ({
-  columns: [{ key: 'team', value: { data: { id, displayName, smallAvatarImageUrl } } }],
+const teamRow = (
+  id: string,
+  displayName: string,
+  smallAvatarImageUrl?: string,
+  description?: string,
+) => ({
+  columns: [
+    { key: 'team', value: { data: { id, displayName, smallAvatarImageUrl, description } } },
+  ],
 });
 
 const teamsPage = (nodes: readonly unknown[], endCursor?: string) =>
@@ -66,6 +73,20 @@ describe('teamworkGraphTeamDirectory', () => {
 
     await expect(teamworkGraphTeamDirectory.listTeams()).resolves.toEqual([
       { id: 'team-1', name: 'Atlas', avatarUrl: 'https://example.test/atlas.svg' },
+    ]);
+  });
+
+  it('keeps the team description when the graph gives one and drops a blank one', async () => {
+    mockRequestTeamworkGraph.mockResolvedValueOnce(
+      teamsPage([
+        teamRow('team-1', 'Atlas', undefined, 'Owns the billing platform'),
+        teamRow('team-2', 'Nova', undefined, '   '),
+      ]),
+    );
+
+    await expect(teamworkGraphTeamDirectory.listTeams()).resolves.toEqual([
+      { id: 'team-1', name: 'Atlas', description: 'Owns the billing platform' },
+      { id: 'team-2', name: 'Nova' },
     ]);
   });
 

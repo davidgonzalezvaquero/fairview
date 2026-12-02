@@ -37,7 +37,10 @@ export interface TeamCardProps {
   readonly onToggle: (teamId: string) => void;
 }
 
-/** Laid out like the Atlassian Teams directory: picture, name and size. The card is the toggle. */
+/**
+ * Laid out like the Atlassian Teams directory: picture, name, description and size.
+ * The card is the toggle.
+ */
 export const TeamCard = ({ team, isSelected, onToggle }: TeamCardProps): ReactElement => (
   <Pressable
     aria-pressed={isSelected}
@@ -52,6 +55,11 @@ export const TeamCard = ({ team, isSelected, onToggle }: TeamCardProps): ReactEl
       </Inline>
       <Stack space="space.050">
         <Text weight="bold">{team.name}</Text>
+        {team.description && (
+          <Text size="small" maxLines={2}>
+            {team.description}
+          </Text>
+        )}
         <Text size="small" color="color.text.subtle">
           {team.memberCount === 1 ? '1 person' : `${team.memberCount} people`}
         </Text>

@@ -25,5 +25,5 @@ export const listReviews = async (
   dependencies: ListReviewsDependencies,
 ): Promise<readonly ReviewSummaryView[]> => {
   const reviews = sortReviews(await dependencies.repository.listReviews(query));
-  return Promise.all(reviews.map((review) => dependencies.views.buildSummary(review)));
+  return dependencies.views.buildSummaries(reviews);
 };
