@@ -12,6 +12,10 @@ import { SectionCard } from './SectionCard';
 // ADS `Text` wraps anywhere: without a minimum width the table splits names letter by letter.
 const styles = cssMap({ name: { minWidth: '120px' } });
 
+/** Overall (index 2) plus one column per competency; Project, People and Signal keep their padding. */
+const heatColumns = (competencyCount: number): ReadonlySet<number> =>
+  new Set(Array.from({ length: competencyCount + 1 }, (_, index) => index + 2));
+
 export const ProjectHeatmap = ({
   heatmap,
 }: {
@@ -33,6 +37,7 @@ export const ProjectHeatmap = ({
         {heatmap.rows.map((row) => (
           <TableRow
             key={row.projectKey}
+            flushCells={heatColumns(heatmap.competencies.length)}
             cells={[
               <Box key="project" xcss={styles.name}>
                 <Text weight="bold">{row.projectName}</Text>

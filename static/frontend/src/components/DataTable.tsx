@@ -1,4 +1,4 @@
-import { cssMap } from '@atlaskit/css';
+import { cssMap, cx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement, ReactNode } from 'react';
@@ -25,6 +25,8 @@ const styles = cssMap({
     textAlign: 'left',
     verticalAlign: 'middle',
   },
+  // Heat-map columns: the coloured cell fills the whole `td`, so neighbours touch (wireframe 04).
+  flush: { padding: token('space.0') },
 });
 
 export interface DataTableProps {
@@ -53,12 +55,14 @@ export const DataTable = ({ label, headers, children }: DataTableProps): ReactEl
 
 export interface TableRowProps {
   readonly cells: readonly ReactNode[];
+  /** Indexes of cells rendered without padding, so their content fills the cell. */
+  readonly flushCells?: ReadonlySet<number>;
 }
 
-export const TableRow = ({ cells }: TableRowProps): ReactElement => (
+export const TableRow = ({ cells, flushCells }: TableRowProps): ReactElement => (
   <tr>
     {cells.map((cell, index) => (
-      <Box as="td" key={index} xcss={styles.cell}>
+      <Box as="td" key={index} xcss={cx(styles.cell, flushCells?.has(index) && styles.flush)}>
         {cell}
       </Box>
     ))}
