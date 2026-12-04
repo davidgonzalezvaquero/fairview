@@ -180,6 +180,7 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 - **HR evaluado:** un HR admin puede ver las respuestas peer anónimas sobre sí mismo.
 - **Panel `View answers`:** solo `Back to insights`, sin breadcrumb ni flechas. Muestra el comentario y las evidencias clicables de la autoevaluación; en compañeros, el comentario y cuántas respuestas llevan evidencia.
 - **Colores:** mandan las reglas, el tema y los estilos de Atlaskit (componentes y tokens ADS, self ámbar y peers teal como en `AGENTS.md`). No se copia del wireframe 05 el color por nota.
+- **Colores de marca en gráficos ([Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora), bloque 10; usuario, 2026-12-04):** se siguen usando los tokens ADS más cercanos a la marca (acentos y `color.chart.*` naranja, teal y morado), no los hex de la página de marca. Datos de compañeros en teal; el ámbar, solo para la persona y su autoevaluación. El heatmap de Projects and clients (bandas de D-15 en rojo, amarillo, azul y verde) y los colores de los temas se cambian con el punto 6 (heatmap relativo a la media), no antes. Botón primario y enlaces siguen en azul Jira (bloque 10), aunque la página de marca diga Teal 700.
 - **D-04:** los permisos de manager se implementan y prueban solo en backend, sin pantalla.
 - **Resumen pendiente o fallido:** no se muestra el bloque `Summary by Rovo`, sin texto inventado.
 - **Temas:** spinner sin texto mientras cargan; si fallan, se oculta el bloque.

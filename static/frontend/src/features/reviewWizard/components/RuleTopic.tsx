@@ -22,7 +22,8 @@ const TOPIC_ICONS = {
   people: { Icon: atlaskitIcon(PeopleModule), color: token('color.icon.accent.blue') },
   lock: { Icon: atlaskitIcon(LockModule), color: token('color.icon.accent.teal') },
   evidence: { Icon: atlaskitIcon(AttachmentModule), color: token('color.icon.accent.purple') },
-  calendar: { Icon: atlaskitIcon(CalendarModule), color: token('color.icon.accent.orange') },
+  // Amber is reserved for the person and the self-review, so dates stay neutral.
+  calendar: { Icon: atlaskitIcon(CalendarModule), color: token('color.icon.accent.gray') },
 };
 
 const styles = cssMap({

@@ -15,7 +15,8 @@ const styles = cssMap({
     gap: token('space.050'),
     margin: token('space.0'),
   },
-  chart: { width: '100%', color: token('color.text.brand') },
+  // Brand semantics: peer data is teal in every chart; never red or green.
+  chart: { width: '100%', color: token('color.text.accent.teal') },
 });
 
 export interface DistributionBarProps {
