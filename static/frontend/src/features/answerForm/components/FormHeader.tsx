@@ -16,7 +16,7 @@ export interface FormHeaderProps {
 export const FormHeader = ({ assessment, onBack }: FormHeaderProps): ReactElement => (
   <Stack space="space.100">
     <Breadcrumbs label="Breadcrumb">
-      <BreadcrumbsItem text="My reviews" onClick={onBack} />
+      <BreadcrumbsItem text="Pending reviews" onClick={onBack} />
       <BreadcrumbsItem text={assessment.revieweeName} />
     </Breadcrumbs>
     <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>

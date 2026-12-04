@@ -31,7 +31,7 @@ export const AssessmentPage = ({
       <Stack space="space.200">
         <SectionMessage appearance="error">{error}</SectionMessage>
         <Inline>
-          <Button onClick={onBack}>My reviews</Button>
+          <Button onClick={onBack}>Pending reviews</Button>
         </Inline>
       </Stack>
     );

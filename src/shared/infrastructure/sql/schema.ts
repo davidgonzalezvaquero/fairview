@@ -117,3 +117,11 @@ export const DELETE_ORPHAN_EVIDENCE = `DELETE FROM evidence
 /** One answer per question and assignment: makes the answer upsert atomic. */
 export const CREATE_ANSWERS_UNIQUE_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS
   answers_assignment_question ON answers (assignment_id, question_id)`;
+
+/** Which closed-review notices a person has dismissed. Holds no evaluation data. */
+export const CREATE_CLOSED_NOTICES_TABLE = `CREATE TABLE IF NOT EXISTS closed_review_notices (
+  account_id VARCHAR(255) NOT NULL,
+  review_id VARCHAR(36) NOT NULL,
+  seen_at VARCHAR(40) NOT NULL,
+  PRIMARY KEY (account_id, review_id)
+)`;

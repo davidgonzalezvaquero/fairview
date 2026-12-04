@@ -15,7 +15,13 @@ jest.mock('../../infrastructure/sqlReviewCountsRepository', () => ({
       new Map([
         [
           'review-1',
-          { peopleCount: 1, submittedSelf: 0, expectedSelf: 1, submittedPeers: 0, expectedPeers: 1 },
+          {
+            peopleCount: 1,
+            submittedSelf: 0,
+            expectedSelf: 1,
+            submittedPeers: 0,
+            expectedPeers: 1,
+          },
         ],
       ]),
   },
@@ -39,10 +45,20 @@ jest.mock('../../../participant/infrastructure/jiraUserNameReader', () => ({
       ]),
   },
 }));
+jest.mock('../../../participant/infrastructure/jiraUserProfileReader', () => ({
+  jiraUserProfileReader: {
+    listProfiles: async () =>
+      new Map([
+        ['acc-a', { displayName: 'Ana' }],
+        ['acc-peer', { displayName: 'Bruno' }],
+      ]),
+  },
+}));
 jest.mock('../../../assignment/infrastructure/sqlAssignmentRepository', () => ({
   sqlAssignmentRepository: {
     listSelfRevieweeIds: async () => ['acc-a'],
     listSubmittedSelfRevieweeIds: async () => [],
+    listSelfStatuses: async () => new Map(),
     listActivePeers: async () => [
       {
         id: 'as-1',

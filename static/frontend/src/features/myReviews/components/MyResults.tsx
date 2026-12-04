@@ -2,6 +2,7 @@ import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
+import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResults } from '../hooks/useMyResults';
@@ -10,6 +11,10 @@ import { MyResultsTable } from './MyResultsTable';
 export interface MyResultsProps {
   readonly api: MyResultsApi;
   readonly focusReviewId?: string;
+  /** The page title when this is the whole page; a section title otherwise. */
+  readonly asPageTitle?: boolean;
+  /** Painted when there are no closed reviews. Nothing is painted if omitted. */
+  readonly emptyMessage?: string;
   readonly onView: (reviewId: string) => void;
 }
 
@@ -20,11 +25,22 @@ export const MyResults = (props: MyResultsProps): ReactElement | null => {
   if (error) {
     return <SectionMessage appearance="error">Unable to load your results</SectionMessage>;
   }
-  if (!data || data.results.length === 0) return null;
+  if (!data) return props.asPageTitle ? <Spinner label="Loading your results" /> : null;
+  if (data.results.length === 0) {
+    if (!props.asPageTitle) return null;
+    return (
+      <Stack space="space.150">
+        <Heading as="h1" size="large">
+          My results
+        </Heading>
+        {props.emptyMessage && <Text>{props.emptyMessage}</Text>}
+      </Stack>
+    );
+  }
 
   return (
     <Stack space="space.150">
-      <Heading as="h2" size="medium">
+      <Heading as={props.asPageTitle ? 'h1' : 'h2'} size={props.asPageTitle ? 'large' : 'medium'}>
         My results
       </Heading>
       <MyResultsTable

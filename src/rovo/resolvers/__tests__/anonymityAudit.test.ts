@@ -57,6 +57,13 @@ jest.mock('../../../answer/infrastructure/participantNameReader', () => ({
 jest.mock('../../../answer/infrastructure/sqlAnswerRepository', () => ({
   sqlAnswerRepository: { listAnswers: jest.fn(), saveAnswer: jest.fn() },
 }));
+jest.mock('../../../answer/infrastructure/sqlPendingWorkRepository', () => ({
+  sqlPendingWorkRepository: {
+    countPending: jest.fn(async () => 0),
+    listUndismissedClosedReviews: jest.fn(async () => []),
+    dismissClosedReview: jest.fn(async () => undefined),
+  },
+}));
 jest.mock('../../../answer/infrastructure/sqlReviewerAssignmentRepository', () => ({
   sqlReviewerAssignmentRepository: {
     findAssignment: jest.fn(),

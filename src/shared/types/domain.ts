@@ -19,11 +19,13 @@ export interface CurrentUser {
 }
 
 /** Navigation keys derived in the backend from the current user's roles. */
-export type MenuKey = 'insights' | 'reviews' | 'myReviews' | 'settings';
+export type MenuKey = 'pendingReviews' | 'myResults' | 'insights' | 'reviews' | 'settings';
 
 /** View model returned by `getCurrentUser`. The UI never computes roles or menu items. */
 export interface CurrentUserView extends CurrentUser {
   readonly menu: readonly MenuKey[];
+  /** Tasks the user still has to submit in Open reviews. Absent means none. */
+  readonly pendingCount?: number;
 }
 
 /** Authoritative Jira identity, read from the product API inside a resolver. */
@@ -175,10 +177,31 @@ export interface ReviewPersonView {
   readonly peerReviews?: { readonly submitted: number; readonly expected: number };
   /** `Self-review` column. Present only when the review is not Draft. Optional until FV-5 is wired. */
   readonly selfReviewSubmitted?: boolean;
+  /** Photo of the person from the Jira instance. Absent when Jira returns none. */
+  readonly avatarUrl?: string;
+  /** Active peers assigned, whatever their status. Calculated in the backend; block 05. */
+  readonly peerCount: number;
+  /** Fewer than 3 peers: peer results stay hidden. Calculated in the backend; block 05. */
+  readonly hasFewPeers: boolean;
+  /** Self-review state. Present only when the review is not Draft; block 05. */
+  readonly selfReviewStatus?: AssignmentStatus;
+  /** Self-review submitted and every peer review submitted with at least 3 peers. Not in Draft. */
+  readonly isComplete?: boolean;
+}
+
+/** One line above the People table: `6 users · 17 peer reviews`. Calculated in the backend. */
+export interface ReviewPeopleSummaryView {
+  readonly users: number;
+  readonly peerReviews: number;
 }
 
 /** A review as the UI sees it: `createdBy` is an accountId and stays in the backend. */
-export type ReviewBaseView = Omit<Review, 'createdBy'>;
+export type ReviewBaseView = Omit<Review, 'createdBy'> & {
+  /** Draft launched before `windowOpens` (UTC day). Calculated in the backend; block 04. */
+  readonly launchesEarly?: boolean;
+  /** Open review closed on or before `windowCloses` (UTC day). Calculated in the backend; block 04. */
+  readonly closesEarly?: boolean;
+};
 
 export interface ReviewSummaryView extends ReviewBaseView {
   readonly peopleCount: number;
@@ -188,6 +211,7 @@ export interface ReviewSummaryView extends ReviewBaseView {
 export interface ReviewDetailView extends ReviewBaseView {
   readonly questions: readonly Question[];
   readonly people: readonly ReviewPersonView[];
+  readonly peopleSummary: ReviewPeopleSummaryView;
   readonly completion: ReviewCompletionView;
 }
 
@@ -235,8 +259,16 @@ export interface MyReviewCardView {
   readonly tasks: readonly MyAssignmentTaskView[];
 }
 
+/** A review that closed while the user still had evaluations to submit. No evaluation data. */
+export interface ClosedReviewNoticeView {
+  readonly reviewId: string;
+  readonly reviewName: string;
+}
+
 export interface MyAssignmentsView {
   readonly reviews: readonly MyReviewCardView[];
+  /** Closed reviews the user has not been told about yet. Only filled when listing all reviews. */
+  readonly closedNotices?: readonly ClosedReviewNoticeView[];
 }
 
 export type AssessmentQuestionView = Pick<

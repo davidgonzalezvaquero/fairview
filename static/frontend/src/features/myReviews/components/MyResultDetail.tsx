@@ -27,7 +27,7 @@ export const MyResultDetail = (props: MyResultDetailProps): ReactElement => {
           {result?.reviewName ?? 'My results'}
         </Heading>
         <Button autoFocus onClick={props.onBack}>
-          Back to My reviews
+          Back to My results
         </Button>
       </Inline>
       {isLoading && <Spinner label="Loading" />}

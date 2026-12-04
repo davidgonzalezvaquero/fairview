@@ -1,15 +1,22 @@
 import { invoke } from '@forge/bridge';
 import ForgeReconciler, { Frame } from '@forge/react';
-import { Global, LinkMenuItem, Main, MenuSection, Sidebar } from '@forge/react/global';
-import { useEffect, useState, type ReactElement } from 'react';
+import { Global, LinkMenuItem, Main, MenuSection, MenuSpacer, Sidebar } from '@forge/react/global';
+import { Fragment, useEffect, useState, type ReactElement } from 'react';
 import type { CurrentUserView, MenuKey, Result } from '../../../src/shared/types';
 
 /** Same waits as the app: the database may still be getting ready after an install. */
 const RETRY_DELAYS_MS = [2000, 4000, 8000, 8000, 8000];
 
+interface MenuState {
+  readonly menu: readonly MenuKey[];
+  readonly pendingCount: number;
+}
+
+const EMPTY_MENU: MenuState = { menu: [], pendingCount: 0 };
+
 /** The backend decides the menu; until it answers, no entry is offered. */
-const useMenu = (): readonly MenuKey[] => {
-  const [menu, setMenu] = useState<readonly MenuKey[]>([]);
+const useMenu = (): MenuState => {
+  const [state, setState] = useState<MenuState>(EMPTY_MENU);
 
   useEffect(() => {
     let active = true;
@@ -21,7 +28,7 @@ const useMenu = (): readonly MenuKey[] => {
           if (!active) return;
           const result = 'body' in response ? response.body : response;
           if (result.ok) {
-            setMenu(result.value.menu);
+            setState({ menu: result.value.menu, pendingCount: result.value.pendingCount ?? 0 });
             return;
           }
           const delay = RETRY_DELAYS_MS[index];
@@ -41,21 +48,38 @@ const useMenu = (): readonly MenuKey[] => {
     };
   }, []);
 
-  return menu;
+  return state;
 };
 
 /** Native Atlassian navigation; the app itself runs in the Frame (global:ui is UI Kit only). */
 const App = (): ReactElement => {
-  const menu = useMenu();
-  const items: ReactElement[] = [];
+  const { menu, pendingCount } = useMenu();
+  const everyone: ReactElement[] = [];
+  const admin: ReactElement[] = [];
 
-  if (menu.includes('insights')) {
-    items.push(
-      <LinkMenuItem key="insights" label="Insights" href="/insights" icon="chart-bar" />,
+  if (menu.includes('pendingReviews')) {
+    // The UI Kit sidebar has no Badge: the number goes in the label, and only when above zero.
+    const label = pendingCount > 0 ? `Pending reviews (${pendingCount})` : 'Pending reviews';
+    everyone.push(
+      <LinkMenuItem
+        key="pendingReviews"
+        label={label}
+        href="/pending-reviews"
+        activePath="/pending-reviews/**"
+        icon="task"
+      />,
     );
   }
+  if (menu.includes('myResults')) {
+    everyone.push(
+      <LinkMenuItem key="myResults" label="My results" href="/my-results" icon="person" />,
+    );
+  }
+  if (menu.includes('insights')) {
+    admin.push(<LinkMenuItem key="insights" label="Insights" href="/insights" icon="chart-bar" />);
+  }
   if (menu.includes('reviews')) {
-    items.push(
+    admin.push(
       <LinkMenuItem
         key="reviews"
         label="Performance reviews"
@@ -65,24 +89,27 @@ const App = (): ReactElement => {
       />,
     );
   }
-
   if (menu.includes('settings')) {
-    items.push(
-      <LinkMenuItem key="settings" label="Settings" href="/settings" icon="settings" />,
-    );
+    admin.push(<LinkMenuItem key="settings" label="Settings" href="/settings" icon="settings" />);
   }
-  
-  if (menu.includes('myReviews')) {
-    items.push(
-      <MenuSection key="me" label="Me">
-        <LinkMenuItem label="My reviews" href="/my-reviews" icon="person" />
+
+  const sections: ReactElement[] = [];
+  if (everyone.length > 0) sections.push(<MenuSection key="everyone">{everyone}</MenuSection>);
+  if (admin.length > 0) {
+    // The spacer takes no props, so a keyed Fragment carries the key.
+    sections.push(
+      <Fragment key="spacer">
+        <MenuSpacer />
+      </Fragment>,
+      <MenuSection key="admin" label="Admin">
+        {admin}
       </MenuSection>,
     );
   }
 
   return (
     <Global>
-      <Sidebar forYouMenuItem={false}>{items}</Sidebar>
+      <Sidebar forYouMenuItem={false}>{sections}</Sidebar>
       <Main>
         {/* A set height turns auto-resize off: the app fills the main area and scrolls inside. */}
         <Frame resource="fairview-ui" height="100%" />

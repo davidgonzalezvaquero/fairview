@@ -1,7 +1,9 @@
 import { jiraIdentityProvider } from '../../../identity/infrastructure/jiraIdentityProvider';
 import type { Answer, Assignment } from '../../../shared/types';
 import { sqlAnswerRepository } from '../../infrastructure/sqlAnswerRepository';
+import { sqlPendingWorkRepository } from '../../infrastructure/sqlPendingWorkRepository';
 import { sqlReviewerAssignmentRepository } from '../../infrastructure/sqlReviewerAssignmentRepository';
+import { handler as dismissClosedNotice } from '../dismissClosedNotice';
 import { handler as getAssessment } from '../getAssessment';
 import { handler as getMyAssignments } from '../getMyAssignments';
 import { handler as saveAnswer } from '../saveAnswer';
@@ -51,6 +53,13 @@ jest.mock('../../../rovo/infrastructure/evidenceSources', () => ({ evidenceSourc
 jest.mock('../../infrastructure/sqlAnswerRepository', () => ({
   sqlAnswerRepository: { listAnswers: jest.fn(), saveAnswer: jest.fn() },
 }));
+jest.mock('../../infrastructure/sqlPendingWorkRepository', () => ({
+  sqlPendingWorkRepository: {
+    countPending: jest.fn(),
+    listUndismissedClosedReviews: jest.fn(),
+    dismissClosedReview: jest.fn(),
+  },
+}));
 jest.mock('../../infrastructure/sqlReviewerAssignmentRepository', () => ({
   sqlReviewerAssignmentRepository: {
     findAssignment: jest.fn(),
@@ -95,9 +104,7 @@ const assignmentCalls: readonly Call[] = [
 const allCalls: readonly Call[] = [...assignmentCalls, ['getMyAssignments', getMyAssignments, {}]];
 
 const actAs = (accountId: string): void => {
-  jest
-    .mocked(jiraIdentityProvider.getCurrentIdentity)
-    .mockResolvedValue({ accountId, groups: [] });
+  jest.mocked(jiraIdentityProvider.getCurrentIdentity).mockResolvedValue({ accountId, groups: [] });
 };
 
 beforeEach(() => {
@@ -106,6 +113,8 @@ beforeEach(() => {
   jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([assignment]);
   jest.mocked(sqlAnswerRepository.listAnswers).mockResolvedValue([answer]);
   jest.mocked(sqlAnswerRepository.saveAnswer).mockResolvedValue(answer);
+  jest.mocked(sqlPendingWorkRepository.listUndismissedClosedReviews).mockResolvedValue([]);
+  jest.mocked(sqlPendingWorkRepository.dismissClosedReview).mockResolvedValue(undefined);
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -123,6 +132,37 @@ describe('answer resolvers', () => {
       expect(console.error).toHaveBeenCalled();
     },
   );
+
+  it('getMyAssignments adds the closed-review notices, with the name and no accountId', async () => {
+    actAs('acc-peer');
+    jest
+      .mocked(sqlPendingWorkRepository.listUndismissedClosedReviews)
+      .mockResolvedValue([{ reviewId: 'review-0', reviewName: '2026 year-end review' }]);
+
+    const result = await invoke(getMyAssignments, 'getMyAssignments', {});
+
+    expect(result).toMatchObject({
+      ok: true,
+      value: { closedNotices: [{ reviewId: 'review-0', reviewName: '2026 year-end review' }] },
+    });
+    expect(JSON.stringify(result)).not.toMatch(/acc-|reviewerId|accountId/i);
+  });
+
+  it('dismissClosedNotice stores the notice for the actor, not for the payload user', async () => {
+    actAs('acc-peer');
+
+    const result = await invoke(dismissClosedNotice, 'dismissClosedNotice', {
+      reviewId: 'review-0',
+      actorAccountId: 'acc-other',
+    });
+
+    expect(result).toEqual({ ok: true, value: { reviewId: 'review-0' } });
+    expect(sqlPendingWorkRepository.dismissClosedReview).toHaveBeenCalledWith(
+      'acc-peer',
+      'review-0',
+      expect.any(String),
+    );
+  });
 
   it.each(allCalls)('%s returns no accountId', async (name, handler, payload) => {
     actAs('acc-peer');

@@ -4,6 +4,7 @@ import {
   CREATE_ANSWERS_UNIQUE_INDEX,
   CREATE_APP_CONFIG_TABLE,
   CREATE_ASSIGNMENTS_TABLE,
+  CREATE_CLOSED_NOTICES_TABLE,
   CREATE_CROSS_PERIOD_THEMES_TABLE,
   CREATE_EVIDENCE_TABLE,
   CREATE_PARTICIPANTS_TABLE,
@@ -29,7 +30,8 @@ const migrations = migrationRunner
   .enqueue('v010_create_cross_period_themes_table', CREATE_CROSS_PERIOD_THEMES_TABLE)
   .enqueue('v011_delete_duplicate_answers', DELETE_DUPLICATE_ANSWERS)
   .enqueue('v012_delete_orphan_evidence', DELETE_ORPHAN_EVIDENCE)
-  .enqueue('v013_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX);
+  .enqueue('v013_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX)
+  .enqueue('v014_create_closed_notices_table', CREATE_CLOSED_NOTICES_TABLE);
 
 let migrationsPromise: Promise<void> | undefined;
 

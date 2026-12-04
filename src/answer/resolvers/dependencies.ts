@@ -4,6 +4,7 @@ import { sqlEvidenceRepository } from '../../evidence/infrastructure/sqlEvidence
 import { sqlReviewRepository } from '../../review/infrastructure/sqlReviewRepository';
 import { evidenceSources } from '../../rovo/infrastructure/evidenceSources';
 import { participantNameReader } from '../infrastructure/participantNameReader';
+import { sqlPendingWorkRepository } from '../infrastructure/sqlPendingWorkRepository';
 import { sqlAnswerRepository } from '../infrastructure/sqlAnswerRepository';
 import { sqlReviewerAssignmentRepository } from '../infrastructure/sqlReviewerAssignmentRepository';
 
@@ -13,6 +14,7 @@ export const answerDependencies = {
   reviews: sqlReviewRepository,
   answers: sqlAnswerRepository,
   names: participantNameReader,
+  pendingWork: sqlPendingWorkRepository,
   evidence: sqlEvidenceRepository,
   sources: evidenceSources,
   filterByPeriod: filterEvidenceByPeriod,

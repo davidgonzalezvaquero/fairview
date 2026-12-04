@@ -1,23 +1,30 @@
 import type { AssignmentRepository } from '../../assignment/domain/ports';
 import type { Assignment } from '../../shared/types';
-import type { ParticipantRepository, UserNameReader } from '../../participant/domain/ports';
+import type {
+  ParticipantRepository,
+  UserProfile,
+  UserProfileReader,
+} from '../../participant/domain/ports';
 import type { AssignedPeerView, ReviewParticipantView } from '../domain/entities';
 import type { ReviewPeopleRepository } from '../domain/ports';
 
 export interface ReviewPeopleDependencies {
   readonly participants: ParticipantRepository;
   readonly assignments: AssignmentRepository;
-  readonly names: UserNameReader;
+  readonly profiles: UserProfileReader;
 }
 
 /** Never falls back to the accountId: a missing name is an error, not a label. */
-const requireName = (names: ReadonlyMap<string, string>, accountId: string): string => {
-  const name = names.get(accountId);
+const requireName = (profiles: ReadonlyMap<string, UserProfile>, accountId: string): string => {
+  const name = profiles.get(accountId)?.displayName;
   if (!name) throw new Error('A participant has no visible name');
   return name;
 };
 
-const toPeerView = (peer: Assignment, names: ReadonlyMap<string, string>): AssignedPeerView => ({
+const toPeerView = (
+  peer: Assignment,
+  names: ReadonlyMap<string, UserProfile>,
+): AssignedPeerView => ({
   assignmentId: peer.id,
   reviewerAccountId: peer.reviewerId,
   displayName: requireName(names, peer.reviewerId),
@@ -28,42 +35,36 @@ const toPeerView = (peer: Assignment, names: ReadonlyMap<string, string>): Assig
 export const createReviewPeopleRepository = (
   dependencies: ReviewPeopleDependencies,
 ): ReviewPeopleRepository => {
-  const loadNames = async (reviewId: string): Promise<ReadonlyMap<string, string>> => {
-    const participants = await dependencies.participants.listParticipants(reviewId);
-    return dependencies.names.listDisplayNames(
-      participants.map((participant) => participant.accountId),
-    );
-  };
-
   return {
     async listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]> {
-      const [participants, peers, names, selfSubmitted] = await Promise.all([
+      const [participants, peers, selfStatuses] = await Promise.all([
         dependencies.participants.listParticipants(reviewId),
         dependencies.assignments.listActivePeers(reviewId),
-        loadNames(reviewId),
-        dependencies.assignments.listSubmittedSelfRevieweeIds(reviewId),
+        dependencies.assignments.listSelfStatuses(reviewId),
       ]);
-      // A manager without a visible name is shown as none, not as an error.
-      const managerIds = participants.flatMap((participant) =>
-        participant.managerAccountId ? [participant.managerAccountId] : [],
-      );
-      const managers =
-        managerIds.length > 0
-          ? await dependencies.names.listDisplayNames(managerIds)
-          : new Map<string, string>();
+      // One bulk lookup for participants, managers and, in Draft, the peers' names.
+      const profiles = await dependencies.profiles.listProfiles([
+        ...participants.map((participant) => participant.accountId),
+        ...participants.flatMap((participant) =>
+          participant.managerAccountId ? [participant.managerAccountId] : [],
+        ),
+        ...peers.map((peer) => peer.reviewerId),
+      ]);
 
       return participants.map((participant) => ({
         accountId: participant.accountId,
-        displayName: requireName(names, participant.accountId),
+        displayName: requireName(profiles, participant.accountId),
+        avatarUrl: profiles.get(participant.accountId)?.avatarUrl,
         teamId: participant.teamId,
         managerAccountId: participant.managerAccountId,
+        // A manager without a visible name is shown as none, not as an error.
         managerDisplayName: participant.managerAccountId
-          ? managers.get(participant.managerAccountId)
+          ? profiles.get(participant.managerAccountId)?.displayName
           : undefined,
         peers: peers
           .filter((peer) => peer.revieweeId === participant.accountId)
-          .map((peer) => toPeerView(peer, names)),
-        selfReviewSubmitted: selfSubmitted.includes(participant.accountId),
+          .map((peer) => toPeerView(peer, profiles)),
+        selfReviewStatus: selfStatuses.get(participant.accountId) ?? 'NOT_STARTED',
       }));
     },
 

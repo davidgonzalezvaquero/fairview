@@ -1,5 +1,4 @@
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { Rating } from '@shared/types';
 import type { ReactElement } from 'react';
@@ -11,6 +10,10 @@ export interface EvidenceStatusProps {
   readonly attachedCount: number;
 }
 
+export const MISSING_EVIDENCE_MESSAGE =
+  'Ratings of 1 or 5 need at least one piece of evidence. Select one suggested by Rovo or add any work from the Teamwork Graph.';
+export const EVIDENCE_ADDED_MESSAGE = 'Evidence added. You can continue.';
+
 export const EvidenceStatus = ({
   rating,
   requiredRatings,
@@ -18,15 +21,11 @@ export const EvidenceStatus = ({
 }: EvidenceStatusProps): ReactElement | null => {
   if (rating === undefined || !requiredRatings.includes(rating)) return null;
   const isMissing = needsEvidence(rating, requiredRatings, attachedCount);
-  const items = attachedCount === 1 ? 'item' : 'items';
 
   return (
     <Box role="status">
       <SectionMessage appearance={isMissing ? 'warning' : 'success'}>
-        <Text weight="bold">A {rating} needs evidence.</Text>{' '}
-        {isMissing
-          ? 'Attach at least one item to continue.'
-          : `${attachedCount} ${items} attached — you can submit this answer.`}
+        {isMissing ? MISSING_EVIDENCE_MESSAGE : EVIDENCE_ADDED_MESSAGE}
       </SectionMessage>
     </Box>
   );

@@ -2,6 +2,7 @@ import type {
   Answer,
   Assignment,
   AssignmentStatus,
+  ClosedReviewNoticeView,
   IsoDateTime,
   Question,
   Review,
@@ -41,4 +42,13 @@ export interface IdProvider {
 
 export interface Clock {
   now(): IsoDateTime;
+}
+
+/** What the current user still owes, and which closed-review notices they have dismissed. */
+export interface PendingWorkRepository {
+  /** Tasks not yet submitted, in Open reviews only. One query. */
+  countPending(reviewerId: string): Promise<number>;
+  /** Closed reviews with tasks left unsubmitted whose notice was not dismissed yet. */
+  listUndismissedClosedReviews(reviewerId: string): Promise<readonly ClosedReviewNoticeView[]>;
+  dismissClosedReview(reviewerId: string, reviewId: string, seenAt: IsoDateTime): Promise<void>;
 }

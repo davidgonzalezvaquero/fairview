@@ -3,7 +3,8 @@ import type { ReactElement } from 'react';
 import { SectionPlaceholder } from '../components/SectionPlaceholder';
 import { AssessmentPage } from '../pages/AssessmentPage';
 import { CrossPeriodInsightsPage } from '../pages/CrossPeriodInsightsPage';
-import { MyReviewsPage } from '../pages/MyReviewsPage';
+import { MyResultsPage } from '../pages/MyResultsPage';
+import { PendingReviewsPage } from '../pages/PendingReviewsPage';
 import { ReviewsPage } from '../pages/ReviewsPage';
 import { TeamReviewInsightsPage } from '../pages/TeamReviewInsightsPage';
 import { SettingsPage } from '../pages/SettingsPage';
@@ -90,13 +91,13 @@ export const SectionContent = ({
     );
   }
 
-  if (section === 'myReviews') {
+  if (section === 'myResults') {
+    return <MyResultsPage api={myResultsApi} />;
+  }
+
+  if (section === 'pendingReviews') {
     return assignmentId === undefined ? (
-      <MyReviewsPage
-        api={assessmentApi}
-        resultsApi={myResultsApi}
-        onOpenAssessment={onOpenAssessment}
-      />
+      <PendingReviewsPage api={assessmentApi} onOpenAssessment={onOpenAssessment} />
     ) : (
       <AssessmentPage
         api={assessmentApi}

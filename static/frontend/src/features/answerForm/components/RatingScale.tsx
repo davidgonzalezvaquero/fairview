@@ -43,6 +43,8 @@ export interface RatingScaleProps {
   readonly max: Rating;
   readonly value?: Rating;
   readonly isDisabled: boolean;
+  /** Rule shown under the scale before the user rates. */
+  readonly helpText?: string;
   readonly onChange: (rating: Rating) => void;
 }
 
@@ -71,5 +73,10 @@ export const RatingScale = (props: RatingScaleProps): ReactElement => (
         </Box>
       ))}
     </Box>
+    {props.helpText && (
+      <Text size="small" color="color.text.subtle">
+        {props.helpText}
+      </Text>
+    )}
   </Stack>
 );

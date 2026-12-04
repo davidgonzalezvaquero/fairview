@@ -21,6 +21,9 @@ const styles = cssMap({
   evidence: { flexGrow: 1, flexBasis: '280px', minWidth: '0px' },
 });
 
+// Provisional wording: the Confluence block does not give the help text.
+const RATING_HELP = 'Ratings of 1 or 5 need at least one piece of evidence.';
+
 export interface QuestionStepProps {
   readonly evidenceApi: EvidenceApi;
   readonly assessment: AssessmentFormView;
@@ -45,6 +48,7 @@ export const QuestionStep = (props: QuestionStepProps): ReactElement => {
               question={question}
               draft={draft}
               isDisabled={navigation.isBusy}
+              ratingHelp={requiredRatings.length > 0 ? RATING_HELP : undefined}
               ratingNotice={
                 <EvidenceStatus
                   rating={draft.rating}

@@ -32,6 +32,11 @@ export type AppProps = AppDependencies;
 
 const NO_MENU: readonly MenuKey[] = [];
 
+/** Where the app opens: the first Admin entry if the user has any (D-18), else Pending reviews. */
+const ADMIN_ENTRIES: readonly MenuKey[] = ['insights', 'reviews', 'settings'];
+const defaultSection = (menu: readonly MenuKey[] | undefined): MenuKey | undefined =>
+  menu?.find((key) => ADMIN_ENTRIES.includes(key)) ?? menu?.[0];
+
 export const App = (props: AppProps): ReactElement => {
   const { user, error, isLoading, isPreparing, retry } = useCurrentUser(props.api);
   const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
@@ -40,7 +45,7 @@ export const App = (props: AppProps): ReactElement => {
 
   // The URL only picks a section the backend put in this user's menu.
   const linked = sectionOfPath(person.pathname);
-  const section = linked && user?.menu.includes(linked) ? linked : user?.menu[0];
+  const section = linked && user?.menu.includes(linked) ? linked : defaultSection(user?.menu);
 
   useEffect(() => {
     setAssignmentId(undefined);

@@ -20,7 +20,7 @@ describe('resolveCurrentUser', () => {
     );
 
     expect(user.roles).toEqual(['HR_ADMIN', 'JIRA_ADMIN']);
-    expect(user.menu).toEqual(['insights', 'reviews', 'myReviews', 'settings']);
+    expect(user.menu).toEqual(['pendingReviews', 'myResults', 'insights', 'reviews', 'settings']);
   });
 
   it('uses the configured HR group', async () => {
@@ -39,6 +39,6 @@ describe('resolveCurrentUser', () => {
       { config: config(), participants: participants(['PARTICIPANT']) },
     );
 
-    expect(user.menu).toEqual(['myReviews']);
+    expect(user.menu).toEqual(['pendingReviews', 'myResults']);
   });
 });

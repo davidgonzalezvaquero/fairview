@@ -73,8 +73,14 @@ export const ReviewActionsMenu = ({
           )}
         </DropdownItemGroup>
       </DropdownMenu>
-      <LaunchReviewModal launch={launch} />
-      <CloseReviewModal close={close} />
+      <LaunchReviewModal
+        launch={launch}
+        opensOn={review.launchesEarly ? review.windowOpens : undefined}
+      />
+      <CloseReviewModal
+        close={close}
+        closesOn={review.closesEarly ? review.windowCloses : undefined}
+      />
       <DeleteReviewModal reviewName={review.name} remove={remove} />
     </>
   );

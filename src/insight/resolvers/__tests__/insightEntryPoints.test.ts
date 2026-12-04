@@ -116,6 +116,7 @@ const detail: ReviewDetailView = {
   teamIds: review.teamIds,
   questions,
   people: [],
+  peopleSummary: { users: 0, peerReviews: 0 },
   completion: {
     submitted: 0,
     expected: 0,

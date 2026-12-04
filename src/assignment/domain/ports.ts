@@ -1,4 +1,4 @@
-import type { Assignment, IsoDateTime, Participant } from '../../shared/types';
+import type { Assignment, AssignmentStatus, IsoDateTime, Participant } from '../../shared/types';
 import type { CollaborationSignal } from './entities';
 
 export interface IdProvider {
@@ -24,6 +24,8 @@ export interface AssignmentRepository {
   listSelfRevieweeIds(reviewId: string): Promise<readonly string[]>;
   /** Reviewee ids whose self-review is submitted. Internal only. */
   listSubmittedSelfRevieweeIds(reviewId: string): Promise<readonly string[]>;
+  /** Status of each active Self assignment by reviewee id. Internal only. */
+  listSelfStatuses(reviewId: string): Promise<ReadonlyMap<string, AssignmentStatus>>;
   findAssignment(id: string): Promise<Assignment | null>;
   listActivePeers(reviewId: string): Promise<readonly Assignment[]>;
   removePeer(id: string): Promise<void>;

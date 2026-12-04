@@ -14,6 +14,8 @@ export interface QuestionCardProps {
   readonly isDisabled: boolean;
   /** Shown between the rating and the comment, as in wireframe 07. */
   readonly ratingNotice?: ReactNode;
+  /** Evidence rule explained under the scale. */
+  readonly ratingHelp?: string;
   readonly onChange: (change: Partial<AnswerDraft>) => void;
 }
 
@@ -22,6 +24,7 @@ export const QuestionCard = ({
   draft,
   isDisabled,
   ratingNotice,
+  ratingHelp,
   onChange,
 }: QuestionCardProps): ReactElement => (
   <Stack space="space.200">
@@ -37,6 +40,7 @@ export const QuestionCard = ({
       max={question.scaleMax}
       value={draft.rating}
       isDisabled={isDisabled}
+      helpText={ratingHelp}
       onChange={(rating) => onChange({ rating })}
     />
     {ratingNotice}

@@ -4,7 +4,8 @@ import type { MenuKey } from '@shared/types';
 const SECTION_PATHS: Readonly<Record<MenuKey, string>> = {
   insights: '/insights',
   reviews: '/reviews',
-  myReviews: '/my-reviews',
+  pendingReviews: '/pending-reviews',
+  myResults: '/my-results',
   settings: '/settings',
 };
 

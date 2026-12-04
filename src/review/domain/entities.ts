@@ -13,11 +13,12 @@ export const QUESTION_TEMPLATE: readonly ReviewQuestionInput[] = [
 export interface ReviewParticipantView {
   readonly accountId: string;
   readonly displayName: string;
+  readonly avatarUrl?: string;
   readonly teamId: string;
   readonly managerAccountId?: string;
   readonly managerDisplayName?: string;
   readonly peers: readonly AssignedPeerView[];
-  readonly selfReviewSubmitted: boolean;
+  readonly selfReviewStatus: AssignmentStatus;
 }
 
 /** Internal only: `reviewerAccountId` is never copied into an API view model. */

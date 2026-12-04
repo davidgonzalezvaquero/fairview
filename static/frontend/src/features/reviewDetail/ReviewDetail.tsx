@@ -116,7 +116,7 @@ export const ReviewDetail = ({
           <TabContent>
             <PeopleTab
               people={review.people}
-              completion={review.completion}
+              summary={review.peopleSummary}
               isDraft={isDraft}
               manager={manager}
               onRemovePeer={(assignmentId) => {
@@ -138,8 +138,14 @@ export const ReviewDetail = ({
           </TabContent>
         </TabPanel>
       </Tabs>
-      <LaunchReviewModal launch={launch} />
-      <CloseReviewModal close={close} />
+      <LaunchReviewModal
+        launch={launch}
+        opensOn={review.launchesEarly ? review.windowOpens : undefined}
+      />
+      <CloseReviewModal
+        close={close}
+        closesOn={review.closesEarly ? review.windowCloses : undefined}
+      />
       <DeleteReviewModal reviewName={review.name} remove={remove} />
     </Stack>
   );

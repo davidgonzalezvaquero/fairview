@@ -9,13 +9,16 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
+import { formatDate } from '../../reviews/utils/format';
 import type { LaunchReviewState } from '../hooks/useLaunchReview';
 
 export interface LaunchReviewModalProps {
   readonly launch: LaunchReviewState;
+  /** `windowOpens`, only when the backend says the launch is before it (`launchesEarly`). */
+  readonly opensOn?: string;
 }
 
-export const LaunchReviewModal = ({ launch }: LaunchReviewModalProps): ReactElement => (
+export const LaunchReviewModal = ({ launch, opensOn }: LaunchReviewModalProps): ReactElement => (
   <ModalTransition>
     {launch.isOpen && (
       <ModalDialog onClose={launch.cancel} width="small">
@@ -24,7 +27,13 @@ export const LaunchReviewModal = ({ launch }: LaunchReviewModalProps): ReactElem
         </ModalHeader>
         <ModalBody>
           <Stack space="space.200">
-            <Text>Reviews will appear in My reviews. This can&apos;t be undone.</Text>
+            {opensOn && (
+              <SectionMessage appearance="warning">
+                The review window starts on {formatDate(opensOn)}. If you launch now, people can
+                start answering today.
+              </SectionMessage>
+            )}
+            <Text>Reviews will appear in Pending reviews. This can&apos;t be undone.</Text>
             {launch.error && <SectionMessage appearance="error">{launch.error}</SectionMessage>}
           </Stack>
         </ModalBody>

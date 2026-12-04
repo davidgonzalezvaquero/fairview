@@ -1,7 +1,8 @@
 import Resolver from '@forge/resolver';
-import { err } from '../../shared/result';
+import { err, ok } from '../../shared/result';
 import type { GetMyAssignmentsRequest, GetMyAssignmentsResponse, Result } from '../../shared/types';
 import { buildMyAssignments } from '../domain/services/buildMyAssignments';
+import { listClosedReviewNotices } from '../domain/services/listClosedReviewNotices';
 import { answerDependencies } from './dependencies';
 import { guardReviewer } from './guardReviewer';
 import { logFailure, logRejection } from './logFailure';
@@ -19,7 +20,14 @@ resolver.define<GetMyAssignmentsRequest, Result<GetMyAssignmentsResponse>>('getM
       },
       answerDependencies,
     );
-    return logRejection('getMyAssignments', result);
+    if (!result.ok || typeof payload.reviewId === 'string') {
+      return logRejection('getMyAssignments', result);
+    }
+    const closedNotices = await listClosedReviewNotices(
+      { actorAccountId: guard.value.accountId },
+      answerDependencies,
+    );
+    return ok({ ...result.value, closedNotices });
   } catch (error) {
     logFailure('getMyAssignments', error);
     return err('INTERNAL_ERROR', 'Unable to load your reviews');

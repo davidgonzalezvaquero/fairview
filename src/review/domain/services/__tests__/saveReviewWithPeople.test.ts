@@ -65,6 +65,7 @@ const setup = (
       }),
       listSelfRevieweeIds: async () => selfIds,
       listSubmittedSelfRevieweeIds: async () => [],
+      listSelfStatuses: async () => new Map(),
       findAssignment: async () => null,
       listActivePeers: async () => [],
       removePeer: async () => undefined,

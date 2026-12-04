@@ -29,6 +29,8 @@ const INSERT_ASSIGNMENT = `INSERT INTO assignments
 const SELECT_ASSIGNMENT = `${SELECT_ASSIGNMENTS} WHERE id = ? LIMIT 1`;
 const SELECT_SELF_REVIEWEES = `SELECT reviewee_id FROM assignments
   WHERE review_id = ? AND type = 'SELF' AND removed_at IS NULL`;
+const SELECT_SELF_STATUSES = `SELECT reviewee_id, status FROM assignments
+  WHERE review_id = ? AND type = 'SELF' AND removed_at IS NULL`;
 const SELECT_SUBMITTED_SELF_REVIEWEES = `${SELECT_SELF_REVIEWEES} AND status = 'SUBMITTED'`;
 const SOFT_DELETE_PEER = `UPDATE assignments SET removed_at = ? WHERE id = ? AND type = 'PEER'
   AND review_id IN (SELECT id FROM reviews WHERE status = 'DRAFT')`;
@@ -86,6 +88,14 @@ export const sqlAssignmentRepository: AssignmentRepository = {
       .bindParams(reviewId)
       .execute();
     return result.rows.map((row) => row.reviewee_id);
+  },
+
+  async listSelfStatuses(reviewId: string): Promise<ReadonlyMap<string, AssignmentStatus>> {
+    const result = await sql
+      .prepare<Pick<AssignmentRow, 'reviewee_id' | 'status'>>(SELECT_SELF_STATUSES)
+      .bindParams(reviewId)
+      .execute();
+    return new Map(result.rows.map((row) => [row.reviewee_id, row.status]));
   },
 
   async findAssignment(id: string): Promise<Assignment | null> {

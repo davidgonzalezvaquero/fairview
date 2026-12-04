@@ -46,7 +46,15 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
             assessment={props.assessment}
             competency={props.question.competency}
           />
-          <SuggestionsNotice suggestions={suggestions} />
+          <SuggestionsNotice
+            suggestions={suggestions}
+            owner={
+              props.assessment.type === 'SELF'
+                ? 'your'
+                : `${props.assessment.revieweeName.split(' ')[0]}’s`
+            }
+            competency={props.question.competency}
+          />
           <EvidenceList
             rows={evidence.rows}
             isChecked={evidence.isChecked}

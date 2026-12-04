@@ -1,5 +1,7 @@
 import { invoke } from '@forge/bridge';
 import type {
+  DismissClosedNoticeRequest,
+  DismissClosedNoticeResponse,
   GetAssessmentRequest,
   GetAssessmentResponse,
   GetMyAssignmentsRequest,
@@ -21,6 +23,16 @@ export const forgeBridgeAssessmentApi: AssessmentApi = {
       await invoke<GetMyAssignmentsRequest, Result<GetMyAssignmentsResponse>>(
         'getMyAssignments',
         request ?? {},
+      ),
+    ),
+
+  dismissClosedNotice: async (
+    request: DismissClosedNoticeRequest,
+  ): Promise<Result<DismissClosedNoticeResponse>> =>
+    unwrapResponse(
+      await invoke<DismissClosedNoticeRequest, Result<DismissClosedNoticeResponse>>(
+        'dismissClosedNotice',
+        request,
       ),
     ),
 

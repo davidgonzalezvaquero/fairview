@@ -1,33 +1,67 @@
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import type { ReviewCompletionView, ReviewPersonView } from '@shared/types';
+import type { ReviewPeopleSummaryView, ReviewPersonView } from '@shared/types';
 import SectionMessage from '@atlaskit/section-message/message';
+import Lozenge from '@atlaskit/lozenge';
 import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
 import { DataTable, TableRow } from '../../../components/DataTable';
-import { PersonAvatar } from '../../../components/PersonAvatar';
 import { ScrollArea } from '../../../components/ScrollArea';
-import {
-  RECALCULATED_NOTICE,
-  type ManagerAssignment,
-} from '../hooks/useManagerAssignment';
+import { RECALCULATED_NOTICE, type ManagerAssignment } from '../hooks/useManagerAssignment';
+import { FewPeersNotice } from './FewPeersNotice';
 import { ManagerSelect } from './ManagerSelect';
 import { PeerChip } from './PeerChip';
-import { ReviewKpis } from './ReviewKpis';
+import { PeerReviewProgress } from './PeerReviewProgress';
+import { SelfReviewLozenge } from './SelfReviewLozenge';
+import { UserCell } from './UserCell';
 
 export interface PeopleTabProps {
   readonly people: readonly ReviewPersonView[];
-  readonly completion: ReviewCompletionView;
-  /** Draft shows KPIs and removable peer chips; Open/Closed shows peer review progress. */
+  readonly summary: ReviewPeopleSummaryView;
+  /** Draft shows removable peer chips; Open/Closed shows self and peer review progress. */
   readonly isDraft: boolean;
   readonly onRemovePeer: (assignmentId: string) => void;
   readonly manager: ManagerAssignment;
 }
 
+const plural = (count: number, one: string, many: string): string =>
+  `${count} ${count === 1 ? one : many}`;
+
+const summaryLine = ({ users, peerReviews }: ReviewPeopleSummaryView): string =>
+  `${plural(users, 'user', 'users')} · ${plural(peerReviews, 'peer review', 'peer reviews')}`;
+
+const PeerCell = ({
+  person,
+  isDraft,
+  onRemovePeer,
+}: {
+  readonly person: ReviewPersonView;
+  readonly isDraft: boolean;
+  readonly onRemovePeer: (assignmentId: string) => void;
+}): ReactElement => (
+  <Stack space="space.050">
+    {isDraft ? (
+      <Inline space="space.100" shouldWrap>
+        {person.peers.map((peer) => (
+          <PeerChip key={peer.assignmentId} peer={peer} isRemovable onRemove={onRemovePeer} />
+        ))}
+      </Inline>
+    ) : person.peerReviews ? (
+      <PeerReviewProgress
+        submitted={person.peerReviews.submitted}
+        expected={person.peerReviews.expected}
+      />
+    ) : (
+      <Text>—</Text>
+    )}
+    {person.hasFewPeers && <FewPeersNotice peerCount={person.peerCount} />}
+  </Stack>
+);
+
 export const PeopleTab = ({
   people,
-  completion,
+  summary,
   isDraft,
   onRemovePeer,
   manager,
@@ -37,15 +71,15 @@ export const PeopleTab = ({
     {manager.recalculated && (
       <SectionMessage appearance="information">{RECALCULATED_NOTICE}</SectionMessage>
     )}
-    {isDraft && <ReviewKpis completion={completion} />}
+    <Text color="color.text.subtle">{summaryLine(summary)}</Text>
     <Card>
       <ScrollArea>
         <DataTable
-          label="People"
+          label="Users"
           headers={
             isDraft
-              ? ['Person', 'Manager', 'Peers · from Teamwork Graph']
-              : ['Person', 'Manager', 'Self-review', 'Peer reviews']
+              ? ['User', 'Manager', 'Peers · from Teamwork Graph']
+              : ['User', 'Manager', 'Self-review', 'Peer reviews']
           }
         >
           {people.map((person) => (
@@ -53,8 +87,8 @@ export const PeopleTab = ({
               key={person.personKey ?? person.displayName}
               cells={[
                 <Inline key="name" space="space.100" alignBlock="center">
-                  <PersonAvatar name={person.displayName} />
-                  <Text weight="bold">{person.displayName}</Text>
+                  <UserCell displayName={person.displayName} avatarUrl={person.avatarUrl} />
+                  {person.isComplete && <Lozenge appearance="success">Complete</Lozenge>}
                 </Inline>,
                 isDraft && person.personKey ? (
                   <ManagerSelect
@@ -78,33 +112,24 @@ export const PeopleTab = ({
                 ...(isDraft
                   ? []
                   : [
-                      <Text key="self-review">{person.selfReviewSubmitted ? 'Submitted' : '—'}</Text>,
+                      <SelfReviewLozenge
+                        key="self-review"
+                        status={person.selfReviewStatus ?? 'NOT_STARTED'}
+                      />,
                     ]),
-                isDraft ? (
-                  <Inline key="peers" space="space.100">
-                    {person.peers.map((peer) => (
-                      <PeerChip
-                        key={peer.assignmentId}
-                        peer={peer}
-                        isRemovable
-                        onRemove={onRemovePeer}
-                      />
-                    ))}
-                  </Inline>
-                ) : (
-                  <Text key="peer-reviews">
-                    {person.peerReviews
-                      ? `${person.peerReviews.submitted} of ${person.peerReviews.expected}`
-                      : '—'}
-                  </Text>
-                ),
+                <PeerCell
+                  key="peers"
+                  person={person}
+                  isDraft={isDraft}
+                  onRemovePeer={onRemovePeer}
+                />,
               ]}
             />
           ))}
         </DataTable>
       </ScrollArea>
       <Text size="small" color="color.text.subtle">
-        Showing {people.length} of {people.length} {people.length === 1 ? 'person' : 'people'}
+        Showing {people.length} of {people.length} {people.length === 1 ? 'user' : 'users'}
       </Text>
     </Card>
   </Stack>

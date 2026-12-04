@@ -143,6 +143,14 @@ export interface GetMyAssignmentsRequest {
 
 export type GetMyAssignmentsResponse = MyAssignmentsView;
 
+export interface DismissClosedNoticeRequest {
+  readonly reviewId: string;
+}
+
+export interface DismissClosedNoticeResponse {
+  readonly reviewId: string;
+}
+
 export interface GetAssessmentRequest {
   readonly assignmentId: string;
 }

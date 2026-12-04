@@ -34,6 +34,17 @@ export interface UserNameReader {
   listDisplayNames(accountIds: readonly string[]): Promise<ReadonlyMap<string, string>>;
 }
 
+export interface UserProfile {
+  readonly displayName: string;
+  /** Photo from the Jira instance, or Jira's default avatar. */
+  readonly avatarUrl?: string;
+}
+
+/** Current names and photos of known users, in one bulk lookup. */
+export interface UserProfileReader {
+  listProfiles(accountIds: readonly string[]): Promise<ReadonlyMap<string, UserProfile>>;
+}
+
 /** Jira users the current user can pick as a manager. Active Atlassian accounts only. */
 export interface UserSearch {
   searchUsers(query: string): Promise<readonly { accountId: string; displayName: string }[]>;

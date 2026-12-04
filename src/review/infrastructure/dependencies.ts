@@ -4,6 +4,7 @@ import { cryptoRandomSource } from '../../assignment/infrastructure/cryptoRandom
 import { createTeamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
 import { sha256PersonKeyProvider } from '../../insight/infrastructure/sha256PersonKeyProvider';
 import { jiraUserNameReader } from '../../participant/infrastructure/jiraUserNameReader';
+import { jiraUserProfileReader } from '../../participant/infrastructure/jiraUserProfileReader';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
 import { teamDirectoryFor } from '../../participant/infrastructure/viewerTeamCache';
 import type { SaveReviewDependencies } from '../domain/services/saveReviewWithPeople';
@@ -20,7 +21,7 @@ const assignments = sqlAssignmentRepository;
 export const reviewPeopleRepository = createReviewPeopleRepository({
   participants,
   assignments,
-  names: jiraUserNameReader,
+  profiles: jiraUserProfileReader,
 });
 
 export const reviewViews = createReviewViewBuilder({
