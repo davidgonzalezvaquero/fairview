@@ -15,10 +15,11 @@ export const getCrossPeriodInsights = async (
 ): Promise<Result<CrossPeriodInsightsView>> => {
   const loaded = await loadCrossPeriodContext(input, deps);
   if (!loaded.ok) return loaded;
-  const { slices, teams, teamNames } = loaded.value;
+  const { slices, teams, teamNames, notEnoughReviews } = loaded.value;
   const { range, teamId } = input;
   return ok({
     filters: { selected: { range, teamId }, teams },
+    notEnoughReviews,
     ...aggregateAcrossReviews({ slices, teamNames, teamId }),
   });
 };

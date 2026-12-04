@@ -58,7 +58,7 @@ const App = (): ReactElement => {
     items.push(
       <LinkMenuItem
         key="reviews"
-        label="Reviews"
+        label="Performance reviews"
         href="/reviews"
         activePath="/reviews/**"
         icon="clipboard"

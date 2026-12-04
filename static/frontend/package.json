@@ -18,6 +18,7 @@
     "@atlaskit/checkbox": "^19.3.4",
     "@atlaskit/css": "^1.1.10",
     "@atlaskit/css-reset": "^8.4.10",
+    "@atlaskit/empty-state": "^12.2.5",
     "@atlaskit/form": "^18.3.4",
     "@atlaskit/heading": "^8.0.0",
     "@atlaskit/icon": "^38.2.0",
@@ -39,7 +40,8 @@
     "@atlaskit/tooltip": "^24.4.8",
     "@forge/bridge": "^7.4.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@compiled/react": "^2.0.0",

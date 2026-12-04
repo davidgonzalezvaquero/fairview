@@ -1,3 +1,4 @@
+import type { Rating } from '../../../../shared/types';
 import { findPeerAuthorLeak } from '../../../../shared/anonymity';
 import {
   dataset,
@@ -9,34 +10,51 @@ import {
 import { buildCalibration } from '../buildCalibration';
 import { buildHeatmap, buildThemes } from '../buildThemesAndHeatmap';
 
-const heatmap = (seeds: readonly PersonSeed[], members = seeds.map((seed) => seed.n)) =>
-  buildHeatmap({ data: dataset(...seeds), questions, projects: [project('ATL', members)] });
-
-const low = (n: number, peerEvidence = true): PersonSeed => ({
+const peerRatings = (n: number, peers: readonly [Rating, Rating, Rating]): PersonSeed => ({
   n,
-  peers: [2, 2, 2],
-  peerEvidence,
+  peers,
 });
+
+/** People 1-3 (project ATL) rate `atl`; people 4-9 rate 4. The reference is the whole dataset. */
+const scoped = (atl: readonly [Rating, Rating, Rating], overrides: Partial<PersonSeed> = {}) =>
+  Array.from({ length: 9 }, (_, i): PersonSeed => {
+    const n = i + 1;
+    return n <= 3 ? { ...peerRatings(n, atl), ...overrides } : peerRatings(n, [4, 4, 4]);
+  });
+
+const heatmap = (
+  seeds: readonly PersonSeed[],
+  members = [1, 2, 3],
+  reference = dataset(...seeds),
+) =>
+  buildHeatmap({
+    data: dataset(...seeds),
+    reference,
+    questions,
+    projects: [project('ATL', members)],
+  });
 
 describe('buildHeatmap', () => {
   it('needs 3 people for a row and 3 eligible ones for cells and signal', () => {
-    expect(heatmap([{ n: 1 }, { n: 2 }]).rows).toEqual([]);
+    expect(heatmap([{ n: 1 }, { n: 2 }], [1, 2]).rows).toEqual([]);
     const [row] = heatmap([{ n: 1 }, { n: 2 }, { n: 3, submittedPeers: 2 }]).rows;
     expect(row).toMatchObject({ peopleCount: 3, overall: null, cells: [null, null] });
     expect(row?.signal).toBeUndefined();
   });
 
-  it('orders columns by question and projects by name', () => {
+  it('orders columns by question and projects by name, with the review average', () => {
     const data = dataset({ n: 1 }, { n: 2 }, { n: 3 });
     const view = buildHeatmap({
       data,
+      reference: data,
       questions,
       projects: [project('B', [1, 2, 3], 'Zeta'), project('A', [1, 2, 3], 'Alpha')],
     });
     expect(view.columns).toEqual([
-      { questionId: 'q1', title: 'Question 1' },
-      { questionId: 'q2', title: 'Question 2' },
+      { questionId: 'q1', title: 'Question 1', reviewAverage: 4 },
+      { questionId: 'q2', title: 'Question 2', reviewAverage: 4 },
     ]);
+    expect(view.reviewAverage).toBe(4);
     expect(view.rows.map((row) => row.projectName)).toEqual(['Alpha', 'Zeta']);
   });
 
@@ -45,8 +63,10 @@ describe('buildHeatmap', () => {
     const renamed = questions.map((q) =>
       q.id === 'q1' ? { ...q, title: 'Delivers on commitments', competency: 'Delivery' } : q,
     );
+    const data = dataset({ n: 1 }, { n: 2 }, { n: 3 });
     const view = buildHeatmap({
-      data: dataset({ n: 1 }, { n: 2 }, { n: 3 }),
+      data,
+      reference: data,
       questions: renamed,
       projects: [project('ATL', [1, 2, 3])],
     });
@@ -58,9 +78,10 @@ describe('buildHeatmap', () => {
 
   it('gives each question its own column even when two share a competency', () => {
     const shared = questions.map((q) => ({ ...q, competency: 'Delivery' }));
-    const seeds = [1, 2, 3].map((n): PersonSeed => ({ n, peers: [4, 4, 4] }));
+    const data = dataset(...[1, 2, 3].map((n): PersonSeed => ({ n, peers: [4, 4, 4] })));
     const view = buildHeatmap({
-      data: dataset(...seeds),
+      data,
+      reference: data,
       questions: shared,
       projects: [project('ATL', [1, 2, 3])],
     });
@@ -68,28 +89,103 @@ describe('buildHeatmap', () => {
     expect(view.rows[0]?.cells).toHaveLength(2);
   });
 
-  it.each([
-    [[3, 3, 2], 2.7, 'LOW'],
-    [[3, 3, 3], 3, 'FAIR'],
-    [[3, 4, 4], 3.7, 'GOOD'],
-    [[4, 4, 4], 4, 'HIGH'],
-  ] as const)('bands peer ratings %p as %p %s', (peers, value, band) => {
-    const [first, second, third] = peers;
-    const seeds = [1, 2, 3].map((n): PersonSeed => ({ n, peers: [first, second, third] }));
-    expect(heatmap(seeds).rows[0]?.overall).toEqual({ value, band });
+  it('shows value, delta and band against the review mean', () => {
+    const view = heatmap(scoped([2, 2, 2]));
+    // Reference (3 * 2 + 6 * 4) / 9 = 3.3; project 2: delta -1.3.
+    expect(view.reviewAverage).toBe(3.3);
+    expect(view.rows[0]?.overall).toEqual({ value: 2, delta: -1.3, band: 'CLEARLY_LOWER' });
+    expect(view.rows[0]?.cells[0]).toEqual({ value: 2, delta: -1.3, band: 'CLEARLY_LOWER' });
   });
 
-  it('puts the context issue before low evidence', () => {
-    expect(heatmap([low(1, false), low(2, false), { n: 3 }]).rows[0]?.signal).toEqual({
+  it('bands slightly lower and similar or higher', () => {
+    const five = (atl: readonly [Rating, Rating, Rating]): PersonSeed[] => [
+      ...[1, 2, 3].map((n) => peerRatings(n, atl)),
+      peerRatings(4, [4, 4, 4]),
+      peerRatings(5, [4, 4, 4]),
+    ];
+    // Reference (3 * 3 + 2 * 4) / 5 = 3.4: delta -0.4.
+    expect(heatmap(five([3, 3, 3])).rows[0]?.overall).toEqual({
+      value: 3,
+      delta: -0.4,
+      band: 'SLIGHTLY_LOWER',
+    });
+    expect(heatmap(five([5, 5, 5])).rows[0]?.overall?.band).toBe('SIMILAR_OR_HIGHER');
+  });
+
+  it('flags a possible context issue only when the Overall is clearly lower', () => {
+    expect(heatmap(scoped([2, 2, 2])).rows[0]?.signal).toEqual({ kind: 'POSSIBLE_CONTEXT_ISSUE' });
+    expect(heatmap(scoped([4, 4, 4])).rows[0]?.signal).toEqual({ kind: 'NONE' });
+  });
+
+  it('does not flag it when only one competency is clearly lower', () => {
+    const seeds = scoped([4, 4, 4]);
+    const data = dataset(...seeds);
+    // People 1-3: q1 rated 2, q2 rated 5. Overall 3.5 against 3.8: slightly lower only.
+    const changed = {
+      ...data,
+      answers: data.answers.map((answer) => {
+        const mine =
+          answer.assignmentId.startsWith('asg-1-') ||
+          answer.assignmentId.startsWith('asg-2-') ||
+          answer.assignmentId.startsWith('asg-3-');
+        const rating: Rating = answer.questionId === 'q1' ? 2 : 5;
+        return mine && !answer.assignmentId.endsWith('self') ? { ...answer, rating } : answer;
+      }),
+    };
+    const view = buildHeatmap({
+      data: changed,
+      reference: changed,
+      questions,
+      projects: [project('ATL', [1, 2, 3])],
+    });
+    const [row] = view.rows;
+    expect(row?.cells[0]?.band).toBe('CLEARLY_LOWER');
+    expect(row?.overall).toEqual({ value: 3.5, delta: -0.3, band: 'SLIGHTLY_LOWER' });
+    expect(row?.signal).toEqual({ kind: 'NONE' });
+  });
+
+  it('reports low evidence only when there is no context issue', () => {
+    expect(heatmap(scoped([4, 4, 4], { peerEvidence: false })).rows[0]?.signal).toEqual({
+      kind: 'LOW_EVIDENCE',
+      evidencePercentage: 0,
+    });
+    expect(heatmap(scoped([2, 2, 2], { peerEvidence: false })).rows[0]?.signal).toEqual({
       kind: 'POSSIBLE_CONTEXT_ISSUE',
     });
-    expect(
-      heatmap([low(1, false), { n: 2, peerEvidence: false }, { n: 3 }]).rows[0]?.signal,
-    ).toEqual({ kind: 'LOW_EVIDENCE', evidencePercentage: 33 });
-    // Exactly half below 3 is not more than half.
-    expect(heatmap([low(1), low(2), { n: 3 }, { n: 4 }]).rows[0]?.signal).toEqual({
-      kind: 'NONE',
-    });
+  });
+
+  it('has no figures when the reference has fewer than 3 eligible users', () => {
+    const seeds = scoped([2, 2, 2]);
+    const reference = dataset({ n: 1 }, { n: 2 }, { n: 3, submittedPeers: 0 });
+    const view = heatmap(seeds, [1, 2, 3], reference);
+    expect(view.reviewAverage).toBeNull();
+    expect(view.columns.map((column) => column.reviewAverage)).toEqual([null, null]);
+    expect(view.rows[0]).toMatchObject({ overall: null, cells: [null, null] });
+    expect(view.rows[0]?.signal?.kind).not.toBe('POSSIBLE_CONTEXT_ISSUE');
+  });
+
+  it('builds the reference from the given scope only, not from people outside it', () => {
+    const data = dataset(...[1, 2, 3].map((n) => peerRatings(n, [3, 3, 3])));
+    const inScope = dataset(
+      ...[1, 2, 3].map((n) => peerRatings(n, [3, 3, 3])),
+      ...[4, 5, 6].map((n) => peerRatings(n, [4, 4, 4])),
+    );
+    const everyone = dataset(
+      ...[1, 2, 3].map((n) => peerRatings(n, [3, 3, 3])),
+      ...[4, 5, 6].map((n) => peerRatings(n, [4, 4, 4])),
+      ...[7, 8, 9].map((n) => peerRatings(n, [5, 5, 5])),
+    );
+    const projects = [project('ATL', [1, 2, 3])];
+    const run = (reference: typeof data) =>
+      buildHeatmap({ data, reference, questions, projects }).reviewAverage;
+    expect(run(inScope)).toBe(3.5);
+    expect(run(everyone)).toBe(4);
+  });
+
+  it('contains no account id', () => {
+    const view = heatmap(scoped([2, 2, 2]));
+    expect(JSON.stringify(view)).not.toContain('acc-');
+    expect(findPeerAuthorLeak(view)).toBeUndefined();
   });
 });
 

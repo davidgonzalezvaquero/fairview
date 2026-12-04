@@ -12,6 +12,7 @@ import {
 } from '../../domain/services/__fixtures__/insightFakes';
 import { sqlInsightDataReader } from '../../infrastructure/sqlInsightDataReader';
 import { sqlInsightReviewRepository } from '../../infrastructure/sqlInsightReviewRepository';
+import { sqlSubmissionPresenceReader } from '../../infrastructure/sqlSubmissionPresenceReader';
 import { teamworkGraphTeamNameReader } from '../../infrastructure/teamworkGraphTeamNameReader';
 import { handler as getCrossPeriodInsights } from '../getCrossPeriodInsights';
 import { handler as getCrossPeriodThemes } from '../getCrossPeriodThemes';
@@ -42,6 +43,9 @@ jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
 }));
 jest.mock('../../infrastructure/sqlInsightDataReader', () => ({
   sqlInsightDataReader: { loadReviewData: jest.fn() },
+}));
+jest.mock('../../infrastructure/sqlSubmissionPresenceReader', () => ({
+  sqlSubmissionPresenceReader: { listReviewIdsWithSubmissions: jest.fn() },
 }));
 jest.mock('../../infrastructure/sqlPersonSummaryRepository', () => ({
   sqlPersonSummaryRepository: {},
@@ -102,6 +106,9 @@ beforeEach(() => {
   jest.mocked(sqlInsightReviewRepository.listQuestions).mockResolvedValue(questions);
   jest.mocked(sqlParticipantRepository.listParticipants).mockResolvedValue(data.participants);
   jest.mocked(sqlInsightDataReader.loadReviewData).mockResolvedValue(data);
+  jest
+    .mocked(sqlSubmissionPresenceReader.listReviewIdsWithSubmissions)
+    .mockImplementation(async (ids) => new Set(ids));
   jest.mocked(participantNameReader.listDisplayNames).mockResolvedValue(namesFor(12));
   jest.mocked(teamworkGraphTeamNameReader.listTeamNames).mockResolvedValue(teamNames);
   // Odd refs belong to the older review: three of its people.

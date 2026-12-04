@@ -14,6 +14,7 @@ import { handler as searchUsersHandler } from '../participant/resolvers/searchUs
 import { handler as listTeamReviewsHandler } from '../insight/resolvers/listTeamReviews';
 import { handler as removePeerHandler } from '../review/resolvers/removePeer';
 import { handler as launchReviewHandler } from '../review/resolvers/launchReview';
+import { handler as deleteReviewHandler } from '../review/resolvers/deleteReview';
 import { handler as getMyAssignmentsHandler } from '../answer/resolvers/getMyAssignments';
 import { handler as getAssessmentHandler } from '../answer/resolvers/getAssessment';
 import { handler as saveAnswerHandler } from '../answer/resolvers/saveAnswer';
@@ -51,6 +52,7 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   searchUsers: searchUsersHandler,
   listTeamReviews: listTeamReviewsHandler,
   launchReview: launchReviewHandler,
+  deleteReview: deleteReviewHandler,
   getMyAssignments: getMyAssignmentsHandler,
   getAssessment: getAssessmentHandler,
   saveAnswer: saveAnswerHandler,

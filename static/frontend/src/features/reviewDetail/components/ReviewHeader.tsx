@@ -8,14 +8,14 @@ import type { ReactElement } from 'react';
 import { StatusLozenge } from '../../../components/StatusLozenge';
 import { formatPeriod } from '../../reviews/utils/format';
 import { CloseReviewButton } from './CloseReviewButton';
+import { DeleteReviewButton } from './DeleteReviewButton';
 import { LaunchReviewButton } from './LaunchReviewButton';
-import { ShareButton } from './ShareButton';
 
 export interface ReviewHeaderProps {
   readonly review: ReviewDetailView;
   readonly onBack: () => void;
-  /** Copies the link to this review. Without a link `Share` stays disabled. */
-  readonly onShare?: () => Promise<boolean>;
+  /** Draft only. Without a handler `Delete` is not shown. */
+  readonly onDelete?: () => void;
   readonly onLaunch?: () => void;
   /** Open reviews only. Without a handler `Close review` is not shown. */
   readonly onClose?: () => void;
@@ -32,7 +32,7 @@ const periodLine = (review: ReviewDetailView): string => {
 export const ReviewHeader = ({
   review,
   onBack,
-  onShare,
+  onDelete,
   onLaunch,
   onClose,
 }: ReviewHeaderProps): ReactElement => (
@@ -49,7 +49,7 @@ export const ReviewHeader = ({
         <StatusLozenge status={review.status} />
       </Inline>
       <Inline space="space.100">
-        <ShareButton onShare={onShare} />
+        {review.status === 'DRAFT' && onDelete && <DeleteReviewButton onDelete={onDelete} />}
         {review.status === 'DRAFT' && <LaunchReviewButton onLaunch={onLaunch} />}
         {review.status === 'OPEN' && onClose && <CloseReviewButton onClose={onClose} />}
       </Inline>

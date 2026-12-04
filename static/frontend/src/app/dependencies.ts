@@ -5,6 +5,7 @@ import { forgeBridgeFairviewApi } from '../adapters/forgeBridgeFairviewApi';
 import { forgeBridgeInsightsApi } from '../adapters/forgeBridgeInsightsApi';
 import { forgeBridgeMyResultsApi } from '../adapters/forgeBridgeMyResultsApi';
 import { forgeBridgeNavigation } from '../adapters/forgeBridgeNavigation';
+import { forgeBridgeReviewDeleteApi } from '../adapters/forgeBridgeReviewDeleteApi';
 import { forgeBridgeReviewLaunchApi } from '../adapters/forgeBridgeReviewLaunchApi';
 import { forgeBridgeSettingsApi } from '../adapters/forgeBridgeSettingsApi';
 import type { AssessmentApi } from '../ports/AssessmentApi';
@@ -14,12 +15,14 @@ import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
 import type { MyResultsApi } from '../ports/MyResultsApi';
 import type { NavigationPort } from '../ports/NavigationPort';
+import type { ReviewDeleteApi } from '../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 import type { SettingsApi } from '../ports/SettingsApi';
 
 export interface AppDependencies {
   readonly api: FairviewApi;
   readonly launchApi: ReviewLaunchApi;
+  readonly deleteApi: ReviewDeleteApi;
   readonly assessmentApi: AssessmentApi;
   readonly evidenceApi: EvidenceApi;
   readonly insightsApi: InsightsApi;
@@ -33,6 +36,7 @@ export interface AppDependencies {
 export const dependencies: AppDependencies = {
   api: forgeBridgeFairviewApi,
   launchApi: forgeBridgeReviewLaunchApi,
+  deleteApi: forgeBridgeReviewDeleteApi,
   assessmentApi: forgeBridgeAssessmentApi,
   evidenceApi: forgeBridgeEvidenceApi,
   insightsApi: forgeBridgeInsightsApi,

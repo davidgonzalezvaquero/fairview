@@ -11,7 +11,7 @@
  * accepted by the user as D-18 (docs/DECISIONS.md).
  */
 import type { IsoDateTime } from './domain';
-import type { FilterOptionView, GapDirection, HeatCellView, ThemeTone } from './insights';
+import type { FilterOptionView, GapDirection, RelativeHeatCellView, ThemeTone } from './insights';
 
 /** `Last 3 reviews` or `Last 2 years`. */
 export type CrossPeriodRange = 'LAST_3_REVIEWS' | 'LAST_2_YEARS';
@@ -62,8 +62,8 @@ export interface CompetencyTrendRowView {
 export interface TeamTrendRowView {
   readonly teamId: string;
   readonly teamName: string;
-  /** Average peer rating and band. Same order and length as `reviews`. */
-  readonly cells: readonly (HeatCellView | null)[];
+  /** Average peer rating relative to the mean of the same review. Same order and length as `reviews`. */
+  readonly cells: readonly (RelativeHeatCellView | null)[];
 }
 
 export interface CrossPeriodInsightsView {
@@ -72,7 +72,12 @@ export interface CrossPeriodInsightsView {
     /** Teams with a readable name in the viewer's scope, in any CLOSED review. By name. */
     readonly teams: readonly FilterOptionView[];
   };
-  /** Oldest first. Empty when no CLOSED review matches. */
+  /**
+   * True with fewer than 2 CLOSED reviews with answers in the viewer's scope, counted before the
+   * range: then `reviews`, `competencies`, `evidenceByReview` and `teams` are empty and no `kpis`.
+   */
+  readonly notEnoughReviews: boolean;
+  /** Oldest first. Only CLOSED reviews with answers. Empty when none matches. */
   readonly reviews: readonly CrossPeriodReviewView[];
   /** Absent when `reviews` is empty. */
   readonly kpis?: CrossPeriodKpisView;

@@ -121,14 +121,18 @@ describe('summary queue', () => {
 });
 
 describe('generatePersonSummary', () => {
-  const setup = (overrides: Parameters<typeof makeDependencies>[1] = {}) => {
-    const seeds = dataset(
+  const setup = (
+    overrides: Parameters<typeof makeDependencies>[1] = {},
+    seeds = dataset(
       { n: 1, peers: [2, 2, 2] },
       { n: 2, peers: [2, 2, 2] },
       { n: 3, peers: [2, 2, 2] },
       { n: 4, submittedPeers: 2 },
       { n: 5, comments: false },
-    );
+      { n: 6 },
+      { n: 7 },
+    ),
+  ) => {
     const base = makeDependencies(seeds, {
       projects: [project('ATL', [1, 2, 3], 'Atlas')],
       ...overrides,
@@ -167,6 +171,18 @@ describe('generatePersonSummary', () => {
       context: 'C',
       generatedAt: '2026-07-16T00:00:00.000Z',
     });
+  });
+
+  it('has no context note when the project is not clearly lower than the review', async () => {
+    // Everyone rates 2: the project equals the review mean, so there is nothing to flag.
+    const equal = dataset(
+      { n: 1, peers: [2, 2, 2] },
+      { n: 2, peers: [2, 2, 2] },
+      { n: 3, peers: [2, 2, 2] },
+    );
+    const deps = setup({}, equal);
+    await generatePersonSummary(job(1), deps);
+    expect(deps.write.mock.calls[0]?.[0].contextNotes).toEqual([]);
   });
 
   it('stores an empty context without signals', async () => {

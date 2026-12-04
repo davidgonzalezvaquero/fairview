@@ -6,6 +6,7 @@ import type {
   RatingDistributionView,
 } from '../../../shared/types';
 import type { Assignment, ReviewInsightData, ReviewInsightsView } from '../entities';
+import { buildGapReading, buildHiddenPeople } from './buildGapReading';
 import {
   averageOf,
   differenceOf,
@@ -99,7 +100,11 @@ const buildKpis = (
         answers.filter((answer) => answer.rating === 1 || answer.rating === 5),
       ),
     },
-    selfPeersGap: { value, direction: directionOf(value) },
+    selfPeersGap: {
+      value,
+      direction: directionOf(value),
+      reading: buildGapReading(value, directionOf(value)),
+    },
   };
 };
 
@@ -121,7 +126,10 @@ const buildDistribution = (people: readonly PersonScores[]): RatingDistributionV
 /** Rows, KPIs and distribution of the selection. Pure; every threshold is decided here. */
 export const aggregateReview = (
   input: AggregateReviewInput,
-): Pick<ReviewInsightsView, 'aggregatesHidden' | 'kpis' | 'people' | 'distribution'> => {
+): Pick<
+  ReviewInsightsView,
+  'aggregatesHidden' | 'kpis' | 'people' | 'distribution' | 'hiddenPeople'
+> => {
   const groupOf = groupAnswersByPerson(input.data);
   const selected = new Set(input.personIds);
   const scores = [...selected].map((accountId) => {
@@ -146,5 +154,6 @@ export const aggregateReview = (
       scores,
     ),
     distribution: buildDistribution(scores),
+    hiddenPeople: buildHiddenPeople(people.filter((row) => row.peersHidden).length),
   };
 };

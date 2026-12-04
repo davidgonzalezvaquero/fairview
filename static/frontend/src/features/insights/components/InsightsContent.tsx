@@ -9,7 +9,8 @@ import type { RemoteResult } from '../hooks/useRemoteResult';
 import { InsightKpis } from './InsightKpis';
 import { ProjectHeatmap } from './ProjectHeatmap';
 import { RatingDistribution } from './RatingDistribution';
-import { RatingsByPerson } from './RatingsByPerson';
+import { RatingsByUser } from './RatingsByUser';
+import { CompetencyPairsChart } from './CompetencyPairsChart';
 import { RecurringThemes } from './RecurringThemes';
 import { ReviewerCalibration } from './ReviewerCalibration';
 
@@ -33,13 +34,18 @@ export const InsightsContent = (props: InsightsContentProps): ReactElement => {
         <SectionMessage appearance="information">Groups under 3 people are hidden.</SectionMessage>
       )}
       {view.kpis && <InsightKpis kpis={view.kpis} />}
-      <RatingsByPerson
+      <RatingsByUser
         people={view.people}
         focusPersonKey={props.focusPersonKey}
         onViewAnswers={props.onViewAnswers}
       />
+      {view.competencies && view.competencies.length > 0 && (
+        <CompetencyPairsChart competencies={view.competencies} />
+      )}
       <Box xcss={styles.pair}>
-        {view.distribution && <RatingDistribution distribution={view.distribution} />}
+        {(view.distribution || view.hiddenPeople) && (
+          <RatingDistribution distribution={view.distribution} hiddenPeople={view.hiddenPeople} />
+        )}
         <RecurringThemes themes={props.themes} />
       </Box>
       {view.projects && view.projects.rows.length > 0 && <ProjectHeatmap heatmap={view.projects} />}

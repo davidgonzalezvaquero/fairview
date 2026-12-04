@@ -6,15 +6,19 @@ import type {
   InsightDataReader,
   InsightReviewRepository,
   ParticipantListReader,
+  SubmissionPresenceReader,
   TeamNameReader,
 } from '../ports';
 import { resolveInsightScope } from './resolveInsightScope';
 import { selectCrossPeriodReviews } from './selectCrossPeriodReviews';
 
+const MIN_REVIEWS = 2;
+
 export interface CrossPeriodDependencies {
   readonly reviews: InsightReviewRepository;
   readonly participants: ParticipantListReader;
   readonly data: InsightDataReader;
+  readonly presence: SubmissionPresenceReader;
   readonly teams: TeamNameReader;
   readonly clock: Clock;
 }
@@ -26,6 +30,8 @@ export interface CrossPeriodContext {
   readonly slices: readonly PeriodSlice[];
   readonly teams: readonly FilterOptionView[];
   readonly teamNames: ReadonlyMap<string, string>;
+  /** Fewer than 2 closed reviews with answers in the viewer's scope, counted before the range. */
+  readonly notEnoughReviews: boolean;
 }
 
 interface ScopedReview {
@@ -102,10 +108,24 @@ export const loadCrossPeriodContext = async (
       return [review.id, [...new Set(inTeam.map((p) => p.accountId))]];
     }),
   );
+  const scopeOf = new Map<string, readonly string[]>(
+    scoped.map(({ review, participants }) => [
+      review.id,
+      [...new Set(participants.map((p) => p.accountId))],
+    ]),
+  );
   const withPeople = scoped
     .map(({ review }) => review)
     .filter((review) => (peopleOf.get(review.id)?.length ?? 0) > 0);
-  const inRange = selectCrossPeriodReviews(withPeople, range, deps.clock.now());
+  // Closed reviews without any submitted assignment are left out before the range (R11).
+  const withSubmissions = await deps.presence.listReviewIdsWithSubmissions(
+    withPeople.map((review) => review.id),
+  );
+  const eligible = withPeople.filter((review) => withSubmissions.has(review.id));
+  const notEnoughReviews = eligible.length < MIN_REVIEWS;
+  const inRange = notEnoughReviews
+    ? []
+    : selectCrossPeriodReviews(eligible, range, deps.clock.now());
   const shown = options ? inRange.slice(Math.max(0, inRange.length - options.latest)) : inRange;
 
   const slices = await Promise.all(
@@ -114,8 +134,14 @@ export const loadCrossPeriodContext = async (
         deps.reviews.listQuestions(review.id),
         deps.data.loadReviewData(review.id),
       ]);
-      return { review, questions, data, personIds: peopleOf.get(review.id) ?? [] };
+      return {
+        review,
+        questions,
+        data,
+        personIds: peopleOf.get(review.id) ?? [],
+        scopePersonIds: scopeOf.get(review.id) ?? [],
+      };
     }),
   );
-  return ok({ slices, teams, teamNames });
+  return ok({ slices, teams, teamNames, notEnoughReviews });
 };

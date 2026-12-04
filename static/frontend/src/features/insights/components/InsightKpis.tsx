@@ -31,7 +31,7 @@ export const InsightKpis = ({ kpis }: InsightKpisProps): ReactElement => {
         <KpiCard
           label="Self vs peers gap"
           value={formatSigned(selfPeersGap.value)}
-          detail={direction ? GAP_DETAIL[direction] : undefined}
+          detail={selfPeersGap.reading ?? (direction ? GAP_DETAIL[direction] : undefined)}
         />
       )}
       <KpiCard

@@ -1,10 +1,13 @@
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { CrossPeriodReviewView, TeamTrendRowView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
+import { HeatLegend } from '../../../components/HeatLegend';
+import { RelativeHeatCell } from '../../../components/RelativeHeatCell';
 import { ScrollArea } from '../../../components/ScrollArea';
-import { HeatCell } from '../../insights/components/HeatCell';
-import { SectionCard } from '../../insights/components/SectionCard';
 import { reviewHeaders } from '../utils/format';
 
 export interface TeamTrendProps {
@@ -17,25 +20,33 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
   // Every column after Team is a heat cell.
   const heatColumns = new Set(reviews.map((_, index) => index + 1));
   return (
-    <SectionCard title="Teams over time">
-      <ScrollArea>
-        <DataTable label="Teams over time" headers={['Team', ...reviewHeaders(reviews)]}>
-          {rows.map((row) => (
-            <TableRow
-              key={row.teamId}
-              flushCells={heatColumns}
-              cells={[
-                <Text key="team" weight="bold">
-                  {row.teamName}
-                </Text>,
-                ...reviews.map((review, index) => (
-                  <HeatCell key={review.reviewId} cell={row.cells[index] ?? null} />
-                )),
-              ]}
-            />
-          ))}
-        </DataTable>
-      </ScrollArea>
-    </SectionCard>
+    <CollapsibleCard title="Teams over time" storageKey="crossPeriod.teams">
+      <Stack space="space.100">
+        <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
+          <Text size="small" color="color.text.subtle">
+            Each cell compares the team’s average peer rating with the average of the same review.
+          </Text>
+          <HeatLegend />
+        </Inline>
+        <ScrollArea>
+          <DataTable label="Teams over time" headers={['Team', ...reviewHeaders(reviews)]}>
+            {rows.map((row) => (
+              <TableRow
+                key={row.teamId}
+                flushCells={heatColumns}
+                cells={[
+                  <Text key="team" weight="bold">
+                    {row.teamName}
+                  </Text>,
+                  ...reviews.map((review, index) => (
+                    <RelativeHeatCell key={review.reviewId} cell={row.cells[index] ?? null} />
+                  )),
+                ]}
+              />
+            ))}
+          </DataTable>
+        </ScrollArea>
+      </Stack>
+    </CollapsibleCard>
   );
 };

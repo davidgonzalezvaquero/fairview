@@ -3,6 +3,7 @@ import type { GetInsightsRequest, Result } from '../../../shared/types';
 import type { InsightViewer, ReviewInsightsView } from '../entities';
 import { aggregateReview } from './aggregateReview';
 import { buildCalibration } from './buildCalibration';
+import { buildCompetencyPairs } from './buildCompetencyPairs';
 import { buildHeatmap } from './buildThemesAndHeatmap';
 import { loadInsightContext, type InsightReadDependencies } from './loadInsightContext';
 import { restrictInsightData, selectInsightPeople } from './selectInsightPeople';
@@ -38,6 +39,7 @@ export const getInsights = async (
     personKeys: new Map(personIds.map((id) => [id, dependencies.keys.keyFor(review.id, id)])),
   });
   const visible = !aggregates.aggregatesHidden;
+  const questions = visible ? await dependencies.reviews.listQuestions(review.id) : [];
 
   return ok({
     reviewId: review.id,
@@ -49,11 +51,19 @@ export const getInsights = async (
     windowCloses: review.windowCloses,
     filters,
     ...aggregates,
+    competencies: visible
+      ? buildCompetencyPairs({ data: restrictInsightData(data, personIds), personIds, questions })
+      : undefined,
     projects:
       visible && projects
         ? buildHeatmap({
             data: restrictInsightData(data, personIds),
-            questions: await dependencies.reviews.listQuestions(review.id),
+            // The viewer's scope, without team or project filters (R3).
+            reference: restrictInsightData(
+              data,
+              loaded.value.participants.map((p) => p.accountId),
+            ),
+            questions,
             projects,
           })
         : undefined,

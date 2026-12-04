@@ -50,6 +50,8 @@ export type GapDirection = 'SELF_HIGHER' | 'PEERS_HIGHER' | 'EQUAL';
 export interface GapKpiView {
   readonly value: number | null;
   readonly direction: GapDirection | null;
+  /** Reading with the number, e.g. `Peers rate 1.2 points lower than self-reviews`. Null if `value` is. */
+  readonly reading: string | null;
 }
 
 export interface PeerSubmissionKpiView {
@@ -97,6 +99,34 @@ export interface HeatCellView {
   readonly band: HeatBand;
 }
 
+/** Delta of a cell against the review average of the same competency (block 06). */
+export type RelativeHeatBand = 'CLEARLY_LOWER' | 'SLIGHTLY_LOWER' | 'SIMILAR_OR_HIGHER';
+
+export interface RelativeHeatCellView {
+  /** Mean of the group (project or team), one decimal. */
+  readonly value: number;
+  /** value minus the review (or period) mean of the same column, one decimal. */
+  readonly delta: number;
+  readonly band: RelativeHeatBand;
+}
+
+export interface HiddenPeopleView {
+  /** Selected users whose peer data is hidden (peersHidden). Always >= 1 when present. */
+  readonly count: number;
+  /** `1 user hidden: fewer than 3 peer answers` / `N users hidden: fewer than 3 peer answers`. */
+  readonly text: string;
+}
+
+export interface CompetencyPairView {
+  readonly questionId: string;
+  /** Current question title, same as HeatmapColumnView.title. */
+  readonly title: string;
+  /** Mean of submitted self answers of the selection. Null if none. */
+  readonly selfAverage: number | null;
+  /** Null when fewer than 3 selected users have visible peer data. */
+  readonly peersAverage: number | null;
+}
+
 export type ContextSignalKind = 'POSSIBLE_CONTEXT_ISSUE' | 'LOW_EVIDENCE' | 'NONE';
 
 /** Calculated in the backend with a fixed rule (D-13); the LLM never decides it. */
@@ -111,9 +141,9 @@ export interface ProjectRowView {
   readonly projectName: string;
   readonly peopleCount: number;
   /** Null when fewer than 3 people of the project have visible peer data. */
-  readonly overall: HeatCellView | null;
+  readonly overall: RelativeHeatCellView | null;
   /** Same order and length as `ProjectHeatmapView.columns`. */
-  readonly cells: readonly (HeatCellView | null)[];
+  readonly cells: readonly (RelativeHeatCellView | null)[];
   /** Absent when fewer than 3 members have visible peer data. */
   readonly signal?: ContextSignalView;
 }
@@ -122,11 +152,15 @@ export interface ProjectRowView {
 export interface HeatmapColumnView {
   readonly questionId: string;
   readonly title: string;
+  /** Review mean of this column: the reference of the relative cells. Null under 3 eligible users. */
+  readonly reviewAverage: number | null;
 }
 
 export interface ProjectHeatmapView {
   /** Sorted by question order. */
   readonly columns: readonly HeatmapColumnView[];
+  /** Review mean of Overall: the reference of the relative Overall cells. */
+  readonly reviewAverage: number | null;
   /** Only projects with 3 or more people. Sorted by name, never by value. */
   readonly rows: readonly ProjectRowView[];
 }
@@ -169,6 +203,10 @@ export interface ReviewInsightsView {
   /** Sorted by person name, so `View answers` pages in the same order. Never by rating. */
   readonly people: readonly PersonRatingRowView[];
   readonly distribution?: RatingDistributionView;
+  /** Present when `!aggregatesHidden` and at least one selected user has hidden peer data. */
+  readonly hiddenPeople?: HiddenPeopleView;
+  /** Self vs peers by competency. Present when `!aggregatesHidden`; question order. */
+  readonly competencies?: readonly CompetencyPairView[];
   readonly projects?: ProjectHeatmapView;
   /** HR admin only, always over the whole review (filters never apply). */
   readonly calibration?: ReviewerCalibrationView;

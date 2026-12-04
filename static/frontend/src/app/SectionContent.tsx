@@ -43,6 +43,7 @@ export const SectionContent = ({
   navigationPort,
   api,
   launchApi,
+  deleteApi,
   assessmentApi,
   evidenceApi,
   insightsApi,
@@ -77,6 +78,7 @@ export const SectionContent = ({
       <ReviewsPage
         api={api}
         launchApi={launchApi}
+        deleteApi={deleteApi}
         insightsApi={insightsApi}
         navigationPort={navigationPort}
         reviewId={reviewId}

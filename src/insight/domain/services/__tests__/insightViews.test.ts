@@ -8,10 +8,12 @@ import {
   makeDependencies,
   manager,
   project,
+  questions as questionsFixture,
   review,
   summary,
   type PersonSeed,
 } from '../__fixtures__/insightFakes';
+import { buildGapReading } from '../buildGapReading';
 import { getInsights } from '../getInsights';
 import { getPersonAnswers } from '../getPersonAnswers';
 import { getReviewThemes } from '../getReviewThemes';
@@ -61,7 +63,11 @@ describe('eligibility', () => {
     });
     expect(view.distribution?.peopleCount).toBe(3);
     expect(view.distribution?.buckets[0]).toEqual({ rating: 1, count: 0 });
-    expect(view.projects?.rows[0]?.overall).toEqual({ value: 4, band: 'HIGH' });
+    expect(view.projects?.rows[0]?.overall).toEqual({
+      value: 4,
+      delta: 0,
+      band: 'SIMILAR_OR_HIGHER',
+    });
 
     const panel = unwrap(await getPersonAnswers({ ...request, personKey: keyOf(1) }, deps));
     expect(panel).toMatchObject({ peersHidden: true, peersAverage: null, summary: undefined });
@@ -124,10 +130,102 @@ describe('getInsights', () => {
       [3, 4.3, -1.3],
       [null, 3.7, null],
     ]);
-    expect(view.kpis?.selfPeersGap).toEqual({ value: 0.5, direction: 'SELF_HIGHER' });
+    expect(view.kpis?.selfPeersGap).toEqual({
+      value: 0.5,
+      direction: 'SELF_HIGHER',
+      reading: 'Peers rate 0.5 points lower than self-reviews',
+    });
     expect(view.kpis?.ratingsWithEvidence).toEqual({ percentage: 67, extremePercentage: 100 });
     expect(view.distribution?.buckets.map((bucket) => bucket.count)).toEqual([0, 0, 1, 2, 0]);
     expectNoIdentifiers(view);
+  });
+
+  it('reads the gap with its number, and has no reading without a value', async () => {
+    const view = unwrap(
+      await getInsights(
+        request,
+        makeDependencies(
+          dataset(
+            { n: 1, self: 5, peers: [3, 3, 3] },
+            { n: 2, self: 4, peers: [3, 3, 3] },
+            { n: 3, self: 4, peers: [3, 3, 3] },
+          ),
+        ),
+      ),
+    );
+    // Gaps 2, 1, 1: mean 1.3.
+    expect(view.kpis?.selfPeersGap?.reading).toBe('Peers rate 1.3 points lower than self-reviews');
+
+    const none = unwrap(
+      await getInsights(
+        request,
+        makeDependencies(dataset({ n: 1, self: null }, { n: 2, self: null }, { n: 3, self: null })),
+      ),
+    );
+    expect(none.kpis?.selfPeersGap).toEqual({ value: null, direction: null, reading: null });
+  });
+
+  it('reads an equal gap', () => {
+    expect(buildGapReading(0, 'EQUAL')).toBe('Peers rate the same as self-reviews');
+  });
+
+  it.each([
+    [1, 'SELF_HIGHER', 'Peers rate 1.0 point lower than self-reviews'],
+    [2.5, 'SELF_HIGHER', 'Peers rate 2.5 points lower than self-reviews'],
+    [-1.2, 'PEERS_HIGHER', 'Peers rate 1.2 points higher than self-reviews'],
+    [null, null, null],
+  ] as const)('reads gap %p (%s)', (value, direction, text) => {
+    expect(buildGapReading(value, direction)).toBe(text);
+  });
+
+  it.each([
+    [0, undefined],
+    [1, { count: 1, text: '1 user hidden: fewer than 3 peer answers' }],
+    [2, { count: 2, text: '2 users hidden: fewer than 3 peer answers' }],
+  ] as const)('notes %p hidden users', async (hidden, expected) => {
+    const seeds: PersonSeed[] = [
+      { n: 1 },
+      { n: 2 },
+      { n: 3 },
+      { n: 4 },
+      ...Array.from({ length: hidden }, (_, i): PersonSeed => ({ n: 5 + i, submittedPeers: 2 })),
+    ];
+    const view = unwrap(await getInsights(request, makeDependencies(dataset(...seeds))));
+    expect(view.hiddenPeople).toEqual(expected);
+  });
+
+  it('has no hidden-people note when the aggregates are hidden', async () => {
+    const data = dataset({ n: 1, submittedPeers: 1 }, { n: 2 }, { n: 3, teamId: 't2' });
+    const view = unwrap(await getInsights({ ...request, teamId: 't1' }, makeDependencies(data)));
+    expect(view.aggregatesHidden).toBe(true);
+    expect(view.hiddenPeople).toBeUndefined();
+    expect(view.competencies).toBeUndefined();
+  });
+
+  it('pairs self and peers by question with the current title', async () => {
+    const data = dataset(
+      { n: 1, self: 5, peers: [3, 3, 3] },
+      { n: 2, self: 3, peers: [3, 3, 3] },
+      { n: 3, self: null, peers: [3, 3, 3] },
+    );
+    const renamed = questionsFixture.map((q) =>
+      q.id === 'q1' ? { ...q, title: 'Delivers on commitments' } : q,
+    );
+    const deps = makeDependencies(data);
+    deps.reviews.listQuestions.mockResolvedValue(renamed);
+    const view = unwrap(await getInsights(request, deps));
+    expect(view.competencies).toEqual([
+      { questionId: 'q1', title: 'Delivers on commitments', selfAverage: 4, peersAverage: 3 },
+      { questionId: 'q2', title: 'Question 2', selfAverage: 4, peersAverage: 3 },
+    ]);
+    expectNoIdentifiers(view);
+  });
+
+  it('gives no peers average to a selection with fewer than 3 eligible users', async () => {
+    const data = dataset({ n: 1 }, { n: 2 }, { n: 3, submittedPeers: 2 });
+    const view = unwrap(await getInsights(request, makeDependencies(data)));
+    expect(view.competencies?.map((pair) => pair.peersAverage)).toEqual([null, null]);
+    expect(view.competencies?.map((pair) => pair.selfAverage)).toEqual([4, 4]);
   });
 
   it('buckets people by the one-decimal average of the Peers avg column', async () => {
@@ -189,6 +287,30 @@ describe('getInsights', () => {
       'NOT_FOUND',
     );
     expect(unwrap(await getInsights(request, deps)).calibration).toBeDefined();
+  });
+
+  it('builds the heatmap reference from the manager scope, not from the whole review', async () => {
+    const data = dataset(
+      { n: 1, manager: 'acc-boss', peers: [3, 3, 3] },
+      { n: 2, manager: 'acc-boss', peers: [3, 3, 3] },
+      { n: 3, manager: 'acc-boss', peers: [3, 3, 3] },
+      { n: 4, teamId: 't2', peers: [5, 5, 5] },
+      { n: 5, teamId: 't2', peers: [5, 5, 5] },
+      { n: 6, teamId: 't2', peers: [5, 5, 5] },
+    );
+    const deps = makeDependencies(data, { projects: [project('ATL', [1, 2, 3])] });
+    const asManager = unwrap(await getInsights({ reviewId: 'r1', viewer: manager }, deps));
+    expect(asManager.projects?.reviewAverage).toBe(3);
+    expect(asManager.projects?.rows[0]?.overall).toEqual({
+      value: 3,
+      delta: 0,
+      band: 'SIMILAR_OR_HIGHER',
+    });
+    // HR sees the whole review, and team filters never move the reference.
+    const asHr = unwrap(await getInsights({ ...request, teamId: 't1' }, deps));
+    expect(asHr.projects?.reviewAverage).toBe(4);
+    expect(asHr.projects?.rows[0]?.overall?.band).toBe('CLEARLY_LOWER');
+    expect(asHr.projects?.rows[0]?.signal).toEqual({ kind: 'POSSIBLE_CONTEXT_ISSUE' });
   });
 
   it('rejects participants and foreign managers in every read, review or not', async () => {

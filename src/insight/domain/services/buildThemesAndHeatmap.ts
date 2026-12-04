@@ -1,9 +1,8 @@
 import type { ThemeDraft } from '../../../rovo/domain/entities';
 import type {
   ContextSignalView,
-  HeatBand,
-  HeatCellView,
   ProjectRowView,
+  RelativeHeatCellView,
   ThemeScopeView,
 } from '../../../shared/types';
 import type {
@@ -14,30 +13,21 @@ import type {
   ReviewInsightData,
   ReviewThemeView,
 } from '../entities';
-import { averageOf, evidencePercentageOf, meanOf } from './calculateScores';
+import { evidencePercentageOf } from './calculateScores';
 import { groupAnswersByPerson } from './groupAnswersByPerson';
+import { referenceAverageOf, relativeCellOf } from './relativeHeat';
 
 const MIN_PEOPLE = 3;
 
-const bandOf = (value: number): HeatBand => {
-  if (value < 3) return 'LOW';
-  if (value < 3.5) return 'FAIR';
-  return value < 4 ? 'GOOD' : 'HIGH';
-};
-
-export const cellOf = (answers: readonly InsightAnswer[]): HeatCellView | null => {
-  const value = averageOf(answers.map((answer) => answer.rating));
-  return value === null ? null : { value, band: bandOf(value) };
-};
-
-/** Fixed rule of D-13, in order of precedence. The LLM never decides it. */
-const signalOf = (members: readonly (readonly InsightAnswer[])[]): ContextSignalView => {
-  const lowPeople = members.filter((answers) => {
-    const mean = meanOf(answers.map((answer) => answer.rating));
-    return mean !== null && mean < 3;
-  }).length;
-  if (lowPeople * 2 > members.length) return { kind: 'POSSIBLE_CONTEXT_ISSUE' };
-  const answers = members.flat();
+/**
+ * Fixed rule, never decided by the LLM. `POSSIBLE_CONTEXT_ISSUE` only when the project Overall
+ * is clearly lower than the review mean (block 06); `LOW_EVIDENCE` keeps D-13 (provisional).
+ */
+const signalOf = (
+  overall: RelativeHeatCellView | null,
+  answers: readonly InsightAnswer[],
+): ContextSignalView => {
+  if (overall?.band === 'CLEARLY_LOWER') return { kind: 'POSSIBLE_CONTEXT_ISSUE' };
   const withEvidence = answers.filter((answer) => answer.hasEvidence).length;
   const percentage = evidencePercentageOf(answers);
   return percentage !== null && withEvidence * 2 < answers.length
@@ -46,45 +36,63 @@ const signalOf = (members: readonly (readonly InsightAnswer[])[]): ContextSignal
 };
 
 /**
- * Averages of the people of each project. A row needs 3 people; its cells and signal need
- * 3 of them with visible peer data.
+ * Averages of the people of each project, relative to the review mean of each column.
+ * `reference` is the data of the viewer's scope WITHOUT team or project filters, so a manager
+ * never gets figures from outside their reports (R3). A row needs 3 people; its cells and
+ * signal need 3 of them with visible peer data. The reference needs 3 eligible users too.
  */
 export const buildHeatmap = (input: {
   readonly data: ReviewInsightData;
+  readonly reference: ReviewInsightData;
   readonly questions: readonly Question[];
   readonly projects: readonly ProjectMembership[];
 }): ProjectHeatmapView => {
-  const columns = [...input.questions]
-    .sort((left, right) => left.order - right.order)
-    .map((question) => ({ questionId: question.id, title: question.title }));
+  const questions = [...input.questions].sort((left, right) => left.order - right.order);
   const participants = new Set(input.data.participants.map((p) => p.accountId));
   const groupOf = groupAnswersByPerson(input.data);
+
+  const referenceGroupOf = groupAnswersByPerson(input.reference);
+  const referenceEligible = input.reference.participants
+    .map((p) => referenceGroupOf(p.accountId))
+    .filter((group) => group.peerEligible);
+  const referenceAnswers =
+    referenceEligible.length >= MIN_PEOPLE ? referenceEligible.flatMap((g) => g.peerAnswers) : [];
+  const reviewAverage = referenceAverageOf(referenceAnswers);
+  const columns = questions.map((question) => ({
+    questionId: question.id,
+    title: question.title,
+    reviewAverage: referenceAverageOf(
+      referenceAnswers.filter((answer) => answer.questionId === question.id),
+    ),
+  }));
 
   const rows = input.projects.flatMap((project): ProjectRowView[] => {
     const members = [...new Set(project.memberAccountIds)].filter((id) => participants.has(id));
     if (members.length < MIN_PEOPLE) return [];
-    const eligible = members
-      .map(groupOf)
-      .filter((group) => group.peerEligible)
-      .map((group) => group.peerAnswers);
+    const eligible = members.map(groupOf).filter((group) => group.peerEligible);
     const visible = eligible.length >= MIN_PEOPLE;
-    const answers = visible ? eligible.flat() : [];
+    const answers = visible ? eligible.flatMap((group) => group.peerAnswers) : [];
+    const overall = relativeCellOf(answers, reviewAverage);
     return [
       {
         projectKey: project.projectKey,
         projectName: project.projectName,
         peopleCount: members.length,
-        overall: cellOf(answers),
-        cells: columns.map(({ questionId }) =>
-          cellOf(answers.filter((answer) => answer.questionId === questionId)),
+        overall,
+        cells: columns.map(({ questionId, reviewAverage: reference }) =>
+          relativeCellOf(
+            answers.filter((answer) => answer.questionId === questionId),
+            reference,
+          ),
         ),
-        signal: visible ? signalOf(eligible) : undefined,
+        signal: visible ? signalOf(overall, answers) : undefined,
       },
     ];
   });
 
   return {
     columns,
+    reviewAverage,
     rows: rows.sort(
       (left, right) =>
         left.projectName.localeCompare(right.projectName) ||

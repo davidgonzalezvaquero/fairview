@@ -55,7 +55,8 @@ export const getReviewThemes = async (
   const teamOf = new Map(data.participants.map((p) => [p.accountId, p.teamId]));
   const refs = new Map<string, { revieweeId: string; teamId: string }>();
   for (const [ref, revieweeId] of stored.value.revieweeByRef) {
-    if (inScope.has(revieweeId)) refs.set(ref, { revieweeId, teamId: teamOf.get(revieweeId) ?? '' });
+    if (inScope.has(revieweeId))
+      refs.set(ref, { revieweeId, teamId: teamOf.get(revieweeId) ?? '' });
   }
 
   return ok({

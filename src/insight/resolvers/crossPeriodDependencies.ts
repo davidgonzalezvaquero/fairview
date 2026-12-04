@@ -2,6 +2,7 @@ import { sqlParticipantRepository } from '../../participant/infrastructure/sqlPa
 import type { CrossPeriodFilter, CrossPeriodRange } from '../../shared/types';
 import type { CrossPeriodDependencies } from '../domain/services/loadCrossPeriodContext';
 import { sqlCrossPeriodThemeRepository } from '../infrastructure/sqlCrossPeriodThemeRepository';
+import { sqlSubmissionPresenceReader } from '../infrastructure/sqlSubmissionPresenceReader';
 import { closeDependencies, detect, insightReadDependencies } from './dependencies';
 import { parsePayload } from './parsePayload';
 
@@ -13,6 +14,7 @@ export const crossPeriodDependencies: CrossPeriodDependencies = {
   reviews,
   data,
   teams,
+  presence: sqlSubmissionPresenceReader,
   participants: sqlParticipantRepository,
   clock: closeDependencies.clock,
 };

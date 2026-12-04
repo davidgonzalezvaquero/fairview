@@ -2,7 +2,7 @@ import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
-import type { RatingDistributionView } from '@shared/types';
+import type { HiddenPeopleView, RatingDistributionView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { DistributionBar } from './DistributionBar';
 import { SectionCard } from './SectionCard';
@@ -20,28 +20,42 @@ const styles = cssMap({
 });
 
 export interface RatingDistributionProps {
-  readonly distribution: RatingDistributionView;
+  /** Absent when fewer than 3 people have visible peer data; the note can still show. */
+  readonly distribution?: RatingDistributionView;
+  readonly hiddenPeople?: HiddenPeopleView;
 }
 
-export const RatingDistribution = ({ distribution }: RatingDistributionProps): ReactElement => {
-  const tallest = Math.max(1, ...distribution.buckets.map((bucket) => bucket.count));
+export const RatingDistribution = ({
+  distribution,
+  hiddenPeople,
+}: RatingDistributionProps): ReactElement => {
+  const tallest = Math.max(1, ...(distribution?.buckets ?? []).map((bucket) => bucket.count));
   return (
     <Box xcss={styles.column}>
-      <SectionCard title="Peer rating distribution">
-        <Box as="ul" xcss={styles.bars} aria-label="Peer rating distribution">
-          {distribution.buckets.map((bucket) => (
-            <DistributionBar
-              key={bucket.rating}
-              rating={bucket.rating}
-              count={bucket.count}
-              tallest={tallest}
-            />
-          ))}
-        </Box>
-        <Text size="small" color="color.text.subtle">
-          {distribution.peopleCount} {distribution.peopleCount === 1 ? 'person' : 'people'} · average
-          peer rating, rounded
-        </Text>
+      <SectionCard title="Peer rating distribution" collapseKey="review.distribution">
+        {distribution && (
+          <>
+            <Box as="ul" xcss={styles.bars} aria-label="Peer rating distribution">
+              {distribution.buckets.map((bucket) => (
+                <DistributionBar
+                  key={bucket.rating}
+                  rating={bucket.rating}
+                  count={bucket.count}
+                  tallest={tallest}
+                />
+              ))}
+            </Box>
+            <Text size="small" color="color.text.subtle">
+              {distribution.peopleCount} {distribution.peopleCount === 1 ? 'person' : 'people'} ·
+              average peer rating, rounded
+            </Text>
+          </>
+        )}
+        {hiddenPeople && (
+          <Text size="small" color="color.text.subtle">
+            {hiddenPeople.text}
+          </Text>
+        )}
       </SectionCard>
     </Box>
   );

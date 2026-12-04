@@ -2,12 +2,7 @@ import type { ParticipantNameReader } from '../../../answer/domain/ports';
 import { err, ok } from '../../../shared/result';
 import type { Result } from '../../../shared/types';
 import type { CrossPeriodThemesView, PeriodSlice } from '../entities';
-import type {
-  CrossPeriodThemeRepository,
-  DetectThemes,
-  PeerComment,
-  ThemeComment,
-} from '../ports';
+import type { CrossPeriodThemeRepository, DetectThemes, PeerComment, ThemeComment } from '../ports';
 import { classifyThemeTrends } from './classifyThemeTrends';
 import { listPeerComments } from './listPeerComments';
 import {

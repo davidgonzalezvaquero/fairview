@@ -75,6 +75,16 @@ export interface ReviewLaunchRepository {
   markLaunched(reviewId: string, launchedAt: IsoDateTime): Promise<boolean>;
 }
 
+/** Deleting is only possible while the review is a Draft. */
+export interface ReviewDeleteRepository {
+  getReview(id: string): Promise<Review | null>;
+  /**
+   * Removes the review and everything that hangs from it, only while it is still DRAFT.
+   * Returns false when nothing was deleted (it stopped being Draft or no longer exists).
+   */
+  deleteDraft(reviewId: string): Promise<boolean>;
+}
+
 export interface Clock {
   now(): IsoDateTime;
 }

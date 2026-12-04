@@ -32,10 +32,10 @@ export interface CrossPeriodContentProps {
 
 export const CrossPeriodContent = ({ view, themes }: CrossPeriodContentProps): ReactElement => {
   const { reviews } = view;
-  if (reviews.length === 0) {
+  if (view.notEnoughReviews || reviews.length === 0) {
     return (
       <Card>
-        <Text>No closed reviews yet</Text>
+        <Text>Insights across reviews appear after your second closed review.</Text>
       </Card>
     );
   }

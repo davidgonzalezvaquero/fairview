@@ -1,6 +1,11 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Question, Review, ReviewStatus } from '../../shared/types';
-import type { ListReviewsQuery, ReviewLaunchRepository, ReviewRepository } from '../domain/ports';
+import type {
+  ListReviewsQuery,
+  ReviewDeleteRepository,
+  ReviewLaunchRepository,
+  ReviewRepository,
+} from '../domain/ports';
 
 interface ReviewRow {
   readonly id: string;
@@ -164,6 +169,43 @@ export const sqlReviewRepository: ReviewRepository = {
   async listQuestions(reviewId: string): Promise<readonly Question[]> {
     const result = await sql.prepare<QuestionRow>(SELECT_QUESTIONS).bindParams(reviewId).execute();
     return result.rows.map(toQuestion);
+  },
+};
+
+/**
+ * One DELETE per table, children first, each guarded by "still DRAFT" so a delete that races
+ * with a launch removes nothing. Answers and evidence hang from assignments, not from the review.
+ */
+const DRAFT_ASSIGNMENT_IDS = `SELECT id FROM assignments WHERE review_id = ? AND ${WHILE_DRAFT}`;
+const DELETE_REVIEW_STATEMENTS: readonly string[] = [
+  `DELETE FROM evidence WHERE answer_id IN
+    (SELECT id FROM answers WHERE assignment_id IN (${DRAFT_ASSIGNMENT_IDS}))`,
+  `DELETE FROM answers WHERE assignment_id IN (${DRAFT_ASSIGNMENT_IDS})`,
+  `DELETE FROM assignments WHERE review_id = ? AND ${WHILE_DRAFT}`,
+  `DELETE FROM participants WHERE review_id = ? AND ${WHILE_DRAFT}`,
+  `DELETE FROM questions WHERE review_id = ? AND ${WHILE_DRAFT}`,
+  `DELETE FROM person_summaries WHERE review_id = ? AND ${WHILE_DRAFT}`,
+  `DELETE FROM review_themes WHERE review_id = ? AND ${WHILE_DRAFT}`,
+];
+const DELETE_DRAFT_REVIEW = `DELETE FROM reviews WHERE id = ? AND status = 'DRAFT'`;
+
+export const sqlReviewDeleteRepository: ReviewDeleteRepository = {
+  getReview: (id) => sqlReviewRepository.getReview(id),
+
+  async deleteDraft(reviewId): Promise<boolean> {
+    for (const statement of DELETE_REVIEW_STATEMENTS) {
+      // Each placeholder pair is (review id, review id) for the guard.
+      const placeholders = statement.split('?').length - 1;
+      await sql
+        .prepare<UpdateQueryResponse>(statement)
+        .bindParams(...Array<string>(placeholders).fill(reviewId))
+        .execute();
+    }
+    const result = await sql
+      .prepare<UpdateQueryResponse>(DELETE_DRAFT_REVIEW)
+      .bindParams(reviewId)
+      .execute();
+    return result.rows.affectedRows > 0;
   },
 };
 

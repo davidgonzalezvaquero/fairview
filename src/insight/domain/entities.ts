@@ -4,6 +4,7 @@ export type {
   Answer,
   Assignment,
   CalibrationGroupView,
+  CompetencyPairView,
   CompetencyTrendRowView,
   CrossPeriodFilter,
   CrossPeriodInsightsView,
@@ -13,6 +14,7 @@ export type {
   CrossPeriodThemeView,
   GetMyResultDetailResponse,
   GetMyResultsResponse,
+  HiddenPeopleView,
   InsightKpisView,
   InsightsFilter,
   MyResultDetailView,
@@ -26,6 +28,8 @@ export type {
   ProjectHeatmapView,
   Question,
   RatingDistributionView,
+  RelativeHeatBand,
+  RelativeHeatCellView,
   Review,
   ReviewerCalibrationView,
   ReviewInsightsView,
@@ -75,4 +79,6 @@ export interface PeriodSlice {
   readonly data: ReviewInsightData;
   /** accountIds of this review after scope and team filter. */
   readonly personIds: readonly string[];
+  /** accountIds in the viewer's scope BEFORE the team filter: reference of relative cells. */
+  readonly scopePersonIds: readonly string[];
 }

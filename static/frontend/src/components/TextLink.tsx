@@ -10,6 +10,8 @@ const styles = cssMap({
     color: token('color.link'),
     fontWeight: token('font.weight.medium'),
     textDecoration: 'underline',
+    // A button centres wrapped text; a link reads from the start.
+    textAlign: 'start',
   },
 });
 

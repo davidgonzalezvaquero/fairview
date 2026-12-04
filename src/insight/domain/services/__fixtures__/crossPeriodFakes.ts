@@ -41,6 +41,7 @@ export const sliceOf = (seed: PeriodSeed): PeriodSlice => {
     questions: questionsOf(seed),
     data,
     personIds: data.participants.map((p) => p.accountId),
+    scopePersonIds: data.participants.map((p) => p.accountId),
   };
 };
 
@@ -70,6 +71,8 @@ export const makeCrossDependencies = (
     readonly names?: ReadonlyMap<string, string>;
     readonly teamNames?: ReadonlyMap<string, string>;
     readonly drafts?: readonly ThemeDraft[];
+    /** Review ids with submissions. By default, those whose data has a SUBMITTED assignment. */
+    readonly withSubmissions?: readonly string[];
   } = {},
 ) => {
   const slices = new Map(seeds.map((seed) => [seed.id, sliceOf(seed)]));
@@ -83,6 +86,18 @@ export const makeCrossDependencies = (
       listReviewsByStatus: jest.fn(async () => all),
       markClosed: jest.fn(async () => true),
       listReviewsManagedBy: jest.fn(async () => []),
+    },
+    presence: {
+      listReviewIdsWithSubmissions: jest.fn(
+        async (ids: readonly string[]): Promise<ReadonlySet<string>> =>
+          new Set(
+            ids.filter((id) =>
+              overrides.withSubmissions
+                ? overrides.withSubmissions.includes(id)
+                : dataOf(id).assignments.some((a) => a.status === 'SUBMITTED' && !a.removedAt),
+            ),
+          ),
+      ),
     },
     participants: { listParticipants: jest.fn(async (id: string) => dataOf(id).participants) },
     data: {

@@ -1,4 +1,4 @@
-import Button from '@atlaskit/button/default/button';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import Spinner from '@atlaskit/spinner/spinner';
 import Tab from '@atlaskit/tabs/tab';
@@ -9,9 +9,12 @@ import type { InsightsFilter } from '@shared/types';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
 import type { InsightsApi } from '../../ports/InsightsApi';
+import type { ReviewDeleteApi } from '../../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../../ports/ReviewLaunchApi';
 import { InsightsTab } from '../insights/InsightsTab';
 import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
+import { DeleteReviewModal } from './components/DeleteReviewModal';
+import { EditDetailsButton } from './components/EditDetailsButton';
 import { CloseReviewModal } from './components/CloseReviewModal';
 import { DetailsTab } from './components/DetailsTab';
 import { DraftInsights } from './components/DraftInsights';
@@ -21,6 +24,7 @@ import { ReviewLoadError } from './components/ReviewLoadError';
 import { ReviewHeader } from './components/ReviewHeader';
 import { TabContent } from './components/TabContent';
 import { useCloseReview } from './hooks/useCloseReview';
+import { useDeleteReview } from './hooks/useDeleteReview';
 import { useLaunchReview } from './hooks/useLaunchReview';
 import { useManagerAssignment } from './hooks/useManagerAssignment';
 
@@ -30,13 +34,16 @@ export interface ReviewDetailProps {
   readonly reviewId: string;
   readonly onBack: () => void;
   readonly onEdit: (id: string) => void;
-  readonly onShare?: () => Promise<boolean>;
   /** `View answers`: the person page replaces this one (D-05). */
   readonly onOpenAnswers: (personKey: string, filter: InsightsFilter) => void;
   readonly initialFilter?: InsightsFilter;
   readonly focusPersonKey?: string;
   /** Without it, Launch review stays disabled. */
   readonly launchApi?: ReviewLaunchApi;
+  /** Draft only: Delete in the header (improvement proposals, block 03). */
+  readonly deleteApi?: ReviewDeleteApi;
+  /** After a Draft is deleted; the page goes back to the list. */
+  readonly onDeleted?: () => void;
 }
 
 export const ReviewDetail = ({
@@ -45,17 +52,19 @@ export const ReviewDetail = ({
   reviewId,
   onBack,
   onEdit,
-  onShare,
   launchApi,
   onOpenAnswers,
   initialFilter,
   focusPersonKey,
+  deleteApi,
+  onDeleted,
 }: ReviewDetailProps): ReactElement => {
   const { review, error, isLoading, applyReview, removePeer } = useReviewDetail(api, reviewId);
   const launch = useLaunchReview(launchApi, reviewId, applyReview);
   const loadReview = useCallback(() => api.getReview({ id: reviewId }), [api, reviewId]);
   const manager = useManagerAssignment(api, reviewId, applyReview);
   const close = useCloseReview(insightsApi, reviewId, applyReview, loadReview);
+  const remove = useDeleteReview(deleteApi, reviewId, () => onDeleted?.());
   const [selected, setSelected] = useState(0);
   const reviewIdLoaded = review?.id;
   const reviewStatus = review?.status;
@@ -78,7 +87,7 @@ export const ReviewDetail = ({
       <ReviewHeader
         review={review}
         onBack={onBack}
-        onShare={onShare}
+        onDelete={deleteApi ? remove.open : undefined}
         onLaunch={onLaunch}
         onClose={close.open}
       />
@@ -119,14 +128,19 @@ export const ReviewDetail = ({
         <TabPanel>
           <TabContent>
             <Stack space="space.200">
+              {review.status !== 'CLOSED' && (
+                <Inline alignInline="end">
+                  <EditDetailsButton isLocked={!isDraft} onEdit={() => onEdit(review.id)} />
+                </Inline>
+              )}
               <DetailsTab review={review} />
-              {isDraft && <Button onClick={() => onEdit(review.id)}>Edit details</Button>}
             </Stack>
           </TabContent>
         </TabPanel>
       </Tabs>
       <LaunchReviewModal launch={launch} />
       <CloseReviewModal close={close} />
+      <DeleteReviewModal reviewName={review.name} remove={remove} />
     </Stack>
   );
 };

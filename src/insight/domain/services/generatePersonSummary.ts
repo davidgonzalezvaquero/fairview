@@ -51,9 +51,13 @@ const buildContextNotes = async (
     participantIds: input.data.participants.map((p) => p.accountId),
   });
   const own = projects.filter((p) => p.memberAccountIds.includes(input.revieweeId));
-  return buildHeatmap({ data: input.data, questions: input.questions, projects: own }).rows.flatMap(
-    ({ projectName, signal }) =>
-      signal && signal.kind !== 'NONE' ? [`${projectName}: ${SIGNAL_TEXT[signal.kind]}`] : [],
+  return buildHeatmap({
+    data: input.data,
+    reference: input.data,
+    questions: input.questions,
+    projects: own,
+  }).rows.flatMap(({ projectName, signal }) =>
+    signal && signal.kind !== 'NONE' ? [`${projectName}: ${SIGNAL_TEXT[signal.kind]}`] : [],
   );
 };
 

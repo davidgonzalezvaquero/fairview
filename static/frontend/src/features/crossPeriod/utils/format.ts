@@ -1,5 +1,5 @@
 /** Display formatting only: every value and change arrives already calculated by the backend. */
-import type { CrossPeriodReviewView } from '@shared/types';
+import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
 import { formatSigned } from '../../insights/utils/format';
 import { formatPeriod } from '../../reviews/utils/format';
 
@@ -27,3 +27,19 @@ export const reviewHeaders = (reviews: readonly CrossPeriodReviewView[]): readon
     labels.indexOf(label) === index ? label : `${label} (${index + 1})`,
   );
 };
+
+/** One chart point per review; series keys are `c0`, `c1`... in the order of `rows`. */
+export const competencyChartData = (
+  headers: readonly string[],
+  rows: readonly CompetencyTrendRowView[],
+): readonly Record<string, string | number | null>[] =>
+  headers.map((review, index) => ({
+    review,
+    ...Object.fromEntries(rows.map((row, rowIndex) => [`c${rowIndex}`, row.values[index] ?? null])),
+  }));
+
+export const evidenceChartData = (
+  headers: readonly string[],
+  values: readonly (number | null)[],
+): readonly { readonly review: string; readonly percent: number | null }[] =>
+  headers.map((review, index) => ({ review, percent: values[index] ?? null }));

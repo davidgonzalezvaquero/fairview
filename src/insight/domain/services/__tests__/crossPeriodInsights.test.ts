@@ -110,7 +110,7 @@ describe('aggregateAcrossReviews thresholds', () => {
     });
     expect(result.competencies.map((row) => row.values)).toEqual([[4], [4]]);
     expect(result.evidenceByReview).toEqual([100]);
-    expect(result.teams[0]?.cells).toEqual([{ value: 4, band: 'HIGH' }]);
+    expect(result.teams[0]?.cells).toEqual([{ value: 4, delta: 0, band: 'SIMILAR_OR_HIGHER' }]);
   });
 
   it('needs 3 gaps among the eligible people', () => {
@@ -124,7 +124,11 @@ describe('aggregateAcrossReviews thresholds', () => {
     const people = [...peopleOf([1, 2]), ...peopleOf([3, 4, 5], { teamId: 't2' })];
     expect(aggregate(period('r1', '2026-06-30', people)).teams).toEqual([
       { teamId: 't1', teamName: 'Atlas', cells: [null] },
-      { teamId: 't2', teamName: 'Boreal', cells: [{ value: 4, band: 'HIGH' }] },
+      {
+        teamId: 't2',
+        teamName: 'Boreal',
+        cells: [{ value: 4, delta: 0, band: 'SIMILAR_OR_HIGHER' }],
+      },
     ]);
   });
 });
@@ -170,10 +174,11 @@ describe('getCrossPeriodInsights', () => {
 
   it('uses CLOSED reviews only', async () => {
     const result = await view([
+      period('r0', '2025-12-31'),
       period('r1', '2026-03-31'),
       { ...period('r2', '2026-06-30'), status: 'OPEN' },
     ]);
-    expect(ids(result.reviews)).toEqual(['r1']);
+    expect(ids(result.reviews)).toEqual(['r0', 'r1']);
   });
 
   it('filters by team before applying the range', async () => {
@@ -203,7 +208,10 @@ describe('getCrossPeriodInsights', () => {
   });
 
   it('counts a team without a name in all teams but gives it no option or row', async () => {
-    const seeds = [period('r1', '2026-03-31', peopleOf([1, 2, 3], { teamId: 't9' }))];
+    const seeds = [
+      period('r0', '2025-12-31', peopleOf([1, 2, 3], { teamId: 't9' })),
+      period('r1', '2026-03-31', peopleOf([1, 2, 3], { teamId: 't9' })),
+    ];
     const result = await view(seeds);
     expect(result.filters.teams).toEqual([]);
     expect(result.teams).toEqual([]);
@@ -217,7 +225,7 @@ describe('getCrossPeriodInsights', () => {
     const empty = await view([]);
     expect(empty).toMatchObject({ reviews: [], competencies: [], teams: [] });
     expect(empty.kpis).toBeUndefined();
-    const seeds = [period('r1', '2026-03-31')];
+    const seeds = [period('r0', '2025-12-31'), period('r1', '2026-03-31')];
     const participant = { actorAccountId: idOf(1), isHrAdmin: false };
     await expect(run([], { viewer: manager })).resolves.toMatchObject(failedWith('FORBIDDEN'));
     await expect(run(seeds, { viewer: manager })).resolves.toMatchObject(failedWith('FORBIDDEN'));
@@ -230,11 +238,15 @@ describe('getCrossPeriodInsights', () => {
     const mine = peopleOf([1, 2, 3], { manager: manager.actorAccountId, peers: [5, 5, 5] });
     const others = peopleOf([4, 5, 6], { teamId: 't2', peers: [1, 1, 1] });
     const result = await view(
-      [period('r1', '2025-06-30', others), period('r2', '2026-06-30', [...mine, ...others])],
+      [
+        period('r1', '2025-06-30', others),
+        period('r2', '2026-06-30', [...mine, ...others]),
+        period('r3', '2026-09-30', [...mine, ...others]),
+      ],
       { viewer: manager },
     );
-    expect(ids(result.reviews)).toEqual(['r2']);
-    expect(result.kpis?.peerAverage).toEqual({ value: 5, change: null });
+    expect(ids(result.reviews)).toEqual(['r2', 'r3']);
+    expect(result.kpis?.peerAverage).toEqual({ value: 5, change: 0 });
     expect(result.filters.teams).toEqual([{ id: 't1', name: 'Atlas' }]);
   });
 
@@ -249,5 +261,145 @@ describe('getCrossPeriodInsights', () => {
       expect(spy).not.toHaveBeenCalled();
       spy.mockRestore();
     }
+  });
+});
+
+describe('team cells relative to the average of each review (R7)', () => {
+  const high = peopleOf([1, 2, 3], { peers: [5, 5, 5] });
+  const low = peopleOf([4, 5, 6], { teamId: 't2', peers: [3, 3, 3] });
+
+  it('subtracts the mean of all eligible people of that review', () => {
+    const result = aggregate(period('r1', '2026-06-30', [...high, ...low]));
+    expect(result.teams.map((row) => row.cells)).toEqual([
+      [{ value: 5, delta: 1, band: 'SIMILAR_OR_HIGHER' }],
+      [{ value: 3, delta: -1, band: 'CLEARLY_LOWER' }],
+    ]);
+  });
+
+  it('never uses the mean of another review', () => {
+    const flat = peopleOf([1, 2, 3, 4, 5, 6], { peers: [2, 2, 2] }).map((p) =>
+      p.n > 3 ? { ...p, teamId: 't2' } : p,
+    );
+    const result = aggregate(
+      period('r1', '2025-06-30', [...high, ...low]),
+      period('r2', '2026-06-30', flat),
+    );
+    expect(result.teams.map((row) => row.cells)).toEqual([
+      [
+        { value: 5, delta: 1, band: 'SIMILAR_OR_HIGHER' },
+        { value: 2, delta: 0, band: 'SIMILAR_OR_HIGHER' },
+      ],
+      [
+        { value: 3, delta: -1, band: 'CLEARLY_LOWER' },
+        { value: 2, delta: 0, band: 'SIMILAR_OR_HIGHER' },
+      ],
+    ]);
+  });
+
+  it('keeps the reference of the whole scope when a team filter is applied', async () => {
+    const seeds = [
+      period('r1', '2025-06-30', [...high, ...low]),
+      period('r2', '2026-06-30', [...high, ...low]),
+    ];
+    const result = await view(seeds, { teamId: 't2' });
+    expect(result.teams).toEqual([
+      {
+        teamId: 't2',
+        teamName: 'Boreal',
+        cells: [
+          { value: 3, delta: -1, band: 'CLEARLY_LOWER' },
+          { value: 3, delta: -1, band: 'CLEARLY_LOWER' },
+        ],
+      },
+    ]);
+  });
+
+  it('gives no cell to a team with fewer than 3 eligible people', () => {
+    const small = peopleOf([4, 5], { teamId: 't2', peers: [1, 1, 1] });
+    const result = aggregate(period('r1', '2026-06-30', [...high, ...small]));
+    expect(result.teams.map((row) => row.cells)).toEqual([
+      [{ value: 5, delta: 1.6, band: 'SIMILAR_OR_HIGHER' }],
+      [null],
+    ]);
+  });
+
+  it('gives no cell when the scope has fewer than 3 eligible people', () => {
+    const result = aggregate(period('r1', '2026-06-30', peopleOf([1, 2])));
+    expect(result.teams[0]?.cells).toEqual([null]);
+  });
+});
+
+describe('reviews without answers and notEnoughReviews (R11, R12)', () => {
+  const empty = (id: string, periodTo: string): PeriodSeed =>
+    period(id, periodTo, peopleOf([1, 2, 3], { self: null, submittedPeers: 0 }));
+
+  it('leaves out a closed review without submitted assignments, and its completion change', async () => {
+    const partial = peopleOf([1, 2, 3], { submittedPeers: 1 });
+    const seeds = [period('r1', '2025-06-30', partial), period('r2', '2026-03-31', partial)];
+    const base = await view(seeds);
+    const withEmpty = await view([...seeds, empty('r3', '2026-06-30')]);
+    expect(ids(withEmpty.reviews)).toEqual(['r1', 'r2']);
+    expect(withEmpty.kpis?.completion).toEqual(base.kpis?.completion);
+    expect(withEmpty.kpis?.completion.value).not.toBe(0);
+  });
+
+  it('counts the 3 latest reviews after leaving out the empty ones', async () => {
+    const result = await view([
+      period('r1', '2025-03-31'),
+      period('r2', '2025-06-30'),
+      period('r3', '2025-09-30'),
+      period('r4', '2025-12-31'),
+      empty('r5', '2026-03-31'),
+    ]);
+    expect(ids(result.reviews)).toEqual(['r2', 'r3', 'r4']);
+  });
+
+  it.each([
+    [0, []],
+    [1, [period('r1', '2026-03-31')]],
+    [2, [period('r1', '2026-03-31'), empty('r2', '2026-06-30')]],
+  ])('flags notEnoughReviews with %i usable reviews and returns empty views', async (_n, seeds) => {
+    const result = await view(seeds);
+    expect(result.notEnoughReviews).toBe(true);
+    expect(result).toMatchObject({
+      reviews: [],
+      competencies: [],
+      evidenceByReview: [],
+      teams: [],
+    });
+    expect(result.kpis).toBeUndefined();
+  });
+
+  it('shows the comparison with 2 usable reviews', async () => {
+    const result = await view([period('r1', '2025-06-30'), period('r2', '2026-06-30')]);
+    expect(result.notEnoughReviews).toBe(false);
+    expect(ids(result.reviews)).toEqual(['r1', 'r2']);
+  });
+
+  it('counts reviews after the team filter, before the range', async () => {
+    const t2 = peopleOf([4, 5, 6], { teamId: 't2' });
+    const seeds = [
+      period('r1', '2025-06-30'),
+      period('r2', '2026-06-30', t2),
+      period('r3', '2026-09-30'),
+    ];
+    expect((await view(seeds, { teamId: 't2' })).notEnoughReviews).toBe(true);
+    expect((await view(seeds, { teamId: 't1' })).notEnoughReviews).toBe(false);
+  });
+
+  it('asks which reviews have answers once for all of them', async () => {
+    const seeds = ['a', 'b', 'c', 'd', 'e'].map((id, i) => period(`r${id}`, `2025-0${i + 1}-28`));
+    const deps = makeCrossDependencies(seeds);
+    await getCrossPeriodInsights({ viewer: hr, range: 'LAST_3_REVIEWS' }, deps);
+    expect(deps.presence.listReviewIdsWithSubmissions).toHaveBeenCalledTimes(1);
+    expect(deps.presence.listReviewIdsWithSubmissions).toHaveBeenCalledWith(
+      expect.arrayContaining(['ra', 'rb', 'rc', 'rd', 're']),
+    );
+  });
+
+  it('exposes no person in the new fields', async () => {
+    const result = await view([period('r1', '2025-06-30'), period('r2', '2026-06-30')]);
+    expect(findPeerAuthorLeak(result)).toBeUndefined();
+    expect(JSON.stringify(result)).not.toMatch(/acc-|key-|asg-|scopePersonIds/);
   });
 });

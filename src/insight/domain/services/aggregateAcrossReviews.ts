@@ -1,4 +1,4 @@
-import type { HeatCellView, PeriodKpiView } from '../../../shared/types';
+import type { PeriodKpiView, RelativeHeatCellView } from '../../../shared/types';
 import type {
   CompetencyTrendRowView,
   CrossPeriodInsightsView,
@@ -8,7 +8,6 @@ import type {
   TeamTrendRowView,
 } from '../entities';
 import { directionOf } from './aggregateReview';
-import { cellOf } from './buildThemesAndHeatmap';
 import {
   averageOf,
   differenceOf,
@@ -17,6 +16,7 @@ import {
   percentageOf,
 } from './calculateScores';
 import { groupAnswersByPerson, type PersonAnswerGroup } from './groupAnswersByPerson';
+import { referenceAverageOf, relativeCellOf } from './relativeHeat';
 
 const MIN_PEOPLE = 3;
 
@@ -29,7 +29,7 @@ interface PeriodFigures {
   /** By competency key. */
   readonly competencies: ReadonlyMap<string, number | null>;
   /** By teamId. */
-  readonly teams: ReadonlyMap<string, HeatCellView | null>;
+  readonly teams: ReadonlyMap<string, RelativeHeatCellView | null>;
 }
 
 const EMPTY_FIGURES: PeriodFigures = {
@@ -89,10 +89,12 @@ const figuresOf = (slice: PeriodSlice): PeriodFigures => {
     if (!selected.has(accountId)) continue;
     members.set(teamId, (members.get(teamId) ?? new Set<string>()).add(accountId));
   }
+  // Reference of THIS review: every eligible person in the viewer's scope, no team filter (R7).
+  const reference = referenceAverageOf(visiblePeerAnswers(slice.scopePersonIds.map(groupOf)));
   const teams = new Map(
     [...members].map(([teamId, ids]) => [
       teamId,
-      cellOf(visiblePeerAnswers([...ids].map(groupOf))),
+      relativeCellOf(visiblePeerAnswers([...ids].map(groupOf)), reference),
     ]),
   );
 

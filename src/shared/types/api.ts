@@ -128,6 +128,15 @@ export interface LaunchReviewRequest {
 
 export type LaunchReviewResponse = ReviewDetailView;
 
+/** HR admin only, and only while the review is in Draft. */
+export interface DeleteReviewRequest {
+  readonly reviewId: string;
+}
+
+export interface DeleteReviewResponse {
+  readonly reviewId: string;
+}
+
 export interface GetMyAssignmentsRequest {
   readonly reviewId?: string;
 }

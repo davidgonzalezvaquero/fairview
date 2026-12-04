@@ -30,6 +30,11 @@ export interface ParticipantListReader {
   listParticipants(reviewId: string): Promise<readonly Participant[]>;
 }
 
+export interface SubmissionPresenceReader {
+  /** Review ids with at least one non-removed SUBMITTED assignment. One query for all ids. */
+  listReviewIdsWithSubmissions(reviewIds: readonly string[]): Promise<ReadonlySet<string>>;
+}
+
 export interface InsightDataReader {
   /** Never loads evidence items: answers only say whether they have any (D-03). */
   loadReviewData(reviewId: string): Promise<ReviewInsightData>;

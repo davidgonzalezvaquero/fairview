@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 
 const LABELS: Readonly<Record<MenuKey, string>> = {
   insights: 'Insights',
-  reviews: 'Reviews',
+  reviews: 'Performance reviews',
   myReviews: 'My reviews',
   settings: 'Settings',
 };
