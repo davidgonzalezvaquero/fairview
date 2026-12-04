@@ -54,9 +54,9 @@ export const buildHeatmap = (input: {
   readonly questions: readonly Question[];
   readonly projects: readonly ProjectMembership[];
 }): ProjectHeatmapView => {
-  const questions = [...input.questions].sort((left, right) => left.order - right.order);
-  const competencies = [...new Set(questions.map((question) => question.competency))];
-  const competencyOf = new Map(questions.map((q) => [q.id, q.competency]));
+  const columns = [...input.questions]
+    .sort((left, right) => left.order - right.order)
+    .map((question) => ({ questionId: question.id, title: question.title }));
   const participants = new Set(input.data.participants.map((p) => p.accountId));
   const groupOf = groupAnswersByPerson(input.data);
 
@@ -75,8 +75,8 @@ export const buildHeatmap = (input: {
         projectName: project.projectName,
         peopleCount: members.length,
         overall: cellOf(answers),
-        cells: competencies.map((competency) =>
-          cellOf(answers.filter((answer) => competencyOf.get(answer.questionId) === competency)),
+        cells: columns.map(({ questionId }) =>
+          cellOf(answers.filter((answer) => answer.questionId === questionId)),
         ),
         signal: visible ? signalOf(eligible) : undefined,
       },
@@ -84,7 +84,7 @@ export const buildHeatmap = (input: {
   });
 
   return {
-    competencies,
+    columns,
     rows: rows.sort(
       (left, right) =>
         left.projectName.localeCompare(right.projectName) ||

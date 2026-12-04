@@ -45,6 +45,25 @@ describe('saveDraftReview', () => {
     expect(questions.every((question) => question.scaleMin === 1 && question.scaleMax === 5)).toBe(true);
   });
 
+  it('names the competency after the current title, so a renamed question is renamed everywhere', async () => {
+    const saved = jest.fn(repository().saveDraft);
+    await saveDraftReview(
+      {
+        ...input(),
+        questions: [
+          { id: 'q1', title: ' Delivers on commitments ', competency: 'Execution' },
+          { title: '', helpText: 'Only help', competency: 'Ownership' },
+        ],
+      },
+      { repository: { ...repository(), saveDraft: saved }, ids },
+    );
+    const questions = saved.mock.calls[0]?.[1] ?? [];
+    expect(questions.map((question) => question.competency)).toEqual([
+      'Delivers on commitments',
+      'Ownership',
+    ]);
+  });
+
   it('recalculates only when period or teams change', async () => {
     const previous: Review = {
       ...input(),

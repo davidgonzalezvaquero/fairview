@@ -26,7 +26,8 @@ const toQuestion = (
   order,
   title: input.title.trim(),
   helpText: input.helpText?.trim() || undefined,
-  competency: input.competency.trim() || input.title.trim(),
+  // The wizard only edits the title: the competency follows it, so a rename reaches every screen.
+  competency: input.title.trim() || input.competency.trim(),
   scaleMin: 1 as const,
   scaleMax: 5 as const,
 });

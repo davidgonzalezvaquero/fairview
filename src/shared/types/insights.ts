@@ -112,14 +112,21 @@ export interface ProjectRowView {
   readonly peopleCount: number;
   /** Null when fewer than 3 people of the project have visible peer data. */
   readonly overall: HeatCellView | null;
-  /** Same order and length as `ProjectHeatmapView.competencies`. */
+  /** Same order and length as `ProjectHeatmapView.columns`. */
   readonly cells: readonly (HeatCellView | null)[];
   /** Absent when fewer than 3 members have visible peer data. */
   readonly signal?: ContextSignalView;
 }
 
+/** One column per question, named by its current title (a renamed question keeps its id). */
+export interface HeatmapColumnView {
+  readonly questionId: string;
+  readonly title: string;
+}
+
 export interface ProjectHeatmapView {
-  readonly competencies: readonly string[];
+  /** Sorted by question order. */
+  readonly columns: readonly HeatmapColumnView[];
   /** Only projects with 3 or more people. Sorted by name, never by value. */
   readonly rows: readonly ProjectRowView[];
 }

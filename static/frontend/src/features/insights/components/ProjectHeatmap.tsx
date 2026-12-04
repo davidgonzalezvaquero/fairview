@@ -32,20 +32,26 @@ export const ProjectHeatmap = ({
     <ScrollArea>
       <DataTable
         label="Projects and clients"
-        headers={['Project', 'People', 'Overall', ...heatmap.competencies, 'Signal']}
+        headers={[
+          'Project',
+          'People',
+          'Overall',
+          ...heatmap.columns.map((column) => column.title),
+          'Signal',
+        ]}
       >
         {heatmap.rows.map((row) => (
           <TableRow
             key={row.projectKey}
-            flushCells={heatColumns(heatmap.competencies.length)}
+            flushCells={heatColumns(heatmap.columns.length)}
             cells={[
               <Box key="project" xcss={styles.name}>
                 <Text weight="bold">{row.projectName}</Text>
               </Box>,
               <Text key="people">{row.peopleCount}</Text>,
               <HeatCell key="overall" cell={row.overall} />,
-              ...heatmap.competencies.map((competency, index) => (
-                <HeatCell key={competency} cell={row.cells[index] ?? null} />
+              ...heatmap.columns.map((column, index) => (
+                <HeatCell key={column.questionId} cell={row.cells[index] ?? null} />
               )),
               <ContextSignal key="signal" signal={row.signal} />,
             ]}

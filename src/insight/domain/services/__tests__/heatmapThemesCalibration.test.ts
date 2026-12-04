@@ -26,15 +26,46 @@ describe('buildHeatmap', () => {
     expect(row?.signal).toBeUndefined();
   });
 
-  it('orders competencies by question and projects by name', () => {
+  it('orders columns by question and projects by name', () => {
     const data = dataset({ n: 1 }, { n: 2 }, { n: 3 });
     const view = buildHeatmap({
       data,
       questions,
       projects: [project('B', [1, 2, 3], 'Zeta'), project('A', [1, 2, 3], 'Alpha')],
     });
-    expect(view.competencies).toEqual(['Delivery', 'Teamwork']);
+    expect(view.columns).toEqual([
+      { questionId: 'q1', title: 'Question 1' },
+      { questionId: 'q2', title: 'Question 2' },
+    ]);
     expect(view.rows.map((row) => row.projectName)).toEqual(['Alpha', 'Zeta']);
+  });
+
+  it('names columns with the current question title, not the stored competency', () => {
+    // A renamed question keeps its original competency; the column must show the new title.
+    const renamed = questions.map((q) =>
+      q.id === 'q1' ? { ...q, title: 'Delivers on commitments', competency: 'Delivery' } : q,
+    );
+    const view = buildHeatmap({
+      data: dataset({ n: 1 }, { n: 2 }, { n: 3 }),
+      questions: renamed,
+      projects: [project('ATL', [1, 2, 3])],
+    });
+    expect(view.columns.map((column) => column.title)).toEqual([
+      'Delivers on commitments',
+      'Question 2',
+    ]);
+  });
+
+  it('gives each question its own column even when two share a competency', () => {
+    const shared = questions.map((q) => ({ ...q, competency: 'Delivery' }));
+    const seeds = [1, 2, 3].map((n): PersonSeed => ({ n, peers: [4, 4, 4] }));
+    const view = buildHeatmap({
+      data: dataset(...seeds),
+      questions: shared,
+      projects: [project('ATL', [1, 2, 3])],
+    });
+    expect(view.columns).toHaveLength(2);
+    expect(view.rows[0]?.cells).toHaveLength(2);
   });
 
   it.each([
