@@ -20,6 +20,10 @@ Los adjuntos `image-20261204-080457.png`, `-081235.png` y `-081557.png` son las 
 - **Bloque 07:** el texto pide un mensaje *informativo* con `“2026 year-end review” has closed. Pending reviews can no longer be submitted.`; la imagen muestra un `SectionMessage` *warning* con otro texto y `Dismiss`.
 - **Bloque 06, empty state de Insights generales:** el texto da solo `Insights across reviews appear after your second closed review.`; la imagen (marca antigua) añade título, segunda frase y el botón `View performance reviews`.
 
+## Estado
+
+Qué está hecho y qué falta de estas imágenes: [`docs/SLICES.md`](../../SLICES.md) («Propuestas de mejora 06 (segunda vuelta), 09 y 10») y [`docs/DECISIONS.md`](../../DECISIONS.md) («Colores de marca en gráficos — revisada»).
+
 ## Cómo actualizarlas
 
 1. `listConfluenceAttachments` con `contentId: "12582913"` (MCP de Atlassian, `cloudId: one-atlas-aklz.atlassian.net`).

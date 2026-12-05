@@ -139,4 +139,4 @@ Criterios: técnica, diseño, impacto, innovación y presentación, al 20 % cada
 - **Teamwork Graph visible** (premio TWG): motivo de asignación a la vista (F12) y, en el panel de evidencias, el tipo de fuente con su icono (Jira, Confluence, PR, Goal), como en el wireframe 07.
 - **Agente Rovo** (premio Agents): mostrar en el vídeo las 4 preguntas de CID-26, sobre todo «¿Hay algún proyecto donde se concentren las notas bajas?», que conecta con el heatmap. Comprobar que el agente responde bien como participante, no solo como HR.
 - **Impacto:** en Insights entre periodos, una frase resumen arriba («Ratings with evidence rose from 40 % to 67 %») cuenta la historia de «decisiones con pruebas» mejor que la tabla.
-- **Diseño:** icono propio de app y agente (tarea I), fechas ADS (2.2) y textos de pregunta reales (D11).
+- **Diseño:** icono propio de app y agente (tarea I; hecho el 2026-12-05, ver `SLICES.md`), fechas ADS (2.2) y textos de pregunta reales (D11).
