@@ -29,7 +29,10 @@ const repository = (existing?: Review): ReviewRepository => ({
 describe('saveDraftReview', () => {
   it('creates a Draft with generated ids and only non-blank questions', async () => {
     const saved = jest.fn(repository().saveDraft);
-    const result = await saveDraftReview(input(), { repository: { ...repository(), saveDraft: saved }, ids });
+    const result = await saveDraftReview(input(), {
+      repository: { ...repository(), saveDraft: saved },
+      ids,
+    });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -42,7 +45,9 @@ describe('saveDraftReview', () => {
     const questions = saved.mock.calls[0]?.[1] ?? [];
     expect(questions.map((question) => question.title)).toEqual(['Execution', 'Delivery']);
     expect(questions.map((question) => question.order)).toEqual([1, 2]);
-    expect(questions.every((question) => question.scaleMin === 1 && question.scaleMax === 5)).toBe(true);
+    expect(questions.every((question) => question.scaleMin === 1 && question.scaleMax === 5)).toBe(
+      true,
+    );
   });
 
   it('names the competency after the current title, so a renamed question is renamed everywhere', async () => {
@@ -72,7 +77,10 @@ describe('saveDraftReview', () => {
       createdBy: 'acc-hr',
     };
 
-    const same = await saveDraftReview({ ...input(), id: 'review-1' }, { repository: repository(previous), ids });
+    const same = await saveDraftReview(
+      { ...input(), id: 'review-1' },
+      { repository: repository(previous), ids },
+    );
     expect(same.ok && same.value.recalculateAssignments).toBe(false);
 
     const newPeriod = await saveDraftReview(
@@ -95,7 +103,10 @@ describe('saveDraftReview', () => {
       status: 'OPEN',
       createdBy: 'acc-hr',
     };
-    const result = await saveDraftReview({ ...input(), id: 'review-1' }, { repository: repository(open), ids });
+    const result = await saveDraftReview(
+      { ...input(), id: 'review-1' },
+      { repository: repository(open), ids },
+    );
     expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
   });
 });

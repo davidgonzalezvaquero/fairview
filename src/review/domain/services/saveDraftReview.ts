@@ -71,8 +71,6 @@ export const saveDraftReview = async (
 
   return ok({
     review,
-    recalculateAssignments: previous
-      ? requiresAssignmentRecalculation(previous, review)
-      : true,
+    recalculateAssignments: previous ? requiresAssignmentRecalculation(previous, review) : true,
   });
 };
