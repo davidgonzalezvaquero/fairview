@@ -11,7 +11,7 @@ const styles = cssMap({
 
 export interface ChartLegendItem {
   readonly label: string;
-  /** A `token(...)` colour from `chartColors`. */
+  /** A brand hex from `chartColors` (or any valid SVG colour). */
   readonly color: string;
 }
 

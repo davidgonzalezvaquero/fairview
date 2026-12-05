@@ -31,6 +31,8 @@ export interface CollapsibleCardProps {
   readonly storageKey: string;
   /** Right side of the title row: legend or label. */
   readonly aside?: ReactNode;
+  /** Decorative icon before the title (e.g. the Rovo sparkle). */
+  readonly titleIcon?: ReactNode;
   readonly defaultOpen?: boolean;
   readonly children: ReactNode;
 }
@@ -40,6 +42,7 @@ export const CollapsibleCard = ({
   title,
   storageKey,
   aside,
+  titleIcon,
   defaultOpen = true,
   children,
 }: CollapsibleCardProps): ReactElement => {
@@ -52,6 +55,7 @@ export const CollapsibleCard = ({
             <Box as="span" xcss={styles.glyph} aria-hidden="true">
               {open ? '▾' : '▸'}
             </Box>
+            {titleIcon}
             <Heading as="h2" size="xsmall">
               {title}
             </Heading>

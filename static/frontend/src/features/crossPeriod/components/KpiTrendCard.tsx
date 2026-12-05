@@ -1,0 +1,63 @@
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
+import type { ReactElement } from 'react';
+import { Card } from '../../../components/Card';
+import { MiniBars } from './MiniBars';
+
+const styles = cssMap({
+  range: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+});
+
+export interface KpiTrendCardProps {
+  readonly label: string;
+  readonly value: string;
+  /** Change against the previous review, already formatted. */
+  readonly delta: string | null;
+  readonly history: readonly (number | null)[];
+  /** `Q2 → Q4`, only when the review names are available. */
+  readonly range: string | null;
+  readonly description?: string;
+}
+
+export const KpiTrendCard = ({
+  label,
+  value,
+  delta,
+  history,
+  range,
+  description,
+}: KpiTrendCardProps): ReactElement => (
+  <Card>
+    <Stack space="space.100">
+      <Text size="small" color="color.text.subtle">
+        {label}
+      </Text>
+      <Inline space="space.100" alignBlock="end" shouldWrap>
+        <Text weight="bold" size="large">
+          {value}
+        </Text>
+        {delta && (
+          <Text size="small" color="color.text.subtle">
+            {delta}
+          </Text>
+        )}
+      </Inline>
+      <MiniBars values={history} />
+      {range && (
+        <Box xcss={styles.range}>
+          <Text size="small" color="color.text.subtle">
+            {range}
+          </Text>
+        </Box>
+      )}
+      {description && (
+        <Text size="small" color="color.text.subtle">
+          {description}
+        </Text>
+      )}
+    </Stack>
+  </Card>
+);

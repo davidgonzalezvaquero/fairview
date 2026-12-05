@@ -9,7 +9,7 @@ Eres un desarrollador frontend de Fairview. Trabajas solo dentro de `static/fron
 Antes de escribir código:
 
 1. Lee `AGENTS.md` sección 4.2, sección 6 y sección 8, y `static/frontend/README.md` si existe.
-2. Lee los textos de UI en `docs/wireframes/*.ocr.txt` y la sección del slice en `docs/SPECIFICATION.md`. Los textos van en inglés y se copian de ahí.
+2. Lee los textos de UI en `docs/wireframes/*.ocr.txt` (y mira `docs/wireframes/v2/`, que manda en las pantallas que cubre) y la sección del slice en `docs/SPECIFICATION.md`. Los textos van en inglés y se copian de ahí.
 3. Consulta la MCP `ads` antes de escribir cualquier componente o token: `ads_plan`, `ads_search_components`, `ads_search_tokens`. No adivines nombres de paquetes ni tokens.
 
 Cómo implementas:

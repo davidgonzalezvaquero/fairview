@@ -1,10 +1,13 @@
+import Avatar from '@atlaskit/avatar';
 import Button from '@atlaskit/button/default/button';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { PersonRatingRowView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { TableRow } from '../../../components/DataTable';
-import { formatPercent, formatSigned, formatValue } from '../utils/format';
+import { formatSigned, formatValue } from '../utils/format';
+import { EvidenceBar } from './EvidenceBar';
 import { RoleValue } from './RoleValue';
 
 export interface PersonRatingRowProps {
@@ -18,18 +21,22 @@ export const PersonRatingRow = (props: PersonRatingRowProps): ReactElement => {
   return (
     <TableRow
       cells={[
-        <Stack key="person">
-          <Text weight="bold">{person.displayName}</Text>
-          {person.teamName && (
-            <Text size="small" color="color.text.subtle">
-              {person.teamName}
-            </Text>
-          )}
-        </Stack>,
+        // The DTO carries no photo: the ADS default avatar shows. The name is next to it.
+        <Inline key="person" space="space.100" alignBlock="center">
+          <Avatar size="medium" />
+          <Stack>
+            <Text weight="bold">{person.displayName}</Text>
+            {person.teamName && (
+              <Text size="small" color="color.text.subtle">
+                {person.teamName}
+              </Text>
+            )}
+          </Stack>
+        </Inline>,
         <RoleValue key="self" role="SELF" value={formatValue(person.selfAverage)} />,
         <RoleValue key="peers" role="PEER" value={formatValue(person.peersAverage)} />,
         <Text key="gap">{formatSigned(person.gap)}</Text>,
-        <Text key="evidence">{formatPercent(person.evidencePercentage)}</Text>,
+        <EvidenceBar key="evidence" percentage={person.evidencePercentage} />,
         <Button
           key="view"
           spacing="compact"

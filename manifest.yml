@@ -14,6 +14,8 @@ modules:
       resolver:
         function: fairview-resolver
       title: Fairview
+      # Sidenav header (24 px) and app switcher (32 px). Propuestas de mejora, bloque 10.
+      icon: resource:fairview-icons;fairview.svg
 
   sql:
     - key: fairview-db
@@ -22,6 +24,7 @@ modules:
   rovo:agent:
     - key: fairview-agent
       name: Fairview
+      icon: resource:fairview-icons;fairview.svg
       description: Suggests work evidence and summaries. It never rates people.
       prompt: |
         You are Fairview, an assistant for performance reviews. You help with three things, always through your actions:
@@ -150,6 +153,8 @@ resources:
     path: static/frontend/build
   - key: fairview-shell
     path: static/shell/src/index.tsx
+  - key: fairview-icons
+    path: static/icons
 
 permissions:
   scopes:

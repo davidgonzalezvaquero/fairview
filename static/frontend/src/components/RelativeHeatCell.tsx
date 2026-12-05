@@ -1,4 +1,4 @@
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -7,6 +7,7 @@ import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { RelativeHeatBand, RelativeHeatCellView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { formatSigned, formatValue } from '../features/insights/utils/format';
+import { brand } from './chartTokens';
 
 /** Band names are fixed texts of the heat-map legend and tooltip. */
 export const RELATIVE_BAND_LABEL: Readonly<Record<RelativeHeatBand, string>> = {
@@ -15,17 +16,26 @@ export const RELATIVE_BAND_LABEL: Readonly<Record<RelativeHeatBand, string>> = {
   SIMILAR_OR_HIGHER: 'Similar or higher',
 };
 
-// Teal intensity marks "lower"; never red or green. The delta is always printed too.
+/** Chart fills (brand hex): teal intensity marks "lower"; never red or green. */
+export const HEAT_FILL: Readonly<Record<RelativeHeatBand, string>> = {
+  CLEARLY_LOWER: brand.teal300,
+  SLIGHTLY_LOWER: brand.teal100,
+  SIMILAR_OR_HIGHER: brand.neutral,
+};
+
+// Hex is not a valid `cssMap` colour, so the fill is an SVG layer behind the text.
 const styles = cssMap({
   // Same padding as a regular `td`, so heat rows keep the table's row height.
-  cell: { padding: token('space.100'), textAlign: 'center' },
-  empty: { color: token('color.text.subtle') },
-  CLEARLY_LOWER: {
-    backgroundColor: token('color.background.accent.teal.subtle'),
-    color: token('color.text'),
+  cell: { position: 'relative', padding: token('space.100'), textAlign: 'center' },
+  empty: { padding: token('space.100'), textAlign: 'center', color: token('color.text.subtle') },
+  fill: {
+    position: 'absolute',
+    top: token('space.0'),
+    left: token('space.0'),
+    width: '100%',
+    height: '100%',
   },
-  SLIGHTLY_LOWER: { backgroundColor: token('color.background.accent.teal.subtlest') },
-  SIMILAR_OR_HIGHER: { backgroundColor: token('color.background.neutral') },
+  text: { position: 'relative', color: token('color.text') },
 });
 
 export interface RelativeHeatCellProps {
@@ -39,7 +49,7 @@ export interface RelativeHeatCellProps {
 export const RelativeHeatCell = ({ cell }: RelativeHeatCellProps): ReactElement => {
   if (!cell) {
     return (
-      <Box xcss={cx(styles.cell, styles.empty)}>
+      <Box xcss={styles.empty}>
         <Text color="color.text.subtle">—</Text>
       </Box>
     );
@@ -49,14 +59,25 @@ export const RelativeHeatCell = ({ cell }: RelativeHeatCellProps): ReactElement 
   return (
     <Tooltip content={`${band}: ${delta} against the average`}>
       <Box
-        xcss={cx(styles.cell, styles[cell.band])}
+        xcss={styles.cell}
         role="img"
         aria-label={`${formatValue(cell.value)}, ${band}, ${delta} against the average`}
       >
-        <Stack alignInline="center">
-          <Text weight="medium">{formatValue(cell.value)}</Text>
-          <Text size="small">{delta}</Text>
-        </Stack>
+        <Box xcss={styles.fill}>
+          <svg width="100%" height="100%" aria-hidden="true">
+            <rect width="100%" height="100%" fill={HEAT_FILL[cell.band]} />
+          </svg>
+        </Box>
+        <Box xcss={styles.text}>
+          <Stack alignInline="center">
+            <Text weight="medium" color="inherit">
+              {formatValue(cell.value)}
+            </Text>
+            <Text size="small" color="inherit">
+              {delta}
+            </Text>
+          </Stack>
+        </Box>
       </Box>
     </Tooltip>
   );

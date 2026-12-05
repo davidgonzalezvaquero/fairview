@@ -1,19 +1,6 @@
 /** Display formatting only: every value and change arrives already calculated by the backend. */
 import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
-import { formatSigned } from '../../insights/utils/format';
 import { formatPeriod } from '../../reviews/utils/format';
-
-const formatSignedPercent = (value: number | null): string => {
-  if (value === null) return '—';
-  return `${value < 0 ? '−' : '+'}${Math.abs(value)}%`;
-};
-
-const changeDetail = (change: string): string => `${change} vs. previous review`;
-
-export const ratingChange = (value: number | null): string => changeDetail(formatSigned(value));
-
-export const percentChange = (value: number | null): string =>
-  changeDetail(formatSignedPercent(value));
 
 /** Column titles must be unique: repeated review names also show their period or position. */
 export const reviewHeaders = (reviews: readonly CrossPeriodReviewView[]): readonly string[] => {
@@ -28,15 +15,43 @@ export const reviewHeaders = (reviews: readonly CrossPeriodReviewView[]): readon
   );
 };
 
-/** One chart point per review; series keys are `c0`, `c1`... in the order of `rows`. */
-export const competencyChartData = (
+export interface CompetencyPoint {
+  readonly review: string;
+  readonly peers: number | null;
+  readonly self: number | null;
+}
+
+/** One chart point per review for ONE competency (small multiples). */
+export const competencyPoints = (
   headers: readonly string[],
-  rows: readonly CompetencyTrendRowView[],
-): readonly Record<string, string | number | null>[] =>
+  row: CompetencyTrendRowView,
+): readonly CompetencyPoint[] =>
   headers.map((review, index) => ({
     review,
-    ...Object.fromEntries(rows.map((row, rowIndex) => [`c${rowIndex}`, row.values[index] ?? null])),
+    peers: row.values[index] ?? null,
+    self: row.selfValues[index] ?? null,
   }));
+
+/** Latest review that has a value, as the backend sent it. */
+export const lastValue = (values: readonly (number | null)[]): number | null => {
+  for (let index = values.length - 1; index >= 0; index -= 1) {
+    const value = values[index];
+    if (value !== null && value !== undefined) return value;
+  }
+  return null;
+};
+
+/** `↑ 0.1 vs Q3`: sign and size come from the backend; zero has no arrow. */
+export const deltaText = (
+  change: number | null,
+  previousName: string | null,
+  unit: 'rating' | 'points',
+): string | null => {
+  if (change === null || previousName === null) return null;
+  const arrow = change > 0 ? '↑ ' : change < 0 ? '↓ ' : '';
+  const size = unit === 'points' ? `${Math.abs(change)} pts` : Math.abs(change).toFixed(1);
+  return `${arrow}${size} vs ${previousName}`;
+};
 
 export const evidenceChartData = (
   headers: readonly string[],

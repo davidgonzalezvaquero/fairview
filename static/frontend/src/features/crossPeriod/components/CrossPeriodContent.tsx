@@ -14,7 +14,7 @@ import { TeamTrend } from './TeamTrend';
 import { ThemesOverTime } from './ThemesOverTime';
 
 const styles = cssMap({
-  // Evidence and themes share a row; either one takes it all when alone.
+  // Evidence and teams share a row; either one takes it all when alone.
   pair: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: token('space.200') },
   evidence: {
     display: 'flex',
@@ -42,7 +42,7 @@ export const CrossPeriodContent = ({ view, themes }: CrossPeriodContentProps): R
 
   return (
     <Stack space="space.200">
-      {view.kpis && <CrossPeriodKpis kpis={view.kpis} />}
+      {view.kpis && <CrossPeriodKpis kpis={view.kpis} reviews={view.reviews} />}
       {view.competencies.length > 0 && (
         <CompetencyTrend reviews={reviews} rows={view.competencies} />
       )}

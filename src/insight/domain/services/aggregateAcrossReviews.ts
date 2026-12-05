@@ -28,6 +28,8 @@ interface PeriodFigures {
   readonly gap: number | null;
   /** By competency key. */
   readonly competencies: ReadonlyMap<string, number | null>;
+  /** Self average of the same people, by competency key. */
+  readonly selfCompetencies: ReadonlyMap<string, number | null>;
   /** By teamId. */
   readonly teams: ReadonlyMap<string, RelativeHeatCellView | null>;
 }
@@ -38,6 +40,7 @@ const EMPTY_FIGURES: PeriodFigures = {
   completion: null,
   gap: null,
   competencies: new Map(),
+  selfCompetencies: new Map(),
   teams: new Map(),
 };
 
@@ -53,6 +56,12 @@ const ratingsOf = (answers: readonly InsightAnswer[]): readonly number[] =>
 const visiblePeerAnswers = (groups: readonly PersonAnswerGroup[]): readonly InsightAnswer[] => {
   const eligible = groups.filter((group) => group.peerEligible);
   return eligible.length < MIN_PEOPLE ? [] : eligible.flatMap((group) => group.peerAnswers);
+};
+
+/** Self answers of eligible people with a submitted self-review; none under 3 such people (D-03). */
+const visibleSelfAnswers = (groups: readonly PersonAnswerGroup[]): readonly InsightAnswer[] => {
+  const withSelf = groups.filter((group) => group.peerEligible && group.selfSubmitted);
+  return withSelf.length < MIN_PEOPLE ? [] : withSelf.flatMap((group) => group.selfAnswers);
 };
 
 const gapOf = (groups: readonly PersonAnswerGroup[]): number | null => {
@@ -84,6 +93,14 @@ const figuresOf = (slice: PeriodSlice): PeriodFigures => {
     ]),
   );
 
+  const selfAnswers = visibleSelfAnswers(groups);
+  const selfCompetencies = new Map(
+    [...new Set(keyOfQuestion.values())].map((key) => [
+      key,
+      averageOf(ratingsOf(selfAnswers.filter((a) => keyOfQuestion.get(a.questionId) === key))),
+    ]),
+  );
+
   const members = new Map<string, Set<string>>();
   for (const { accountId, teamId } of slice.data.participants) {
     if (!selected.has(accountId)) continue;
@@ -104,30 +121,35 @@ const figuresOf = (slice: PeriodSlice): PeriodFigures => {
     completion: percentageOf(active.filter((a) => a.status === 'SUBMITTED').length, active.length),
     gap: gapOf(groups),
     competencies,
+    selfCompetencies,
     teams,
   };
 };
 
 /** Latest review shown against the one before it, on already rounded values. */
 const kpiOf = (
-  latest: PeriodFigures,
-  previous: PeriodFigures | undefined,
+  figures: readonly PeriodFigures[],
   pick: (figures: PeriodFigures) => number | null,
-): PeriodKpiView => ({
-  value: pick(latest),
-  change: differenceOf(pick(latest), previous ? pick(previous) : null),
-});
+): PeriodKpiView => {
+  const latest = figures[figures.length - 1];
+  const previous = figures[figures.length - 2];
+  const value = latest ? pick(latest) : null;
+  return {
+    value,
+    change: differenceOf(value, previous ? pick(previous) : null),
+    history: figures.map(pick),
+  };
+};
 
 const kpisOf = (figures: readonly PeriodFigures[]): CrossPeriodKpisView | undefined => {
   const latest = figures[figures.length - 1];
   if (!latest) return undefined;
-  const previous = figures[figures.length - 2];
   return {
-    peerAverage: kpiOf(latest, previous, (f) => f.peerAverage),
-    ratingsWithEvidence: kpiOf(latest, previous, (f) => f.evidence),
-    completion: kpiOf(latest, previous, (f) => f.completion),
+    peerAverage: kpiOf(figures, (f) => f.peerAverage),
+    ratingsWithEvidence: kpiOf(figures, (f) => f.evidence),
+    completion: kpiOf(figures, (f) => f.completion),
     selfPeersGap: {
-      ...kpiOf(latest, previous, (f) => f.gap),
+      ...kpiOf(figures, (f) => f.gap),
       direction: directionOf(latest.gap),
     },
   };
@@ -147,6 +169,7 @@ const competencyRows = (
     .map(([key, competency]) => ({
       competency,
       values: figures.map((f) => f.competencies.get(key) ?? null),
+      selfValues: figures.map((f) => f.selfCompetencies.get(key) ?? null),
     }))
     .sort((left, right) => left.competency.localeCompare(right.competency));
 };

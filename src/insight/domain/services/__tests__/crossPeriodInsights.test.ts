@@ -76,12 +76,13 @@ describe('aggregateAcrossReviews thresholds', () => {
   it('hides every figure of a review with 2 people selected', () => {
     const result = aggregate(period('r1', '2026-06-30', peopleOf([1, 2])));
     expect(result.kpis).toEqual({
-      peerAverage: { value: null, change: null },
-      ratingsWithEvidence: { value: null, change: null },
-      completion: { value: null, change: null },
-      selfPeersGap: { value: null, change: null, direction: null },
+      peerAverage: { value: null, change: null, history: [null] },
+      ratingsWithEvidence: { value: null, change: null, history: [null] },
+      completion: { value: null, change: null, history: [null] },
+      selfPeersGap: { value: null, change: null, history: [null], direction: null },
     });
     expect(result.competencies.map((row) => row.values)).toEqual([[null], [null]]);
+    expect(result.competencies.map((row) => row.selfValues)).toEqual([[null], [null]]);
     expect(result.teams[0]?.cells).toEqual([null]);
     expect(result.evidenceByReview).toEqual([null]);
   });
@@ -93,6 +94,9 @@ describe('aggregateAcrossReviews thresholds', () => {
     expect(result.kpis?.selfPeersGap.value).toBeNull();
     expect(result.kpis?.completion.value).toBe(92);
     expect(result.competencies[0]?.values).toEqual([null]);
+    expect(result.competencies[0]?.selfValues).toEqual([null]);
+    expect(result.kpis?.completion.history).toEqual([92]);
+    expect(result.kpis?.peerAverage.history).toEqual([null]);
     expect(result.teams[0]?.cells).toEqual([null]);
     expect(result.evidenceByReview).toEqual([null]);
   });
@@ -109,15 +113,36 @@ describe('aggregateAcrossReviews thresholds', () => {
       selfPeersGap: { value: 1, direction: 'SELF_HIGHER' },
     });
     expect(result.competencies.map((row) => row.values)).toEqual([[4], [4]]);
+    expect(result.competencies.map((row) => row.selfValues)).toEqual([[5], [5]]);
     expect(result.evidenceByReview).toEqual([100]);
     expect(result.teams[0]?.cells).toEqual([{ value: 4, delta: 0, band: 'SIMILAR_OR_HIGHER' }]);
+  });
+
+  it('hides selfValues unless 3 eligible people submitted their self-review', () => {
+    const one: readonly PersonSeed[] = [
+      { n: 1, self: 5 },
+      { n: 2, self: null },
+      { n: 3, self: null },
+    ];
+    expect(
+      aggregate(period('r1', '2026-06-30', one)).competencies.map((r) => r.selfValues),
+    ).toEqual([[null], [null]]);
+    const three = peopleOf([1, 2, 3], { self: 5 });
+    expect(
+      aggregate(period('r1', '2026-06-30', three)).competencies.map((r) => r.selfValues),
+    ).toEqual([[5], [5]]);
   });
 
   it('needs 3 gaps among the eligible people', () => {
     const people: readonly PersonSeed[] = [...peopleOf([1, 2]), { n: 3, self: null }];
     const result = aggregate(period('r1', '2026-06-30', people));
     expect(result.kpis?.peerAverage.value).toBe(4);
-    expect(result.kpis?.selfPeersGap).toEqual({ value: null, change: null, direction: null });
+    expect(result.kpis?.selfPeersGap).toEqual({
+      value: null,
+      change: null,
+      history: [null],
+      direction: null,
+    });
   });
 
   it('applies the threshold to each team cell, with rows by name', () => {
@@ -138,21 +163,56 @@ describe('aggregateAcrossReviews comparison', () => {
   const recent = period('r2', '2026-06-30', peopleOf([1, 2, 3], { peers: [4, 4, 3] }));
 
   it('has no change with one review', () => {
-    expect(aggregate(recent).kpis?.peerAverage).toEqual({ value: 3.7, change: null });
+    expect(aggregate(recent).kpis?.peerAverage).toEqual({
+      value: 3.7,
+      change: null,
+      history: [3.7],
+    });
   });
 
   it('subtracts the rounded values of the previous review, never pooling them', () => {
     const result = aggregate(old, recent);
-    expect(result.kpis?.peerAverage).toEqual({ value: 3.7, change: 0.7 });
-    expect(result.kpis?.completion).toEqual({ value: 100, change: 0 });
+    expect(result.kpis?.peerAverage).toEqual({
+      value: 3.7,
+      change: 0.7,
+      history: [3, 3.7],
+    });
+    expect(result.kpis?.completion).toEqual({ value: 100, change: 0, history: [100, 100] });
     expect(result.competencies[0]?.values).toEqual([3, 3.7]);
+  });
+
+  it('keeps history aligned with reviews and ending in value, for every KPI', () => {
+    const result = aggregate(old, period('r3', '2026-09-30', peopleOf([1, 2])), recent);
+    const kpis = result.kpis;
+    for (const kpi of [
+      kpis?.peerAverage,
+      kpis?.ratingsWithEvidence,
+      kpis?.completion,
+      kpis?.selfPeersGap,
+    ]) {
+      expect(kpi?.history).toHaveLength(result.reviews.length);
+      expect(kpi?.history[kpi.history.length - 1]).toBe(kpi?.value);
+    }
+    expect(kpis?.peerAverage.history).toEqual([3, null, 3.7]);
+    for (const row of result.competencies) {
+      expect(row.values).toHaveLength(3);
+      expect(row.selfValues).toHaveLength(3);
+    }
   });
 
   it('has no change when either side has no value', () => {
     const empty = period('r3', '2026-09-30', peopleOf([1, 2]));
-    expect(aggregate(old, empty).kpis?.peerAverage).toEqual({ value: null, change: null });
+    expect(aggregate(old, empty).kpis?.peerAverage).toEqual({
+      value: null,
+      change: null,
+      history: [3, null],
+    });
     const first = period('r0', '2025-01-31', peopleOf([1, 2]));
-    expect(aggregate(first, recent).kpis?.peerAverage).toEqual({ value: 3.7, change: null });
+    expect(aggregate(first, recent).kpis?.peerAverage).toEqual({
+      value: 3.7,
+      change: null,
+      history: [null, 3.7],
+    });
   });
 
   it('joins competencies by name, keeps the latest label and marks absent ones', () => {
@@ -161,9 +221,9 @@ describe('aggregateAcrossReviews comparison', () => {
       { ...recent, competencies: ['Delivery', 'Teamwork'] },
     );
     expect(result.competencies).toEqual([
-      { competency: 'Delivery', values: [3, 3.7] },
-      { competency: 'Ownership', values: [3, null] },
-      { competency: 'Teamwork', values: [null, 3.7] },
+      { competency: 'Delivery', values: [3, 3.7], selfValues: [4, 4] },
+      { competency: 'Ownership', values: [3, null], selfValues: [4, null] },
+      { competency: 'Teamwork', values: [null, 3.7], selfValues: [null, 4] },
     ]);
   });
 });
@@ -246,7 +306,7 @@ describe('getCrossPeriodInsights', () => {
       { viewer: manager },
     );
     expect(ids(result.reviews)).toEqual(['r2', 'r3']);
-    expect(result.kpis?.peerAverage).toEqual({ value: 5, change: 0 });
+    expect(result.kpis?.peerAverage).toEqual({ value: 5, change: 0, history: [5, 5] });
     expect(result.filters.teams).toEqual([{ id: 't1', name: 'Atlas' }]);
   });
 

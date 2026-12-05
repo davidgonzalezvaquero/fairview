@@ -2,6 +2,8 @@
 
 Copia de los **7 adjuntos PNG** de la página [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) de Confluence. Se guardan aquí para poder revisarlos sin depender del enlace externo a [Fairview — Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv), que se renderiza con JavaScript y no se puede abrir como texto plano.
 
+> **Versión 2:** las imágenes de [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) están en [`v2/`](v2/README.md) y mandan sobre estos PNG en las pantallas que cubren (Insights, Insights generales, Pending reviews, logo).
+
 > **Fuente de verdad:** los PNG. Los ficheros `*.ocr.txt` son transcripciones automáticas (Tesseract) y pueden contener errores: sirven para buscar texto, **no para copiar textos de UI sin contrastar con la imagen**.
 
 | Fichero local                                              | Adjunto Confluence          | `attachmentId` | Pantalla                                                    |

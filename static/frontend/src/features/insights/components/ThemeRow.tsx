@@ -1,29 +1,47 @@
 import { cssMap } from '@atlaskit/css';
-import ThumbsDownModule from '@atlaskit/icon/core/thumbs-down';
-import ThumbsUpModule from '@atlaskit/icon/core/thumbs-up';
+import ArrowUpModule from '@atlaskit/icon/core/arrow-up';
+import CheckMarkModule from '@atlaskit/icon/core/check-mark';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReviewThemeView, ThemeScopeView, ThemeTone } from '@shared/types';
 import type { ReactElement } from 'react';
 import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
 
-const ThumbsUp = atlaskitIcon(ThumbsUpModule);
-const ThumbsDown = atlaskitIcon(ThumbsDownModule);
+const CheckMark = atlaskitIcon(CheckMarkModule);
+const ArrowUp = atlaskitIcon(ArrowUpModule);
 
-// Tone is told by icon and text, not by red or green: both use the neutral surface.
+// Tone is told by icon and label, not by colour: amber means Self, never red or green.
 const styles = cssMap({
-  row: {
-    borderRadius: token('radius.small'),
-    padding: token('space.100'),
+  card: {
+    flexGrow: 1,
+    flexBasis: '240px',
+    minWidth: '0px',
+    boxSizing: 'border-box',
+    borderWidth: token('border.width'),
+    borderStyle: 'solid',
+    borderColor: token('color.border'),
+    borderRadius: token('radius.medium'),
+    padding: token('space.150'),
+    backgroundColor: token('color.background.input'),
+  },
+  circle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    width: '32px',
+    height: '32px',
+    borderRadius: token('radius.full'),
     backgroundColor: token('color.background.neutral'),
   },
 });
 
 const TONE_LABEL: Readonly<Record<ThemeTone, string>> = {
-  STRENGTH: 'Positive theme',
-  CONCERN: 'Area to improve',
+  STRENGTH: 'STRENGTH',
+  CONCERN: 'WHERE TO GROW',
 };
 
 const scopeText = (scope: ThemeScopeView): string => {
@@ -36,20 +54,25 @@ export interface ThemeRowProps {
 }
 
 export const ThemeRow = ({ theme }: ThemeRowProps): ReactElement => (
-  <Box xcss={styles.row}>
-    <Inline space="space.100" spread="space-between" alignBlock="center">
-      <Inline space="space.100" alignBlock="center">
+  <Box xcss={styles.card}>
+    <Inline space="space.150" alignBlock="start">
+      <Box xcss={styles.circle}>
         {theme.tone === 'STRENGTH' ? (
-          <ThumbsUp label={TONE_LABEL.STRENGTH} color={token('color.icon.accent.teal')} />
+          <CheckMark label="" color={token('color.icon')} />
         ) : (
-          <ThumbsDown label={TONE_LABEL.CONCERN} color={token('color.icon.accent.orange')} />
+          <ArrowUp label="" color={token('color.icon')} />
         )}
-        <Text weight="bold">{theme.title}</Text>
-      </Inline>
-      <Text size="small" color="color.text.subtle">
-        {theme.mentions} {theme.mentions === 1 ? 'mention' : 'mentions'}
-        {theme.scope ? ` · ${scopeText(theme.scope)}` : ''}
-      </Text>
+      </Box>
+      <Stack space="space.025">
+        <Text size="small" weight="bold" color="color.text.subtle">
+          {TONE_LABEL[theme.tone]}
+        </Text>
+        <Text weight="medium">{theme.title}</Text>
+        <Text size="small" color="color.text.subtle">
+          {theme.mentions} {theme.mentions === 1 ? 'mention' : 'mentions'}
+          {theme.scope ? ` · ${scopeText(theme.scope)}` : ''}
+        </Text>
+      </Stack>
     </Inline>
   </Box>
 );

@@ -35,6 +35,11 @@ export interface PeriodKpiView {
   readonly value: number | null;
   /** Latest minus previous, in the unit of `value`. Null if either side has no value. */
   readonly change: number | null;
+  /**
+   * Value of every review shown, for the KPI mini bars (Propuestas de mejora, bloque 06).
+   * Same order and length as `reviews`; the last item equals `value`. Same formula and hiding rule.
+   */
+  readonly history: readonly (number | null)[];
 }
 
 export interface PeriodGapKpiView extends PeriodKpiView {
@@ -56,6 +61,11 @@ export interface CompetencyTrendRowView {
   readonly competency: string;
   /** Average peer rating. Same order and length as `reviews`. */
   readonly values: readonly (number | null)[];
+  /**
+   * Average self rating of the same people, for the Self line (Propuestas de mejora, bloque 06).
+   * Same order and length as `reviews`; null under the same 3-people rule as `values`.
+   */
+  readonly selfValues: readonly (number | null)[];
 }
 
 /** One row of the team heatmap. */

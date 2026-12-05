@@ -11,6 +11,8 @@ export interface SectionCardProps {
   readonly aside?: ReactNode;
   /** When set, the card collapses and remembers its state under this key. */
   readonly collapseKey?: string;
+  /** Decorative icon before the title. */
+  readonly titleIcon?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -18,11 +20,12 @@ export const SectionCard = ({
   title,
   aside,
   collapseKey,
+  titleIcon,
   children,
 }: SectionCardProps): ReactElement => {
   if (collapseKey) {
     return (
-      <CollapsibleCard title={title} storageKey={collapseKey} aside={aside}>
+      <CollapsibleCard title={title} storageKey={collapseKey} aside={aside} titleIcon={titleIcon}>
         {children}
       </CollapsibleCard>
     );
@@ -31,9 +34,12 @@ export const SectionCard = ({
     <Card>
       <Stack space="space.150">
         <Inline space="space.100" spread="space-between" alignBlock="center" shouldWrap>
-          <Heading as="h2" size="xsmall">
-            {title}
-          </Heading>
+          <Inline space="space.100" alignBlock="center">
+            {titleIcon}
+            <Heading as="h2" size="xsmall">
+              {title}
+            </Heading>
+          </Inline>
           {aside}
         </Inline>
         {children}

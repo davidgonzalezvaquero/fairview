@@ -34,11 +34,11 @@ Antes de dar una tarea por terminada: `npm run validate` y `forge lint` deben pa
 - **Resolvers no lanzan excepciones:** devuelven `Result<T>` y hacen `console.error` antes de devolver el error.
 - **UI en inglés**, textos copiados de wireframes o de la Definición.
 - **`Review rules` al día (D-11):** si cambias asignación, anonimato, umbrales de 3, evidencias, estados, cierre o lo que hace Rovo, revisa los textos del acordeón con la tabla de D-11 en [docs/DECISIONS.md](docs/DECISIONS.md).
-- **Sin `any` nuevo.** Colores y estilos vienen de tokens ADS, no de estilos inline.
+- **Sin `any` nuevo.** Colores y estilos vienen de tokens ADS, no de estilos inline. Excepción: gráficos, logo e ilustraciones usan los hex de marca del bloque 10 de Propuestas de mejora, desde un único módulo de paleta (ver `DECISIONS.md`, «Colores de marca en gráficos — revisada»).
 - **Forge SQL sin consultas por elemento:** nunca `Promise.all` con una consulta por cada review, persona o asignación; falla con `CONNECTION_QUEUE_LIMIT_REACHED`. Usa `IN (...)` + `GROUP BY` ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#consultas-por-invocación)).
 - **Dependencias hexagonales:** `domain` nunca importa Forge, SQL, React ni adapters.
 - **`cssMap` en el mismo fichero:** define los estilos en el `.tsx` que los usa. Si se importan de otro módulo, Compiled no extrae las reglas y la app se ve sin márgenes ni rejillas, aunque `validate` pase.
-- **La UI se comprueba mirándola:** compara en el navegador con los PNG de `docs/wireframes/`; `typecheck` y `build` no detectan fallos de diseño.
+- **La UI se comprueba mirándola:** compara en el navegador con los PNG de `docs/wireframes/` y, en las pantallas que cubren, con los de [`docs/wireframes/v2/`](docs/wireframes/v2/README.md) (Propuestas de mejora), que mandan sobre v1; `typecheck` y `build` no detectan fallos de diseño.
 
 ## Arquitectura
 

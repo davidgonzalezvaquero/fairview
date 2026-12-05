@@ -1,11 +1,12 @@
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
+import { chartColors } from '../../../components/chartTokens';
 import { formatValue } from '../../insights/utils/format';
 
-// Brand semantics: self is amber, peers are teal.
+// Brand semantics: self is amber, peers are teal, the track is neutral (chart hex via SVG).
 const styles = cssMap({
   row: {
     display: 'grid',
@@ -13,16 +14,9 @@ const styles = cssMap({
     alignItems: 'center',
     gap: token('space.100'),
   },
-  track: {
-    display: 'flex',
-    height: '8px',
-    overflow: 'hidden',
-    borderRadius: token('radius.small'),
-    backgroundColor: token('color.background.neutral'),
-  },
-  SELF: { fill: token('color.chart.orange.bold') },
-  PEER: { fill: token('color.chart.teal.bold') },
 });
+
+const FILL = { SELF: chartColors.self, PEER: chartColors.peers } as const;
 
 export interface RatingBarProps {
   readonly role: 'SELF' | 'PEER';
@@ -37,11 +31,10 @@ export const RatingBar = ({ role, label, value }: RatingBarProps): ReactElement 
     <Text size="small" color="color.text.subtle">
       {label}
     </Text>
-    <Box xcss={cx(styles.track, styles[role])}>
-      <svg width="100%" height="8" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true">
-        <rect width={value ?? 0} height="1" />
-      </svg>
-    </Box>
+    <svg width="100%" height="8" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="5" height="1" fill={chartColors.track} />
+      <rect width={value ?? 0} height="1" fill={FILL[role]} />
+    </svg>
     <Text size="small" weight="bold">
       {formatValue(value)}
     </Text>

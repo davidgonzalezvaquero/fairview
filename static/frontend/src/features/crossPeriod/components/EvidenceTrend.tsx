@@ -1,17 +1,18 @@
+import { token } from '@atlaskit/tokens';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { CrossPeriodReviewView } from '@shared/types';
 import type { ReactElement } from 'react';
 import {
   Bar,
   BarChart,
-  CartesianGrid,
+  Cell,
   LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
-import { chartColors } from '../../../components/chartTokens';
+import { brand, chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { formatPercent } from '../../insights/utils/format';
@@ -52,22 +53,39 @@ export const EvidenceTrend = ({ reviews, values }: EvidenceTrendProps): ReactEle
         </DataTable>
       }
     >
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer width="100%" height={160}>
         <BarChart
-          data={evidenceChartData(reviewHeaders(reviews), values)}
-          margin={{ top: 16, right: 8, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+          data={[...evidenceChartData(reviewHeaders(reviews), values)]}
+          margin={{ top: 16, right: 8, bottom: 0, left: 8 }}
         >
-          <CartesianGrid stroke={chartColors.grid} vertical={false} />
-          <XAxis dataKey="review" tickLine={false} />
-          <YAxis domain={[0, 100]} unit="%" width={40} tickLine={false} />
+          <XAxis
+            dataKey="review"
+            tickLine={false}
+            stroke={chartColors.grid}
+            tick={{ fill: token('color.text.subtle') }}
+          />
+          <YAxis domain={[0, 100]} hide />
           <Tooltip formatter={percentLabel} />
           <Bar
             dataKey="percent"
             name="Ratings with evidence"
-            fill={chartColors.peers}
+            fill={brand.teal300}
+            maxBarSize={56}
             isAnimationActive={false}
           >
-            <LabelList dataKey="percent" position="top" formatter={percentLabel} />
+            {reviews.map((review, index) => (
+              <Cell
+                key={review.reviewId}
+                fill={index === reviews.length - 1 ? brand.fairTeal : brand.teal300}
+              />
+            ))}
+            <LabelList
+              dataKey="percent"
+              position="top"
+              formatter={percentLabel}
+              fill={chartColors.ink}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
