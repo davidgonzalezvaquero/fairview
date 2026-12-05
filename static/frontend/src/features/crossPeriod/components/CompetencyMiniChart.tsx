@@ -6,10 +6,36 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { CompetencyTrendRowView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type { TooltipContentProps } from 'recharts';
+import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import { chartColors } from '../../../components/chartTokens';
 import { formatValue } from '../../insights/utils/format';
 import { competencyPoints, lastValue } from '../utils/format';
+import type { CompetencyPoint } from '../utils/format';
+import { ChartTooltipContent } from './ChartTooltipContent';
+
+const PointTooltip = ({
+  active,
+  payload,
+}: TooltipContentProps<ValueType, NameType>): ReactElement | null => {
+  const point = payload?.[0]?.payload as CompetencyPoint | undefined;
+  if (!active || !point) return null;
+  return (
+    <ChartTooltipContent
+      title={point.review}
+      lines={[`Self ${formatValue(point.self)}`, `Peers avg ${formatValue(point.peers)}`]}
+    />
+  );
+};
 
 const styles = cssMap({
   value: { color: token('color.text.accent.teal'), fontWeight: token('font.weight.bold') },
@@ -48,6 +74,7 @@ export const CompetencyMiniChart = ({ row, headers }: CompetencyMiniChartProps):
           <CartesianGrid stroke={chartColors.grid} vertical={false} />
           <XAxis dataKey="review" hide />
           <YAxis domain={[1, 5]} hide />
+          <Tooltip content={PointTooltip} cursor={{ stroke: chartColors.grid }} />
           <Line
             type="monotone"
             dataKey="self"
@@ -56,6 +83,7 @@ export const CompetencyMiniChart = ({ row, headers }: CompetencyMiniChartProps):
             strokeDasharray="5 4"
             strokeWidth={2}
             dot={false}
+            activeDot={{ r: 4, fill: chartColors.self, stroke: chartColors.self }}
             isAnimationActive={false}
           />
           <Line
@@ -65,6 +93,7 @@ export const CompetencyMiniChart = ({ row, headers }: CompetencyMiniChartProps):
             stroke={chartColors.peers}
             strokeWidth={2}
             dot={{ r: 3, fill: chartColors.peers, stroke: chartColors.peers }}
+            activeDot={{ r: 5, fill: chartColors.peers, stroke: chartColors.peers }}
             isAnimationActive={false}
           />
         </LineChart>

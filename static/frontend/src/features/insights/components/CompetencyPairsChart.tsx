@@ -3,6 +3,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
+import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { CompetencyPairView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { ChartLegend } from '../../../components/ChartLegend';
@@ -31,14 +32,38 @@ const LEGEND = [
 const SCALE = 5;
 const TICKS = [0, 1, 2, 3, 4, 5] as const;
 
-/** Two bars on a neutral track, 0 to 5. The numbers are written next to it. */
+/** One bar on a neutral track, 0 to 5, with its tooltip. */
+const PairBar = ({
+  value,
+  fill,
+  tip,
+}: {
+  readonly value: number | null;
+  readonly fill: string;
+  readonly tip: string;
+}): ReactElement => (
+  <Tooltip content={tip}>
+    <svg width="100%" height="10" viewBox="0 0 5 10" preserveAspectRatio="none" aria-hidden="true">
+      <rect width={SCALE} height="10" fill={chartColors.track} />
+      <rect width={value ?? 0} height="10" fill={fill} />
+    </svg>
+  </Tooltip>
+);
+
+/** Self bar above the peers bar. */
 const PairBars = ({ pair }: { readonly pair: CompetencyPairView }): ReactElement => (
-  <svg width="100%" height="22" viewBox="0 0 5 22" preserveAspectRatio="none" aria-hidden="true">
-    <rect y="1" width={SCALE} height="9" fill={chartColors.track} />
-    <rect y="1" width={pair.selfAverage ?? 0} height="9" fill={chartColors.self} />
-    <rect y="12" width={SCALE} height="9" fill={chartColors.track} />
-    <rect y="12" width={pair.peersAverage ?? 0} height="9" fill={chartColors.peers} />
-  </svg>
+  <Stack space="space.050">
+    <PairBar
+      value={pair.selfAverage}
+      fill={chartColors.self}
+      tip={`${pair.title} · Self: ${formatValue(pair.selfAverage)}`}
+    />
+    <PairBar
+      value={pair.peersAverage}
+      fill={chartColors.peers}
+      tip={`${pair.title} · Peers avg: ${formatValue(pair.peersAverage)}`}
+    />
+  </Stack>
 );
 
 /** Axis 0 to 5, aligned with the bar column. */

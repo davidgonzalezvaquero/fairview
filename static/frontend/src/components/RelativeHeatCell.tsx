@@ -40,13 +40,15 @@ const styles = cssMap({
 
 export interface RelativeHeatCellProps {
   readonly cell: RelativeHeatCellView | null;
+  /** Row and column names for the tooltip, e.g. `Legal Team · Execution`. */
+  readonly label?: string;
 }
 
 /**
  * Render inside a flush `TableRow` cell so neighbours touch. Everything shown comes from the
  * backend: value, delta and band. The band is also written in the tooltip and accessible name.
  */
-export const RelativeHeatCell = ({ cell }: RelativeHeatCellProps): ReactElement => {
+export const RelativeHeatCell = ({ cell, label }: RelativeHeatCellProps): ReactElement => {
   if (!cell) {
     return (
       <Box xcss={styles.empty}>
@@ -56,8 +58,9 @@ export const RelativeHeatCell = ({ cell }: RelativeHeatCellProps): ReactElement 
   }
   const band = RELATIVE_BAND_LABEL[cell.band];
   const delta = formatSigned(cell.delta);
+  const tip = `${label ? `${label}: ` : ''}${formatValue(cell.value)} (${delta} vs review average) · ${band}`;
   return (
-    <Tooltip content={`${band}: ${delta} against the average`}>
+    <Tooltip content={tip}>
       <Box
         xcss={styles.cell}
         role="img"

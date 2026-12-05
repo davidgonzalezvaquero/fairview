@@ -2,6 +2,7 @@ import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
+import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { Rating } from '@shared/types';
 import type { ReactElement } from 'react';
 import { brand } from '../../../components/chartTokens';
@@ -10,7 +11,9 @@ const styles = cssMap({
   item: {
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
+    // Stretch, not center: the Tooltip wrapper div around the bar must take the column width.
+    alignItems: 'stretch',
+    textAlign: 'center',
     justifyContent: 'flex-end',
     flexGrow: 1,
     flexBasis: '0%',
@@ -57,23 +60,25 @@ export const DistributionBar = ({ rating, count, tallest }: DistributionBarProps
       <Text size="small" weight="bold">
         {count}
       </Text>
-      <Box xcss={styles.chart}>
-        <svg
-          width="100%"
-          height="140"
-          viewBox="0 0 1 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <rect
-            x="0"
-            y={100 - height}
-            width="1"
-            height={height}
-            fill={EXTREMES.has(rating) ? brand.teal700 : brand.fairTeal}
-          />
-        </svg>
-      </Box>
+      <Tooltip content={`${count} ${count === 1 ? 'person' : 'people'} · ${RATING_LABEL[rating]}`}>
+        <Box xcss={styles.chart}>
+          <svg
+            width="100%"
+            height="140"
+            viewBox="0 0 1 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="0"
+              y={100 - height}
+              width="1"
+              height={height}
+              fill={EXTREMES.has(rating) ? brand.teal700 : brand.fairTeal}
+            />
+          </svg>
+        </Box>
+      </Tooltip>
       <Box xcss={styles.label} aria-hidden="true">
         <Text size="small" color="color.text.subtle">
           {rating}

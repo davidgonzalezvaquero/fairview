@@ -17,6 +17,9 @@ export interface KpiTrendCardProps {
   /** Change against the previous review, already formatted. */
   readonly delta: string | null;
   readonly history: readonly (number | null)[];
+  /** Review names for the bar tooltips, same order as `history`. */
+  readonly reviewLabels: readonly string[];
+  readonly format: (value: number | null) => string;
   /** `Q2 → Q4`, only when the review names are available. */
   readonly range: string | null;
   readonly description?: string;
@@ -27,6 +30,8 @@ export const KpiTrendCard = ({
   value,
   delta,
   history,
+  reviewLabels,
+  format,
   range,
   description,
 }: KpiTrendCardProps): ReactElement => (
@@ -45,7 +50,7 @@ export const KpiTrendCard = ({
           </Text>
         )}
       </Inline>
-      <MiniBars values={history} />
+      <MiniBars values={history} labels={reviewLabels} format={format} />
       {range && (
         <Box xcss={styles.range}>
           <Text size="small" color="color.text.subtle">

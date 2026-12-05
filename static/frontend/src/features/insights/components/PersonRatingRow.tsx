@@ -36,7 +36,11 @@ export const PersonRatingRow = (props: PersonRatingRowProps): ReactElement => {
         <RoleValue key="self" role="SELF" value={formatValue(person.selfAverage)} />,
         <RoleValue key="peers" role="PEER" value={formatValue(person.peersAverage)} />,
         <Text key="gap">{formatSigned(person.gap)}</Text>,
-        <EvidenceBar key="evidence" percentage={person.evidencePercentage} />,
+        <EvidenceBar
+          key="evidence"
+          percentage={person.evidencePercentage}
+          name={person.displayName}
+        />,
         <Button
           key="view"
           spacing="compact"

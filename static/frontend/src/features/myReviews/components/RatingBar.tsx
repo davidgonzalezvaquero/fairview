@@ -2,6 +2,7 @@ import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
+import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
 import { chartColors } from '../../../components/chartTokens';
 import { formatValue } from '../../insights/utils/format';
@@ -31,10 +32,12 @@ export const RatingBar = ({ role, label, value }: RatingBarProps): ReactElement 
     <Text size="small" color="color.text.subtle">
       {label}
     </Text>
-    <svg width="100%" height="8" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true">
-      <rect width="5" height="1" fill={chartColors.track} />
-      <rect width={value ?? 0} height="1" fill={FILL[role]} />
-    </svg>
+    <Tooltip content={`${label}: ${formatValue(value)}`}>
+      <svg width="100%" height="8" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="5" height="1" fill={chartColors.track} />
+        <rect width={value ?? 0} height="1" fill={FILL[role]} />
+      </svg>
+    </Tooltip>
     <Text size="small" weight="bold">
       {formatValue(value)}
     </Text>

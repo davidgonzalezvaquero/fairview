@@ -24,6 +24,8 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
         value={formatValue(peerAverage.value)}
         delta={deltaText(peerAverage.change, previous, 'rating')}
         history={peerAverage.history}
+        reviewLabels={headers}
+        format={formatValue}
         range={range}
       />
       <KpiTrendCard
@@ -31,6 +33,8 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
         value={formatPercent(ratingsWithEvidence.value)}
         delta={deltaText(ratingsWithEvidence.change, previous, 'points')}
         history={ratingsWithEvidence.history}
+        reviewLabels={headers}
+        format={formatPercent}
         range={range}
       />
       <KpiTrendCard
@@ -38,6 +42,8 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
         value={formatPercent(completion.value)}
         delta={deltaText(completion.change, previous, 'points')}
         history={completion.history}
+        reviewLabels={headers}
+        format={formatPercent}
         range={range}
       />
       <KpiTrendCard
@@ -45,6 +51,8 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
         value={formatSigned(selfPeersGap.value)}
         delta={deltaText(selfPeersGap.change, previous, 'rating')}
         history={selfPeersGap.history}
+        reviewLabels={headers}
+        format={formatSigned}
         range={range}
         description={selfPeersGap.direction ? GAP_DETAIL[selfPeersGap.direction] : undefined}
       />

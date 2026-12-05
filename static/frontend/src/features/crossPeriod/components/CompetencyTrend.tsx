@@ -1,5 +1,6 @@
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
@@ -41,41 +42,47 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
         />
       }
     >
-      <AccessibleChart
-        label="One line chart per competency with the Self and Peers average ratings across reviews. The table below has the same values."
-        table={
-          <DataTable
-            label="Ratings by competency over time"
-            headers={['Competency', 'Series', ...headers]}
-          >
-            {rows.flatMap((row) =>
-              [
-                { series: 'Self', values: row.selfValues },
-                { series: 'Peers avg', values: row.values },
-              ].map(({ series, values }) => (
-                <TableRow
-                  key={`${row.competency}-${series}`}
-                  cells={[
-                    <Text key="competency" weight="bold">
-                      {row.competency}
-                    </Text>,
-                    <Text key="series">{series}</Text>,
-                    ...reviews.map((review, index) => (
-                      <Text key={review.reviewId}>{formatValue(values[index] ?? null)}</Text>
-                    )),
-                  ]}
-                />
-              )),
-            )}
-          </DataTable>
-        }
-      >
-        <Box xcss={styles.grid}>
-          {rows.map((row) => (
-            <CompetencyMiniChart key={row.competency} row={row} headers={headers} />
-          ))}
-        </Box>
-      </AccessibleChart>
+      <Stack space="space.100">
+        <Text size="small" color="color.text.subtle">
+          Average rating per competency in each closed review. The dashed line is Self and the solid
+          line is the peers average.
+        </Text>
+        <AccessibleChart
+          label="One line chart per competency with the Self and Peers average ratings across reviews. The table below has the same values."
+          table={
+            <DataTable
+              label="Ratings by competency over time"
+              headers={['Competency', 'Series', ...headers]}
+            >
+              {rows.flatMap((row) =>
+                [
+                  { series: 'Self', values: row.selfValues },
+                  { series: 'Peers avg', values: row.values },
+                ].map(({ series, values }) => (
+                  <TableRow
+                    key={`${row.competency}-${series}`}
+                    cells={[
+                      <Text key="competency" weight="bold">
+                        {row.competency}
+                      </Text>,
+                      <Text key="series">{series}</Text>,
+                      ...reviews.map((review, index) => (
+                        <Text key={review.reviewId}>{formatValue(values[index] ?? null)}</Text>
+                      )),
+                    ]}
+                  />
+                )),
+              )}
+            </DataTable>
+          }
+        >
+          <Box xcss={styles.grid}>
+            {rows.map((row) => (
+              <CompetencyMiniChart key={row.competency} row={row} headers={headers} />
+            ))}
+          </Box>
+        </AccessibleChart>
+      </Stack>
     </CollapsibleCard>
   );
 };

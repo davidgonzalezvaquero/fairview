@@ -39,7 +39,11 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
                     {row.teamName}
                   </Text>,
                   ...reviews.map((review, index) => (
-                    <RelativeHeatCell key={review.reviewId} cell={row.cells[index] ?? null} />
+                    <RelativeHeatCell
+                      key={review.reviewId}
+                      cell={row.cells[index] ?? null}
+                      label={`${row.teamName} · ${reviewHeaders(reviews)[index] ?? review.reviewName}`}
+                    />
                   )),
                 ]}
               />

@@ -52,9 +52,17 @@ export const ProjectHeatmap = ({
                   <Text weight="bold">{row.projectName}</Text>
                 </Box>,
                 <Text key="people">{row.peopleCount}</Text>,
-                <RelativeHeatCell key="overall" cell={row.overall} />,
+                <RelativeHeatCell
+                  key="overall"
+                  cell={row.overall}
+                  label={`${row.projectName} · Overall`}
+                />,
                 ...heatmap.columns.map((column, index) => (
-                  <RelativeHeatCell key={column.questionId} cell={row.cells[index] ?? null} />
+                  <RelativeHeatCell
+                    key={column.questionId}
+                    cell={row.cells[index] ?? null}
+                    label={`${row.projectName} · ${column.title}`}
+                  />
                 )),
                 <ContextSignal key="signal" signal={row.signal} />,
               ]}
