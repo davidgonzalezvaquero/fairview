@@ -117,12 +117,15 @@ describe('launchReview resolver', () => {
       ok: true,
       value: {
         status: 'OPEN',
-        people: [{ displayName: 'Ana', peers: [], peerReviews: { submitted: 0, expected: 1 } }],
+        people: [{ displayName: 'Ana', peers: [], peerCount: 1, hasFewPeers: true }],
       },
     });
     expect(JSON.stringify(result)).not.toMatch(
       /acc-peer|reviewerId|accountId|assignmentId|as-1|Bruno|Peer [ABC]|shared work/i,
     );
+    // Below 3 peers the progress is left out (D-03); `peopleSummary.peerReviews` stays.
+    const { value } = result as { value: { people: readonly object[] } };
+    expect(value.people[0]).not.toHaveProperty('peerReviews');
   });
 
   it('returns err instead of throwing when an adapter fails', async () => {

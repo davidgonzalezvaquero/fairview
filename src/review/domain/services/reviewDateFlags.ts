@@ -9,8 +9,8 @@ export interface ReviewDateFlags {
 
 /**
  * Whether confirming the next transition now would be early (improvement proposals, block 04).
- * Days are compared in UTC, like the automatic close (D-02): a review stays answerable through
- * the whole `windowCloses` day, so closing on that day still cuts the window short.
+ * Days are compared in UTC, like the automatic close (D-02). Closing on the `windowCloses` day
+ * itself is not early (user decision, 2026-12-05).
  */
 export const reviewDateFlags = (
   review: Pick<Review, 'status' | 'windowOpens' | 'windowCloses'>,
@@ -19,6 +19,6 @@ export const reviewDateFlags = (
   const today = utcDay(now);
   return {
     launchesEarly: review.status === 'DRAFT' && today < utcDay(review.windowOpens),
-    closesEarly: review.status === 'OPEN' && today <= utcDay(review.windowCloses),
+    closesEarly: review.status === 'OPEN' && today < utcDay(review.windowCloses),
   };
 };

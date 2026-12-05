@@ -54,8 +54,14 @@ describe('buildPersonPeers', () => {
       selfReviewSubmitted: true,
       selfReviewStatus: 'SUBMITTED',
       isComplete: false,
-      peerReviews: { submitted: 0, expected: 0 },
     });
+  });
+
+  it('leaves out the peer progress below 3 peers (D-03)', () => {
+    const view = buildPersonPeers('OPEN', [peer('Marta', 'SUBMITTED')], 'SUBMITTED');
+
+    expect(view).not.toHaveProperty('peerReviews');
+    expect(view.hasFewPeers).toBe(true);
   });
 
   it('is complete once the self-review and 3 of 3 peer reviews are submitted', () => {

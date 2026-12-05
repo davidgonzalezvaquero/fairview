@@ -213,7 +213,6 @@ describe('review detail view', () => {
         selfReviewSubmitted: true,
         selfReviewStatus: 'SUBMITTED',
         isComplete: false,
-        peerReviews: { submitted: 1, expected: 2 },
       });
       expect(view.peopleSummary).toEqual({ users: 1, peerReviews: 2 });
       expect(JSON.stringify(view.people)).not.toMatch(
