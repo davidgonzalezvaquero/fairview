@@ -24,7 +24,7 @@ App registrada (`app.id` real en `manifest.yml`) y desplegada en el entorno DEV 
 
 ## Alcance MVP
 
-Dentro: crear/editar/lanzar reviews, asignación automática de 3 compañeros desde Teamwork Graph (con opción de quitar), invitaciones al lanzar, formulario con evidencias sugeridas por Rovo, insights por review y _My reviews_.
+Dentro: crear/editar/lanzar reviews, asignación automática de 3 compañeros desde Teamwork Graph (con opción de quitar), invitaciones al lanzar, formulario con evidencias sugeridas por Rovo, insights por review, _Pending reviews_ y _My results_.
 
 Nice to have: insights entre periodos, página completa de respuestas por persona, _My results_.
 

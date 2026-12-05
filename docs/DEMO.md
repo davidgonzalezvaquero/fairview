@@ -39,10 +39,10 @@ https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 ### Guion de verificación
 
 1. Abrir la URL con un usuario de `administrators` (administradores del sitio). Debe cargar `Fairview` sin errores en la consola del navegador.
-2. El menú debe mostrar **Insights**, **Reviews** y **Me → My reviews**; el backend devuelve esas claves en `getCurrentUser`.
-3. Con un usuario manager (debe existir como `manager_account_id` en `participants`), el menú debe mostrar solo **Insights** y **Me → My reviews**.
-4. Con un participante (debe existir como `account_id` en `participants`), el menú debe mostrar solo **Me → My reviews**.
-5. Un usuario sin rol no debe ver elementos de menú.
+2. El menú debe mostrar **Pending reviews (N)** y **My results** y, tras un separador, el grupo **Admin** con **Insights**, **Performance reviews** y **Settings** (este último solo para administradores de Jira); el backend devuelve esas claves en `getCurrentUser`.
+3. Con un usuario manager (debe existir como `manager_account_id` en `participants`), el menú debe mostrar **Pending reviews**, **My results** y, en Admin, solo **Insights**.
+4. Con un participante (debe existir como `account_id` en `participants`), el menú debe mostrar solo **Pending reviews** y **My results**.
+5. Un usuario sin rol ve **Pending reviews** con `No pending reviews` y **My results**.
 6. `setHrGroup` solo acepta un grupo existente si quien llama es administrador de Jira (permiso `ADMINISTER`); la pantalla `Settings` lo usa (D-06).
 
 ### Cómo ver logs en local
@@ -149,19 +149,19 @@ Narración:
 | | |
 | --- | --- |
 | Pantalla | Detalle de A, modal `Launch review?` |
-| Acciones | `Launch review` → modal (`Reviews will appear in My reviews. This can't be undone.`) → `Launch review`. La review pasa a Open y abre la pestaña `Insights` |
+| Acciones | `Launch review` → modal (`Reviews will appear in Pending reviews. This can't be undone.`) → `Launch review`. La review pasa a Open y abre la pestaña `Insights` |
 | Condiciones | A en Draft con la asignación completa. No hay correos (D-01): no mencionar invitaciones |
 
 Narración:
 
-> Launch it, and each task appears in My reviews. A review only moves forward: draft, open, closed.
+> Launch it, and each task appears in Pending reviews. A review only moves forward: draft, open, closed.
 
 #### 4. Self review (1:20 – 1:45, 25 s)
 
 | | |
 | --- | --- |
-| Pantalla | `Me` → `My reviews` → formulario |
-| Acciones | En la tarjeta de A (`… pending`), fila `Self-review` (`About you · evidence optional`, `Not started`) → `Start`. En `Question 1 of 5`: elegir `Meets` o `Above` en `Your rating`, escribir en `Comment`, esperar `Saved`, `Next question`. Volver con la miga `My reviews` y enseñar `Continue` y `1 of 5 answered` |
+| Pantalla | `Pending reviews` → formulario |
+| Acciones | En la tarjeta de A (`… pending`), fila `Self-review` (`About you · evidence optional`, `Not started`) → `Start`. En `Question 1 of 5`: elegir `Meets` o `Above` en `Your rating`, escribir en `Comment`, esperar `Saved`, `Next question`. Volver con la miga `Pending reviews` y enseñar `Continue` y `1 of 5 answered` |
 | Condiciones | La autoevaluación de David en A está sin empezar |
 
 Narración:
@@ -172,8 +172,8 @@ Narración:
 
 | | |
 | --- | --- |
-| Pantalla | `My reviews` → fila `Peer review · anonymous` → `Review of <nombre>` |
-| Acciones | `Start`. Señalar `You review as: Peer`, `Anonymous to <nombre>`, `Due <fecha>`. Elegir 5 (`Far above`) sin marcar evidencias: aparece `A 5 needs evidence. Attach at least one item to continue.` y `Next question` queda deshabilitado. En el panel `Suggested by Rovo` / `Evidence for this question`, abrir un elemento en pestaña nueva, volver y marcarlo: `A 5 needs evidence. 1 item attached — you can submit this answer.` Enseñar `+ Add evidence by link` sin usarlo. `Next question` |
+| Pantalla | `Pending reviews` → fila `Peer review · anonymous` → `Review of <nombre>` |
+| Acciones | `Start`. Señalar `You review as: Peer`, `Anonymous to <nombre>`, `Due <fecha>`. Señalar la ayuda bajo la escala (`Ratings of 1 or 5 need at least one piece of evidence.`). Elegir 5 (`Far above`) sin marcar evidencias: aparece el aviso amarillo `Ratings of 1 or 5 need at least one piece of evidence. Select one suggested by Rovo or add any work from the Teamwork Graph.` y `Next question` queda deshabilitado. En el panel `Suggested by Rovo` / `Evidence for this question`, abrir un elemento en pestaña nueva, volver y marcarlo: el aviso pasa a verde con `Evidence added. You can continue.` Enseñar `+ Add evidence by link` sin usarlo. `Next question` |
 | Condiciones | David tiene una peer pendiente en A (comprobar en la escena 2 que figura como chip de alguien). Hay sugerencias. Si el panel muestra `Recent activity` en vez de `Suggested by Rovo`, el LLM no respondió: repetir la toma. El 1 se cubre con tests; en el site solo se probó el 5 |
 
 Narración:

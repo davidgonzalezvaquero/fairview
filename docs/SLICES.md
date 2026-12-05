@@ -62,7 +62,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 - [x] Límite: un evaluador recibe como máximo 3 evaluaciones a compañeros; si está en el límite, se toma el siguiente.
 - [x] Si no hay 3 candidatos con score > 0, se completa con personas del mismo equipo con menos carga.
 - [x] Cada asignación guarda su motivo legible (p. ej. `"14 shared work items · 22 comments"`).
-- [x] **Launch review** pide confirmación y pasa de Draft a Open; sin invitaciones, las tareas aparecen en **My reviews** (D-01).
+- [x] **Launch review** pide confirmación y pasa de Draft a Open; sin invitaciones, las tareas aparecen en **My reviews** (D-01; desde las propuestas de mejora, **Pending reviews**).
 - [x] Tests: límite de 3, fallback y motivo legible.
 
 ## FV-3 — Autoevaluación del participante
@@ -155,9 +155,10 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 - **Todos los equipos en el wizard** (D-06): hecho en código con la consulta persistida y equipos y miembros paginados; probado en `david-dev` 12.11.0 como HR admin: el paso People muestra los 23 equipos del site con su número de personas (sin guardar ninguna review). Selector rediseñado como tarjetas en rejilla, con buscador, recuento y `Clear selection` (textos aprobados por el usuario, incluido `No teams match your search`), probado en `david-dev` 12.13.0. Después, a petición del usuario, sin casillas (la tarjeta entera es el botón) y con el avatar de cada equipo, como en el directorio de Atlassian; probado en `david-dev` 12.14.0. Antes de `production`: comprobar que la misma `queryKey` funciona en otro site y entorno, y qué ve un HR admin que no es administrador del site.
 - **Aspecto** (D-20): iconos en el menú nativo y `Frame` a la altura de la zona principal (sin franja blanca; las páginas largas hacen scroll dentro), probado en `david-dev` 12.9.0 como HR admin.
 - La app sigue con icono genérico: falta el SVG de `fairview-app-icon` (la página de marca no lo tiene adjunto).
-- **My reviews para todos** (Definición, 05): quien no es HR ni está en una review ya no recibe un menú vacío; ve `My reviews` con `No pending reviews`. Hecho en backend con tests; sin ver en el site.
+- **My reviews para todos** (Definición, 05): quien no es HR ni está en una review ya no recibe un menú vacío; ve `My reviews` (hoy `Pending reviews`) con `No pending reviews`. Hecho en backend con tests; sin ver en el site.
 - **Settings** (D-06): hecho en código con tests (HR admin por defecto = administradores de Jira por el permiso `ADMINISTER`; grupo elegible en `Settings`). Probado en `david-dev` 12.15.0 como administrador de Jira: aparece `Settings` en el menú, el desplegable lista los grupos del site (`groups/picker` y `mypermissions` funcionan con los scopes actuales), guardar `administrators` muestra `Settings saved` y Reviews sigue accesible. Sin ver como usuario que no sea administrador de Jira. En `david-dev` queda guardado `administrators` como grupo HR.
 - **Manager elegido a mano** (D-04): hecho con tests (643) y probado en `david-dev` 12.16.0 como HR admin en la Draft `Draft check (simulated)`: elegir, buscar usuarios, error al elegirse a sí misma, aviso y recálculo si el manager era compañero, quitar y persistencia al recargar. Con 6 personas, el recálculo puede dejar a alguien con menos de 3 compañeros (límite de 3 evaluaciones por evaluador): `Peer reviews 0 / 17`. Sin ver en el site: la vista del manager (`Reviews with your team`, `/insights/reviews/<id>`), que necesita otra cuenta y lanzar una review; `TeamDirectoryGateway.listManagers` queda sin uso.
+- **Propuestas de mejora 01–08** (Confluence, 2026-12-02): hechas en los commits `0167dfc` (02, 03, 06) y `8ebb67b` (01, 04, 05, 07, 08). La navegación queda en `Pending reviews (N)` y `My results` para todos y, tras un separador, el grupo Admin (`Insights`, `Performance reviews`, `Settings` según el rol). Probado en `david-dev` 12.31.0 como HR admin. Sin ver en el site: avisos amarillo y verde al elegir 1 o 5, aviso al lanzar antes de la ventana, página `My results` y People de una Draft.
 
 **Verificación**
 
