@@ -212,3 +212,9 @@ export interface SubmitAssignmentResponse {
   readonly assignmentId: string;
   readonly status: Extract<AssignmentStatus, 'SUBMITTED'>;
 }
+
+/**
+ * Event the app (Frame) emits through `@forge/bridge` `events` after submitting, launching or
+ * closing, so the native menu asks the backend again for the Pending reviews number.
+ */
+export type PendingChangedEvent = 'fairview:pending-changed';

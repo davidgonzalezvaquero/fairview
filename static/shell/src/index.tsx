@@ -1,11 +1,18 @@
-import { invoke } from '@forge/bridge';
+import { events, invoke } from '@forge/bridge';
 import ForgeReconciler, { Frame } from '@forge/react';
 import { Global, LinkMenuItem, Main, MenuSection, MenuSpacer, Sidebar } from '@forge/react/global';
 import { Fragment, useEffect, useState, type ReactElement } from 'react';
-import type { CurrentUserView, MenuKey, Result } from '../../../src/shared/types';
+import type {
+  CurrentUserView,
+  MenuKey,
+  PendingChangedEvent,
+  Result,
+} from '../../../src/shared/types';
 
 /** Same waits as the app: the database may still be getting ready after an install. */
 const RETRY_DELAYS_MS = [2000, 4000, 8000, 8000, 8000];
+
+const PENDING_CHANGED: PendingChangedEvent = 'fairview:pending-changed';
 
 interface MenuState {
   readonly menu: readonly MenuKey[];
@@ -42,9 +49,13 @@ const useMenu = (): MenuState => {
     };
 
     attempt(0);
+    // The app emits this after submitting, launching or closing, so the number stays current.
+    // No retries on a refresh: the database is ready by then.
+    const subscription = events.on(PENDING_CHANGED, () => attempt(RETRY_DELAYS_MS.length));
     return () => {
       active = false;
       if (timer) clearTimeout(timer);
+      void subscription.then((current) => current.unsubscribe());
     };
   }, []);
 

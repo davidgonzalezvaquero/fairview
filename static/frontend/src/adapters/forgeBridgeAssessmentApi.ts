@@ -13,6 +13,7 @@ import type {
   SubmitAssignmentResponse,
 } from '@shared/types';
 import type { AssessmentApi } from '../ports/AssessmentApi';
+import { notifyPendingChanged } from './notifyPendingChanged';
 import { unwrapResponse } from './unwrapResponse';
 
 export const forgeBridgeAssessmentApi: AssessmentApi = {
@@ -49,10 +50,12 @@ export const forgeBridgeAssessmentApi: AssessmentApi = {
   submitAssignment: async (
     request: SubmitAssignmentRequest,
   ): Promise<Result<SubmitAssignmentResponse>> =>
-    unwrapResponse(
-      await invoke<SubmitAssignmentRequest, Result<SubmitAssignmentResponse>>(
-        'submitAssignment',
-        request,
+    notifyPendingChanged(
+      unwrapResponse(
+        await invoke<SubmitAssignmentRequest, Result<SubmitAssignmentResponse>>(
+          'submitAssignment',
+          request,
+        ),
       ),
     ),
 };

@@ -12,6 +12,7 @@ import type {
   Result,
 } from '@shared/types';
 import type { InsightsApi } from '../ports/InsightsApi';
+import { notifyPendingChanged } from './notifyPendingChanged';
 import { unwrapResponse } from './unwrapResponse';
 
 // `invoke` needs an index-signature payload: interfaces that extend others are spread.
@@ -48,7 +49,9 @@ export const forgeBridgeInsightsApi: InsightsApi = {
     ),
 
   closeReview: async (request: CloseReviewRequest): Promise<Result<CloseReviewResponse>> =>
-    unwrapResponse(
-      await invoke<CloseReviewRequest, Result<CloseReviewResponse>>('closeReview', request),
+    notifyPendingChanged(
+      unwrapResponse(
+        await invoke<CloseReviewRequest, Result<CloseReviewResponse>>('closeReview', request),
+      ),
     ),
 };
