@@ -223,7 +223,8 @@ Narración:
 ### Qué no decir ni enseñar
 
 - La review `Demo (simulated)`.
-- Correos o invitaciones (D-01), managers (D-04, sin resolver) o clientes (D-13).
+- Correos o invitaciones (D-01) o clientes (D-13).
+- La vista del manager (D-04): el manager se elige a mano, pero su vista no se ha probado en el site con una segunda cuenta.
 - Bitbucket pull requests y Goals como evidencia: **sin comprobar en el site** (D-08). Solo se mencionan si el ensayo los muestra.
 - Fechas exactas de colaboración en páginas y objetivos: la asignación sale entera de Teamwork Graph, pero de las páginas usa sus fechas de creación y modificación, y los objetivos no se filtran por periodo (D-10).
 - `My results` y la página de respuestas con URL (FV-8): probadas en `david-dev`, pero no están en el guion.

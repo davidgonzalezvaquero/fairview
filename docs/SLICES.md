@@ -7,8 +7,8 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | ID | Slice | Estado | Bloqueado por |
 | --- | --- | --- | --- |
 | FV-0 | App instalable y esqueleto por rol | Implementado y desplegado; verificación visual pendiente | D-07 (datos para roles no-HR) |
-| FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador | D-04 (columna Manager sin resolver) |
-| FV-2 | Asignación 360 y lanzamiento | Implementado, desplegado y probado en `david-dev` | D-04 (manager) |
+| FV-1 | HR crea una review en Draft | Implementado, desplegado y verificado en navegador; manager elegido a mano (D-04) | — |
+| FV-2 | Asignación 360 y lanzamiento | Implementado, desplegado y probado en `david-dev` | — |
 | FV-3 | Autoevaluación del participante | Implementado y desplegado; falta adjuntar evidencia en Self en el site | — |
 | FV-4 | Evaluación de compañero con evidencia Rovo y anonimato | Implementado, desplegado y probado en `david-dev` | Textos y prompts (D-08) |
 | FV-5 | Cierre e Insights por review | Implementado, desplegado y probado en `david-dev`; falta ver el cierre automático | — |
@@ -48,7 +48,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 
 **Verificado en navegador (2026-11-27):** el wizard abre en Details con las fechas de la review `Test 2`; el paso People muestra `Fairview Demo Team (6)`; **Save review** crea la Draft y el detalle abre en People con 6 personas y peers anónimos (`Peer A/B/C`). No hay mensajes de error en pantalla. El contenido del acordeón `Review rules` sigue vacío por D-11 y **Launch review** permanece deshabilitado hasta FV-2.
 
-**Pendiente para la demo:** la columna `Manager` sigue sin resolver hasta registrar la consulta persistida de `reports-to` acordada en D-04 (payload en [`SEED_DATA.md`](SEED_DATA.md)); además, el site no tiene relaciones de mando cargadas. El plan de usuarios, equipo y fechas está en `SEED_DATA.md`.
+**Pendiente para la demo:** datos semilla (D-07); el plan de usuarios, equipo y fechas está en `SEED_DATA.md`. La columna `Manager` ya no depende de `reports-to`: desde el 2026-12-01, HR elige el manager a mano (D-04). Lo que falta en general está en [PENDIENTE.md](PENDIENTE.md).
 
 ## FV-2 — Asignación 360 y lanzamiento
 

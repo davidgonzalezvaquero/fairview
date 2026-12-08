@@ -87,17 +87,19 @@ Si cambias `permissions`, `external` o módulos del manifest, haz `forge deploy`
 
 ## Mapa de slices
 
-| Slice                                         | Estado                                                                           |
-| --------------------------------------------- | -------------------------------------------------------------------------------- |
-| FV-0 App instalable y esqueleto por rol       | App registrada y desplegada en `david-dev`; pendiente de instalar y de los roles |
-| FV-1 HR crea una review en Draft              | Pendiente                                                                        |
-| FV-2 Asignación 360 y lanzamiento             | Pendiente                                                                        |
-| FV-3 Autoevaluación                           | Pendiente                                                                        |
-| FV-4 Peer review con evidencia Rovo           | Pendiente                                                                        |
-| FV-5 Cierre e Insights por review             | Pendiente                                                                        |
-| FV-6 Rovo: resúmenes, temas, heatmap y agente | Pendiente                                                                        |
-| FV-7 Packaging de demo                        | Pendiente                                                                        |
-| FV-8 / FV-9 Nice to have                      | Pendiente                                                                        |
+Estado a 2026-12-08. El detalle de cada criterio está en [`docs/SLICES.md`](docs/SLICES.md) y lo que falta, en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
+
+| Slice                                         | Estado                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------- |
+| FV-0 App instalable y esqueleto por rol       | Hecho; menú de manager y participante sin ver en el site                |
+| FV-1 HR crea una review en Draft              | Hecho                                                                   |
+| FV-2 Asignación 360 y lanzamiento             | Hecho                                                                   |
+| FV-3 Autoevaluación                           | Hecho                                                                   |
+| FV-4 Peer review con evidencia Rovo           | Hecho; Bitbucket y Goals sin comprobar en el site                       |
+| FV-5 Cierre e Insights por review             | Hecho; cierre automático sin ver en el site                             |
+| FV-6 Rovo: resúmenes, temas, heatmap y agente | Hecho; acciones del agente sin probar como manager o participante       |
+| FV-7 Packaging de demo                        | En curso: faltan datos semilla, enlace de instalación y vídeo           |
+| FV-8 / FV-9 Nice to have                      | Hecho; sin probar como manager o participante                           |
 
 ## Nota MCP
 
