@@ -58,7 +58,12 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
               kind: 'success',
               text: `Sample data added: ${reviewsCreated} reviews with ${peopleCount} people. Find them in Reviews and My reviews.`,
             });
-            await reload();
+            // No status reload: right after Add the Teamwork Graph may throttle the team read.
+            setStatus((current) =>
+              current
+                ? { ...current, sampleReviewCount: current.sampleReviewCount + reviewsCreated }
+                : current,
+            );
           } else {
             setMessage({ kind: 'error', text: ADD_ERROR });
           }
@@ -80,7 +85,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
       .then(async (result) => {
         if (result.ok) {
           setMessage({ kind: 'success', text: 'Sample data removed.' });
-          await reload();
+          setStatus((current) => (current ? { ...current, sampleReviewCount: 0 } : current));
         } else {
           setMessage({ kind: 'error', text: REMOVE_ERROR });
         }
