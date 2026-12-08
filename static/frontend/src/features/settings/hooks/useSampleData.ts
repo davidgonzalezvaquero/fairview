@@ -51,7 +51,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
       setMessage(undefined);
       api
         .addSampleData({ teamId })
-        .then(async (result) => {
+        .then((result) => {
           if (result.ok) {
             const { reviewsCreated, peopleCount } = result.value;
             setMessage({
@@ -74,7 +74,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
         })
         .finally(() => setIsAdding(false));
     },
-    [api, reload],
+    [api],
   );
 
   const remove = useCallback((): void => {
@@ -82,7 +82,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
     setMessage(undefined);
     api
       .removeSampleData({})
-      .then(async (result) => {
+      .then((result) => {
         if (result.ok) {
           setMessage({ kind: 'success', text: 'Sample data removed.' });
           setStatus((current) => (current ? { ...current, sampleReviewCount: 0 } : current));
@@ -95,7 +95,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
         setMessage({ kind: 'error', text: REMOVE_ERROR });
       })
       .finally(() => setIsRemoving(false));
-  }, [api, reload]);
+  }, [api]);
 
   return { status, isLoading, loadError, isAdding, isRemoving, message, add, remove };
 };
