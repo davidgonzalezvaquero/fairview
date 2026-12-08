@@ -12,7 +12,7 @@ import {
   cyclingRandom,
   directory,
   fakeRepository,
-  jiraSource,
+  fakeReader,
   sequentialIds,
 } from '../__fixtures__/sampleFakes';
 
@@ -31,7 +31,7 @@ const lcg = (seed: number): RandomSource => {
 
 /** Every person has one Jira item in each of the four periods. */
 const allPeriods = (accountIds: readonly string[]) =>
-  jiraSource(
+  fakeReader(
     Object.fromEntries(
       accountIds.map((id) => [id, ACTIVITY_DAYS.map((day, k) => candidate(`MC-${id.slice(-1)}${k}`, day))]),
     ),
@@ -42,8 +42,7 @@ const setup = (overrides: Partial<AddSampleDataDependencies> = {}) => {
   const findCollaborators = jest.fn(async () => []);
   const collaborators: CollaborationSignalsGateway = { findCollaborators };
   const enqueueSummaries = jest.fn<Promise<number>, [string]>(async () => 3);
-  const source = allPeriods([...MEMBERS, LOADER]);
-  const searchItems = jest.spyOn(source, 'searchItems');
+  const reader = allPeriods([...MEMBERS, LOADER]);
   const dependencies: AddSampleDataDependencies = {
     directory: directory(),
     collaborators,
@@ -51,17 +50,17 @@ const setup = (overrides: Partial<AddSampleDataDependencies> = {}) => {
     random: cyclingRandom(),
     clock: { now: () => NOW },
     samples,
-    sources: [source],
+    reader,
     filterByPeriod: filterEvidenceByPeriod,
     enqueueSummaries,
     ...overrides,
   };
-  return { samples, findCollaborators, enqueueSummaries, searchItems, dependencies };
+  return { samples, findCollaborators, enqueueSummaries, reader, dependencies };
 };
 
 const run = async (overrides: Partial<AddSampleDataDependencies> = {}, actor = LOADER) => {
   const context = setup(overrides);
-  const result = await addSampleData({ actorAccountId: actor, teamId: 'team-1' }, context.dependencies);
+  const result = await addSampleData({ actorAccountId: actor, teamIds: ['team-1'] }, context.dependencies);
   return { ...context, result, set: context.samples.sets[0]! };
 };
 
@@ -81,17 +80,17 @@ describe('addSampleData', () => {
     expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 6 } });
     expect(set.reviews).toHaveLength(5);
     expect(closedOf(set).map((review) => review.name)).toEqual([
-      'Sample – Platform – Jan–Apr 2027',
-      'Sample – Platform – Oct–Dec 2026',
-      'Sample – Platform – Jul–Oct 2026',
-      'Sample – Platform – Apr–Jul 2026',
+      'Sample – Q2 2027',
+      'Sample – Oct–Dec 2026',
+      'Sample – Jul–Oct 2026',
+      'Sample – Q3 2026',
     ]);
     for (const review of closedOf(set)) {
       expect(review).toMatchObject({ createdBy: LOADER, isSample: true, closedAt: NOW });
       expect(review.windowOpens >= review.periodFrom && review.windowCloses <= review.periodTo).toBe(true);
     }
     expect(openOf(set)).toMatchObject({
-      name: 'Sample – Platform – In progress',
+      name: 'Sample – In progress',
       createdBy: LOADER,
       isSample: true,
       windowOpens: '2027-04-01',
@@ -103,7 +102,8 @@ describe('addSampleData', () => {
     const { set } = await run();
     for (const review of set.reviews) {
       const forReview = set.participants.filter((p) => p.reviewId === review.id);
-      expect(forReview).toHaveLength(6);
+      // Only a new joiner (a story) can be missing from an old review: 6 people, at most 1 fewer.
+      expect(forReview.length).toBeGreaterThanOrEqual(5);
       expect(forReview.find((p) => p.accountId === LOADER)?.teamId).toBe('team-1');
     }
     expect(set.participants.every((p) => p.managerAccountId === undefined)).toBe(true);
@@ -118,7 +118,7 @@ describe('addSampleData', () => {
     const members = Array.from({ length: 20 }, (_, i) => `acc-${String(i).padStart(2, '0')}`);
     const { result, set } = await run({
       directory: directory(members),
-      sources: [allPeriods([...members, LOADER])],
+      reader: allPeriods([...members, LOADER]),
     });
     expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: SAMPLE_MAX_PEOPLE } });
     const ids = set.participants.filter((p) => p.reviewId === openOf(set).id).map((p) => p.accountId);
@@ -137,12 +137,19 @@ describe('addSampleData', () => {
       expect(peers.every((p) => p.reason === 'Same team')).toBe(true);
       expect(peers.every((p) => p.peerLabel !== undefined)).toBe(true);
     }
+    // Reviews with the same participants share the same pairs (no different pairings).
     const pairs = (id: string) =>
       set.assignments
         .filter((a) => a.reviewId === id)
         .map((a) => `${a.revieweeId}|${a.reviewerId}|${a.type}`)
         .sort();
-    for (const review of set.reviews) expect(pairs(review.id)).toEqual(pairs(openOf(set).id));
+    const people = (id: string) =>
+      set.participants.filter((p) => p.reviewId === id).map((p) => p.accountId).sort().join();
+    for (const review of set.reviews) {
+      if (people(review.id) === people(openOf(set).id)) {
+        expect(pairs(review.id)).toEqual(pairs(openOf(set).id));
+      }
+    }
   });
 
   it('redraws the peer labels per review, so no label maps to one account in every review (D-03)', async () => {
@@ -158,10 +165,10 @@ describe('addSampleData', () => {
   });
 
   it('reads the evidence once per person, not once per period', async () => {
-    const { searchItems } = await run();
-    expect(searchItems).toHaveBeenCalledTimes(6);
-    const [first] = searchItems.mock.calls;
-    expect(first![0]).toMatchObject({ periodFrom: '2026-04-03', periodTo: '2027-04-01' });
+    const { reader } = await run();
+    expect(reader.readActivity).toHaveBeenCalledTimes(6);
+    const [first] = reader.readActivity.mock.calls;
+    expect(first![0]).toMatchObject({ from: '2026-04-03', to: '2027-04-01' });
   });
 
   it('submits every assignment of the Closed reviews and none of the Open one, which has no answers', async () => {
@@ -217,7 +224,7 @@ describe('addSampleData', () => {
 
   it('still succeeds when queueing summaries fails', async () => {
     const { dependencies } = setup({ enqueueSummaries: async () => Promise.reject(new Error('queue')) });
-    const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+    const result = await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
     expect(result.ok).toBe(true);
   });
 
@@ -226,7 +233,7 @@ describe('addSampleData', () => {
     samples.insertSet = async () => {
       throw new Error('write acc-secret');
     };
-    const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+    const result = await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
     expect(samples.removed).toHaveLength(1);
     expect(samples.removed[0]).toHaveLength(5);
@@ -237,7 +244,7 @@ describe('addSampleData', () => {
     const { samples, dependencies } = setup({
       collaborators: { findCollaborators: async () => Promise.reject(new Error('graph')) },
     });
-    const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+    const result = await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
     expect(samples.sets).toHaveLength(0);
     expect(samples.removed).toHaveLength(0);
@@ -245,8 +252,8 @@ describe('addSampleData', () => {
 
   it('creates a brand new set on every call, never reading what exists', async () => {
     const { samples, dependencies } = setup();
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+    await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
+    await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
     const [first, second] = samples.sets;
     const ids = (set: typeof first) => new Set(set!.reviews.map((r) => r.id));
     expect([...ids(second)].some((id) => ids(first).has(id))).toBe(false);
@@ -254,28 +261,26 @@ describe('addSampleData', () => {
 
   it('rejects a team with fewer than 4 people, an unknown team and a bad payload', async () => {
     const small = setup({ directory: directory(['a', 'b', 'c']) });
-    expect(await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, small.dependencies)).toMatchObject({
+    expect(await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, small.dependencies)).toMatchObject({
       ok: false,
       error: { code: 'VALIDATION_ERROR' },
     });
     const { dependencies, samples } = setup();
-    expect(await addSampleData({ actorAccountId: LOADER, teamId: 'nope' }, dependencies)).toMatchObject({
+    expect(await addSampleData({ actorAccountId: LOADER, teamIds: ['nope'] }, dependencies)).toMatchObject({
       ok: false,
       error: { code: 'VALIDATION_ERROR' },
     });
     expect(
-      await addSampleData({ actorAccountId: LOADER, teamId: 42 as unknown as string }, dependencies),
+      await addSampleData({ actorAccountId: LOADER, teamIds: 42 }, dependencies),
     ).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
     expect(samples.sets).toHaveLength(0);
   });
 
   it('degrades to ratings 2 to 4 without evidence when the source fails', async () => {
     const { samples, dependencies } = setup({
-      sources: [
-        { ...jiraSource({}), searchItems: async () => Promise.reject(new Error('jira')) },
-      ],
+      reader: { readActivity: async () => Promise.reject(new Error('jira')) },
     });
-    const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+    const result = await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
     expect(result.ok).toBe(true);
     const set = samples.sets[0]!;
     expect(set.evidence).toEqual([]);
@@ -305,10 +310,10 @@ describe('addSampleData', () => {
   });
 
   it('a period without evidence gets ratings 2 to 4 and none, while recent ones keep 1 to 5', async () => {
-    const onlyRecent = jiraSource(
+    const onlyRecent = fakeReader(
       Object.fromEntries([...MEMBERS, LOADER].map((id) => [id, [candidate(`MC-${id.slice(-1)}`)]])),
     );
-    const { set } = await run({ sources: [onlyRecent] });
+    const { set } = await run({ reader: onlyRecent });
     const [recent, ...older] = closedOf(set);
     expect(answersOf(set, recent!.id).some((a) => a.rating === 1 || a.rating === 5)).toBe(true);
     for (const review of older) {
@@ -323,7 +328,7 @@ describe('addSampleData', () => {
     const members = Array.from({ length: 12 }, (_, i) => `acc-${String.fromCharCode(97 + i)}`);
     const { set } = await run({
       directory: directory(members),
-      sources: [allPeriods([...members, LOADER])],
+      reader: allPeriods([...members, LOADER]),
       random: lcg(7),
     });
     const average = (reviewId: string): number => {
@@ -337,7 +342,7 @@ describe('addSampleData', () => {
   describe('anonymity (D-03)', () => {
     it('responses carry no accountId or assignmentId, with ids from the fixture', async () => {
       const { samples, dependencies } = setup();
-      const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+      const result = await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
       assertNoPeerAuthorLeak(result);
       const json = JSON.stringify(result);
       for (const accountId of [...MEMBERS, LOADER]) expect(json).not.toContain(accountId);
@@ -348,14 +353,14 @@ describe('addSampleData', () => {
       const { dependencies } = setup({
         collaborators: { findCollaborators: async () => Promise.reject(new Error(`failed for ${LOADER}`)) },
       });
-      await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+      await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
       const logged = JSON.stringify((console.error as jest.Mock).mock.calls);
       expect(logged).not.toContain(LOADER);
     });
 
     it('comments never name a person', async () => {
       const { samples, dependencies } = setup();
-      await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+      await addSampleData({ actorAccountId: LOADER, teamIds: ['team-1'] }, dependencies);
       for (const answer of samples.sets[0]!.answers) {
         expect(answer.comment ?? '').not.toMatch(/acc-|Name /);
       }

@@ -51,3 +51,42 @@ describe('splitEvidenceByPeriod', () => {
     );
   });
 });
+
+describe('splitEvidenceByPeriod: quota per period (D-07 point 15)', () => {
+  it('150 recent items do not empty the oldest period', () => {
+    const recent = Array.from({ length: 150 }, (_, i) => candidate(`NEW-${i}`, ACTIVITY_DAYS[0]));
+    const [p0, , , p3] = splitEvidenceByPeriod(
+      new Map([['a', [...recent, candidate('OLD-1', ACTIVITY_DAYS[3])]]]),
+      periods,
+      filterEvidenceByPeriod,
+    );
+    expect(p0!.get('a')).toHaveLength(SAMPLE_EVIDENCE_LIMIT);
+    expect(p3!.get('a')!.map((c) => c.externalId)).toEqual(['OLD-1']);
+  });
+
+  it('keeps the most recent activity of each period first, whatever the order received', () => {
+    const [p0] = splitEvidenceByPeriod(
+      new Map([
+        [
+          'a',
+          [
+            candidate('EARLY', '2027-01-05T00:00:00.000Z'),
+            candidate('LATE', '2027-03-30T00:00:00.000Z'),
+            candidate('MID', '2027-02-10T00:00:00.000Z'),
+          ],
+        ],
+      ]),
+      periods,
+      filterEvidenceByPeriod,
+    );
+    expect(p0!.get('a')!.map((c) => c.externalId)).toEqual(['LATE', 'MID', 'EARLY']);
+  });
+
+  it('an item with activity in two periods goes to both', () => {
+    const both = { ...candidate('BOTH'), activityDates: [ACTIVITY_DAYS[0], ACTIVITY_DAYS[2]] };
+    const [p0, p1, p2] = splitEvidenceByPeriod(new Map([['a', [both]]]), periods, filterEvidenceByPeriod);
+    expect(p0!.get('a')).toHaveLength(1);
+    expect(p1!.get('a')).toHaveLength(0);
+    expect(p2!.get('a')).toHaveLength(1);
+  });
+});

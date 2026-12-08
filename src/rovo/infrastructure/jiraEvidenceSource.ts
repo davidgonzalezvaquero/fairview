@@ -12,7 +12,7 @@ import { listNodes, toUserAri } from '../../shared/infrastructure/teamworkGraph'
 
 // TODO(D-08): TWG exposes no update date, so an issue only updated in the period is
 // not suggested (accepted). `resolvedAt` is unverified on the site. See docs/DECISIONS.md.
-const issuesQuery = (operation: string, field: string): string => `
+export const issuesQuery = (operation: string, field: string): string => `
 query ${operation}($userId: ID!, $after: String) {
   ${field}(userId: $userId, first: 25, after: $after) {
     edges { node { ... on JiraWorkItem { id key summary webUrl createdAt resolvedAt } } }
@@ -20,7 +20,7 @@ query ${operation}($userId: ID!, $after: String) {
   }
 }`;
 
-const SOURCES = [
+export const SOURCES = [
   ['Fairview_ListAssignedIssues', 'atlassianUserAssignedJiraWorkItems'],
   ['Fairview_ListReportedIssues', 'atlassianUserReportedJiraWorkItems'],
 ] as const;

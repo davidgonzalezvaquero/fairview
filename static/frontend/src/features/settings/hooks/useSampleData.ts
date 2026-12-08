@@ -9,7 +9,7 @@ export interface SampleDataState {
   readonly isAdding: boolean;
   readonly isRemoving: boolean;
   readonly message?: { readonly kind: 'success' | 'error'; readonly text: string };
-  readonly add: (teamId: string) => void;
+  readonly add: (teamIds: readonly string[]) => void;
   readonly remove: () => void;
 }
 
@@ -46,11 +46,11 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
   }, [reload]);
 
   const add = useCallback(
-    (teamId: string): void => {
+    (teamIds: readonly string[]): void => {
       setIsAdding(true);
       setMessage(undefined);
       api
-        .addSampleData({ teamId })
+        .addSampleData({ teamIds })
         .then((result) => {
           if (result.ok) {
             const { reviewsCreated, peopleCount } = result.value;
@@ -65,7 +65,10 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
                 : current,
             );
           } else {
-            setMessage({ kind: 'error', text: ADD_ERROR });
+            setMessage({
+              kind: 'error',
+              text: result.error.code === 'VALIDATION_ERROR' ? result.error.message : ADD_ERROR,
+            });
           }
         })
         .catch((cause: unknown) => {

@@ -1,0 +1,68 @@
+import type { Participant } from '../../../../shared/types';
+import { assignSamplePeers } from '../assignSamplePeers';
+import { countPeopleWithoutThreePeers } from '../assignSamplePeers';
+import { repairShortPeers } from '../repairShortPeers';
+import { lcg, sequentialIds } from '../__fixtures__/sampleFakes';
+
+const participants = (teams: Record<string, number>): readonly Participant[] =>
+  Object.entries(teams).flatMap(([teamId, count]) =>
+    Array.from({ length: count }, (_, i) => ({ reviewId: 'r', accountId: `${teamId}${i}`, teamId })),
+  );
+
+describe('repairShortPeers (every person keeps 3 peers, D-07 / D-03)', () => {
+  const sizes = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  it.each(sizes)('a team of %i people ends with 3 peers each, within the limit and inside the team', async (size) => {
+    for (const seed of [1, 2, 3]) {
+      const set = participants({ a: size });
+      const result = await assignSamplePeers(
+        [{ key: 'k', participants: set }],
+        { periodFrom: '2027-01-01', periodTo: '2027-04-01' },
+        { collaborators: { findCollaborators: async () => [] }, ids: sequentialIds(), random: lcg(seed) },
+      );
+      const assignments = result.get('k') ?? [];
+      expect(countPeopleWithoutThreePeers(assignments)).toBe(0);
+      const peers = assignments.filter((a) => a.type === 'PEER');
+      for (const person of set) {
+        expect(peers.filter((a) => a.revieweeId === person.accountId)).toHaveLength(3);
+        // Only 3 reviews per reviewer, no self peer, no repeated pair.
+        expect(peers.filter((a) => a.reviewerId === person.accountId).length).toBeLessThanOrEqual(3);
+      }
+      expect(peers.every((a) => a.reviewerId !== a.revieweeId)).toBe(true);
+      expect(new Set(peers.map((a) => `${a.reviewerId}>${a.revieweeId}`)).size).toBe(peers.length);
+      expect(new Set(assignments.map((a) => a.id)).size).toBe(assignments.length);
+    }
+  });
+
+  it('two teams of 6 and 6 give 3 peers to everyone, each peer from the same team', async () => {
+    const set = participants({ a: 6, b: 6 });
+    const result = await assignSamplePeers(
+      [{ key: 'k', participants: set }],
+      { periodFrom: '2027-01-01', periodTo: '2027-04-01' },
+      { collaborators: { findCollaborators: async () => [] }, ids: sequentialIds(), random: lcg(8) },
+    );
+    const assignments = result.get('k') ?? [];
+    expect(countPeopleWithoutThreePeers(assignments)).toBe(0);
+    for (const peer of assignments.filter((a) => a.type === 'PEER')) {
+      expect(peer.reviewerId[0]).toBe(peer.revieweeId[0]);
+    }
+  });
+
+  it('leaves complete assignments as they are', () => {
+    const set = participants({ a: 4 });
+    const ids = sequentialIds();
+    const full = set.flatMap((reviewee) =>
+      set
+        .filter((reviewer) => reviewer.accountId !== reviewee.accountId)
+        .map((reviewer) => ({
+          id: ids.newId(),
+          reviewId: 'r',
+          revieweeId: reviewee.accountId,
+          reviewerId: reviewer.accountId,
+          type: 'PEER' as const,
+          status: 'NOT_STARTED' as const,
+        })),
+    );
+    expect(repairShortPeers(full, set, ids)).toEqual(full);
+  });
+});

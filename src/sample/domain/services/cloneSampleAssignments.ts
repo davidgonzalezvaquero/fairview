@@ -38,15 +38,20 @@ const cloneFor = (
 };
 
 /**
- * From the output of one `assignPeers` call builds the assignments of every review of the set:
- * the Closed ones all SUBMITTED, the Open one all NOT_STARTED. Same pairs and reasons, so
- * signals are read once and there are not different pairings.
+ * From the output of `assignPeers` (one per distinct set of participants, `assignSamplePeers`)
+ * builds the assignments of every review of the set: the Closed ones all SUBMITTED, the Open one
+ * all NOT_STARTED. Each review receives the output of ITS participants, so a person who is not in
+ * an old review is nobody's peer there. Same pairs and reasons within a set.
  *
  * D-03: the labels A, B and C are drawn again for every review and every reviewed person. If
  * they were copied, `Peer A` would be the same account in all of them and HR could follow it.
  */
 export const cloneSampleAssignments = (
-  assigned: readonly Assignment[],
+  assigned: {
+    /** Index = period `k`, like `reviewIds.closed`. */
+    readonly closed: readonly (readonly Assignment[])[];
+    readonly open: readonly Assignment[];
+  },
   reviewIds: { readonly closed: readonly string[]; readonly open: string },
   ids: IdProvider,
   random: RandomSource,
@@ -54,8 +59,8 @@ export const cloneSampleAssignments = (
   readonly closed: readonly (readonly Assignment[])[];
   readonly open: readonly Assignment[];
 } => ({
-  closed: reviewIds.closed.map((reviewId) =>
-    cloneFor(assigned, reviewId, 'SUBMITTED', ids, random),
+  closed: reviewIds.closed.map((reviewId, k) =>
+    cloneFor(assigned.closed[k] ?? [], reviewId, 'SUBMITTED', ids, random),
   ),
-  open: cloneFor(assigned, reviewIds.open, 'NOT_STARTED', ids, random),
+  open: cloneFor(assigned.open, reviewIds.open, 'NOT_STARTED', ids, random),
 });

@@ -8,7 +8,7 @@ import { DataTable, TableRow } from '../../../components/DataTable';
 import { HeatLegend } from '../../../components/HeatLegend';
 import { RelativeHeatCell } from '../../../components/RelativeHeatCell';
 import { ScrollArea } from '../../../components/ScrollArea';
-import { reviewHeaders } from '../utils/format';
+import { shortLabels } from '../utils/format';
 
 export interface TeamTrendProps {
   readonly reviews: readonly CrossPeriodReviewView[];
@@ -29,7 +29,7 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
           <HeatLegend />
         </Inline>
         <ScrollArea>
-          <DataTable label="Teams over time" headers={['Team', ...reviewHeaders(reviews)]}>
+          <DataTable label="Teams over time" headers={['Team', ...shortLabels(reviews)]}>
             {rows.map((row) => (
               <TableRow
                 key={row.teamId}
@@ -42,7 +42,7 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
                     <RelativeHeatCell
                       key={review.reviewId}
                       cell={row.cells[index] ?? null}
-                      label={`${row.teamName} · ${reviewHeaders(reviews)[index] ?? review.reviewName}`}
+                      label={`${row.teamName} · ${review.reviewName}`}
                     />
                   )),
                 ]}

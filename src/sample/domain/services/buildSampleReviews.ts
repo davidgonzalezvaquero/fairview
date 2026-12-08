@@ -9,7 +9,7 @@ import {
   SAMPLE_PERIOD_DAYS,
   SAMPLE_PERIOD_STRIDE_DAYS,
 } from '../sampleConstants';
-import { formatClosedSampleName, formatOpenSampleName } from './formatSampleReviewName';
+import { formatClosedSampleNames, OPEN_SAMPLE_NAME } from './formatSampleReviewName';
 
 export interface SampleReviews {
   /** The Closed reviews, index `k` = period `k`: 0 is the most recent. */
@@ -36,24 +36,27 @@ const dayOffset = (from: string, days: number): string =>
 export const buildSampleReviews = (
   input: {
     readonly actorAccountId: string;
-    readonly teamId: string;
-    readonly teamName: string;
+    /** Every chosen team, in the order of choice. */
+    readonly teamIds: readonly string[];
     readonly now: IsoDateTime;
   },
   ids: IdProvider,
 ): SampleReviews => {
-  const { actorAccountId, teamId, teamName, now } = input;
+  const { actorAccountId, teamIds, now } = input;
   const today = dayOffset(now, 0);
-  const base = { teamIds: [teamId], createdBy: actorAccountId, isSample: true };
+  const base = { teamIds: [...teamIds], createdBy: actorAccountId, isSample: true };
 
-  const closed = Array.from({ length: SAMPLE_CLOSED_REVIEWS }, (_, k): Review => {
+  const periods = Array.from({ length: SAMPLE_CLOSED_REVIEWS }, (_, k) => {
     const periodTo = dayOffset(today, -SAMPLE_PERIOD_STRIDE_DAYS * k);
-    const periodFrom = dayOffset(periodTo, -SAMPLE_PERIOD_DAYS);
+    return { periodFrom: dayOffset(periodTo, -SAMPLE_PERIOD_DAYS), periodTo };
+  });
+  const names = formatClosedSampleNames(periods);
+  const closed = periods.map(({ periodFrom, periodTo }, k): Review => {
     const windowOpens = dayOffset(periodTo, -SAMPLE_CLOSED_WINDOW_OPENS_DAYS_BEFORE_END);
     return {
       ...base,
       id: ids.newId(),
-      name: formatClosedSampleName(teamName, { periodFrom, periodTo }),
+      name: names[k] as string,
       status: 'CLOSED',
       periodFrom,
       periodTo,
@@ -68,7 +71,7 @@ export const buildSampleReviews = (
   const open: Review = {
     ...base,
     id: ids.newId(),
-    name: formatOpenSampleName(teamName),
+    name: OPEN_SAMPLE_NAME,
     status: 'OPEN',
     periodFrom: dayOffset(today, -SAMPLE_PERIOD_DAYS),
     periodTo: today,

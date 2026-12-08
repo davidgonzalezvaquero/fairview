@@ -4,7 +4,7 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
-import type { CompetencyTrendRowView } from '@shared/types';
+import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
 import type { ReactElement } from 'react';
 import {
   CartesianGrid,
@@ -31,7 +31,7 @@ const PointTooltip = ({
   if (!active || !point) return null;
   return (
     <ChartTooltipContent
-      title={point.review}
+      title={point.name}
       lines={[`Self ${formatValue(point.self)}`, `Peers avg ${formatValue(point.peers)}`]}
     />
   );
@@ -51,12 +51,12 @@ const styles = cssMap({
 
 export interface CompetencyMiniChartProps {
   readonly row: CompetencyTrendRowView;
-  /** Review column titles, same order as the values. */
-  readonly headers: readonly string[];
+  /** Reviews shown, same order as the values. */
+  readonly reviews: readonly CrossPeriodReviewView[];
 }
 
 /** One competency: Self dashed amber, Peers solid teal with dots. Decorative; the table has the values. */
-export const CompetencyMiniChart = ({ row, headers }: CompetencyMiniChartProps): ReactElement => (
+export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps): ReactElement => (
   <Box xcss={styles.card}>
     <Stack space="space.100">
       <Inline space="space.100" spread="space-between" alignBlock="center">
@@ -65,14 +65,20 @@ export const CompetencyMiniChart = ({ row, headers }: CompetencyMiniChartProps):
           {formatValue(lastValue(row.values))}
         </Box>
       </Inline>
-      <ResponsiveContainer width="100%" height={90}>
+      <ResponsiveContainer width="100%" height={110}>
         <LineChart
           accessibilityLayer={false}
-          data={[...competencyPoints(headers, row)]}
-          margin={{ top: 8, right: 12, bottom: 0, left: 12 }}
+          data={[...competencyPoints(reviews, row)]}
+          margin={{ top: 8, right: 16, bottom: 0, left: 16 }}
         >
           <CartesianGrid stroke={chartColors.grid} vertical={false} />
-          <XAxis dataKey="review" hide />
+          <XAxis
+            dataKey="review"
+            tickLine={false}
+            axisLine={false}
+            padding={{ left: 8, right: 8 }}
+            tick={{ fill: token('color.text.subtle'), fontSize: 12 }}
+          />
           <YAxis domain={[1, 5]} hide />
           <Tooltip content={PointTooltip} cursor={{ stroke: chartColors.grid }} />
           <Line

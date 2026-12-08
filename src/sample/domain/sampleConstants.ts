@@ -3,7 +3,13 @@ import type { Rating } from '../../shared/types';
 /** D-07: a team needs at least this many people to be offered. Calculated in the backend. */
 export const SAMPLE_MIN_TEAM_SIZE = 4;
 
-/** Provisional until measured in `david-dev` (D-07): more people are cut, see `selectSamplePeople`. */
+/** D-07 point 15: one Add uses at most this many real teams. */
+export const SAMPLE_MAX_TEAMS = 3;
+
+/**
+ * Provisional until measured in `david-dev` (D-07): most people of the chosen teams in one set,
+ * shared by all of them (more people are cut, see `selectSamplePeople`).
+ */
 export const SAMPLE_MAX_PEOPLE = 12;
 
 /** Closed sample reviews of one set: one per period, index 0 the most recent (D-07 point 14). */
@@ -25,13 +31,25 @@ export const SAMPLE_OPEN_WINDOW_DAYS = 30;
 /** Past this time `addSampleData` stops queueing summaries; the hourly sweep does the rest. */
 export const SAMPLE_ENQUEUE_DEADLINE_MS = 20_000;
 
-/** Evidence searches run at most this many at a time. */
-export const SAMPLE_EVIDENCE_CONCURRENCY = 8;
-/** Most evidence candidates kept per person and period. */
+/** Evidence readers run at most this many at a time (one per person; plan 14.1). */
+export const SAMPLE_EVIDENCE_CONCURRENCY = 12;
+/** Most evidence candidates kept per person AND period: a period no longer competes with the others. */
 export const SAMPLE_EVIDENCE_LIMIT = 10;
-/** Evidence is read once per person over the whole span, so that read keeps more candidates. */
-export const SAMPLE_EVIDENCE_SPAN_LIMIT = 100;
-export const SAMPLE_EVIDENCE_TIMEOUT_MS = 8000;
+/** Deadline of the read of one person and of the whole evidence phase. What is not read counts as no evidence. */
+export const SAMPLE_EVIDENCE_PERSON_DEADLINE_MS = 10_000;
+export const SAMPLE_EVIDENCE_PHASE_BUDGET_MS = 11_000;
+/** Pages (25 items) read per list of Jira work items of one person. */
+export const SAMPLE_ACTIVITY_MAX_PAGES = 12;
+/** Issues whose comments are read per person (one call each, not one per period). */
+export const SAMPLE_COMMENT_ISSUES_PER_PERSON = 40;
+/** Comment calls in flight per person. */
+export const SAMPLE_COMMENT_CONCURRENCY = 8;
+
+/** Chance (percent) that a comment follows the theme of the story when its polarity fits the rating. */
+export const SAMPLE_THEME_SHARE_PERCENT = 55;
+/** The total shift of a rating caused by stories is kept inside this range (points). */
+export const SAMPLE_SHIFT_MIN = -2;
+export const SAMPLE_SHIFT_MAX = 1.5;
 
 /** Most evidence items attached to one answer. */
 export const SAMPLE_MAX_EVIDENCE_PER_ANSWER = 2;

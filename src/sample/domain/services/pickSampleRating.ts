@@ -13,6 +13,11 @@ export interface PickSampleRatingOptions {
   /** 1 to 5, the order of the question. */
   readonly competencyOrder: number;
   readonly isSelf: boolean;
+  /**
+   * Points added to the draw (story of the REVIEWED person, never of the reviewer: D-03). For a Self
+   * rating, giving it replaces the usual lift of the period. Absent = no shift (and the lift for Self).
+   */
+  readonly shift?: number;
 }
 
 const clamp = (value: number, min: number, max: number): number =>
@@ -23,6 +28,13 @@ export const profileFor = (periodIndex: number, competencyOrder = 0): SamplePeri
   const last = SAMPLE_PERIOD_PROFILES.length - 1;
   const offset = SAMPLE_COMPETENCY_PERIOD_OFFSET[competencyOrder - 1] ?? 0;
   return SAMPLE_PERIOD_PROFILES[clamp(periodIndex + offset, 0, last)] as SamplePeriodProfile;
+};
+
+const roundShift = (shift: number, random: RandomSource): number => {
+  const whole = Math.floor(shift);
+  const fraction = shift - whole;
+  // Random rounding keeps the expected value; no draw is consumed without a fraction.
+  return whole + (fraction > 0 && random.nextInt(1000) < Math.round(fraction * 1000) ? 1 : 0);
 };
 
 const draw = (weights: readonly RatingWeight[], random: RandomSource): Rating => {
@@ -48,7 +60,12 @@ export const pickSampleRating = (
 ): Rating => {
   const profile = profileFor(options.periodIndex, options.competencyOrder);
   const drawn = draw(hasEvidence ? profile.peerWithEvidence : profile.peerWithoutEvidence, random);
-  if (!options.isSelf || random.nextInt(100) >= profile.selfLiftPercent) return drawn;
+  const floor = hasEvidence ? 1 : 2;
   const ceiling = hasEvidence ? 5 : 4;
+  if (options.shift !== undefined) {
+    const shifted = drawn + roundShift(options.shift, random);
+    return Math.min(ceiling, Math.max(floor, shifted)) as Rating;
+  }
+  if (!options.isSelf || random.nextInt(100) >= profile.selfLiftPercent) return drawn;
   return Math.min(ceiling, drawn + 1) as Rating;
 };

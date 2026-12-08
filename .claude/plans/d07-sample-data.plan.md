@@ -651,3 +651,350 @@ Orden de verificación: `npm run validate`, `forge lint`, y en `david-dev` (tún
 10. **Perfiles de nota** (13.3): números inventados (media de pares ~3.1 → ~3.6 y brecha Self–Peers que se cierra); el usuario puede pedir otra forma (p. ej. descenso o bajada intermedia).
 
 Contradicciones con DECISIONS.md: ninguna nueva. Quedan textos antiguos que punto 14 sustituye (líneas 229 y 231 de DECISIONS.md y la fila 4 de la sección 4 de este plan); el implementador debe anotarlos, no ignorarlos.
+
+## 14. Datos de ejemplo más vistosos (D-07 punto 15)
+
+Autor: `architect`, 2026-12-08. Base: `docs/DECISIONS.md` D-07 punto 15, wireframe `docs/wireframes/v2/06-insights-across-reviews.png`, código de `src/sample`, `src/insight`, `src/rovo/infrastructure/jira*.ts` y `static/frontend/src/features/{crossPeriod,settings}`. Leyenda: [V] verificado en código, [P] propuesta, [D] duda (14.9). Sin código de producto. Sustituye a 13.5 (lectura de evidencias), a `teamId` por `teamIds` (14.5) y a la etiqueta `Sample` de `EvidenceTrend` (14.3).
+
+### 14.0 Resumen
+
+- Evidencias: lector TWG propio del sample que agota la paginación una vez por persona, conserva todas las fechas y reparte por periodo en memoria con cupo propio por periodo. Se desvía del literal «una lectura por periodo» (duda 1).
+- Etiquetas: el backend calcula `periodLabel` y `periodShortLabel` por review en el DTO de Insights generales.
+- Aviso `Includes sample data. Remove it in Settings.` con flag de vista `includesSampleData`.
+- Historias: plan en memoria por persona, equipo y proyecto, al azar por `Add`; solo desplaza notas de plantilla y elige plantillas de comentario. No se persiste ni sale en DTO.
+- Hasta 3 equipos por `Add` (`teamIds[]`), tope total provisional de 12 personas.
+
+### 14.1 Evidencias por periodo, solo Teamwork Graph, solo Jira
+
+**Hoy [V].** `gatherSampleEvidence.ts` llama a `searchEvidenceSources` con `[jiraEvidenceSource]` una vez por persona sobre `periodFrom(3)…hoy`, `limit` 100, `timeoutMs` 8000, concurrencia 8; `splitEvidenceByPeriod` reparte. La fuente es la de `suggest-evidence` (`src/rovo/infrastructure/jiraEvidenceSource.ts`), con `asUser`:
+1. `atlassianUserAssignedJiraWorkItems` y `atlassianUserReportedJiraWorkItems` (25 por página, en paralelo).
+2. `jiraCommentActivity.listCommentedIssues`: `atlassianUserWorkQuery` (repite elementos) + `jiraWorkItemComments(id, since)` por incidencia, máx. 30, concurrencia 8, 2 páginas, plazo 6,5 s.
+3. `selectCandidates`: dedupe por URL, filtra por periodo y recorta a `limit` por recencia.
+
+**Por qué los periodos antiguos salen vacíos [P, no medido].** (a) `listNodes` corta a 5 s / 10 páginas y deja `Teamwork Graph list truncated: <campo>` [V `shared/infrastructure/teamworkGraph.ts`]; (b) comentarios solo en 30 incidencias; (c) recorte global a 100 por recencia; (d) el `timeoutMs` de 8 s descarta todo lo leído de la persona (`null` = «sin evidencias»); (e) TWG solo da `createdAt` y `resolvedAt` [V `block2.md`].
+
+**Relaciones de Jira del grafo [V].** Ya usadas: asignadas, reportadas (= creadas por la persona), `atlassianUserWorkQuery` (trae también incidencias donde comentó aunque las reporte otra persona, confirmado 2026-11-29) y `jiraWorkItemComments` (`author`, `createdAt`). Scopes presentes en `manifest.yml`: `read:graph:issue:jira`, `read:graph:issue-comment:jira`, `read:graph:user:atlassian`. **«Creadas» y «comentadas» ya están cubiertas; no hay otra relación de Jira verificada en el repo ni en `docs/`. Sin scopes nuevos.** No se inventan nombres de campo: cualquier otra relación se comprueba antes por introspección en `david-dev` (spike, duda 2).
+
+**Diseño [P].** Puerto nuevo en `src/sample/domain/ports.ts`:
+
+```ts
+/** Jira activity of one person over the whole span of a set, as the loader. Never an LLM. */
+export interface SampleEvidenceReader {
+  /**
+   * Work items with activity of `subjectAccountId` between `from` and `to`: assigned, reported
+   * (created) and commented. Each candidate carries EVERY activity date found (creation,
+   * resolution, own comments). Deduplicated by issue. At `deadlineMs` it returns what it has;
+   * it rejects only if nothing could be read.
+   */
+  readActivity(input: {
+    readonly subjectAccountId: string;
+    readonly from: IsoDateTime;
+    readonly to: IsoDateTime;
+    readonly deadlineMs: number;
+  }): Promise<readonly EvidenceCandidate[]>;
+}
+```
+
+- Adaptador `src/sample/infrastructure/twgJiraActivityReader.ts`: las tres listas en paralelo, paginando hasta agotar (`SAMPLE_ACTIVITY_MAX_PAGES = 12` por lista, plazo propio); después comentarios con **una llamada por incidencia** (`since` hasta `periodFrom(3)`, no una por periodo), primero las incidencias que solo vienen de `atlassianUserWorkQuery`, hasta `SAMPLE_COMMENT_ISSUES_PER_PERSON = 40`; solo comentarios de la persona; solo `JiraWorkItem`. Sin JQL ni REST.
+- Cambios compartidos compatibles: `listNodes` acepta `budgetMs` opcional (hoy 5 s fijo) en `shared/infrastructure/teamworkGraph.ts`; `jiraCommentActivity.ts` exporta lo que reutiliza el adaptador. `suggest-evidence` no cambia.
+- `gatherSampleEvidence.ts` usa `SampleEvidenceReader`: una llamada por persona, concurrencia `SAMPLE_EVIDENCE_CONCURRENCY`, plazo por persona (10 s) y de la fase (`SAMPLE_EVIDENCE_PHASE_BUDGET_MS = 11_000`); lo no leído = «sin evidencias» (notas 2–4). Fallo: `logError` sin ids. Se eliminan `SAMPLE_EVIDENCE_SPAN_LIMIT` y `SAMPLE_EVIDENCE_TIMEOUT_MS`.
+- `splitEvidenceByPeriod.ts` se mantiene y pasa a ser el cupo por periodo (10 por persona y periodo con `filterEvidenceByPeriod`): un periodo ya no compite con los demás.
+- Evidencia guardada: `type 'JIRA'`, `externalId`, `title`, `url` reales, `suggestedByRovo = false`. R4 se amplía a 363 días.
+
+**Alternativa literal, no recomendada (duda 1):** 4 llamadas de `jiraEvidenceSource.searchItems` por persona. Las consultas [V] solo reciben `userId`, `first`, `after`: sin argumento de fecha verificado, cada llamada repagina las mismas listas (×4) con la misma truncación. Solo útil si el spike encuentra filtros de fecha; el puerto no cambiaría.
+
+**Llamadas y tiempo (estimación, no medición).** Medido hoy: Add ≈ 8,6 s con 4 personas; resolver ≤ 25 s; TWG ≈ 0,9 s por página [V `block2.md`]; señales ≤ 30 usuarios [V].
+
+| Pieza | Estimación |
+| --- | --- |
+| Listas TWG por persona (3 en paralelo, 3–8 páginas) | 3–7 s |
+| Comentarios (≤ 40 llamadas, concurrencia 8 por persona) | ≈ 2 s |
+| Fase de evidencias (concurrencia = N ≤ 12, tope 11 s) con señales de asignación en paralelo (3–6 s) | ≤ 11 s |
+| Escrituras SQL en lotes de 100, en serie | N=4 ≈ 2 s; N=12 ≈ 4–5 s |
+| Encolar resúmenes (4 reviews en serie, tope 20 s existente) | 1,5–5 s |
+| **Total** | **N=4: 13–15 s · N=8: 15–18 s · N=12: 17–21 s** |
+
+Sin consultas SQL por elemento (la lectura es HTTP; escrituras en lotes). Paralelismo: hasta ~100 peticiones TWG simultáneas (12 personas × 8 comentarios), que `retryTeamworkGraph` debe absorber; si hay 429, bajar `SAMPLE_EVIDENCE_CONCURRENCY` a 8. Regla de decisión como 13.5: si N=12 supera 18 s medidos, bajar `SAMPLE_MAX_PEOPLE`; no se divide `Add`.
+
+### 14.2 Etiquetas de periodo en Insights generales (todas las reviews)
+
+**Hoy [V].** `features/crossPeriod/utils/format.ts` `reviewHeaders` devuelve el nombre completo de cada review (añade periodo y ordinal solo si se repiten); lo usan ejes, cabeceras de tabla y KPI, p. ej. `↑ 0.1 vs Sample – DEISER – Sep–Dec 2026`. `deltaText(change, previousName, unit)` ya construye `↑ 0.1 vs {previousName}` y `CrossPeriodKpis` ya construye `{first} → {last}`: **la frase no cambia, cambia lo que se le pasa**.
+
+**Wireframe v2 [V, mirado].** KPI `↑ 0.1 vs Q3` y `Q2 → Q4`; ejes de competencias y columnas de `Teams over time`: `Q2 Q3 Q4` sin año; barras de `Ratings with evidence`: `Q2 2026` con año; línea de contexto `Q2, Q3 and Q4 2026. Only closed reviews with answers are included...` (hoy el código solo tiene `Aggregated data only. Groups under 3 people are hidden. No rankings.`, duda 6).
+
+**Contrato [P]** (`src/shared/types/crossPeriod.ts`; sustituye a `isSample?` de `CrossPeriodReviewView`):
+
+```ts
+export interface CrossPeriodReviewView {
+  readonly reviewId: string;
+  readonly reviewName: string;      // full name: tooltips and the evidence table
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+  /** `Q4 2026`, or `Oct–Nov 2026` if another shown review ends in the same quarter. Unique among `reviews`. */
+  readonly periodLabel: string;
+  /** `periodLabel` without the year when every shown review ends in the same year (`Q4`, `Oct–Nov`). Unique among `reviews`. */
+  readonly periodShortLabel: string;
+}
+// CrossPeriodInsightsView gains:
+/** True if any review in `reviews` is a sample review (D-07). False when `reviews` is empty. */
+readonly includesSampleData: boolean;
+```
+D-03 intacto: son datos de la review.
+
+**Regla (función pura `src/insight/domain/services/labelReviewPeriods.ts`) [P]:**
+1. Trimestre de calendario de `periodTo` en UTC: `Q{ceil(mes/3)} {año}`.
+2. Si dos o más reviews **mostradas** (tras rango y equipo) comparten etiqueta, solo esas usan el rango de meses (`Oct–Nov 2026`; con año en cada extremo si cruza año, `Nov 2025–Feb 2026`). `formatSamplePeriod` pasa de `sample/.../formatSampleReviewName.ts` a `src/shared/formatPeriodRange.ts` (ninguna entidad importa a otra).
+3. Si aún hay iguales (p. ej. dos juegos cargados el mismo día), sufijo ` (1)`, ` (2)` en el orden de `reviews`.
+4. `periodShortLabel`: sin año si todas las mostradas acaban el mismo año; si no, igual que `periodLabel` (`Q4 2025` y `Q4 2026` no pueden ser ambas `Q4`).
+5. Los periodos de ejemplo (paso 91 días) pueden caer en el mismo trimestre (un trimestre de 92 días contiene dos `periodTo` separados 91 días): por eso existe la regla 2.
+
+**Dónde se calcula:** `aggregateAcrossReviews.ts` (`reviews: slices.map(...)`) llama a `labelReviewPeriods` sobre las reviews ya filtradas y rellena los dos campos; `includesSampleData = slices.some(s => s.review.isSample === true)`. `getCrossPeriodInsights.ts` añade `includesSampleData` (también `false` en `notEnoughReviews`). Se quita `isSample` del DTO.
+
+**Frontend [P]** (`static/frontend/src/features/crossPeriod/`):
+
+| Fichero | Hoy | Cambio |
+| --- | --- | --- |
+| `utils/format.ts` `reviewHeaders` | nombre único | sustituir por helpers que devuelven `periodShortLabel`, `periodLabel` y `reviewName`; quitar la lógica de nombres repetidos (la hace el backend); `competencyPoints` y `evidenceChartData` llevan además el nombre completo para el tooltip |
+| `components/CrossPeriodKpis.tsx` | `previous` y `first → last` con nombres | `periodShortLabel` (`vs Q3`, `Q2 → Q4`); `MiniBars` (`labels`) con etiqueta corta y nombre completo en el tooltip (`MiniBars.tsx:33`) |
+| `components/CompetencyTrend.tsx`, `CompetencyMiniChart.tsx` | cabeceras de tabla = nombres; `XAxis hide` | cabeceras = `periodShortLabel`; tooltip (`PointTooltip`) con nombre completo; eje visible como el wireframe es cambio visual (duda 8) |
+| `components/EvidenceTrend.tsx` | eje = nombre; tabla con `reviewName` + `SampleLabel` | eje = `periodLabel` (con año); `BarTooltip` con nombre completo; **quitar `SampleLabel` y su import**; la tabla accesible conserva `reviewName` y `Period` |
+| `components/TeamTrend.tsx` | cabeceras y `label` de celda con nombres | cabeceras = `periodShortLabel`; `label` de celda `{team} · {reviewName}`; nombre completo como tooltip de cabecera |
+| `TeamReviewsBlock.tsx`, `ThemesOverTime.tsx` | no usan cabeceras de periodo | sin cambio |
+
+Tooltip con nombre completo en cabecera de `DataTable`: `Tooltip` ADS o `title` accesible (decide `ui-impl`, sin estilo inline). Año por sitio, como el wireframe: KPI, competencias y `Teams over time` con corta; barras de evidencia con completa. Las reviews reales reciben la misma etiqueta (`Q3 2026`), así que cambia para todo HR admin y manager, no solo con samples.
+
+### 14.3 Aviso de cabecera con datos de ejemplo
+
+- Texto aprobado: `Includes sample data. Remove it in Settings.`
+- Backend: `includesSampleData` (14.2); el frontend no mira `isSample`.
+- Frontend: `pages/CrossPeriodInsightsPage.tsx`, bajo la fila de filtros, `SectionMessage appearance="information"` (ADS, ya usado en `InsightsContent.tsx`). Elegido frente a `Text` porque condiciona la lectura de las cifras. Sin estilo inline.
+- Sustituye la etiqueta `Sample` del bloque de evidencia (`61357fa`): se quitan `SampleLabel` de `EvidenceTrend.tsx` e `isSample` del DTO. `SampleLabel.tsx` sigue en lista, detalle, My reviews, My results y respuestas de una persona.
+- Riesgo [D 4]: `Settings` solo sale a administradores de Jira (D-06); un HR admin que no lo sea vería «Remove it in Settings» sin poder abrirlo.
+
+### 14.4 Historias por persona, equipo y proyecto
+
+**Reglas que no cambian [V]:** nota 1 o 5 solo con evidencia (también Self, `pickSampleRating.ts`); las notas salen solo de `RandomSource` criptográfico, nunca de ids, señales ni `collaborationScore`; sin IA en notas ni comentarios; comentarios sin nombres (D-03). **Las historias no se guardan**: son un plan en memoria durante `Add`; ni columna, ni tabla, ni DTO, ni log con la historia de una persona.
+
+**Modelo (`src/sample/domain/sampleStories.ts`, tipos y tablas):**
+
+```ts
+export type SamplePersonStory =
+  | 'ORDINARY'              // baseline profiles of 13.3
+  | 'RECOVERS_AFTER_DIP'    // dip at period T (1 or 2), recovers afterwards
+  | 'INFLATED_SELF_CLOSES'  // self far above peers, gap closes towards today
+  | 'STEADY_STRONG'
+  | 'NEW_JOINER'            // only in the latest 1 or 2 Closed reviews and the Open one
+  | 'UNDERRATES_SELF'       // negative gap that closes
+  | 'PEERS_DISAGREE';       // the 3 peers of each answer are far apart
+
+export type SampleCommentTheme = 'FOLLOW_UP' | 'HANDOVERS' | 'UNBLOCKING' | 'COMMUNICATION';
+
+/** One period of one person. Index k = period (0 most recent). */
+export interface SamplePeriodPlan {
+  /** False before the person joined: not a participant, no assignments, no answers in that review. */
+  readonly present: boolean;
+  /** Points added to the baseline draw of the peers' rating (profile of the period, 13.3). */
+  readonly peerShift: number;
+  /** Points added to the baseline draw of the Self rating. Absent: `selfLiftPercent` as today. */
+  readonly selfShift?: number;
+  /** The 3 peers of each answer are spread out. */
+  readonly wide: boolean;
+  /** Preferred comment theme, used with `SAMPLE_THEME_SHARE_PERCENT`. */
+  readonly theme?: SampleCommentTheme;
+}
+
+export interface SamplePersonPlan {
+  readonly accountId: string;
+  readonly teamId: string;
+  readonly story: SamplePersonStory;
+  readonly periods: readonly SamplePeriodPlan[];                 // length 4
+  /** Set by the project decline: answers cite an issue of this project when they can. */
+  readonly projectKeyByPeriod?: readonly (string | undefined)[];
+}
+```
+
+**Tablas por historia (valores inventados y retocables; puntos; columnas k0 k1 k2 k3):**
+
+| Historia | `peerShift` | `selfShift` | Otros |
+| --- | --- | --- | --- |
+| `RECOVERS_AFTER_DIP`, `T=1` | +0,2 · −1,4 · 0 · 0 | `selfLiftPercent` | `T` al azar 50/50; tema `FOLLOW_UP` en `T`, `UNBLOCKING` en k0 |
+| `RECOVERS_AFTER_DIP`, `T=2` | +0,4 · −0,4 · −1,4 · 0 | igual | |
+| `INFLATED_SELF_CLOSES` | 0 · −0,2 · −0,3 · −0,3 | +0,4 · +0,9 · +1,3 · +1,6 | brecha ≈ +0,4 hoy, +1,9 hace 4 periodos |
+| `STEADY_STRONG` | +0,7 en los 4 | +0,5 en los 4 | tema `COMMUNICATION` o `UNBLOCKING` |
+| `UNDERRATES_SELF` | +0,4 · +0,4 · +0,3 · +0,3 | −0,1 · −0,6 · −1,0 · −1,3 | brecha −0,5 hoy, −1,6 hace 4 periodos |
+| `PEERS_DISAGREE` | 0 | +0,3 | `wide = true` |
+| `NEW_JOINER`, `J=0` (k0 y Open) | −0,4 en k0 | +0,3 | `present` solo k0; `J` al azar 50/50 |
+| `NEW_JOINER`, `J=1` (k1, k0 y Open) | +0,1 · −0,4 | +0,3 | `present` k0 y k1 |
+| `ORDINARY` | 0 | `selfLiftPercent` | 25 % de comentarios con tema `COMMUNICATION` |
+
+Capas aditivas sobre `peerShift`: bache de equipo y proyecto que empeora (más abajo); suma total acotada a [−2,0; +1,5]. **Nota:** `pickSampleRating` hace la tirada actual con el perfil del periodo y le suma `peerShift` convertido a entero con redondeo aleatorio (`floor(s) + (random < frac(s) ? 1 : 0)`), acotada a 1–5; **después** aplica la regla de evidencia (sin evidencia, 2–4). Self de una persona con historia: tirada sin lift + `selfShift`.
+
+**`PEERS_DISAGREE`.** Las 3 notas de pares de una persona y pregunta se sortean juntas (`pickDisagreeingRatings(hasEvidence, random): readonly [Rating, Rating, Rating]`): una baja (1–2), una 3 y una alta (4–5); sin evidencia 2, 3, 4. Se reparten en orden aleatorio entre sus 3 evaluadores, no por `reviewerId`. El 1 y el 5 llevan evidencia (regla vigente). `buildSampleAnswers` agrupa las asignaciones PEER de esa persona por pregunta.
+
+**Bache de equipo (solo con ≥ 2 equipos).** Un equipo al azar con ≥ 3 personas, `kd ∈ {1,2}`: `peerShift −1,2` en `kd`, `−0,4` en `kd−1`, 0 después. [V `relativeHeat`] la celda de `Teams over time` es media del equipo menos media de la review: con 2 equipos iguales el efecto relativo es `−shift/2` (−0,6, `Clearly lower` ≤ −0,5); con 3, `−shift·2/3`. Con un equipo no se aplica (todas las celdas `Similar or higher`).
+
+**Proyecto que empeora.** [V] `buildHeatmap` (`buildThemesAndHeatmap.ts`) **no usa las evidencias guardadas**: `jiraProjectMembershipReader.ts` lee en vivo por JQL (`assignee` o `reporter`, `updated` dentro del periodo de la review, hasta 1000 incidencias). Una fila exige ≥ 3 miembros participantes, celdas y señal exigen ≥ 3 con datos de pares visibles, y `POSSIBLE_CONTEXT_ISSUE` solo sale si el `Overall` del proyecto es `CLEARLY_LOWER` (≤ −0,5 frente a la media de la review). El sample no puede escribir «proyecto» en ningún sitio; solo bajar las notas de quienes de verdad trabajaron en él. Diseño:
+1. Tras leer evidencias, `pickDecliningProject(evidenceByPeriod, accountIds, random)` cuenta por clave de proyecto (prefijo de `externalId`, `/^([A-Z][A-Z0-9_]*)-\d+$/`) las personas con ≥ 1 evidencia en k0. Candidatos: ≥ 3 personas y ≤ 70 % del total (contraste con la media). Al azar; sin candidato, no se aplica (sin error).
+2. Esas personas reciben `peerShift −1,1` en k0 y, si tienen evidencia del proyecto en k1, `−0,4` en k1; `projectKeyByPeriod` marca el proyecto y `buildSampleAnswers` prioriza citar una incidencia de él (tema `HANDOVERS`).
+3. No se puede garantizar por construcción (la membresía real es JQL en vivo): se verifica en `david-dev` y se ajusta el valor.
+
+**Asignación de historias por `Add` (`assignSampleStories`, pura, 100 % aleatoria con `RandomSource`):**
+- `slots = clamp(floor(N/2), 2, 6)` personas con historia; el resto `ORDINARY`. Las historias salen de `[RECOVERS, INFLATED, STEADY, UNDERRATES, DISAGREE, NEW_JOINER]` barajada; se toman las `slots` primeras. Con N=12 salen las 6; con N=4–5, dos.
+- Personas barajadas; una historia por persona. El cargador puede tener cualquiera salvo `NEW_JOINER`.
+- `NEW_JOINER` solo con persona elegible: equipo de ≥ 5 (al quitarla quedan ≥ 4 en las reviews antiguas); máx. `floor(N/4)`.
+- Equipo que baja, `kd`, proyecto, `T`, `J`: del mismo `RandomSource`. Cada `Add` es distinto.
+
+**Presencia, 3 de 3 y mínimos de 3 (D-03) [P, lo delicado].**
+- El nuevo no es participante en las reviews con `k > J`. Si solo se filtrase el reparto, los evaluados que lo tenían de par se quedarían con 2 pares y su nota se **ocultaría** (3 de 3). `assignSamplePeers` ejecuta `assignPeers` una vez por **conjunto distinto de participantes** (≤ 3: todos / sin los `J=0` / sin ningún nuevo) con `createSignalsSnapshot(gateway)`: envuelve el `CollaborationSignalsGateway`, lee **una vez** por evaluado con todos los candidatos y sirve cada ejecución filtrando `candidateIds` en memoria. El coste TWG no cambia.
+- `assignPeers` completa con compañeros del mismo `teamId` [V `FALLBACK_REASON`]: cada equipo necesita ≥ 4 personas en cada review. La elegibilidad de `NEW_JOINER` (equipo ≥ 5) lo asegura; el conjunto sin nuevos tiene ≥ 4 personas y ≥ 3 por equipo con fila. Test `assertEveryoneHasThreePeers`.
+- `cloneSampleAssignments` (13.4) pasa a recibir las asignaciones del conjunto de cada review; etiquetas A/B/C barajadas de nuevo por review y evaluado; ids nuevas.
+- Anonimato: el desplazamiento de notas depende del **evaluado**, su equipo y su proyecto, nunca del evaluador; `pickSampleRating` no recibe `reviewerId`; no hay historia de evaluador. Test de caja negra (14.7).
+
+**Plantillas de comentario por tema (`src/sample/domain/commentThemes.ts`).** `composeSampleComment` recibe `theme?` y `projectKey?`; con probabilidad `SAMPLE_THEME_SHARE_PERCENT = 55` y si la polaridad encaja (temas de mejora con nota ≤ 2; de fortaleza con ≥ 4; nota 3 usa banda), usa el tema; si no, las de banda aprobadas (12). Citan `{issue}` real cuando hay evidencia; sin ella, la variante sin cita. **Textos sin aprobar** (el implementador usa estos borradores con `TODO(D-07)`):
+
+| Tema | Polaridad | Con evidencia | Sin evidencia |
+| --- | --- | --- | --- |
+| `FOLLOW_UP` | mejora | `Follow-up on {issue} slipped and open items were left waiting.` | `Follow-up on open items often slipped this period.` |
+| `HANDOVERS` | mejora | `The handover of {issue} was unclear and led to rework.` | `Unclear handovers led to rework.` |
+| `UNBLOCKING` | fortaleza | `Proactively helped teammates unblock {issue}.` | `Proactively helps teammates unblock their tasks.` |
+| `COMMUNICATION` | fortaleza | `Shared progress on {issue} early and kept the team informed.` | `Communicates progress early and keeps the team informed.` |
+
+Baches (persona, equipo, proyecto) → `FOLLOW_UP`/`HANDOVERS`; recuperación y `STEADY_STRONG` → `UNBLOCKING`/`COMMUNICATION`. **Por qué suben y bajan los temas:** Insights generales compara solo las dos últimas reviews (`REVIEWS_COMPARED = 2`, `getCrossPeriodThemes.ts`); los baches de k1 se recuperan en k0, así que `FOLLOW_UP`/`HANDOVERS` bajan y `UNBLOCKING` sube. Para asegurarlo, al menos una historia de bache (`RECOVERS T=1` o `TEAM_DIP kd=1`) se fuerza con valle en k1 cuando se sortea alguna.
+
+**Verosimilitud.** Todas las reviews 100 % completas y 3 de 3. Las historias son ≤ 50 % de las personas y casi simétricas: las medias globales siguen subiendo ~3,1 → ~3,6 (13.3). Test estadístico con PRNG sembrado (14.7).
+
+### 14.5 Hasta 3 equipos por `Add`
+
+**Contradicción con DECISIONS.md.** D-07 punto 6 («cualquier equipo real de 4 o más»), punto 13 («selección de un solo equipo») y el punto 15 no tratan varios equipos: hace falta decisión escrita (duda 3). `Review.teamIds` ya es un array [V `buildSampleReviews`], así que el modelo lo admite.
+
+**Contrato [P]** (`src/shared/types/sampleData.ts`):
+
+```ts
+export interface AddSampleDataRequest {
+  /** 1 to `maxTeams` real teams, no repeats. Order = order of choice. */
+  readonly teamIds: readonly string[];
+}
+export interface SampleDataStatusResponse {
+  readonly teams: readonly SampleTeamOption[];
+  readonly minTeamSize: number;   // 4
+  readonly maxTeams: number;      // 3, calculated in the backend
+  /** Most people in one set across all teams (provisional 12). The UI shows it, never compares. */
+  readonly maxPeople: number;
+  readonly sampleReviewCount: number;
+}
+// AddSampleDataResponse and RemoveSampleDataResponse: unchanged.
+```
+Constantes: `SAMPLE_MAX_TEAMS = 3`; `SAMPLE_MAX_PEOPLE = 12` (ya existe; ahora total entre equipos). `teamId` desaparece (resolver, hook, puerto y tests cambian en la misma entrega).
+
+**Resolver `addSampleData`:** `parsePayload(payload, ['teamIds'])` solo comprueba claves: validar `string[]`, sin repetidos, 1–3, cada id no vacío; si no, `VALIDATION_ERROR`. `guardJiraAdmin` igual.
+
+**Dominio:**
+- `validateSampleTeam.ts` → `resolveSampleTeams.ts` (se borra el viejo): `listTeams()` una vez y `listTeamMembers(teamIds)` **una sola llamada** (el puerto recibe array).
+- **Personas en varios equipos.** `participants` tiene PK `(review_id, account_id)` [V `schema.ts`]: un `team_id` por persona y review. Regla [P] determinista: primero las personas de un solo equipo; luego las compartidas, por `accountId`, van al equipo con menos personas asignadas hasta entonces (empate: orden de elección). Si un equipo queda con < 4 personas distintas: `VALIDATION_ERROR` (`Each team needs at least 4 different people. Some people belong to more than one of the teams you chose.`, borrador). El cargador se queda en el equipo al que pertenezca (varios: el de la regla); si no pertenece a ninguno, va al **primer equipo elegido** y no cuenta para el mínimo.
+- `selectSamplePeople.ts`: recibe equipos deduplicados, el cargador y el tope total; garantiza 4 por equipo (por `accountId`, cargador dentro) y reparte el resto por turnos. Un equipo: como hoy. Con tope 12: 3 equipos = 4+4+4 y **sin `NEW_JOINER`**; 2 equipos = 6+6.
+- `buildSampleReviews.ts`: `teamIds` completos; nombres abajo.
+- `assignPeers` por conjunto de participantes (14.4): el par puede ser de otro equipo si lo dice el grafo; el respaldo es por `teamId` de la persona.
+- Señales y evidencias: una sola vez por persona (no por equipo).
+- `getSampleDataStatus.ts`: añade `maxTeams` y `maxPeople`.
+
+**Tiempo.** El coste depende de N personas, no del nº de equipos: con tope 12 = un equipo de 12 (17–21 s, 14.1). Subir el tope exigiría concurrencia > 12 y no cabe en 25 s según la estimación: no se propone hasta medir.
+
+**Interfaz (misma rejilla `TeamCard`, multi-selección):**
+- `SampleTeamPicker.tsx`: `selectedIds`, `onToggle(teamId)`, `maxSelected`; al llegar al máximo, las no seleccionadas quedan desactivadas (prop opcional `isDisabled?` en `components/TeamCard.tsx`, compartido con el wizard sin cambio para él).
+- `SampleDataSection.tsx`: estado `teamIds`; `Add sample data` con ≥ 1 equipo; `sample.add(teamIds)`.
+- `useSampleData.ts`: `add(teamIds)`; muestra el mensaje del backend para `VALIDATION_ERROR` (hoy siempre `ADD_ERROR`).
+- `ports/SampleDataApi.ts` y adaptador: solo tipos.
+
+**Nombres de reviews con varios equipos [borrador, necesita aprobación].** Hoy [V]: `Sample – <team> – Sep–Dec 2026` y `Sample – <team> – In progress`. Propuesta: equipos en orden de elección unidos con ` + `: `Sample – DEISER + Atlas – Sep–Dec 2026`; con 3: `Sample – DEISER + Atlas + Core – Sep–Dec 2026`; si la lista supera 40 caracteres: `Sample – 3 teams – Sep–Dec 2026`. Open: `Sample – DEISER + Atlas – In progress`. Con 14.2 el nombre largo ya no sale en ejes ni KPI, solo en tooltips, listas y cabeceras.
+
+**Textos de UI que cambian (borrador; todos necesitan aprobación):**
+
+| Sitio | Hoy | Borrador |
+| --- | --- | --- |
+| Descripción de `Sample data` (aprobada hoy) | `Load five example reviews built from a real team and its Jira work: ...` | `Load five example reviews built from one to three real teams and their Jira work: four closed reviews, one for each of the last four quarters, and one open review you can answer. Ratings and comments are made up and marked as Sample. Sample reviews also count in Insights across reviews, together with real ones, until you remove them. Nothing is sent to anyone.` |
+| Ayuda del selector | `Teams with {n} or more people. If you are not in the team, you are added to the sample reviews so you can try the review form.` | `Choose up to {maxTeams} teams with {n} or more people each. Sample data uses at most {maxPeople} people in total. If you are not in a team you choose, you are added to the sample reviews so you can try the review form.` |
+| Contador (nuevo) | | `{k} of {maxTeams} teams selected` |
+| Error de equipos solapados (nuevo) | | `Each team needs at least 4 different people. Some people belong to more than one of the teams you chose.` |
+| Botón `Add sample data` (aprobado), éxito (aprobado, recuentos dinámicos), `Remove`, modal, aviso HR, aviso sin equipo | | sin cambio |
+
+`Review rules` (D-11): revisado; ninguna afirmación pasa a ser falsa (asignación, límite de 3, 3 de 3, evidencia 1/5, ≥ 3 por equipo y proyecto se cumplen igual; con varios equipos el reparto es el real). Anotar en DECISIONS al implementar: «revisado el 2026-12-08, sin cambios por D-07 punto 15».
+
+### 14.6 Ficheros y orden
+
+**Paso 0, secuencial, `domain-impl` (fija el contrato, 6 ficheros):** `src/shared/types/sampleData.ts`, `src/shared/types/crossPeriod.ts`, `src/shared/formatPeriodRange.ts` (mueve `formatSamplePeriod`), `src/sample/domain/ports.ts` (`SampleEvidenceReader`), `src/sample/domain/sampleStories.ts`, `src/sample/domain/sampleConstants.ts` (constantes nuevas; borra `SAMPLE_EVIDENCE_SPAN_LIMIT` y `SAMPLE_EVIDENCE_TIMEOUT_MS`). Con él `ui-impl` ya puede empezar.
+
+**Paso 1, en paralelo (sin ficheros compartidos; cada tarea crea sus fixtures y no toca `sampleFakes.ts`):**
+
+| Tarea | Dueño | Ficheros |
+| --- | --- | --- |
+| B-stories | `domain-impl` A | `sample/domain/commentThemes.ts`; `services/{assignSampleStories,applyProjectDecline,pickDecliningProject,pickSampleRating,pickDisagreeingRatings,composeSampleComment,buildSampleAnswers}.ts`; `__fixtures__/storyFakes.ts`; sus `__tests__` |
+| B-teams | `domain-impl` B | `services/{resolveSampleTeams,selectSamplePeople,createSignalsSnapshot,assignSamplePeers,cloneSampleAssignments,buildSampleReviews,formatSampleReviewName}.ts` (borrar `validateSampleTeam.ts`); `__fixtures__/teamFakes.ts`; tests |
+| B-evidence | `domain-impl` C | `sample/infrastructure/twgJiraActivityReader.ts` (+ test con TWG mockeado); `services/{gatherSampleEvidence,splitEvidenceByPeriod}.ts`; `shared/infrastructure/teamworkGraph.ts` (`budgetMs`); `rovo/infrastructure/jiraCommentActivity.ts` (exports); `__fixtures__/evidenceFakes.ts`; tests |
+| B-insight-labels | `domain-impl` D | `insight/domain/services/{labelReviewPeriods,aggregateAcrossReviews,getCrossPeriodInsights}.ts`; `__fixtures__/crossPeriodFakes.ts`; `__tests__/{labelReviewPeriods,crossPeriodInsights}.test.ts` |
+| F-crossperiod | `ui-impl` 1 | `features/crossPeriod/utils/format.ts`; `components/{CrossPeriodKpis,CompetencyTrend,CompetencyMiniChart,EvidenceTrend,TeamTrend,MiniBars}.tsx`; `pages/CrossPeriodInsightsPage.tsx` |
+| F-sample-multi | `ui-impl` 2 | `features/settings/components/{SampleTeamPicker,SampleDataSection}.tsx`; `features/settings/hooks/useSampleData.ts`; `ports/SampleDataApi.ts`; `components/TeamCard.tsx` |
+
+**Paso 2, secuencial tras B-stories, B-teams y B-evidence (`domain-impl` E):** `services/{addSampleData,getSampleDataStatus}.ts`, `infrastructure/dependencies.ts`, `resolvers/addSampleData.ts`, `__fixtures__/sampleFakes.ts`, tests de `addSampleData`, `sampleStatusAndRemove` y `sampleDataEntryPoints`. Orquestación: (1) `resolveSampleTeams` → (2) `selectSamplePeople` → (3) `assignSampleStories` (decide presencia) → (4) en paralelo `assignSamplePeers` (instantánea de señales, una ejecución por conjunto) y `gatherSampleEvidence` → (5) `splitEvidenceByPeriod` → (6) `applyProjectDecline` → (7) `buildSampleAnswers` por review con su plan → (8) `insertSet` (`participants` por review) → (9) encolar resúmenes con el tope de 20 s.
+
+**Paso 3, docs y verificación:** `docs/DECISIONS.md` (punto nuevo si se confirman varios equipos; D-11 «revisado»), `docs/ARCHITECTURE.md`, `src/README.md`, `docs/SEED_DATA.md`. Verificación: `npm run validate`, `forge lint` y en `david-dev` (túnel activo): spike de esquema (duda 2); `Add` con 1, 2 y 3 equipos y N = 4, 8, 12 midiendo tiempo; % de evidencia por periodo; etiquetas `Q`; aviso; mapa de equipos con un equipo en bache; temas que suben y bajan; mapa de proyectos con `Possible context issue`; comparación con el PNG v2. Sin cambios en `manifest.yml` ni scopes.
+
+### 14.7 Tests obligatorios (AGENTS.md §7 y reglas nuevas)
+
+**Anonimato y reglas fijas:**
+- `pickSampleRating`/`buildSampleAnswers`: toda nota 1 o 5 (peer y self) lleva ≥ 1 evidencia con cualquier historia, bache o proyecto; sin evidencia nunca 1 ni 5, ni con `peerShift` −2 ni +1,5.
+- Sin evaluador: `pickSampleRating` y `pickDisagreeingRatings` no reciben `reviewerId`; con la misma secuencia aleatoria, dos evaluadores distintos del mismo evaluado reciben el mismo conjunto de notas.
+- `PEERS_DISAGREE`: las 3 notas de cada pregunta son distintas y con rango ≥ 2 con evidencia; el 1/5 lleva evidencia; el orden entre evaluadores cambia con la secuencia.
+- Cada persona presente tiene 3 pares y cada review ≥ 3 personas y ≥ 3 por equipo con fila (`assertEveryoneHasThreePeers`), con y sin `NEW_JOINER`.
+- `JSON.stringify` de `AddSampleDataResponse`, `SampleDataStatusResponse`, `CrossPeriodInsightsView` con samples y de los logs simulados: sin `accountId`, `assignmentId`, historia ni etiqueta de par; `SampleDataSet` no lleva `story`/`plan`.
+- `cloneSampleAssignments`: etiquetas redistribuidas por review y evaluado, con conjuntos distintos por review.
+
+**Historias:**
+- `assignSampleStories`: `slots = clamp(floor(N/2), 2, 6)`; una historia por persona; cargador nunca `NEW_JOINER`; `NEW_JOINER` solo en equipo ≥ 5 y ≤ `floor(N/4)`; con 1 equipo no hay bache de equipo; con ≥ 2, uno con `kd ∈ {1,2}`; reproducible con `RandomSource` falso; se fuerza valle en k1 cuando hay bache.
+- `NEW_JOINER`: `present` falso fuera de su rango; sin participante, asignaciones ni respuestas en esas reviews.
+- Estadístico (PRNG sembrado, 200 tiradas): signo y orden de las brechas Self–Pares de la tabla 14.4; `RECOVERS` sube tras el valle; `STEADY` > `ORDINARY`; media de pares de k0 > k3.
+- `pickDecliningProject`: ≥ 3 personas con evidencia del proyecto en k0 y ≤ 70 %; sin candidato, ninguno; `buildSampleAnswers` cita una incidencia del proyecto si existe y su grupo queda por debajo del resto.
+- `composeSampleComment`: con tema y polaridad que encaja usa la plantilla del tema y cita `KEY título`; sin evidencia no cita; polaridad que no encaja o nota 3 usa banda; sin nombres; sin LLM.
+
+**Evidencias:**
+- `twgJiraActivityReader`: pagina hasta agotar con tope; las tres listas en paralelo; una llamada de comentarios por incidencia (no por periodo), primero las de solo `atlassianUserWorkQuery`; solo comentarios de la persona; ignora Confluence; devuelve lo leído al agotar el plazo y solo rechaza si no leyó nada; logs sin ids.
+- `gatherSampleEvidence`: una llamada por persona; un fallo no tumba al resto; concurrencia y plazo de fase respetados.
+- `splitEvidenceByPeriod`: cupo propio por periodo (150 incidencias recientes no vacían k3); un periodo vacío no afecta a los demás.
+- `listNodes`: `budgetMs` opcional; sin él se comporta como hoy (regresión de `suggest-evidence`).
+
+**Etiquetas y aviso:**
+- `labelReviewPeriods`: `Q{n} {año}` por `periodTo`; dos en el mismo trimestre usan ambas rango de meses (año en cada extremo si cruza); con tres, solo las dos colisionadas; colisión del rango, `(1)`/`(2)`; `periodShortLabel` sin año solo si todas acaban el mismo año; etiquetas únicas siempre; dos `periodTo` separados 91 días en un trimestre de 92.
+- `aggregateAcrossReviews`: etiquetas solo de las reviews mostradas; `includesSampleData` solo con ≥ 1 sample, `false` con `reviews` vacío y con `notEnoughReviews`; el DTO no tiene `isSample`.
+- Frontend (si hay marco): `vs Q3` y `Q2 → Q4`; eje de evidencia con año; aviso solo con `includesSampleData`. Comprobar en el navegador contra el PNG v2.
+
+**Varios equipos:**
+- `resolveSampleTeams`: repetidos, > 3 o inexistente → `VALIDATION_ERROR`; < 4 personas tras deduplicar → `VALIDATION_ERROR`; persona compartida al equipo con menos personas; cargador no miembro al primer equipo; `listTeamMembers` una sola llamada.
+- `selectSamplePeople`: tope total 12; ≥ 4 por equipo; cargador dentro; 3 equipos = 4+4+4; 1 equipo como hoy.
+- `buildSampleReviews`: `teamIds` completos; nombres de 1, 2, 3 equipos y caso `3 teams`; un `team_id` por persona.
+- `addSampleData`: un `assignPeers` por conjunto, `findCollaborators` una vez por evaluado, una lectura de evidencias por persona; 5 reviews `isSample`; si `insertSet` falla, `removeByIds` con los 5 ids; con nuevos, todos siguen con 3 pares en las antiguas.
+- `sqlSampleDataRepository`: se mantienen los tests de lotes y `removeAll`; añadir participantes distintos por review.
+
+### 14.8 Riesgos de anonimato y permisos
+
+- **Permisos:** sin cambios. `getSampleDataStatus`, `addSampleData` y `removeSampleData` siguen con `guardJiraAdmin` en el resolver; `getCrossPeriodInsights` conserva su guardia y el alcance de manager. `includesSampleData` y las etiquetas no abren datos nuevos: un manager sin reportes en el sample no lo ve y su flag es `false`.
+- **Qué expone cada resolver:** `getSampleDataStatus`: equipos y cuatro constantes; `addSampleData`: recuentos; `getCrossPeriodInsights`: nombres de reviews, etiquetas de periodo, un booleano y cifras ya calculadas con 3/3. Ninguno devuelve `accountId`, historia ni etiqueta de par.
+- **D-03 con las historias:** no hay historia de evaluador; el desplazamiento depende del evaluado, su equipo y su proyecto; las etiquetas A/B/C se barajan por review. `PEERS_DISAGREE` muestra la dispersión, no quién la produce. El nuevo ausente en reviews antiguas deja 3 pares a cada persona.
+- **R7:** el mapa por proyecto usa la membresía en vivo por JQL; la historia de proyecto no se puede asegurar. Riesgo de demostración, verificado en `david-dev`.
+- **R8:** se guardan títulos y URL de incidencias de hasta 363 días leídas con permisos de quien carga (R4 ampliado).
+- **R9:** hasta ~100 peticiones TWG simultáneas; si hay 429, bajar la concurrencia.
+- **R10:** `cross_period_themes` huérfanas tras `Remove`: sin cambios (13.5).
+
+### 14.9 Dudas abiertas (no decididas)
+
+1. **«Por separado para cada periodo»** (punto 15) frente a «una lectura por persona repartida en memoria» (14.1): no hay argumento de fecha verificado en las consultas TWG; 4 lecturas multiplican el coste ×4 sin evitar la truncación. ¿Se acepta el diseño?
+2. **Spike de esquema en `david-dev`:** introspección de los argumentos de `atlassianUserWorkQuery`, `atlassianUserAssignedJiraWorkItems` y `atlassianUserReportedJiraWorkItems` (¿filtros de fecha?) y de los campos de `JiraWorkItemComment` (¿trae su incidencia?). No se inventan nombres; si los hay, el adaptador se simplifica sin tocar el puerto.
+3. **Varios equipos (hasta 3):** no está en D-07 (puntos 6, 13 y 15). Necesita punto nuevo en DECISIONS, la regla de personas compartidas y el tope total de 12 (3 equipos = 4+4+4, sin `NEW_JOINER`).
+4. **`Remove it in Settings`** para un HR admin que no es administrador de Jira (D-06): ¿se acepta o se adapta el texto?
+5. **Textos a aprobar:** plantillas de tema (14.4), nombres con 2–3 equipos, descripción, ayuda del selector, contador y error de equipos solapados (14.5).
+6. **Línea de contexto del wireframe v2** (`Q2, Q3 and Q4 2026. Only closed reviews with answers are included. ...`) frente al texto actual; v2 manda sobre v1. ¿Se cambia ahora o queda fuera de D-07?
+7. **`mostly Legal` en los temas del wireframe:** `CrossPeriodThemeView` solo tiene `title`, `tone`, `trend`. Fuera de D-07; sería un DTO nuevo con reglas de anonimato propias.
+8. **Eje de los mini gráficos de competencias:** hoy `XAxis hide`; el wireframe muestra `Q2 Q3 Q4`. ¿Se muestra (cambio visual) o solo tabla y tooltip?
+9. **Tope de personas** (12) y concurrencia de evidencias: tras medir con 4, 8, 12 y 18 en `david-dev`.
+10. **Valores de las historias** (14.4): inventados y retocables, como 13.3.
+11. **El nuevo no figura en las reviews antiguas** y cambia el nº de participantes por review: ¿conforme?
+
+Contradicciones con DECISIONS.md: (a) punto 15 «por separado para cada periodo» frente a 14.1; (b) punto 13 «un solo equipo» frente a 14.5; (c) la etiqueta `Sample` en todos los sitios (punto 10) ya la sustituye el punto 15 en Insights generales por el aviso.

@@ -31,6 +31,8 @@ describe('getSampleDataStatus', () => {
           { id: 'big', name: 'Zeta', memberCount: 6 },
         ],
         minTeamSize: 4,
+        maxTeams: 3,
+        maxPeople: 12,
         sampleReviewCount: 0,
       },
     });

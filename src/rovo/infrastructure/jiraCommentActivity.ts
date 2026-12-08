@@ -14,7 +14,7 @@ const CONCURRENCY = 8;
 const MAX_COMMENT_PAGES = 2;
 
 // The work query also returns pages and comments, and repeats items.
-const WORK_ISSUES_QUERY = `
+export const WORK_ISSUES_QUERY = `
 query Fairview_ListWorkIssues($userId: ID!, $after: String) {
   atlassianUserWorkQuery(userId: $userId, first: 25, after: $after) {
     edges { node { ... on JiraWorkItem { id key summary webUrl createdAt resolvedAt } } }
@@ -23,7 +23,7 @@ query Fairview_ListWorkIssues($userId: ID!, $after: String) {
 }`;
 
 // The comment text is never requested.
-const COMMENTS_QUERY = `
+export const COMMENTS_QUERY = `
 query Fairview_ListIssueComments($issueId: ID!, $since: String!, $after: String) {
   jiraWorkItemComments(id: $issueId, since: $since, first: 25, after: $after) {
     edges {
@@ -48,7 +48,7 @@ export interface CommentedIssue {
   readonly dates: readonly string[];
 }
 
-interface CommentNode {
+export interface CommentNode {
   readonly createdAt?: string | null;
   readonly author?: GraphUserRef | null;
 }

@@ -1,7 +1,6 @@
 import Resolver from '@forge/resolver';
 import { logRejection } from '../../answer/resolvers/logFailure';
 import { guardJiraAdmin } from '../../identity/resolvers/guardJiraAdmin';
-import { parsePayload } from '../../insight/resolvers/parsePayload';
 import { assertNoPeerAuthorLeak } from '../../shared/anonymity';
 import { logError } from '../../shared/logError';
 import { err } from '../../shared/result';
@@ -10,16 +9,27 @@ import { addSampleData } from '../domain/services/addSampleData';
 import { createSampleDataDependencies } from '../infrastructure/dependencies';
 
 const NAME = 'addSampleData';
+
+/** Untrusted payload: only `teamIds` is read, and only a list of non-empty strings counts. */
+const readTeamIds = (payload: unknown): readonly string[] | undefined => {
+  if (typeof payload !== 'object' || payload === null) return undefined;
+  const teamIds = (payload as { readonly teamIds?: unknown }).teamIds;
+  return Array.isArray(teamIds) &&
+    teamIds.every((id): id is string => typeof id === 'string' && id.trim().length > 0)
+    ? teamIds
+    : undefined;
+};
 const resolver = new Resolver();
 
 resolver.define<AddSampleDataRequest, Result<AddSampleDataResponse>>(NAME, async ({ payload }) => {
   const guard = await guardJiraAdmin();
   if (!guard.ok) return logRejection(NAME, guard);
   try {
-    const input = parsePayload(payload, ['teamId']);
-    if (!input) return logRejection(NAME, err('VALIDATION_ERROR', 'Choose a team'));
+    const teamIds = readTeamIds(payload);
+    if (!teamIds) return logRejection(NAME, err('VALIDATION_ERROR', 'Choose a team'));
+    // The domain validates the rest (repeats, 1 to 3, known teams).
     const result = await addSampleData(
-      { actorAccountId: guard.value.accountId, teamId: input.teamId },
+      { actorAccountId: guard.value.accountId, teamIds },
       createSampleDataDependencies(),
     );
     if (result.ok) assertNoPeerAuthorLeak(result.value);

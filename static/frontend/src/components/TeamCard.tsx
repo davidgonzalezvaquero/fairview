@@ -29,11 +29,18 @@ const styles = cssMap({
     backgroundColor: token('color.background.selected'),
     '&:hover': { backgroundColor: token('color.background.selected.hovered') },
   },
+  disabled: {
+    opacity: token('opacity.disabled'),
+    cursor: 'not-allowed',
+    '&:hover': { backgroundColor: token('elevation.surface.hovered') },
+  },
 });
 
 export interface TeamCardProps {
   readonly team: TeamView;
   readonly isSelected: boolean;
+  /** Not selectable (for example, the selection limit is reached). */
+  readonly isDisabled?: boolean;
   readonly onToggle: (teamId: string) => void;
 }
 
@@ -41,10 +48,16 @@ export interface TeamCardProps {
  * Laid out like the Atlassian Teams directory: picture, name, description and size.
  * The card is the toggle.
  */
-export const TeamCard = ({ team, isSelected, onToggle }: TeamCardProps): ReactElement => (
+export const TeamCard = ({
+  team,
+  isSelected,
+  isDisabled = false,
+  onToggle,
+}: TeamCardProps): ReactElement => (
   <Pressable
     aria-pressed={isSelected}
-    xcss={cx(styles.card, isSelected && styles.selected)}
+    isDisabled={isDisabled}
+    xcss={cx(styles.card, isSelected && styles.selected, isDisabled && styles.disabled)}
     onClick={() => onToggle(team.id)}
   >
     <Stack space="space.100">

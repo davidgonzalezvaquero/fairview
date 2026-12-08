@@ -1,7 +1,9 @@
+import type { EvidenceCandidate } from '../../evidence/domain/entities';
 import type {
   Answer,
   Assignment,
   Evidence,
+  IsoDateTime,
   Participant,
   Question,
   Review,
@@ -32,4 +34,21 @@ export interface SampleDataRepository {
   removeAll(): Promise<number>;
   /** Compensation after a failed Add: same statements, limited to these review ids. */
   removeByIds(reviewIds: readonly string[]): Promise<void>;
+}
+
+/** Jira activity of one person over the whole span of a set, as the loader. Never an LLM. */
+export interface SampleEvidenceReader {
+  /**
+   * Work items with activity of `subjectAccountId` between `from` and `to`: assigned, reported
+   * (created) and commented. Each candidate carries EVERY activity date found (creation,
+   * resolution, own comments), so the caller can share them out per period. Deduplicated by
+   * issue, Jira only. At `deadlineMs` it returns what it has read; it rejects only if nothing
+   * could be read. Errors carry no ids (D-03).
+   */
+  readActivity(input: {
+    readonly subjectAccountId: string;
+    readonly from: IsoDateTime;
+    readonly to: IsoDateTime;
+    readonly deadlineMs: number;
+  }): Promise<readonly EvidenceCandidate[]>;
 }

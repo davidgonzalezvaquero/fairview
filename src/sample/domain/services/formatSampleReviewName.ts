@@ -1,47 +1,13 @@
-const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const;
+import { labelReviewPeriods, type PeriodToLabel } from '../../../shared/labelReviewPeriods';
 
-interface MonthYear {
-  readonly month: string;
-  readonly year: number;
-}
-
-/** Month (English, 3 letters) and year of a `YYYY-MM-DD` day, in UTC. */
-const monthYearOf = (day: string): MonthYear => {
-  const date = new Date(`${day.slice(0, 10)}T00:00:00.000Z`);
-  return { month: MONTHS[date.getUTCMonth()] as string, year: date.getUTCFullYear() };
-};
+/** Name of the Open sample review, whatever the number of teams (D-07 point 15). */
+export const OPEN_SAMPLE_NAME = 'Sample – In progress';
 
 /**
- * Months of a period: `Sep–Dec 2026`, or with a year at each end when it crosses a year,
- * `Nov 2025–Feb 2026` (D-07 point 14).
+ * Names of the Closed sample reviews, one per period in the order received: `Sample – Q4 2026`.
+ * The label is the one `Insights across reviews` uses (`labelReviewPeriods`): the quarter of
+ * `periodTo`, or the month range when two periods of the set fall in the same quarter (the step
+ * of 91 days allows it), so the name and the chart agree.
  */
-export const formatSamplePeriod = (periodFrom: string, periodTo: string): string => {
-  const from = monthYearOf(periodFrom);
-  const to = monthYearOf(periodTo);
-  return from.year === to.year
-    ? `${from.month}–${to.month} ${to.year}`
-    : `${from.month} ${from.year}–${to.month} ${to.year}`;
-};
-
-/** Name of a Closed sample review: `Sample – DEISER – Sep–Dec 2026`. */
-export const formatClosedSampleName = (
-  teamName: string,
-  period: { readonly periodFrom: string; readonly periodTo: string },
-): string => `Sample – ${teamName} – ${formatSamplePeriod(period.periodFrom, period.periodTo)}`;
-
-/** Name of the Open sample review. */
-export const formatOpenSampleName = (teamName: string): string =>
-  `Sample – ${teamName} – In progress`;
+export const formatClosedSampleNames = (periods: readonly PeriodToLabel[]): readonly string[] =>
+  labelReviewPeriods(periods).map(({ label }) => `Sample – ${label}`);

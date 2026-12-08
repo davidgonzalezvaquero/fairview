@@ -469,3 +469,46 @@ describe('reviews without answers and notEnoughReviews (R11, R12)', () => {
     expect(JSON.stringify(result)).not.toMatch(/acc-|key-|asg-|scopePersonIds/);
   });
 });
+
+describe('period labels and context line (D-07 point 15)', () => {
+  it('labels every shown review with the quarter of its period end and builds the periods text', async () => {
+    const result = await view([
+      period('a', '2026-06-30'),
+      period('b', '2026-09-30'),
+      period('c', '2026-12-31'),
+    ]);
+    expect(result.reviews.map((r) => [r.periodLabel, r.periodShortLabel])).toEqual([
+      ['Q2 2026', 'Q2'],
+      ['Q3 2026', 'Q3'],
+      ['Q4 2026', 'Q4'],
+    ]);
+    expect(result.periodsText).toBe('Q2, Q3 and Q4 2026');
+    expect(result.reviews[0]?.reviewName).toBe('Review a');
+  });
+
+  it('computes labels over the reviews shown, after the range and the team filter', async () => {
+    // The oldest review is out of the range: it takes no part in the labels.
+    const result = await view([
+      period('old', '2026-09-29'),
+      period('x', '2026-09-30'),
+      period('y', '2026-12-30'),
+      period('z', '2026-12-31'),
+    ]);
+    expect(result.reviews.map((r) => r.reviewId)).toEqual(['x', 'y', 'z']);
+    // y and z end in the same quarter (Q4): they use the month range; x stays a quarter.
+    expect(result.reviews.map((r) => r.periodLabel)[0]).toBe('Q3 2026');
+    expect(result.reviews.map((r) => r.periodLabel).slice(1)).not.toContain('Q4 2026');
+    expect(new Set(result.reviews.map((r) => r.periodLabel)).size).toBe(3);
+    expect(new Set(result.reviews.map((r) => r.periodShortLabel)).size).toBe(3);
+  });
+
+  it('gives an empty periods text and no sample flag when nothing is shown', async () => {
+    const result = await view([period('only', '2026-06-30')]);
+    expect(result).toMatchObject({ reviews: [], periodsText: '', includesSampleData: false });
+  });
+
+  it('puts only the review data in the labels: no person in the DTO', async () => {
+    const result = await view([period('a', '2026-06-30'), period('b', '2026-09-30')]);
+    expect(findPeerAuthorLeak(result)).toBeUndefined();
+  });
+});

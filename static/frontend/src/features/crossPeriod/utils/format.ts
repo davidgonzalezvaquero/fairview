@@ -1,33 +1,31 @@
 /** Display formatting only: every value and change arrives already calculated by the backend. */
 import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
-import { formatPeriod } from '../../reviews/utils/format';
 
-/** Column titles must be unique: repeated review names also show their period or position. */
-export const reviewHeaders = (reviews: readonly CrossPeriodReviewView[]): readonly string[] => {
-  const names = reviews.map((review) => review.reviewName);
-  const labels = reviews.map((review) =>
-    names.indexOf(review.reviewName) === names.lastIndexOf(review.reviewName)
-      ? review.reviewName
-      : `${review.reviewName} (${formatPeriod(review.periodFrom, review.periodTo)})`,
-  );
-  return labels.map((label, index) =>
-    labels.indexOf(label) === index ? label : `${label} (${index + 1})`,
-  );
-};
+/** Short period labels (`Q4`), unique among the shown reviews: the backend calculates them. */
+export const shortLabels = (reviews: readonly CrossPeriodReviewView[]): readonly string[] =>
+  reviews.map((review) => review.periodShortLabel);
+
+/** Full period labels (`Q4 2026`), unique among the shown reviews. */
+export const periodLabels = (reviews: readonly CrossPeriodReviewView[]): readonly string[] =>
+  reviews.map((review) => review.periodLabel);
 
 export interface CompetencyPoint {
+  /** Short period label, shown on the x axis. */
   readonly review: string;
+  /** Full review name, for the tooltip. */
+  readonly name: string;
   readonly peers: number | null;
   readonly self: number | null;
 }
 
 /** One chart point per review for ONE competency (small multiples). */
 export const competencyPoints = (
-  headers: readonly string[],
+  reviews: readonly CrossPeriodReviewView[],
   row: CompetencyTrendRowView,
 ): readonly CompetencyPoint[] =>
-  headers.map((review, index) => ({
-    review,
+  reviews.map((item, index) => ({
+    review: item.periodShortLabel,
+    name: item.reviewName,
     peers: row.values[index] ?? null,
     self: row.selfValues[index] ?? null,
   }));
@@ -53,8 +51,20 @@ export const deltaText = (
   return `${arrow}${size} vs ${previousName}`;
 };
 
+export interface EvidencePoint {
+  /** Period label under the bar (`Q2 2026`). */
+  readonly review: string;
+  /** Full review name, for the tooltip. */
+  readonly name: string;
+  readonly percent: number | null;
+}
+
 export const evidenceChartData = (
-  headers: readonly string[],
+  reviews: readonly CrossPeriodReviewView[],
   values: readonly (number | null)[],
-): readonly { readonly review: string; readonly percent: number | null }[] =>
-  headers.map((review, index) => ({ review, percent: values[index] ?? null }));
+): readonly EvidencePoint[] =>
+  reviews.map((review, index) => ({
+    review: review.periodLabel,
+    name: review.reviewName,
+    percent: values[index] ?? null,
+  }));

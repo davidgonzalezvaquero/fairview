@@ -14,13 +14,20 @@ export interface SampleDataStatusResponse {
   readonly teams: readonly SampleTeamOption[];
   /** Always 4. Calculated in the backend; the UI never compares sizes. */
   readonly minTeamSize: number;
+  /** Most teams one Add can use (3). Calculated in the backend; the UI shows it and never compares. */
+  readonly maxTeams: number;
+  /** Most people of the chosen teams in one set (provisional 12). Shown in the help text; the UI never compares. */
+  readonly maxPeople: number;
   /** Sample reviews stored now (2 per loaded set). */
   readonly sampleReviewCount: number;
 }
 
 export interface AddSampleDataRequest {
-  /** Jira Team chosen by the person who loads the data. */
-  readonly teamId: string;
+  /**
+   * 1 to `maxTeams` Jira Teams chosen by the person who loads the data, in the order of choice.
+   * Repeats are ignored. More than `maxTeams`, none, or an unknown team is a VALIDATION_ERROR.
+   */
+  readonly teamIds: readonly string[];
 }
 
 export interface AddSampleDataResponse {

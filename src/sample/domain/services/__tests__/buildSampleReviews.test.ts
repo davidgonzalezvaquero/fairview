@@ -8,7 +8,7 @@ const daysBetween = (from: string, to: string): number =>
 
 const build = () =>
   buildSampleReviews(
-    { actorAccountId: 'loader', teamId: 'team-1', teamName: 'Platform', now: NOW },
+    { actorAccountId: 'loader', teamIds: ['team-1', 'team-2'], now: NOW },
     sequentialIds(),
   );
 
@@ -19,7 +19,7 @@ describe('buildSampleReviews', () => {
     expect(closed.every((review) => review.status === 'CLOSED')).toBe(true);
     expect(open.status).toBe('OPEN');
     for (const review of [...closed, open]) {
-      expect(review).toMatchObject({ isSample: true, createdBy: 'loader', teamIds: ['team-1'] });
+      expect(review).toMatchObject({ isSample: true, createdBy: 'loader', teamIds: ['team-1', 'team-2'] });
     }
     expect(new Set([...closed, open].map((review) => review.id)).size).toBe(5);
   });
@@ -57,15 +57,15 @@ describe('buildSampleReviews', () => {
     }
   });
 
-  it('names the Closed reviews with the months of their period and the Open one In progress', () => {
+  it('names the Closed reviews with the label of Insights across reviews (month range on a collision), whatever the teams', () => {
     const { closed, open } = build();
     expect(closed.map((review) => review.name)).toEqual([
-      'Sample – Platform – Jan–Apr 2027',
-      'Sample – Platform – Oct–Dec 2026',
-      'Sample – Platform – Jul–Oct 2026',
-      'Sample – Platform – Apr–Jul 2026',
+      'Sample – Q2 2027',
+      'Sample – Oct–Dec 2026',
+      'Sample – Jul–Oct 2026',
+      'Sample – Q3 2026',
     ]);
-    expect(open.name).toBe('Sample – Platform – In progress');
+    expect(open.name).toBe('Sample – In progress');
   });
 
   it('the Open review keeps today as period end and a 30 day window opening today', () => {

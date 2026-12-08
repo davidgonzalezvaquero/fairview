@@ -1,17 +1,57 @@
-import { SAMPLE_MAX_PEOPLE } from '../sampleConstants';
+import { SAMPLE_MAX_PEOPLE, SAMPLE_MIN_TEAM_SIZE } from '../sampleConstants';
+
+export interface SamplePerson {
+  readonly accountId: string;
+  /** The ONE team of the person in every review of the set. */
+  readonly teamId: string;
+}
 
 /**
- * The people of a set: the team plus the loader, at most `SAMPLE_MAX_PEOPLE` (provisional,
- * D-07). Over the cap, the loader stays (if they are in the team or not) and the rest are the
- * first by `accountId`, so the same team always gives the same people. Nothing is shown to
- * anyone: the set is only smaller than the team.
+ * The people of a set (D-07): from the chosen teams plus the loader, at most `SAMPLE_MAX_PEOPLE`
+ * (provisional) in total. Every team keeps at least `SAMPLE_MIN_TEAM_SIZE` people; the rest of
+ * the room is shared out one person per team in turn, by `accountId`, so the same teams always
+ * give the same people. The loader of a team stays in it; a loader who is in none of the teams
+ * joins the FIRST chosen team on top of the minimum and takes one place of the cap, unless the
+ * minimums alone fill it (3 teams of 4 plus the loader are 13). Nothing is shown to anyone: the
+ * set is only smaller than the teams.
  */
 export const selectSamplePeople = (
-  teamAccountIds: readonly string[],
+  teams: readonly { readonly id: string; readonly accountIds: readonly string[] }[],
   actorAccountId: string,
-): readonly string[] => {
-  const others = [...new Set(teamAccountIds)]
-    .filter((accountId) => accountId !== actorAccountId)
-    .sort((left, right) => left.localeCompare(right));
-  return [actorAccountId, ...others.slice(0, SAMPLE_MAX_PEOPLE - 1)];
+): readonly SamplePerson[] => {
+  const loaderIsOutside = !teams.some((team) => team.accountIds.includes(actorAccountId));
+  const room = Math.max(
+    SAMPLE_MAX_PEOPLE - (loaderIsOutside ? 1 : 0),
+    SAMPLE_MIN_TEAM_SIZE * teams.length,
+  );
+
+  // The loader first in their team, then the others by accountId.
+  const queues = teams.map((team) =>
+    [...new Set(team.accountIds)]
+      .sort((left, right) => left.localeCompare(right))
+      .sort((left, right) => Number(right === actorAccountId) - Number(left === actorAccountId)),
+  );
+  const taken = queues.map((queue) => Math.min(SAMPLE_MIN_TEAM_SIZE, queue.length));
+  let total = taken.reduce((sum, count) => sum + count, 0);
+  let progressed = true;
+  while (total < room && progressed) {
+    progressed = false;
+    queues.forEach((queue, index) => {
+      if (total < room && (taken[index] as number) < queue.length) {
+        taken[index] = (taken[index] as number) + 1;
+        total += 1;
+        progressed = true;
+      }
+    });
+  }
+
+  const people = teams.flatMap((team, index) =>
+    (queues[index] as readonly string[])
+      .slice(0, taken[index])
+      .map((accountId): SamplePerson => ({ accountId, teamId: team.id })),
+  );
+  const first = teams[0];
+  return loaderIsOutside && first
+    ? [{ accountId: actorAccountId, teamId: first.id }, ...people]
+    : people;
 };

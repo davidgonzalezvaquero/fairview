@@ -1,5 +1,4 @@
 import { token } from '@atlaskit/tokens';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { CrossPeriodReviewView } from '@shared/types';
@@ -19,10 +18,10 @@ import type { NameType, ValueType } from 'recharts/types/component/DefaultToolti
 import { brand, chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
-import { SampleLabel } from '../../../components/SampleLabel';
 import { formatPercent } from '../../insights/utils/format';
 import { formatPeriod } from '../../reviews/utils/format';
-import { evidenceChartData, reviewHeaders } from '../utils/format';
+import type { EvidencePoint } from '../utils/format';
+import { evidenceChartData } from '../utils/format';
 import { AccessibleChart } from './AccessibleChart';
 import { ChartTooltipContent } from './ChartTooltipContent';
 
@@ -39,11 +38,12 @@ const BarTooltip = ({
   active,
   payload,
 }: TooltipContentProps<ValueType, NameType>): ReactElement | null => {
-  const point = payload?.[0]?.payload as { review: string; percent: number | null } | undefined;
+  const point = payload?.[0]?.payload as EvidencePoint | undefined;
   if (!active || !point || point.percent === null) return null;
   return (
     <ChartTooltipContent
-      lines={[`${point.review}: ${point.percent}% of peer ratings with evidence`]}
+      title={point.name}
+      lines={[`${point.percent}% of peer ratings with evidence`]}
     />
   );
 };
@@ -65,10 +65,9 @@ export const EvidenceTrend = ({ reviews, values }: EvidenceTrendProps): ReactEle
               <TableRow
                 key={review.reviewId}
                 cells={[
-                  <Inline key="review" space="space.100" alignBlock="center" shouldWrap>
-                    <Text weight="bold">{review.reviewName}</Text>
-                    {review.isSample === true && <SampleLabel />}
-                  </Inline>,
+                  <Text key="review" weight="bold">
+                    {review.reviewName}
+                  </Text>,
                   <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,
                   <Text key="evidence">{formatPercent(values[index] ?? null)}</Text>,
                 ]}
@@ -80,7 +79,7 @@ export const EvidenceTrend = ({ reviews, values }: EvidenceTrendProps): ReactEle
         <ResponsiveContainer width="100%" height={160}>
           <BarChart
             accessibilityLayer={false}
-            data={[...evidenceChartData(reviewHeaders(reviews), values)]}
+            data={[...evidenceChartData(reviews, values)]}
             margin={{ top: 16, right: 8, bottom: 0, left: 8 }}
           >
             <XAxis

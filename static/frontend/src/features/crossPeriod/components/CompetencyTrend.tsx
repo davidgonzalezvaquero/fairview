@@ -9,7 +9,7 @@ import { chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { formatValue } from '../../insights/utils/format';
-import { reviewHeaders } from '../utils/format';
+import { periodLabels } from '../utils/format';
 import { AccessibleChart } from './AccessibleChart';
 import { CompetencyMiniChart } from './CompetencyMiniChart';
 import { LineLegend } from './LineLegend';
@@ -28,7 +28,7 @@ export interface CompetencyTrendProps {
 }
 
 export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactElement => {
-  const headers = reviewHeaders(reviews);
+  const headers = periodLabels(reviews);
   return (
     <CollapsibleCard
       title="Ratings by competency over time"
@@ -78,7 +78,7 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
         >
           <Box xcss={styles.grid}>
             {rows.map((row) => (
-              <CompetencyMiniChart key={row.competency} row={row} headers={headers} />
+              <CompetencyMiniChart key={row.competency} row={row} reviews={reviews} />
             ))}
           </Box>
         </AccessibleChart>

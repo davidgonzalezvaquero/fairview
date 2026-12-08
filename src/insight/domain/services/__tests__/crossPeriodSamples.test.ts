@@ -1,10 +1,6 @@
 import type { InsightViewer } from '../../entities';
 import { findPeerAuthorLeak } from '../../../../shared/anonymity';
-import {
-  makeCrossDependencies,
-  peopleOf,
-  type PeriodSeed,
-} from '../__fixtures__/crossPeriodFakes';
+import { makeCrossDependencies, peopleOf, type PeriodSeed } from '../__fixtures__/crossPeriodFakes';
 import { hr, manager, type PersonSeed } from '../__fixtures__/insightFakes';
 import { countsInGeneralInsights, isBornClosedSample } from '../countsInGeneralInsights';
 import { getCrossPeriodInsights } from '../getCrossPeriodInsights';
@@ -50,10 +46,30 @@ describe('which samples count in the general insights (D-07 point 14)', () => {
     expect(Array.isArray(reviews) && reviews.map((r) => r.reviewId)).toEqual(['s1', 'real', 's0']);
   });
 
-  it('marks the samples with isSample and leaves real reviews without the field', async () => {
-    const reviews = await shown([period('real', '2025-12-31'), period('s0', '2026-03-31', born('2026-03-31'))]);
-    expect(reviews).toMatchObject([{ reviewId: 'real' }, { reviewId: 's0', isSample: true }]);
-    expect(Array.isArray(reviews) && 'isSample' in reviews[0]!).toBe(false);
+  it('flags includesSampleData only when a shown review is a sample, and puts no isSample in the reviews', async () => {
+    const view = async (seeds: readonly PeriodSeed[]) => {
+      const result = await getCrossPeriodInsights(
+        { viewer: hr, range: 'LAST_2_YEARS' },
+        makeCrossDependencies(seeds),
+      );
+      if (!result.ok) throw new Error('expected ok');
+      return result.value;
+    };
+    const mixed = await view([
+      period('real', '2025-12-31'),
+      period('s0', '2026-03-31', born('2026-03-31')),
+    ]);
+    expect(mixed.includesSampleData).toBe(true);
+    expect(mixed.reviews.map((review) => 'isSample' in review)).toEqual([false, false]);
+    const real = await view([period('r1', '2025-06-30'), period('r2', '2025-12-31')]);
+    expect(real.includesSampleData).toBe(false);
+    // Fewer than 2 usable reviews: nothing is shown, so nothing is flagged.
+    const few = await view([period('s0', '2026-03-31', born('2026-03-31'))]);
+    expect(few).toMatchObject({
+      notEnoughReviews: true,
+      includesSampleData: false,
+      periodsText: '',
+    });
   });
 
   it('never counts the Open sample, not even after it closed by itself', async () => {
@@ -68,7 +84,10 @@ describe('which samples count in the general insights (D-07 point 14)', () => {
   it('does not need 2 samples: the Open one alone with a real review is not enough', async () => {
     const result = await getCrossPeriodInsights(
       { viewer: hr, range: 'LAST_2_YEARS' },
-      makeCrossDependencies([period('real', '2025-12-31'), period('autoClosed', '2026-03-31', closedOpen)]),
+      makeCrossDependencies([
+        period('real', '2025-12-31'),
+        period('autoClosed', '2026-03-31', closedOpen),
+      ]),
     );
     expect(result).toMatchObject({ ok: true, value: { notEnoughReviews: true, reviews: [] } });
   });
@@ -109,7 +128,11 @@ describe('which samples count in the general insights (D-07 point 14)', () => {
 
   it('omits a sample without submitted answers', async () => {
     const deps = makeCrossDependencies(
-      [period('real0', '2025-06-30'), period('real1', '2025-12-31'), period('s0', '2026-03-31', born('2026-03-31'))],
+      [
+        period('real0', '2025-06-30'),
+        period('real1', '2025-12-31'),
+        period('s0', '2026-03-31', born('2026-03-31')),
+      ],
       { withSubmissions: ['real0', 'real1'] },
     );
     const result = await getCrossPeriodInsights({ viewer: hr, range: 'LAST_2_YEARS' }, deps);
@@ -131,7 +154,11 @@ describe('which samples count in the general insights (D-07 point 14)', () => {
 describe('no query per review in the general insights', () => {
   it('reads participants, questions and answers for all reviews in one call each', async () => {
     const seeds = Array.from({ length: 8 }, (_, index) =>
-      period(`r${index}`, `2025-0${index + 1}-28`, index % 2 === 0 ? {} : born(`2025-0${index + 1}-28`)),
+      period(
+        `r${index}`,
+        `2025-0${index + 1}-28`,
+        index % 2 === 0 ? {} : born(`2025-0${index + 1}-28`),
+      ),
     );
     const deps = makeCrossDependencies(seeds);
 
@@ -170,7 +197,10 @@ describe('anonymity of the general insights with samples (D-03)', () => {
   it('carries no accountId, assignment id or peer label', async () => {
     const result = await getCrossPeriodInsights(
       { viewer: hr, range: 'LAST_2_YEARS' },
-      makeCrossDependencies([period('s1', '2025-12-31', born('2025-12-31')), period('s0', '2026-03-31', born('2026-03-31'))]),
+      makeCrossDependencies([
+        period('s1', '2025-12-31', born('2025-12-31')),
+        period('s0', '2026-03-31', born('2026-03-31')),
+      ]),
     );
     expect(findPeerAuthorLeak(result)).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/acc-|asg-|ans-|Peer [ABC]|accountId|assignmentId/);
@@ -188,7 +218,9 @@ describe('countsInGeneralInsights', () => {
 
   it('only counts CLOSED reviews, and samples only for HR admins', () => {
     expect(countsInGeneralInsights(reviewOf('real', '2026-03-31'), manager)).toBe(true);
-    expect(countsInGeneralInsights(reviewOf('real', '2026-03-31', { status: 'OPEN' }), hr)).toBe(false);
+    expect(countsInGeneralInsights(reviewOf('real', '2026-03-31', { status: 'OPEN' }), hr)).toBe(
+      false,
+    );
     expect(countsInGeneralInsights(sample(born('2026-03-31')), hr)).toBe(true);
     expect(countsInGeneralInsights(sample(born('2026-03-31')), manager)).toBe(false);
     expect(countsInGeneralInsights(sample(closedOpen), hr)).toBe(false);

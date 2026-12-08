@@ -2,7 +2,7 @@ import type { TeamDirectoryGateway } from '../../../participant/domain/ports';
 import { ok } from '../../../shared/result';
 import type { Result, SampleDataStatusResponse } from '../../../shared/types';
 import type { SampleDataRepository } from '../ports';
-import { SAMPLE_MIN_TEAM_SIZE } from '../sampleConstants';
+import { SAMPLE_MAX_PEOPLE, SAMPLE_MAX_TEAMS, SAMPLE_MIN_TEAM_SIZE } from '../sampleConstants';
 
 /** Every real team with 4 or more people (not only the loader's) and the samples stored. */
 export const getSampleDataStatus = async (dependencies: {
@@ -33,6 +33,8 @@ export const getSampleDataStatus = async (dependencies: {
   return ok({
     teams: options,
     minTeamSize: SAMPLE_MIN_TEAM_SIZE,
+    maxTeams: SAMPLE_MAX_TEAMS,
+    maxPeople: SAMPLE_MAX_PEOPLE,
     sampleReviewCount: await dependencies.samples.countSampleReviews(),
   });
 };

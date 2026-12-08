@@ -1,3 +1,4 @@
+import { describeReviewPeriods, labelReviewPeriods } from '../../../shared/labelReviewPeriods';
 import type { PeriodKpiView, RelativeHeatCellView } from '../../../shared/types';
 import type {
   CompetencyTrendRowView,
@@ -206,18 +207,29 @@ export const aggregateAcrossReviews = (input: {
   readonly teamId?: string;
 }): Pick<
   CrossPeriodInsightsView,
-  'reviews' | 'kpis' | 'competencies' | 'evidenceByReview' | 'teams'
+  | 'reviews'
+  | 'periodsText'
+  | 'includesSampleData'
+  | 'kpis'
+  | 'competencies'
+  | 'evidenceByReview'
+  | 'teams'
 > => {
   const { slices, teamNames, teamId } = input;
   const figures = slices.map(figuresOf);
+  // Labels depend only on the reviews shown (after the range and team filters).
+  const labels = labelReviewPeriods(slices.map(({ review }) => review));
   return {
-    reviews: slices.map(({ review }) => ({
+    reviews: slices.map(({ review }, index) => ({
       reviewId: review.id,
       reviewName: review.name,
       periodFrom: review.periodFrom,
       periodTo: review.periodTo,
-      ...(review.isSample ? { isSample: true } : {}),
+      periodLabel: labels[index]?.label ?? '',
+      periodShortLabel: labels[index]?.shortLabel ?? '',
     })),
+    periodsText: describeReviewPeriods(labels.map((item) => item.label)),
+    includesSampleData: slices.some(({ review }) => review.isSample === true),
     kpis: kpisOf(figures),
     competencies: competencyRows(slices, figures),
     evidenceByReview: figures.map((f) => f.evidence),

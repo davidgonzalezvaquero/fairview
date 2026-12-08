@@ -32,7 +32,12 @@ const ids = { closed: ['c0', 'c1', 'c2', 'c3'], open: 'open' };
 
 describe('cloneSampleAssignments', () => {
   const clone = (random: RandomSource = rotatingRandom(0)) =>
-    cloneSampleAssignments(original, ids, sequentialIds(), random);
+    cloneSampleAssignments(
+      { closed: ids.closed.map(() => original), open: original },
+      ids,
+      sequentialIds(),
+      random,
+    );
 
   it('keeps the same pairs and reasons in the 5 reviews, with new ids and its own review id', () => {
     const { closed, open } = clone();

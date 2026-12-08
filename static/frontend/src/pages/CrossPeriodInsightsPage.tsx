@@ -37,12 +37,19 @@ export const CrossPeriodInsightsPage = ({
       <TeamReviewsBlock api={insightsApi} onOpenReview={onOpenTeamReview} />
       <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
         <Text size="small" color="color.text.subtle">
-          Aggregated data only. Groups under 3 people are hidden. No rankings.
+          {view?.periodsText
+            ? `${view.periodsText}. Only closed reviews with answers are included. Groups under 3 people are hidden. No rankings.`
+            : 'Aggregated data only. Groups under 3 people are hidden. No rankings.'}
         </Text>
         {view && (
           <CrossPeriodFilters teams={view.filters.teams} value={filter} onChange={setFilter} />
         )}
       </Inline>
+      {view?.includesSampleData && (
+        <SectionMessage appearance="information">
+          Includes sample data. A Jira admin can remove it in Settings.
+        </SectionMessage>
+      )}
       {insights.isLoading && <Spinner label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
       {view && !insights.error && <CrossPeriodContent view={view} themes={themes} />}

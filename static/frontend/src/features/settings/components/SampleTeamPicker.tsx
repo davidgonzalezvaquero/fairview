@@ -26,16 +26,18 @@ const styles = cssMap({
 
 export interface SampleTeamPickerProps {
   readonly teams: readonly TeamView[];
-  readonly selectedId?: string;
-  /** Called with the new id, or `undefined` when the selected team is pressed again. */
-  readonly onSelect: (teamId: string | undefined) => void;
+  readonly selectedIds: readonly string[];
+  /** Most teams that can be selected; when reached, the other cards are disabled. */
+  readonly maxTeams: number;
+  readonly onToggle: (teamId: string) => void;
 }
 
-/** Same search and card grid as the wizard's People step, with a single selection. */
+/** Same search and card grid as the wizard's People step, with a multiple selection. */
 export const SampleTeamPicker = ({
   teams,
-  selectedId,
-  onSelect,
+  selectedIds,
+  maxTeams,
+  onToggle,
 }: SampleTeamPickerProps): ReactElement => {
   const [query, setQuery] = useState('');
   const term = query.trim().toLocaleLowerCase();
@@ -62,8 +64,9 @@ export const SampleTeamPicker = ({
           <TeamCard
             key={team.id}
             team={team}
-            isSelected={team.id === selectedId}
-            onToggle={(id) => onSelect(id === selectedId ? undefined : id)}
+            isSelected={selectedIds.includes(team.id)}
+            isDisabled={selectedIds.length >= maxTeams && !selectedIds.includes(team.id)}
+            onToggle={onToggle}
           />
         ))}
       </Box>

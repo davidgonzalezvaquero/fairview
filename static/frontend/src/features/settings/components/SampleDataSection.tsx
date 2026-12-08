@@ -19,9 +19,13 @@ export interface SampleDataSectionProps {
 
 export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): ReactElement => {
   const sample = useSampleData(api);
-  const [team, setTeam] = useState<string>();
+  const [teamIds, setTeamIds] = useState<readonly string[]>([]);
   const [confirming, setConfirming] = useState(false);
   const { status } = sample;
+  const toggleTeam = (id: string): void =>
+    setTeamIds((current) =>
+      current.includes(id) ? current.filter((x) => x !== id) : [...current, id],
+    );
   const noTeams = status !== undefined && status.teams.length === 0;
 
   return (
@@ -30,7 +34,7 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
         Sample data
       </Heading>
       <Text color="color.text.subtle">
-        Load five example reviews built from a real team and its Jira work: four closed reviews,
+        Load five example reviews built from up to three real teams and their Jira work: four closed reviews,
         one for each of the last four quarters, and one open review you can answer. Ratings and
         comments are made up and marked as Sample. Sample reviews also count in Insights across
         reviews, together with real ones, until you remove them. Nothing is sent to anyone.
@@ -57,19 +61,28 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
       {status && !noTeams && (
         <Stack space="space.050">
           <Text size="small" color="color.text.subtle">
-            Teams with {status.minTeamSize} or more people. If you are not in the team, you are
-            added to the sample reviews so you can try the review form.
+            Choose up to {status.maxTeams} teams with {status.minTeamSize} or more people each.
+            Sample data uses at most {status.maxPeople} people in total. If you are not in a team
+            you choose, you are added to the sample reviews so you can try the review form.
           </Text>
-          <SampleTeamPicker teams={status.teams} selectedId={team} onSelect={setTeam} />
+          <Text size="small" weight="bold">
+            {teamIds.length} of {status.maxTeams} teams selected
+          </Text>
+          <SampleTeamPicker
+            teams={status.teams}
+            selectedIds={teamIds}
+            maxTeams={status.maxTeams}
+            onToggle={toggleTeam}
+          />
         </Stack>
       )}
       {status && (
         <Inline space="space.100">
           <Button
             appearance="primary"
-            isDisabled={!team || noTeams || sample.isAdding || sample.isRemoving}
+            isDisabled={teamIds.length === 0 || noTeams || sample.isAdding || sample.isRemoving}
             isLoading={sample.isAdding}
-            onClick={() => team && sample.add(team)}
+            onClick={() => sample.add(teamIds)}
           >
             Add sample data
           </Button>

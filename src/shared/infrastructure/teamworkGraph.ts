@@ -56,6 +56,8 @@ export const listNodes = async <T>(
   field: string,
   isLastPage: (nodes: readonly T[]) => boolean = () => false,
   maxPages: number = MAX_PAGES,
+  /** Time after which it stops paginating and returns what it has. Default 5 s. */
+  budgetMs: number = PAGINATION_BUDGET_MS,
 ): Promise<readonly T[]> => {
   const startedAt = Date.now();
   const found: T[] = [];
@@ -69,7 +71,7 @@ export const listNodes = async <T>(
       ? (connection.pageInfo.endCursor ?? undefined)
       : undefined;
     if (!after || isLastPage(nodes)) return found;
-    if (Date.now() - startedAt >= PAGINATION_BUDGET_MS) break;
+    if (Date.now() - startedAt >= budgetMs) break;
   }
   // Partial results: leave a trace, with the query field only (no ids or content).
   if (after) console.warn(`Teamwork Graph list truncated: ${field}`);

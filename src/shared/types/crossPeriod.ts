@@ -25,11 +25,18 @@ export interface CrossPeriodFilter {
 /** One column of the comparison: one CLOSED review. */
 export interface CrossPeriodReviewView {
   readonly reviewId: string;
+  /** Full name: tooltips and the evidence table. */
   readonly reviewName: string;
   readonly periodFrom: IsoDateTime;
   readonly periodTo: IsoDateTime;
-  /** Sample review (D-07 point 14): it counts here like a real one and shows `Sample`. */
-  readonly isSample?: boolean;
+  /**
+   * `Q4 2026`: the calendar quarter of `periodTo`. A review that shares its quarter with another
+   * shown review uses the month range (`Jul–Oct 2026`) instead. Unique among `reviews`. Calculated
+   * in the backend (D-07 point 15).
+   */
+  readonly periodLabel: string;
+  /** `periodLabel` without the year when every shown review ends in the same year (`Q4`). Unique among `reviews`. */
+  readonly periodShortLabel: string;
 }
 
 /** Value of the latest review shown and its change against the one before it. */
@@ -91,6 +98,14 @@ export interface CrossPeriodInsightsView {
   readonly notEnoughReviews: boolean;
   /** Oldest first. Only CLOSED reviews with answers. Empty when none matches. */
   readonly reviews: readonly CrossPeriodReviewView[];
+  /**
+   * The periods of `reviews` for the context line: `Q2, Q3 and Q4 2026`. The UI appends
+   * `. Only closed reviews with answers are included. Groups under 3 people are hidden. No rankings.`
+   * Empty string when `reviews` is empty.
+   */
+  readonly periodsText: string;
+  /** True if any review in `reviews` is a sample review (D-07). False when `reviews` is empty (also with `notEnoughReviews`). */
+  readonly includesSampleData: boolean;
   /** Absent when `reviews` is empty. */
   readonly kpis?: CrossPeriodKpisView;
   /** Sorted by name. */

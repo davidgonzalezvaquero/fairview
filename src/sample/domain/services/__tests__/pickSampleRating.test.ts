@@ -90,3 +90,69 @@ describe('pickSampleRating', () => {
     expect(random.nextInt).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('pickSampleRating with a story shift (D-07 point 15)', () => {
+  const range = (hasEvidence: boolean, options: Parameters<typeof pickSampleRating>[2]): number[] => {
+    const seen = new Set<number>();
+    for (let draw = 0; draw < 100; draw += 1) {
+      for (const fraction of [0, 250, 500, 999]) {
+        let call = 0;
+        // The first call picks the base rating, the second the random rounding.
+        const random = { nextInt: (max: number) => (call++ === 0 ? draw % max : fraction % max) };
+        seen.add(pickSampleRating(hasEvidence, random, options));
+      }
+    }
+    return [...seen].sort();
+  };
+
+  it.each([-2, -1.4, 0, 0.7, 1.5])('without evidence never gives 1 or 5, whatever the shift (%s)', (shift) => {
+    for (const isSelf of [false, true]) {
+      const seen = range(false, { periodIndex: 3, competencyOrder: 1, isSelf, shift });
+      expect(seen.every((rating) => rating >= 2 && rating <= 4)).toBe(true);
+    }
+  });
+
+  it('with evidence stays inside 1 to 5 at the extremes of the shift', () => {
+    for (const shift of [-2, 1.5]) {
+      const seen = range(true, { periodIndex: 0, competencyOrder: 1, isSelf: false, shift });
+      expect(seen.every((rating) => rating >= 1 && rating <= 5)).toBe(true);
+    }
+  });
+
+  it('a negative shift lowers the average and a positive one raises it, near the shift', () => {
+    const averageWith = (shift: number): number => {
+      let state = 11;
+      const random = {
+        nextInt: (max: number) => {
+          state = (state * 1103515245 + 12345) % 2147483648;
+          return Math.floor((state / 2147483648) * max);
+        },
+      };
+      let total = 0;
+      for (let i = 0; i < 4000; i += 1) {
+        total += pickSampleRating(true, random, { periodIndex: 1, competencyOrder: 1, isSelf: false, shift });
+      }
+      return total / 4000;
+    };
+    const base = averageWith(0);
+    expect(averageWith(-1.4)).toBeLessThan(base - 0.8);
+    expect(averageWith(0.7)).toBeGreaterThan(base + 0.3);
+  });
+
+  it('a zero shift draws exactly like no shift for a peer (no random is consumed)', () => {
+    const options = { periodIndex: 2, competencyOrder: 3, isSelf: false };
+    for (let draw = 0; draw < 100; draw += 1) {
+      expect(pickSampleRating(true, { nextInt: () => draw }, { ...options, shift: 0 })).toBe(
+        pickSampleRating(true, { nextInt: () => draw }, options),
+      );
+    }
+  });
+
+  it('a Self shift replaces the usual lift of the period', () => {
+    const random = { nextInt: () => 0 };
+    const options = { periodIndex: 3, competencyOrder: 1, isSelf: true };
+    // `nextInt` 0 would always lift: with a shift of 0 there is no lift.
+    expect(pickSampleRating(true, random, options)).toBe(2);
+    expect(pickSampleRating(true, random, { ...options, shift: 0 })).toBe(1);
+  });
+});
