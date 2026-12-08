@@ -133,7 +133,7 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
 ## 7. Decisiones abiertas que afectan a lo anterior
 
 - **Anonimato de los peers asignados:** ver §2.
-- **D-07, datos semilla:** opción B elegida (2026-12-08); quedan 3 preguntas en DECISIONS.md.
+- **D-07, datos semilla:** opción B elegida y preguntas respondidas (2026-12-08); ver DECISIONS.md.
 - **D-08:** Bitbucket y Goals sin comprobar en el site.
 - **D-10:**
   - Objetivos sin filtro de periodo.

@@ -225,15 +225,16 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 **Propuesta de diseño, sin implementar:**
 
 - Dos reviews: una `Closed` con respuestas de ejemplo (Insights, heatmap, calibración, resumen generado al cerrar, My results) y una `Open` donde quien carga los datos tiene sus tareas reales (formulario con evidencias de Rovo).
-- Columna `is_sample` en `reviews`; el resto cuelga por `review_id`. `Remove` borra solo eso con `IN (...)`, sin una consulta por fila. `Add` no duplica: si ya hay datos de ejemplo, no hace nada o los reemplaza.
+- Columna `is_sample` en `reviews`; el resto cuelga por `review_id`. `Remove` borra solo eso con `IN (...)`, sin una consulta por fila. `Add` siempre añade un juego nuevo (ver respuesta 3).
 - Aisladas: etiqueta `Sample` en lista y detalle; fuera de Insights generales, My reviews y My results de los demás; sin invitaciones; el agente las excluye o las marca. Revisar los textos de `Review rules` (D-11) si cambia lo que se muestra.
 - Permisos en el resolver, como el resto de `Settings`.
 
-**Abiertas, preguntar al empezar:**
+**Respuestas del usuario (2026-12-08):**
 
-1. Quién puede cargarlos: solo administradores de Jira (quienes ven `Settings`) o también HR admin. Propuesta: solo quienes ven `Settings`.
-2. Site sin un equipo de 4 o más personas: mensaje con el mínimo (propuesta) o personas ficticias (opción C) como respaldo.
-3. ¿`Add` con datos ya cargados los reemplaza o se bloquea hasta `Remove`?
+1. **Quién los carga:** el administrador de Jira, desde la pantalla de administración (`Settings`). HR admin no. Interesa además que se creen **al instalar**: por comprobar, porque el evento de instalación (`avi:forge:installed:app`) corre sin usuario y las consultas al Teamwork Graph de asignación y evidencias van con los permisos de quien las hace (`asUser`). Si no es posible, se queda solo el botón.
+2. **Site sin un equipo de 4 o más personas:** aviso en la pantalla de administración. Sin personas ficticias (opción C descartada).
+3. **`Add` con datos ya cargados:** añade un juego nuevo; no reemplaza ni bloquea. `Remove` borra todos los datos de ejemplo.
+4. **Datos actuales de `one-atlas-aklz`** (reviews de prueba como `Demo (simulated)` o `Test 2`): no se tienen en cuenta ni se migran; se borran al reinstalar la app antes de la entrega.
 
 **Siguiente paso:** `architect` diseña contrato, puertos y migración a partir de esta sección; luego `domain-impl` y `ui-impl`.
 
