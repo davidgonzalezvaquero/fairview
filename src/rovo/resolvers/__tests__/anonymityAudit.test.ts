@@ -242,6 +242,7 @@ describe('D-03 audit of the assessment, evidence and Rovo entry points', () => {
   it.each([{ assignmentId: 'as-1' }, { reviewId: 'review-1', questionId: 'q-1' }])(
     'the action gives nothing of another reviewer (%o)',
     async (inputs) => {
+      actAs('acc-intruder');
       jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([]);
 
       const result = await suggestEvidenceAction(
@@ -255,6 +256,7 @@ describe('D-03 audit of the assessment, evidence and Rovo entry points', () => {
   );
 
   it('the action answers the same for a foreign and an unknown assignment', async () => {
+    actAs('acc-intruder');
     const own = { ...assignment, id: 'as-own', reviewerId: 'acc-intruder' };
     jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([own]);
     const ask = (assignmentId: string): Promise<unknown> =>
@@ -272,6 +274,31 @@ describe('D-03 audit of the assessment, evidence and Rovo entry points', () => {
     const result = await suggestEvidenceAction(
       { accountId: 'acc-peer', context: { accountId: 'acc-peer' } },
       {},
+    );
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });
+    expect(sqlReviewerAssignmentRepository.listByReviewer).not.toHaveBeenCalled();
+  });
+
+  it('the action refuses a context actor who is not the calling user', async () => {
+    actAs('acc-intruder');
+
+    const result = await suggestEvidenceAction(
+      { assignmentId: 'as-1' },
+      { principal: { accountId: 'acc-peer' } },
+    );
+
+    expect(result).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });
+    expect(sqlReviewerAssignmentRepository.listByReviewer).not.toHaveBeenCalled();
+    expect(jiraEvidenceSource.searchItems).not.toHaveBeenCalled();
+  });
+
+  it('the action refuses when the calling user cannot be read', async () => {
+    jest.mocked(jiraIdentityProvider.getCurrentIdentity).mockRejectedValue(new Error('no user'));
+
+    const result = await suggestEvidenceAction(
+      { assignmentId: 'as-1' },
+      { principal: { accountId: 'acc-peer' } },
     );
 
     expect(result).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });

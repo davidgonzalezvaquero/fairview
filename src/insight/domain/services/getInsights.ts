@@ -31,13 +31,15 @@ export const getInsights = async (
   if (!personIds.every((id) => names.get(id)?.trim())) {
     return err('INTERNAL_ERROR', 'Unable to load participant names');
   }
-  const aggregates = aggregateReview({
+  const aggregated = aggregateReview({
     data,
     personIds,
     names,
     teamNames,
     personKeys: new Map(personIds.map((id) => [id, dependencies.keys.keyFor(review.id, id)])),
   });
+  if (!aggregated.ok) return aggregated;
+  const aggregates = aggregated.value;
   const visible = !aggregates.aggregatesHidden;
   const questions = visible ? await dependencies.reviews.listQuestions(review.id) : [];
 

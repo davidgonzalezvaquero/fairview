@@ -1,4 +1,5 @@
 import { migrationRunner } from '@forge/sql';
+import { logError } from '../../logError';
 import {
   CREATE_ANSWERS_TABLE,
   CREATE_ANSWERS_UNIQUE_INDEX,
@@ -64,7 +65,7 @@ export const handler = async (): Promise<ScheduledResponse> => {
     await runMigrations();
     return { statusCode: 204 };
   } catch (error) {
-    console.error('Fairview SQL migration failed', error);
+    logError('Fairview SQL migration failed', error);
     return { statusCode: 500 };
   }
 };

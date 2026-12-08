@@ -6,14 +6,9 @@ import type { SuggestEvidenceActionInput, SuggestEvidenceActionResponse } from '
 import { selectSuggestionTarget } from '../domain/services/selectSuggestionTarget';
 import { suggestEvidence } from '../domain/services/suggestEvidence';
 import { suggestEvidenceDependencies } from './dependencies';
+import { resolveActionActor, type ActionContext } from './resolveActionViewer';
 
 const NAME = 'suggestEvidenceAction';
-
-/** Set by the platform. TODO(D-08): the path is unverified on the site for actions. */
-interface ActionContext {
-  readonly principal?: { readonly accountId?: unknown };
-  readonly accountId?: unknown;
-}
 
 type RawInputs = Partial<Record<keyof SuggestEvidenceActionInput, unknown>>;
 
@@ -35,17 +30,17 @@ const parseInputs = (payload: unknown): SuggestEvidenceActionInput | undefined =
 
 /**
  * Rovo action `suggest-evidence`: same use case and permissions as the UI. The actor comes
- * from the invocation context, never from the inputs.
+ * from the invocation context, never from the inputs, and is confirmed against the user the
+ * request runs as, like the other actions.
  */
 export const handler = async (
   payload: unknown,
   context?: ActionContext,
 ): Promise<Result<SuggestEvidenceActionResponse>> => {
-  const actorAccountId = context?.principal?.accountId ?? context?.accountId;
   try {
-    if (typeof actorAccountId !== 'string' || !actorAccountId) {
-      return logRejection(NAME, err('FORBIDDEN', 'You cannot access this assessment'));
-    }
+    const actor = await resolveActionActor(context, 'You cannot access this assessment');
+    if (!actor.ok) return logRejection(NAME, actor);
+    const actorAccountId = actor.value;
     const inputs = parseInputs(payload);
     if (!inputs) return logRejection(NAME, err('VALIDATION_ERROR', 'Invalid request'));
 

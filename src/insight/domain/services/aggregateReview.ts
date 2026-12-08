@@ -4,7 +4,9 @@ import type {
   PersonRatingRowView,
   Rating,
   RatingDistributionView,
+  Result,
 } from '../../../shared/types';
+import { err, ok } from '../../../shared/result';
 import type { Assignment, ReviewInsightData, ReviewInsightsView } from '../entities';
 import { buildGapReading, buildHiddenPeople } from './buildGapReading';
 import {
@@ -40,11 +42,11 @@ const buildRow = (
   accountId: string,
   group: PersonAnswerGroup,
   input: AggregateReviewInput,
-): PersonRatingRowView => {
+): PersonRatingRowView | undefined => {
   const displayName = input.names.get(accountId)?.trim();
   const personKey = input.personKeys.get(accountId);
-  // The accountId is never a fallback for a missing name (D-03).
-  if (!displayName || !personKey) throw new Error('Missing participant name or key');
+  // The accountId is never a fallback for a missing name (D-03): the caller fails instead.
+  if (!displayName || !personKey) return undefined;
   const teamId = input.data.participants.find((p) => p.accountId === accountId)?.teamId;
   const selfAverage = averageOf(ratingsOf(group.selfAnswers));
   const peersAverage = averageOf(ratingsOf(group.peerAnswers));
@@ -123,19 +125,25 @@ const buildDistribution = (people: readonly PersonScores[]): RatingDistributionV
   };
 };
 
-/** Rows, KPIs and distribution of the selection. Pure; every threshold is decided here. */
-export const aggregateReview = (
-  input: AggregateReviewInput,
-): Pick<
+export type ReviewAggregates = Pick<
   ReviewInsightsView,
   'aggregatesHidden' | 'kpis' | 'people' | 'distribution' | 'hiddenPeople'
-> => {
+>;
+
+/**
+ * Rows, KPIs and distribution of the selection. Pure; every threshold is decided here.
+ * Fails when a selected person has no name or key, rather than showing an accountId.
+ */
+export const aggregateReview = (input: AggregateReviewInput): Result<ReviewAggregates> => {
   const groupOf = groupAnswersByPerson(input.data);
   const selected = new Set(input.personIds);
-  const scores = [...selected].map((accountId) => {
+  const scores: PersonScores[] = [];
+  for (const accountId of selected) {
     const group = groupOf(accountId);
-    return { group, row: buildRow(accountId, group, input) };
-  });
+    const row = buildRow(accountId, group, input);
+    if (!row) return err('INTERNAL_ERROR', 'Unable to load participant names');
+    scores.push({ group, row });
+  }
   // By name, never by rating. Not by team: team names come from Teamwork Graph and are
   // missing when it fails, so the table and the answers pager would disagree on the order.
   const people = scores
@@ -145,8 +153,8 @@ export const aggregateReview = (
         left.displayName.localeCompare(right.displayName) ||
         left.personKey.localeCompare(right.personKey),
     );
-  if (selected.size < MIN_PEOPLE) return { aggregatesHidden: true, people };
-  return {
+  if (selected.size < MIN_PEOPLE) return ok({ aggregatesHidden: true, people });
+  return ok({
     aggregatesHidden: false,
     people,
     kpis: buildKpis(
@@ -155,5 +163,5 @@ export const aggregateReview = (
     ),
     distribution: buildDistribution(scores),
     hiddenPeople: buildHiddenPeople(people.filter((row) => row.peersHidden).length),
-  };
+  });
 };

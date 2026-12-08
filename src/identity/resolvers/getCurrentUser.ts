@@ -39,11 +39,9 @@ resolver.define<EmptyRequest, Result<GetCurrentUserResponse>>('getCurrentUser', 
       config: sqlAppConfigStore,
       participants: sqlParticipantRoleRepository,
     });
-    // eslint-disable-next-line no-console
-    console.info('Fairview current user resolved', { roles: user.roles, menu: user.menu });
     return ok({ ...user, pendingCount: await pendingCountOf(identity.accountId) });
   } catch (error) {
-    console.error('getCurrentUser failed', error);
+    logError('getCurrentUser failed', error);
     return err('INTERNAL_ERROR', 'Unable to resolve the current user');
   }
 });

@@ -63,11 +63,6 @@ export const jiraIdentityProvider: IdentityProvider = {
       throw new Error(`Jira /myself failed with status ${response.status}`);
     }
     const identity = parseIdentity(await response.json());
-    // eslint-disable-next-line no-console
-    console.info('Fairview Jira identity resolved', {
-      groupCount: identity.groups.length,
-      isJiraAdmin,
-    });
     return { ...identity, isJiraAdmin };
   },
 };
