@@ -5,8 +5,6 @@ app:
   id: ari:cloud:ecosystem::app/1f268f39-6016-4638-980c-43199e10b367
 
 modules:
-  # Entry in the Atlassian app switcher (Preview). The module is UI Kit only: the native sidebar
-  # lives in `static/shell` and the Custom UI app (`fairview-ui`) runs inside its Frame.
   global:ui:
     - key: fairview-global
       resource: fairview-shell
@@ -14,7 +12,6 @@ modules:
       resolver:
         function: fairview-resolver
       title: Fairview
-      # Sidenav header (24 px) and app switcher (32 px). Propuestas de mejora, bloque 10.
       icon: resource:fairview-icons;fairview.svg
 
   sql:
@@ -57,13 +54,11 @@ modules:
         - get-person-summary
         - get-review-themes
 
-  # Forge LLM used by the evidence suggestions (D-08).
   llm:
     - key: fairview-llm
       model:
         - claude
 
-  # Actions of the Rovo agent. The agent prompt above was approved on 2026-12-01 (D-08).
   action:
     - key: suggest-evidence
       name: Suggest evidence
@@ -134,7 +129,6 @@ modules:
     - key: fairview-summary-fn
       handler: insight/resolvers/summaryConsumer.handler
       timeoutSeconds: 120
-    # Only scheduled triggers and consumers accept more than 25 s; resolvers cannot.
     - key: fairview-close-fn
       handler: insight/resolvers/closeReviewsTrigger.handler
       timeoutSeconds: 120
@@ -143,7 +137,6 @@ modules:
     - key: fairview-sql-schema
       function: fairview-migrations
       interval: hour
-    # D-02: closes expired reviews and queues missing summaries.
     - key: fairview-close-reviews
       function: fairview-close-fn
       interval: hour
@@ -160,13 +153,10 @@ permissions:
   scopes:
     - read:jira-user
     - storage:app
-    # Teamwork Graph (D-06 Jira Teams, D-10 goals). Verified in the TWG scope reference.
     - read:graph:user:atlassian
     - read:graph:team:atlassian
     - read:graph:goal:atlassian
-    # Jira REST: pasted evidence links (D-08) and project membership (D-13).
     - read:jira-work
-    # Evidence (D-08) and collaboration signals (D-10) from Teamwork Graph.
     - read:graph:issue:jira
     - read:graph:issue-comment:jira
     - read:graph:page:confluence
