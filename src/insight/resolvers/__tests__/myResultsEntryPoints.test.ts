@@ -1,8 +1,8 @@
 import { jiraIdentityProvider } from '../../../identity/infrastructure/jiraIdentityProvider';
-import { sqlParticipantRepository } from '../../../participant/infrastructure/sqlParticipantRepository';
 import { dataset, idOf, review } from '../../domain/services/__fixtures__/insightFakes';
 import { sqlInsightDataReader } from '../../infrastructure/sqlInsightDataReader';
 import { sqlInsightReviewRepository } from '../../infrastructure/sqlInsightReviewRepository';
+import { sqlParticipantListReader } from '../../infrastructure/sqlParticipantListReader';
 import { handler as getMyResultDetail } from '../getMyResultDetail';
 import { handler as getMyResults } from '../getMyResults';
 
@@ -12,8 +12,8 @@ jest.mock('../../../shared/infrastructure/sql/migration', () => ({
 jest.mock('../../../identity/infrastructure/jiraIdentityProvider', () => ({
   jiraIdentityProvider: { getCurrentIdentity: jest.fn() },
 }));
-jest.mock('../../../participant/infrastructure/sqlParticipantRepository', () => ({
-  sqlParticipantRepository: { listParticipants: jest.fn() },
+jest.mock('../../infrastructure/sqlParticipantListReader', () => ({
+  sqlParticipantListReader: { listParticipants: jest.fn(), listParticipantsByReviews: jest.fn() },
 }));
 jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
   sqlInsightReviewRepository: {
@@ -25,6 +25,7 @@ jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
 jest.mock('../../infrastructure/sqlInsightDataReader', () => ({
   sqlInsightDataReader: {
     loadReviewData: jest.fn(),
+    loadReviewsData: jest.fn(),
     listSelfEvidence: jest.fn(),
     countPeerEvidenceItems: jest.fn(),
   },
@@ -59,11 +60,17 @@ let errorLog: jest.SpyInstance;
 beforeEach(() => {
   errorLog = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   signInAs(idOf(1));
-  jest.mocked(sqlParticipantRepository.listParticipants).mockResolvedValue(data.participants);
+  jest.mocked(sqlParticipantListReader.listParticipants).mockResolvedValue(data.participants);
+  jest
+    .mocked(sqlParticipantListReader.listParticipantsByReviews)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, data.participants])));
   jest.mocked(sqlInsightReviewRepository.listReviewsByStatus).mockResolvedValue([review]);
   jest.mocked(sqlInsightReviewRepository.getReview).mockResolvedValue(review);
   jest.mocked(sqlInsightReviewRepository.listQuestions).mockResolvedValue([]);
   jest.mocked(sqlInsightDataReader.loadReviewData).mockResolvedValue(data);
+  jest
+    .mocked(sqlInsightDataReader.loadReviewsData)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, data])));
   jest.mocked(sqlInsightDataReader.listSelfEvidence).mockResolvedValue([]);
 });
 
@@ -96,8 +103,9 @@ describe('My results entry points', () => {
   it.each(['getMyResults', 'getMyResultDetail'] as const)(
     '%s returns an error without throwing or logging ids',
     async (functionKey) => {
+      jest.mocked(sqlParticipantListReader.listParticipants).mockRejectedValue(new Error(`boom ${idOf(1)}`));
       jest
-        .mocked(sqlParticipantRepository.listParticipants)
+        .mocked(sqlParticipantListReader.listParticipantsByReviews)
         .mockRejectedValue(new Error(`boom ${idOf(1)}`));
 
       await expect(invoke(functionKey, { reviewId: 'r1' })).resolves.toEqual({

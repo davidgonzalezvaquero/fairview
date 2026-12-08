@@ -28,6 +28,8 @@ export interface CrossPeriodReviewView {
   readonly reviewName: string;
   readonly periodFrom: IsoDateTime;
   readonly periodTo: IsoDateTime;
+  /** Sample review (D-07 point 14): it counts here like a real one and shows `Sample`. */
+  readonly isSample?: boolean;
 }
 
 /** Value of the latest review shown and its change against the one before it. */

@@ -31,12 +31,20 @@ export const directory = (
   listManagers: async () => [],
 });
 
-export const candidate = (key: string): EvidenceCandidate => ({
+/** A day inside each of the four periods of a set loaded at `NOW` (index = period `k`). */
+export const ACTIVITY_DAYS = [
+  '2027-03-10T00:00:00.000Z',
+  '2026-11-15T00:00:00.000Z',
+  '2026-08-15T00:00:00.000Z',
+  '2026-05-15T00:00:00.000Z',
+] as const;
+
+export const candidate = (key: string, activityDay: string = ACTIVITY_DAYS[0]): EvidenceCandidate => ({
   type: 'JIRA',
   externalId: key,
   title: `Title of ${key}`,
   url: `https://example.atlassian.net/browse/${key}`,
-  activityDates: ['2027-03-10T00:00:00.000Z'],
+  activityDates: [activityDay],
 });
 
 export const jiraSource = (
@@ -56,8 +64,8 @@ export const fakeRepository = (): SampleDataRepository & { sets: SampleDataSet[]
     insertSet: async (set) => {
       sets.push(set);
     },
-    countSampleReviews: async () => sets.length * 2,
-    removeAll: async () => 2,
+    countSampleReviews: async () => sets.length * 5,
+    removeAll: async () => 5,
     removeByIds: async (ids) => {
       removed.push([...ids]);
     },

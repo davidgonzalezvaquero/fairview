@@ -1,4 +1,5 @@
 import { token } from '@atlaskit/tokens';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { CrossPeriodReviewView } from '@shared/types';
@@ -18,6 +19,7 @@ import type { NameType, ValueType } from 'recharts/types/component/DefaultToolti
 import { brand, chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
+import { SampleLabel } from '../../../components/SampleLabel';
 import { formatPercent } from '../../insights/utils/format';
 import { formatPeriod } from '../../reviews/utils/format';
 import { evidenceChartData, reviewHeaders } from '../utils/format';
@@ -63,9 +65,10 @@ export const EvidenceTrend = ({ reviews, values }: EvidenceTrendProps): ReactEle
               <TableRow
                 key={review.reviewId}
                 cells={[
-                  <Text key="review" weight="bold">
-                    {review.reviewName}
-                  </Text>,
+                  <Inline key="review" space="space.100" alignBlock="center" shouldWrap>
+                    <Text weight="bold">{review.reviewName}</Text>
+                    {review.isSample === true && <SampleLabel />}
+                  </Inline>,
                   <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,
                   <Text key="evidence">{formatPercent(values[index] ?? null)}</Text>,
                 ]}

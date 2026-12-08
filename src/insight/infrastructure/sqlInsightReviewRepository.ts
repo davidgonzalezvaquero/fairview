@@ -1,6 +1,9 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Review } from '../../shared/types';
-import { sqlReviewRepository } from '../../review/infrastructure/sqlReviewRepository';
+import {
+  listQuestionsByReviews,
+  sqlReviewRepository,
+} from '../../review/infrastructure/sqlReviewRepository';
 import type { InsightReviewRepository } from '../domain/ports';
 
 const CLOSE_REVIEW = `UPDATE reviews SET status = 'CLOSED', closed_at = ?
@@ -18,6 +21,8 @@ export const sqlInsightReviewRepository: InsightReviewRepository = {
   getReview: (id) => sqlReviewRepository.getReview(id),
 
   listQuestions: (reviewId) => sqlReviewRepository.listQuestions(reviewId),
+
+  listQuestionsByReviews,
 
   listReviewsByStatus: (status, samples) => sqlReviewRepository.listReviews({ status, samples }),
 

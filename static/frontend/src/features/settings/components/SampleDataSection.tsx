@@ -30,9 +30,10 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
         Sample data
       </Heading>
       <Text color="color.text.subtle">
-        Load two example reviews built from a real team and its Jira work in the last 90 days, so
-        you can explore Insights, answers and summaries. Ratings and comments are made up and
-        marked as Sample. Nothing is sent to anyone.
+        Load five example reviews built from a real team and its Jira work: four closed reviews,
+        one for each of the last four quarters, and one open review you can answer. Ratings and
+        comments are made up and marked as Sample. Sample reviews also count in Insights across
+        reviews, together with real ones, until you remove them. Nothing is sent to anyone.
       </Text>
       {sample.isLoading && <Spinner label="Loading sample data" />}
       {sample.loadError && <SectionMessage appearance="error">{sample.loadError}</SectionMessage>}

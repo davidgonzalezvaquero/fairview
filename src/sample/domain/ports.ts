@@ -1,6 +1,13 @@
-import type { Answer, Assignment, Evidence, Participant, Question, Review } from '../../shared/types';
+import type {
+  Answer,
+  Assignment,
+  Evidence,
+  Participant,
+  Question,
+  Review,
+} from '../../shared/types';
 
-/** Everything of one loaded set: two reviews. */
+/** Everything of one loaded set: five reviews (four Closed, one Open). */
 export interface SampleDataSet {
   /** `isSample` true, `createdBy` = the loader. */
   readonly reviews: readonly Review[];
@@ -8,9 +15,9 @@ export interface SampleDataSet {
   /** Includes the loader (with the chosen team id) when they are not a member of the team. */
   readonly participants: readonly Participant[];
   readonly assignments: readonly Assignment[];
-  /** Only of the Closed review. */
+  /** Only of the Closed reviews. */
   readonly answers: readonly Answer[];
-  /** Only of the Closed review. */
+  /** Only of the Closed reviews. */
   readonly evidence: readonly Evidence[];
 }
 

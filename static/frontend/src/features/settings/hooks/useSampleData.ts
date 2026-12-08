@@ -56,7 +56,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
             const { reviewsCreated, peopleCount } = result.value;
             setMessage({
               kind: 'success',
-              text: `Sample data added: ${reviewsCreated} reviews with ${peopleCount} people. Find them in Reviews and My reviews.`,
+              text: `Sample data added: ${reviewsCreated} reviews with ${peopleCount} people. Find them in Reviews and My reviews. Summaries are generated in the background and can take a few minutes.`,
             });
             // No status reload: right after Add the Teamwork Graph may throttle the team read.
             setStatus((current) =>

@@ -1,6 +1,5 @@
 import { participantNameReader } from '../../../answer/infrastructure/participantNameReader';
 import { jiraIdentityProvider } from '../../../identity/infrastructure/jiraIdentityProvider';
-import { sqlParticipantRepository } from '../../../participant/infrastructure/sqlParticipantRepository';
 import { forgeLlmInsightsGateway } from '../../../rovo/infrastructure/forgeLlmInsightsGateway';
 import { findPeerAuthorLeak } from '../../../shared/anonymity';
 import {
@@ -12,6 +11,7 @@ import {
 } from '../../domain/services/__fixtures__/insightFakes';
 import { sqlInsightDataReader } from '../../infrastructure/sqlInsightDataReader';
 import { sqlInsightReviewRepository } from '../../infrastructure/sqlInsightReviewRepository';
+import { sqlParticipantListReader } from '../../infrastructure/sqlParticipantListReader';
 import { sqlSubmissionPresenceReader } from '../../infrastructure/sqlSubmissionPresenceReader';
 import { teamworkGraphTeamNameReader } from '../../infrastructure/teamworkGraphTeamNameReader';
 import { handler as getCrossPeriodInsights } from '../getCrossPeriodInsights';
@@ -35,14 +35,14 @@ jest.mock('../../../identity/infrastructure/sqlAppConfigStore', () => ({
 jest.mock('../../../answer/infrastructure/participantNameReader', () => ({
   participantNameReader: { listDisplayNames: jest.fn() },
 }));
-jest.mock('../../../participant/infrastructure/sqlParticipantRepository', () => ({
-  sqlParticipantRepository: { listParticipants: jest.fn() },
+jest.mock('../../infrastructure/sqlParticipantListReader', () => ({
+  sqlParticipantListReader: { listParticipants: jest.fn(), listParticipantsByReviews: jest.fn() },
 }));
 jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
-  sqlInsightReviewRepository: { listQuestions: jest.fn(), listReviewsByStatus: jest.fn() },
+  sqlInsightReviewRepository: { listQuestionsByReviews: jest.fn(), listReviewsByStatus: jest.fn() },
 }));
 jest.mock('../../infrastructure/sqlInsightDataReader', () => ({
-  sqlInsightDataReader: { loadReviewData: jest.fn() },
+  sqlInsightDataReader: { loadReviewsData: jest.fn() },
 }));
 jest.mock('../../infrastructure/sqlSubmissionPresenceReader', () => ({
   sqlSubmissionPresenceReader: { listReviewIdsWithSubmissions: jest.fn() },
@@ -103,9 +103,15 @@ const logged = (): string => JSON.stringify(jest.mocked(console.error).mock.call
 beforeEach(() => {
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
   jest.mocked(sqlInsightReviewRepository.listReviewsByStatus).mockResolvedValue(reviews);
-  jest.mocked(sqlInsightReviewRepository.listQuestions).mockResolvedValue(questions);
-  jest.mocked(sqlParticipantRepository.listParticipants).mockResolvedValue(data.participants);
-  jest.mocked(sqlInsightDataReader.loadReviewData).mockResolvedValue(data);
+  jest
+    .mocked(sqlInsightReviewRepository.listQuestionsByReviews)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, questions])));
+  jest
+    .mocked(sqlParticipantListReader.listParticipantsByReviews)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, data.participants])));
+  jest
+    .mocked(sqlInsightDataReader.loadReviewsData)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, data])));
   jest
     .mocked(sqlSubmissionPresenceReader.listReviewIdsWithSubmissions)
     .mockImplementation(async (ids) => new Set(ids));
@@ -155,7 +161,7 @@ describe('cross period resolvers', () => {
     for (const call of callBoth({ range: 'LAST_3_REVIEWS' })) {
       expect(await call()).toMatchObject({ ok: false, error: { code: 'FORBIDDEN' } });
     }
-    expect(sqlInsightDataReader.loadReviewData).not.toHaveBeenCalled();
+    expect(sqlInsightDataReader.loadReviewsData).not.toHaveBeenCalled();
     expect(forgeLlmInsightsGateway.detectThemes).not.toHaveBeenCalled();
     expect(logged()).not.toMatch(PRIVATE);
   });

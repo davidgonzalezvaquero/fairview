@@ -1,7 +1,11 @@
-import type { CollaborationSignalsGateway } from '../../../../assignment/domain/ports';
+import type { CollaborationSignalsGateway, RandomSource } from '../../../../assignment/domain/ports';
+import { filterEvidenceByPeriod } from '../../../../evidence/domain/services/filterEvidenceByPeriod';
 import { assertNoPeerAuthorLeak } from '../../../../shared/anonymity';
+import { SAMPLE_ENQUEUE_DEADLINE_MS, SAMPLE_MAX_PEOPLE } from '../../sampleConstants';
+import type { SampleDataSet } from '../../ports';
 import { addSampleData, type AddSampleDataDependencies } from '../addSampleData';
 import {
+  ACTIVITY_DAYS,
   MEMBERS,
   NOW,
   candidate,
@@ -14,11 +18,32 @@ import {
 
 const LOADER = 'acc-loader';
 
+/** Seeded and well spread, unlike the cycling source: the ratings then follow their weights. */
+const lcg = (seed: number): RandomSource => {
+  let state = seed;
+  return {
+    nextInt: (max) => {
+      state = (state * 1103515245 + 12345) % 2147483648;
+      return Math.floor((state / 2147483648) * max);
+    },
+  };
+};
+
+/** Every person has one Jira item in each of the four periods. */
+const allPeriods = (accountIds: readonly string[]) =>
+  jiraSource(
+    Object.fromEntries(
+      accountIds.map((id) => [id, ACTIVITY_DAYS.map((day, k) => candidate(`MC-${id.slice(-1)}${k}`, day))]),
+    ),
+  );
+
 const setup = (overrides: Partial<AddSampleDataDependencies> = {}) => {
   const samples = fakeRepository();
   const findCollaborators = jest.fn(async () => []);
   const collaborators: CollaborationSignalsGateway = { findCollaborators };
-  const enqueueSummaries = jest.fn(async () => 3);
+  const enqueueSummaries = jest.fn<Promise<number>, [string]>(async () => 3);
+  const source = allPeriods([...MEMBERS, LOADER]);
+  const searchItems = jest.spyOn(source, 'searchItems');
   const dependencies: AddSampleDataDependencies = {
     directory: directory(),
     collaborators,
@@ -26,68 +51,85 @@ const setup = (overrides: Partial<AddSampleDataDependencies> = {}) => {
     random: cyclingRandom(),
     clock: { now: () => NOW },
     samples,
-    sources: [
-      jiraSource(Object.fromEntries([...MEMBERS, LOADER].map((id) => [id, [candidate("MC-" + id.length + id.charCodeAt(id.length - 1))]]))),
-    ],
-    filterByPeriod: (items) => items,
+    sources: [source],
+    filterByPeriod: filterEvidenceByPeriod,
     enqueueSummaries,
     ...overrides,
   };
-  return { samples, findCollaborators, enqueueSummaries, dependencies };
+  return { samples, findCollaborators, enqueueSummaries, searchItems, dependencies };
+};
+
+const run = async (overrides: Partial<AddSampleDataDependencies> = {}, actor = LOADER) => {
+  const context = setup(overrides);
+  const result = await addSampleData({ actorAccountId: actor, teamId: 'team-1' }, context.dependencies);
+  return { ...context, result, set: context.samples.sets[0]! };
+};
+
+const closedOf = (set: SampleDataSet) => set.reviews.filter((review) => review.status === 'CLOSED');
+const openOf = (set: SampleDataSet) => set.reviews.find((review) => review.status === 'OPEN')!;
+const answersOf = (set: SampleDataSet, reviewId: string) => {
+  const assignmentIds = new Set(set.assignments.filter((a) => a.reviewId === reviewId).map((a) => a.id));
+  return set.answers.filter((answer) => assignmentIds.has(answer.assignmentId));
 };
 
 describe('addSampleData', () => {
   beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
   afterEach(() => jest.restoreAllMocks());
 
-  it('builds a Closed and an Open review owned by the loader and marked as sample', async () => {
-    const { samples, dependencies } = setup();
-    const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 2, peopleCount: 6 } });
-    const [closed, open] = samples.sets[0]!.reviews;
-    expect(closed).toMatchObject({
-      status: 'CLOSED',
-      name: 'Sample – Platform – Last quarter',
-      createdBy: LOADER,
-      isSample: true,
-      periodFrom: '2027-01-01',
-      periodTo: '2027-04-01',
-      closedAt: NOW,
-    });
-    expect(open).toMatchObject({
-      status: 'OPEN',
+  it('builds 4 Closed reviews and 1 Open one owned by the loader and marked as sample', async () => {
+    const { result, set } = await run();
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 6 } });
+    expect(set.reviews).toHaveLength(5);
+    expect(closedOf(set).map((review) => review.name)).toEqual([
+      'Sample – Platform – Jan–Apr 2027',
+      'Sample – Platform – Oct–Dec 2026',
+      'Sample – Platform – Jul–Oct 2026',
+      'Sample – Platform – Apr–Jul 2026',
+    ]);
+    for (const review of closedOf(set)) {
+      expect(review).toMatchObject({ createdBy: LOADER, isSample: true, closedAt: NOW });
+      expect(review.windowOpens >= review.periodFrom && review.windowCloses <= review.periodTo).toBe(true);
+    }
+    expect(openOf(set)).toMatchObject({
       name: 'Sample – Platform – In progress',
       createdBy: LOADER,
       isSample: true,
       windowOpens: '2027-04-01',
       windowCloses: '2027-05-01',
     });
-    expect(closed!.windowOpens >= closed!.periodFrom && closed!.windowCloses <= closed!.periodTo).toBe(true);
   });
 
-  it('adds the loader as participant when not in the team, with the chosen team and no manager', async () => {
-    const { samples, dependencies } = setup();
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
-    const set = samples.sets[0]!;
-    const forClosed = set.participants.filter((p) => p.reviewId === set.reviews[0]!.id);
-    expect(forClosed).toHaveLength(6);
-    expect(forClosed.find((p) => p.accountId === LOADER)?.teamId).toBe('team-1');
+  it('adds the loader as participant of the 5 reviews when not in the team, with the chosen team and no manager', async () => {
+    const { set } = await run();
+    for (const review of set.reviews) {
+      const forReview = set.participants.filter((p) => p.reviewId === review.id);
+      expect(forReview).toHaveLength(6);
+      expect(forReview.find((p) => p.accountId === LOADER)?.teamId).toBe('team-1');
+    }
     expect(set.participants.every((p) => p.managerAccountId === undefined)).toBe(true);
   });
 
   it('does not duplicate the loader when they belong to the team', async () => {
-    const { dependencies } = setup();
-    const result = await addSampleData({ actorAccountId: 'acc-a', teamId: 'team-1' }, dependencies);
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 2, peopleCount: 5 } });
+    const { result } = await run({}, 'acc-a');
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 5 } });
   });
 
-  it('reads signals once, keeps the limit of 3 and the Same team fallback in both reviews', async () => {
-    const { samples, findCollaborators, dependencies } = setup();
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+  it('takes the first people in a stable order when the team is over the cap, keeping the loader', async () => {
+    const members = Array.from({ length: 20 }, (_, i) => `acc-${String(i).padStart(2, '0')}`);
+    const { result, set } = await run({
+      directory: directory(members),
+      sources: [allPeriods([...members, LOADER])],
+    });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: SAMPLE_MAX_PEOPLE } });
+    const ids = set.participants.filter((p) => p.reviewId === openOf(set).id).map((p) => p.accountId);
+    expect(ids).toContain(LOADER);
+    expect(ids.filter((id) => id !== LOADER)).toEqual(members.slice(0, SAMPLE_MAX_PEOPLE - 1));
+  });
+
+  it('reads signals once, keeps the limit of 3 and the Same team fallback in the 5 reviews', async () => {
+    const { set, findCollaborators } = await run();
     expect(findCollaborators).toHaveBeenCalledTimes(6);
-    const set = samples.sets[0]!;
-    const [closed, open] = set.reviews;
-    for (const review of [closed!, open!]) {
+    for (const review of set.reviews) {
       const peers = set.assignments.filter((a) => a.reviewId === review.id && a.type === 'PEER');
       const load = new Map<string, number>();
       for (const peer of peers) load.set(peer.reviewerId, (load.get(peer.reviewerId) ?? 0) + 1);
@@ -95,34 +137,82 @@ describe('addSampleData', () => {
       expect(peers.every((p) => p.reason === 'Same team')).toBe(true);
       expect(peers.every((p) => p.peerLabel !== undefined)).toBe(true);
     }
-    const key = (a: { revieweeId: string; reviewerId: string; peerLabel?: string }) =>
-      `${a.revieweeId}|${a.reviewerId}|${a.peerLabel ?? ''}`;
     const pairs = (id: string) =>
-      set.assignments.filter((a) => a.reviewId === id).map(key).sort();
-    expect(pairs(open!.id)).toEqual(pairs(closed!.id));
+      set.assignments
+        .filter((a) => a.reviewId === id)
+        .map((a) => `${a.revieweeId}|${a.reviewerId}|${a.type}`)
+        .sort();
+    for (const review of set.reviews) expect(pairs(review.id)).toEqual(pairs(openOf(set).id));
   });
 
-  it('submits every assignment of the Closed review and none of the Open, which has no answers', async () => {
-    const { samples, dependencies } = setup();
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
-    const set = samples.sets[0]!;
-    const [closed, open] = set.reviews;
-    const closedAssignments = set.assignments.filter((a) => a.reviewId === closed!.id);
-    const openAssignments = set.assignments.filter((a) => a.reviewId === open!.id);
-    expect(closedAssignments.every((a) => a.status === 'SUBMITTED')).toBe(true);
+  it('redraws the peer labels per review, so no label maps to one account in every review (D-03)', async () => {
+    const { set } = await run();
+    const labelMap = (reviewId: string): string =>
+      JSON.stringify(
+        set.assignments
+          .filter((a) => a.reviewId === reviewId && a.type === 'PEER')
+          .map((a) => [a.revieweeId, a.reviewerId, a.peerLabel])
+          .sort(),
+      );
+    expect(new Set(set.reviews.map((review) => labelMap(review.id))).size).toBeGreaterThan(1);
+  });
+
+  it('reads the evidence once per person, not once per period', async () => {
+    const { searchItems } = await run();
+    expect(searchItems).toHaveBeenCalledTimes(6);
+    const [first] = searchItems.mock.calls;
+    expect(first![0]).toMatchObject({ periodFrom: '2026-04-03', periodTo: '2027-04-01' });
+  });
+
+  it('submits every assignment of the Closed reviews and none of the Open one, which has no answers', async () => {
+    const { set } = await run();
+    const open = openOf(set);
+    const openAssignments = set.assignments.filter((a) => a.reviewId === open.id);
     expect(openAssignments.every((a) => a.status === 'NOT_STARTED')).toBe(true);
     const openIds = new Set(openAssignments.map((a) => a.id));
     expect(set.answers.some((a) => openIds.has(a.assignmentId))).toBe(false);
-    expect(set.answers.length).toBe(closedAssignments.length * 5);
-    expect(set.questions.filter((q) => q.reviewId === closed!.id)).toHaveLength(5);
-    expect(set.questions.filter((q) => q.reviewId === open!.id)).toHaveLength(5);
+    for (const review of closedOf(set)) {
+      const assignments = set.assignments.filter((a) => a.reviewId === review.id);
+      expect(assignments.every((a) => a.status === 'SUBMITTED')).toBe(true);
+      expect(answersOf(set, review.id)).toHaveLength(assignments.length * 5);
+    }
+    expect(set.questions.filter((q) => q.reviewId === open.id)).toHaveLength(5);
+    expect(set.questions).toHaveLength(25);
   });
 
-  it('queues summaries only for the Closed review', async () => {
-    const { samples, enqueueSummaries, dependencies } = setup();
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
+  it('stamps the answers of each Closed review at noon of the day its window closed', async () => {
+    const { set } = await run();
+    for (const review of closedOf(set)) {
+      const stamps = new Set(answersOf(set, review.id).map((answer) => answer.updatedAt));
+      expect(stamps).toEqual(new Set([`${review.windowCloses}T12:00:00.000Z`]));
+    }
+  });
+
+  it('queues summaries for the 4 Closed reviews, in order, and not for the Open one', async () => {
+    const { set, enqueueSummaries } = await run();
+    expect(enqueueSummaries.mock.calls.map(([id]) => id)).toEqual(closedOf(set).map((r) => r.id));
+  });
+
+  it('stops queueing after 20 seconds and still returns ok', async () => {
+    let elapsed = 0;
+    const enqueueSummaries = jest.fn(async () => {
+      elapsed = SAMPLE_ENQUEUE_DEADLINE_MS + 1;
+    });
+    const { result } = await run({
+      clock: { now: () => new Date(Date.parse(NOW) + elapsed).toISOString() },
+      enqueueSummaries,
+    });
+    expect(result.ok).toBe(true);
     expect(enqueueSummaries).toHaveBeenCalledTimes(1);
-    expect(enqueueSummaries).toHaveBeenCalledWith(samples.sets[0]!.reviews[0]!.id);
+  });
+
+  it('queues nothing when the 20 seconds are already gone before the first review', async () => {
+    let calls = 0;
+    const { result, enqueueSummaries } = await run({
+      clock: { now: () => new Date(Date.parse(NOW) + (calls++ === 0 ? 0 : 25_000)).toISOString() },
+    });
+    expect(result.ok).toBe(true);
+    expect(enqueueSummaries).not.toHaveBeenCalled();
   });
 
   it('still succeeds when queueing summaries fails', async () => {
@@ -131,7 +221,7 @@ describe('addSampleData', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('removes what it wrote and returns INTERNAL_ERROR when writing fails', async () => {
+  it('removes the 5 reviews it wrote and returns INTERNAL_ERROR when writing fails', async () => {
     const { samples, dependencies } = setup();
     samples.insertSet = async () => {
       throw new Error('write acc-secret');
@@ -139,7 +229,7 @@ describe('addSampleData', () => {
     const result = await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
     expect(samples.removed).toHaveLength(1);
-    expect(samples.removed[0]).toHaveLength(2);
+    expect(samples.removed[0]).toHaveLength(5);
     expect(JSON.stringify(result)).not.toContain('acc-secret');
   });
 
@@ -192,14 +282,56 @@ describe('addSampleData', () => {
     expect(set.answers.every((a) => a.rating >= 2 && a.rating <= 4)).toBe(true);
   });
 
-  it('every peer answer rated 1 or 5 carries evidence', async () => {
-    const { samples, dependencies } = setup();
-    await addSampleData({ actorAccountId: LOADER, teamId: 'team-1' }, dependencies);
-    const set = samples.sets[0]!;
-    const peerIds = new Set(set.assignments.filter((a) => a.type === 'PEER').map((a) => a.id));
-    for (const answer of set.answers.filter((a) => peerIds.has(a.assignmentId) && [1, 5].includes(a.rating))) {
-      expect(set.evidence.some((e) => e.answerId === answer.id)).toBe(true);
+  it('every answer rated 1 or 5 carries evidence of that period', async () => {
+    const { set } = await run();
+    const evidenceOf = (answerId: string) => set.evidence.filter((e) => e.answerId === answerId);
+    let extremes = 0;
+    for (const answer of set.answers.filter((a) => a.rating === 1 || a.rating === 5)) {
+      extremes += 1;
+      expect(evidenceOf(answer.id).length).toBeGreaterThanOrEqual(1);
     }
+    expect(extremes).toBeGreaterThan(0);
+  });
+
+  it('attaches to each review only the evidence with activity in its period', async () => {
+    const { set } = await run();
+    const keyOf = (url: string): number => Number(url.slice(-1));
+    for (const [k, review] of closedOf(set).entries()) {
+      const answerIds = new Set(answersOf(set, review.id).map((a) => a.id));
+      const items = set.evidence.filter((e) => answerIds.has(e.answerId));
+      expect(items.length).toBeGreaterThan(0);
+      expect(items.every((e) => keyOf(e.url) === k)).toBe(true);
+    }
+  });
+
+  it('a period without evidence gets ratings 2 to 4 and none, while recent ones keep 1 to 5', async () => {
+    const onlyRecent = jiraSource(
+      Object.fromEntries([...MEMBERS, LOADER].map((id) => [id, [candidate(`MC-${id.slice(-1)}`)]])),
+    );
+    const { set } = await run({ sources: [onlyRecent] });
+    const [recent, ...older] = closedOf(set);
+    expect(answersOf(set, recent!.id).some((a) => a.rating === 1 || a.rating === 5)).toBe(true);
+    for (const review of older) {
+      const answers = answersOf(set, review.id);
+      expect(answers.every((a) => a.rating >= 2 && a.rating <= 4)).toBe(true);
+      const ids = new Set(answers.map((a) => a.id));
+      expect(set.evidence.some((e) => ids.has(e.answerId))).toBe(false);
+    }
+  });
+
+  it('the average rating rises from the oldest period to the most recent', async () => {
+    const members = Array.from({ length: 12 }, (_, i) => `acc-${String.fromCharCode(97 + i)}`);
+    const { set } = await run({
+      directory: directory(members),
+      sources: [allPeriods([...members, LOADER])],
+      random: lcg(7),
+    });
+    const average = (reviewId: string): number => {
+      const answers = answersOf(set, reviewId);
+      return answers.reduce((sum, a) => sum + a.rating, 0) / answers.length;
+    };
+    const [k0, , , k3] = closedOf(set).map((review) => average(review.id));
+    expect(k0).toBeGreaterThan(k3!);
   });
 
   describe('anonymity (D-03)', () => {

@@ -22,7 +22,15 @@ const setup = (data: ReviewInsightData, stored: Review | null = review) => {
   const base = makeDependencies(data, { review: stored, summary: summary(1) });
   base.data.listSelfEvidence.mockResolvedValue([selfItem, selfItem]);
   base.data.countPeerEvidenceItems.mockResolvedValue(5);
-  return { ...base, participants: { listParticipants: jest.fn(async () => data.participants) } };
+  return {
+    ...base,
+    participants: {
+      listParticipants: jest.fn(async () => data.participants),
+      listParticipantsByReviews: jest.fn(
+        async (ids: readonly string[]) => new Map(ids.map((id) => [id, data.participants])),
+      ),
+    },
+  };
 };
 
 const detail = (dependencies: ReturnType<typeof setup>, actorAccountId = ME) =>
@@ -57,6 +65,22 @@ describe("only the viewer's own CLOSED results", () => {
       ok: true,
       value: { results: [] },
     });
+    expect(dependencies.data.loadReviewsData).not.toHaveBeenCalled();
+  });
+
+  it('reads participants and answers of all the reviews in one call each, never one per review', async () => {
+    const dependencies = setup(mine);
+    dependencies.reviews.listReviewsByStatus.mockResolvedValue(
+      ['a', 'b', 'c', 'd'].map((id) => ({ ...review, id, name: id })),
+    );
+
+    const result = await getMyResults({ actorAccountId: ME }, dependencies);
+
+    expect(result.ok && result.value.results).toHaveLength(4);
+    expect(dependencies.participants.listParticipantsByReviews).toHaveBeenCalledTimes(1);
+    expect(dependencies.data.loadReviewsData).toHaveBeenCalledTimes(1);
+    expect(dependencies.data.loadReviewsData).toHaveBeenCalledWith(['a', 'b', 'c', 'd']);
+    expect(dependencies.participants.listParticipants).not.toHaveBeenCalled();
     expect(dependencies.data.loadReviewData).not.toHaveBeenCalled();
   });
 

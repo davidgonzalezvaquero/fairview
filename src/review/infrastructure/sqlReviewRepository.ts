@@ -187,6 +187,25 @@ export const sqlReviewRepository: ReviewRepository = {
   },
 };
 
+/** One query for every review, never one per review. A review without questions maps to `[]`. */
+export const listQuestionsByReviews = async (
+  reviewIds: readonly string[],
+): Promise<ReadonlyMap<string, readonly Question[]>> => {
+  const unique = [...new Set(reviewIds)];
+  const grouped = new Map<string, Question[]>(unique.map((id) => [id, []]));
+  if (unique.length === 0) return grouped;
+  const result = await sql
+    .prepare<QuestionRow>(
+      `SELECT id, review_id, order_index, title, help_text, competency, scale_min, scale_max
+      FROM questions WHERE review_id IN (${unique.map(() => '?').join(', ')})
+      ORDER BY review_id ASC, order_index ASC`,
+    )
+    .bindParams(...unique)
+    .execute();
+  for (const row of result.rows) grouped.get(row.review_id)?.push(toQuestion(row));
+  return grouped;
+};
+
 /**
  * One DELETE per table, children first, each guarded by "still DRAFT" so a delete that races
  * with a launch removes nothing. Answers and evidence hang from assignments, not from the review.

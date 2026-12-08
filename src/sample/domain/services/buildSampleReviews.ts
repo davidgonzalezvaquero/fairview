@@ -2,25 +2,37 @@ import type { IdProvider } from '../../../assignment/domain/ports';
 import { QUESTION_TEMPLATE } from '../../../review/domain/entities';
 import type { IsoDateTime, Question, Review } from '../../../shared/types';
 import {
-  SAMPLE_CLOSED_WINDOW_CLOSES_DAYS_AGO,
-  SAMPLE_CLOSED_WINDOW_OPENS_DAYS_AGO,
+  SAMPLE_CLOSED_REVIEWS,
+  SAMPLE_CLOSED_WINDOW_CLOSES_DAYS_BEFORE_END,
+  SAMPLE_CLOSED_WINDOW_OPENS_DAYS_BEFORE_END,
   SAMPLE_OPEN_WINDOW_DAYS,
   SAMPLE_PERIOD_DAYS,
+  SAMPLE_PERIOD_STRIDE_DAYS,
 } from '../sampleConstants';
+import { formatClosedSampleName, formatOpenSampleName } from './formatSampleReviewName';
 
 export interface SampleReviews {
-  readonly closed: Review;
+  /** The Closed reviews, index `k` = period `k`: 0 is the most recent. */
+  readonly closed: readonly Review[];
   readonly open: Review;
-  /** Questions of both reviews. */
+  /** Questions of every review. */
   readonly questions: readonly Question[];
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const dayOffset = (now: IsoDateTime, days: number): string =>
-  new Date(Date.parse(now) + days * DAY_MS).toISOString().slice(0, 10);
+/** `YYYY-MM-DD` of a day `days` after `from` (a `YYYY-MM-DD` day or an ISO date time), in UTC. */
+const dayOffset = (from: string, days: number): string =>
+  new Date(Date.parse(from) + days * DAY_MS).toISOString().slice(0, 10);
 
-/** The two reviews of one set. Manager and answers are not part of them. */
+/**
+ * The reviews of one set: four Closed ones, one per consecutive period of 90 days going back
+ * from today (`periodTo(k) = today - 91 k`, so no day is shared), and the Open one of today.
+ * Manager and answers are not part of them.
+ *
+ * A Closed review is told apart from the Open one by its window, which opens before the period
+ * ends; the Open one opens the day it ends. See `isBornClosedSample` in `insight`.
+ */
 export const buildSampleReviews = (
   input: {
     readonly actorAccountId: string;
@@ -31,31 +43,41 @@ export const buildSampleReviews = (
   ids: IdProvider,
 ): SampleReviews => {
   const { actorAccountId, teamId, teamName, now } = input;
-  const periodFrom = dayOffset(now, -SAMPLE_PERIOD_DAYS);
-  const periodTo = dayOffset(now, 0);
-  const base = { periodFrom, periodTo, teamIds: [teamId], createdBy: actorAccountId, isSample: true };
-  const closedOpens = dayOffset(now, -SAMPLE_CLOSED_WINDOW_OPENS_DAYS_AGO);
-  const closed: Review = {
-    ...base,
-    id: ids.newId(),
-    name: `Sample – ${teamName} – Last quarter`,
-    status: 'CLOSED',
-    windowOpens: closedOpens,
-    windowCloses: dayOffset(now, -SAMPLE_CLOSED_WINDOW_CLOSES_DAYS_AGO),
-    launchedAt: closedOpens,
-    // Now, so the hourly sweep of recently closed reviews retries its summaries.
-    closedAt: now,
-  };
+  const today = dayOffset(now, 0);
+  const base = { teamIds: [teamId], createdBy: actorAccountId, isSample: true };
+
+  const closed = Array.from({ length: SAMPLE_CLOSED_REVIEWS }, (_, k): Review => {
+    const periodTo = dayOffset(today, -SAMPLE_PERIOD_STRIDE_DAYS * k);
+    const periodFrom = dayOffset(periodTo, -SAMPLE_PERIOD_DAYS);
+    const windowOpens = dayOffset(periodTo, -SAMPLE_CLOSED_WINDOW_OPENS_DAYS_BEFORE_END);
+    return {
+      ...base,
+      id: ids.newId(),
+      name: formatClosedSampleName(teamName, { periodFrom, periodTo }),
+      status: 'CLOSED',
+      periodFrom,
+      periodTo,
+      windowOpens,
+      windowCloses: dayOffset(periodTo, -SAMPLE_CLOSED_WINDOW_CLOSES_DAYS_BEFORE_END),
+      launchedAt: windowOpens,
+      // Now, so the hourly sweep of recently closed reviews retries their summaries.
+      closedAt: now,
+    };
+  });
+
   const open: Review = {
     ...base,
     id: ids.newId(),
-    name: `Sample – ${teamName} – In progress`,
+    name: formatOpenSampleName(teamName),
     status: 'OPEN',
-    windowOpens: periodTo,
-    windowCloses: dayOffset(now, SAMPLE_OPEN_WINDOW_DAYS),
+    periodFrom: dayOffset(today, -SAMPLE_PERIOD_DAYS),
+    periodTo: today,
+    windowOpens: today,
+    windowCloses: dayOffset(today, SAMPLE_OPEN_WINDOW_DAYS),
     launchedAt: now,
   };
-  const questions = [closed, open].flatMap((review) =>
+
+  const questions = [...closed, open].flatMap((review) =>
     QUESTION_TEMPLATE.map((template, index): Question => ({
       id: ids.newId(),
       reviewId: review.id,

@@ -11,6 +11,8 @@ import type {
 } from '../../shared/types';
 import type { InsightAnswer, ReviewInsightData } from '../domain/entities';
 import type { InsightDataReader } from '../domain/ports';
+import { inClause } from './inClause';
+import { listParticipantsByReviews } from './sqlParticipantListReader';
 
 interface AssignmentRow {
   readonly id: string;
@@ -41,6 +43,17 @@ const SELECT_ANSWERS_WITH_EVIDENCE = `SELECT DISTINCT e.answer_id FROM evidence 
   INNER JOIN answers a ON a.id = e.answer_id
   INNER JOIN assignments s ON s.id = a.assignment_id
   WHERE s.review_id = ? AND s.status = 'SUBMITTED' AND s.removed_at IS NULL`;
+const selectActiveAssignmentsIn = (count: number): string => `SELECT id, review_id, reviewee_id, reviewer_id, type,
+  peer_label, status FROM assignments WHERE review_id IN ${inClause(count)} AND removed_at IS NULL`;
+const selectSubmittedAnswersIn = (count: number): string => `SELECT a.id, a.assignment_id, a.question_id, a.rating,
+  a.comment, a.updated_at, s.review_id AS review_id FROM answers a INNER JOIN assignments s ON s.id = a.assignment_id
+  WHERE s.review_id IN ${inClause(count)} AND s.status = 'SUBMITTED' AND s.removed_at IS NULL`;
+/** Only `answer_id`: evidence items are never loaded for insights (D-03). */
+const selectAnswersWithEvidenceIn = (count: number): string => `SELECT e.answer_id FROM evidence e
+  INNER JOIN answers a ON a.id = e.answer_id
+  INNER JOIN assignments s ON s.id = a.assignment_id
+  WHERE s.review_id IN ${inClause(count)} AND s.status = 'SUBMITTED' AND s.removed_at IS NULL
+  GROUP BY e.answer_id`;
 const SELECT_SUBMITTED_SELF = `SELECT id FROM assignments WHERE review_id = ? AND reviewee_id = ?
   AND type = 'SELF' AND status = 'SUBMITTED' AND removed_at IS NULL LIMIT 1`;
 /** Counts only: no evidence column nor reviewer is selected (D-03). */
@@ -89,7 +102,55 @@ const listSubmittedAnswers = async (reviewId: string): Promise<readonly InsightA
   }));
 };
 
+interface BatchAnswerRow extends AnswerRow {
+  readonly review_id: string;
+}
+
+/** One query per table for every review: assignments, answers, evidence presence, participants. */
+const loadReviewsData = async (
+  reviewIds: readonly string[],
+): Promise<ReadonlyMap<string, ReviewInsightData>> => {
+  const ids = [...new Set(reviewIds)];
+  if (ids.length === 0) return new Map();
+  const [participants, assignments, answers, withEvidence] = await Promise.all([
+    listParticipantsByReviews(ids),
+    sql.prepare<AssignmentRow>(selectActiveAssignmentsIn(ids.length)).bindParams(...ids).execute(),
+    sql.prepare<BatchAnswerRow>(selectSubmittedAnswersIn(ids.length)).bindParams(...ids).execute(),
+    sql
+      .prepare<{ readonly answer_id: string }>(selectAnswersWithEvidenceIn(ids.length))
+      .bindParams(...ids)
+      .execute(),
+  ]);
+  const evidenced = new Set(withEvidence.rows.map((row) => row.answer_id));
+  const assignmentsOf = new Map<string, Assignment[]>(ids.map((id) => [id, []]));
+  for (const row of assignments.rows) assignmentsOf.get(row.review_id)?.push(toAssignment(row));
+  const answersOf = new Map<string, InsightAnswer[]>(ids.map((id) => [id, []]));
+  for (const row of answers.rows) {
+    answersOf.get(row.review_id)?.push({
+      id: row.id,
+      assignmentId: row.assignment_id,
+      questionId: row.question_id,
+      rating: row.rating,
+      comment: row.comment ?? undefined,
+      updatedAt: row.updated_at,
+      hasEvidence: evidenced.has(row.id),
+    });
+  }
+  return new Map(
+    ids.map((id) => [
+      id,
+      {
+        participants: participants.get(id) ?? [],
+        assignments: assignmentsOf.get(id) ?? [],
+        answers: answersOf.get(id) ?? [],
+      },
+    ]),
+  );
+};
+
 export const sqlInsightDataReader: InsightDataReader = {
+  loadReviewsData,
+
   async loadReviewData(reviewId): Promise<ReviewInsightData> {
     const [participants, assignments, answers] = await Promise.all([
       sqlParticipantRepository.listParticipants(reviewId),

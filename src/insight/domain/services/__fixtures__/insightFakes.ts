@@ -164,12 +164,16 @@ export const makeDependencies = (
     reviews: {
       getReview: jest.fn(async () => stored),
       listQuestions: jest.fn(async () => questions),
+      listQuestionsByReviews: jest.fn(
+        async (ids: readonly string[]) => new Map(ids.map((id) => [id, questions])),
+      ),
       listReviewsByStatus: jest.fn(async () => (stored ? [stored] : [])),
       markClosed: jest.fn(async () => true),
       listReviewsManagedBy: jest.fn(async () => []),
     },
     data: {
       loadReviewData: jest.fn(async () => data),
+      loadReviewsData: jest.fn(async (ids: readonly string[]) => new Map(ids.map((id) => [id, data]))),
       listSelfEvidence: jest.fn<
         ReturnType<InsightReadDependencies['data']['listSelfEvidence']>,
         [string, string]

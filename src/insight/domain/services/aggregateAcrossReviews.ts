@@ -216,6 +216,7 @@ export const aggregateAcrossReviews = (input: {
       reviewName: review.name,
       periodFrom: review.periodFrom,
       periodTo: review.periodTo,
+      ...(review.isSample ? { isSample: true } : {}),
     })),
     kpis: kpisOf(figures),
     competencies: competencyRows(slices, figures),

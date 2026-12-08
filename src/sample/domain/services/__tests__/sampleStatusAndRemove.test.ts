@@ -49,7 +49,7 @@ describe('removeSampleData', () => {
   it('returns how many reviews were removed', async () => {
     expect(await removeSampleData({ samples: fakeRepository() })).toEqual({
       ok: true,
-      value: { reviewsRemoved: 2 },
+      value: { reviewsRemoved: 5 },
     });
   });
 });

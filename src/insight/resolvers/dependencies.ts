@@ -2,7 +2,7 @@ import { participantNameReader } from '../../answer/infrastructure/participantNa
 import { detectThemes } from '../../rovo/domain/services/detectThemes';
 import { summarizePerson } from '../../rovo/domain/services/summarizePerson';
 import { forgeLlmInsightsGateway } from '../../rovo/infrastructure/forgeLlmInsightsGateway';
-import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
+import { sqlParticipantListReader } from '../infrastructure/sqlParticipantListReader';
 import { logError } from '../../shared/logError';
 import type { Clock, DetectThemes, TeamNameReader } from '../domain/ports';
 import type { GeneratePersonSummaryDependencies } from '../domain/services/generatePersonSummary';
@@ -53,7 +53,7 @@ export const insightReadDependencies: InsightReadDependencies = {
 };
 
 /** `My results` (FV-8): no names, teams or projects. */
-export const myResultsDependencies = { ...stores, participants: sqlParticipantRepository };
+export const myResultsDependencies = { ...stores, participants: sqlParticipantListReader };
 
 export const detect: DetectThemes = (material) =>
   detectThemes(material, { rovo: forgeLlmInsightsGateway });

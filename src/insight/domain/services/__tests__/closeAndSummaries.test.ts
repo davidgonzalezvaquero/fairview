@@ -25,6 +25,7 @@ const data = dataset({ n: 1 }, { n: 2 }, { n: 3, submittedPeers: 2 });
 const repository = (reviews: Review[]) => ({
   getReview: jest.fn(async (id: string) => reviews.find((r) => r.id === id) ?? null),
   listQuestions: jest.fn(async () => []),
+  listQuestionsByReviews: jest.fn(async () => new Map()),
   listReviewsByStatus: jest.fn(async (status: 'OPEN' | 'CLOSED') =>
     reviews.filter((r) => r.status === status),
   ),

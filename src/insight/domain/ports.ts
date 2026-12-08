@@ -15,6 +15,10 @@ import type { CrossPeriodThemeView, ProjectMembership, ReviewInsightData } from 
 export interface InsightReviewRepository {
   getReview(id: string): Promise<Review | null>;
   listQuestions(reviewId: string): Promise<readonly Question[]>;
+  /** One query for every review (IN). A review without questions has an empty list. */
+  listQuestionsByReviews(
+    reviewIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly Question[]>>;
   /** Used by the scheduled trigger. */
   listReviewsByStatus(status: 'OPEN' | 'CLOSED', samples: SampleScope): Promise<readonly Review[]>;
   /** OPEN or CLOSED reviews with a participant whose manager is `accountId`. Never DRAFT. */
@@ -29,6 +33,10 @@ export interface InsightReviewRepository {
  */
 export interface ParticipantListReader {
   listParticipants(reviewId: string): Promise<readonly Participant[]>;
+  /** One query for every review (IN). A review without participants has an empty list. */
+  listParticipantsByReviews(
+    reviewIds: readonly string[],
+  ): Promise<ReadonlyMap<string, readonly Participant[]>>;
 }
 
 export interface SubmissionPresenceReader {
@@ -39,6 +47,8 @@ export interface SubmissionPresenceReader {
 export interface InsightDataReader {
   /** Never loads evidence items: answers only say whether they have any (D-03). */
   loadReviewData(reviewId: string): Promise<ReviewInsightData>;
+  /** Same as `loadReviewData` for several reviews: one query per table (IN), never one per review. */
+  loadReviewsData(reviewIds: readonly string[]): Promise<ReadonlyMap<string, ReviewInsightData>>;
   /**
    * Evidence of the person's submitted self-review. The adapter finds the `SELF` assignment
    * itself, so it cannot be asked for the items of a peer answer.

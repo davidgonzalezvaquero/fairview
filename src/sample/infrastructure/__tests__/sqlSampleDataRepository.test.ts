@@ -105,6 +105,43 @@ describe('sqlSampleDataRepository', () => {
     expect(mockBound[8]).toEqual(['a', 'b']);
   });
 
+  it('removeByIds with the 5 reviews of a set repeats the 5 ids in every subquery, with no IN ()', async () => {
+    const ids = ['c0', 'c1', 'c2', 'c3', 'open'];
+    await sqlSampleDataRepository.removeByIds(ids);
+    expect(mockStatements).toHaveLength(9);
+    for (const [index, statement] of mockStatements.entries()) {
+      expect(statement).toContain('IN (?, ?, ?, ?, ?)');
+      expect(statement).not.toContain('IN ()');
+      const bound = mockBound[index] ?? [];
+      expect(bound).toHaveLength(statement.split('?').length - 1);
+      expect(bound.length % ids.length).toBe(0);
+      for (let offset = 0; offset < bound.length; offset += ids.length) {
+        expect(bound.slice(offset, offset + ids.length)).toEqual(ids);
+      }
+    }
+    expect(mockBound[8]).toEqual(ids);
+  });
+
+  it('insertSet writes the 5 reviews of a set in one batch and first', async () => {
+    await sqlSampleDataRepository.insertSet({
+      ...emptySet,
+      reviews: ['r1', 'r2', 'r3', 'r4', 'r5'].map(review),
+      questions: Array.from({ length: 25 }, (_, i) => ({
+        id: `q${i}`,
+        reviewId: 'r1',
+        order: (i % 5) + 1,
+        title: 't',
+        competency: 'c',
+        scaleMin: 1 as const,
+        scaleMax: 5 as const,
+      })),
+    });
+    expect(mockStatements).toHaveLength(2);
+    expect(mockStatements[0]).toContain('INSERT INTO reviews');
+    expect(mockStatements[0]!.split('(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')).toHaveLength(6);
+    expect(mockStatements[1]).toContain('INSERT INTO questions');
+  });
+
   it('insertSet writes reviews first and skips tables without rows', async () => {
     await sqlSampleDataRepository.insertSet(emptySet);
     expect(mockStatements).toHaveLength(1);

@@ -1,7 +1,14 @@
 import type { Clock } from '../../../answer/domain/ports';
 import { err, ok } from '../../../shared/result';
 import type { CrossPeriodFilter, FilterOptionView, Result } from '../../../shared/types';
-import type { InsightViewer, Participant, PeriodSlice, Review } from '../entities';
+import type {
+  InsightViewer,
+  Participant,
+  PeriodSlice,
+  Question,
+  Review,
+  ReviewInsightData,
+} from '../entities';
 import type {
   InsightDataReader,
   InsightReviewRepository,
@@ -9,6 +16,7 @@ import type {
   SubmissionPresenceReader,
   TeamNameReader,
 } from '../ports';
+import { countsInGeneralInsights } from './countsInGeneralInsights';
 import { resolveInsightScope } from './resolveInsightScope';
 import { selectCrossPeriodReviews } from './selectCrossPeriodReviews';
 
@@ -40,30 +48,31 @@ interface ScopedReview {
   readonly participants: readonly Participant[];
 }
 
-/** A review where the viewer has nobody is dropped, not an error (D-18). */
+/**
+ * A review where the viewer has nobody is dropped, not an error (D-18). One query for the
+ * participants of every review, never one per review.
+ */
 const scopeReviews = async (
   viewer: InsightViewer,
   reviews: readonly Review[],
   reader: ParticipantListReader,
 ): Promise<readonly ScopedReview[]> => {
-  const scoped = await Promise.all(
-    reviews.map(async (review): Promise<readonly ScopedReview[]> => {
-      const participants = await reader.listParticipants(review.id);
-      const scope = resolveInsightScope(viewer, participants);
-      if (!scope.ok) return [];
-      const visible = scope.value;
-      return [
-        {
-          review,
-          participants:
-            visible.kind === 'ALL'
-              ? participants
-              : participants.filter((p) => visible.accountIds.has(p.accountId)),
-        },
-      ];
-    }),
-  );
-  return scoped.flat();
+  const participantsOf = await reader.listParticipantsByReviews(reviews.map((review) => review.id));
+  return reviews.flatMap((review): readonly ScopedReview[] => {
+    const participants = participantsOf.get(review.id) ?? [];
+    const scope = resolveInsightScope(viewer, participants);
+    if (!scope.ok) return [];
+    const visible = scope.value;
+    return [
+      {
+        review,
+        participants:
+          visible.kind === 'ALL'
+            ? participants
+            : participants.filter((p) => visible.accountIds.has(p.accountId)),
+      },
+    ];
+  });
 };
 
 /** Teams with a readable name among the people in scope, by name. */
@@ -87,8 +96,12 @@ export const loadCrossPeriodContext = async (
   deps: CrossPeriodDependencies,
   options?: { readonly latest: number },
 ): Promise<Result<CrossPeriodContext>> => {
-  const closed = (await deps.reviews.listReviewsByStatus('CLOSED', { kind: 'NONE' })).filter(
-    (review) => review.status === 'CLOSED',
+  // Sample reviews count here (D-07 point 14), but only for HR admins and only the ones that
+  // were created Closed: the Open sample never does, not even after it closes by itself.
+  // A viewer who is not HR admin never asks SQL for samples; the filter below is the second line.
+  const samples = input.viewer.isHrAdmin ? ({ kind: 'ALL' } as const) : ({ kind: 'NONE' } as const);
+  const closed = (await deps.reviews.listReviewsByStatus('CLOSED', samples)).filter((review) =>
+    countsInGeneralInsights(review, input.viewer),
   );
   const scoped = await scopeReviews(input.viewer, closed, deps.participants);
   if (!input.viewer.isHrAdmin && scoped.length === 0) {
@@ -128,20 +141,21 @@ export const loadCrossPeriodContext = async (
     : selectCrossPeriodReviews(eligible, range, deps.clock.now());
   const shown = options ? inRange.slice(Math.max(0, inRange.length - options.latest)) : inRange;
 
-  const slices = await Promise.all(
-    shown.map(async (review): Promise<PeriodSlice> => {
-      const [questions, data] = await Promise.all([
-        deps.reviews.listQuestions(review.id),
-        deps.data.loadReviewData(review.id),
-      ]);
-      return {
-        review,
-        questions,
-        data,
-        personIds: peopleOf.get(review.id) ?? [],
-        scopePersonIds: scopeOf.get(review.id) ?? [],
-      };
-    }),
-  );
+  // Two queries per table for every review shown (IN), never one per review.
+  const shownIds = shown.map((review) => review.id);
+  const [questionsOf, dataOf] =
+    shownIds.length === 0
+      ? [new Map<string, readonly Question[]>(), new Map<string, ReviewInsightData>()]
+      : await Promise.all([
+          deps.reviews.listQuestionsByReviews(shownIds),
+          deps.data.loadReviewsData(shownIds),
+        ]);
+  const slices = shown.map((review): PeriodSlice => ({
+    review,
+    questions: questionsOf.get(review.id) ?? [],
+    data: dataOf.get(review.id) ?? { participants: [], assignments: [], answers: [] },
+    personIds: peopleOf.get(review.id) ?? [],
+    scopePersonIds: scopeOf.get(review.id) ?? [],
+  }));
   return ok({ slices, teams, teamNames, notEnoughReviews });
 };

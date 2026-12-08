@@ -419,3 +419,235 @@ Plantillas de comentario (sin LLM). `{issue}` = `KEY título` truncado; `{compet
 | 3 | `Did what was expected on {issue}.` · `{issue} was delivered as planned; steady {competency}.` | `Meets expectations on {competency}.` |
 | 2 | `{issue} took longer than expected; more {competency} would help.` · `Needed support to move {issue} forward.` | `Room to grow on {competency}; worth agreeing concrete goals.` |
 | 1 | `{issue} stalled for long periods; {competency} needs clear improvement.` | — |
+
+## 13. Cuatro reviews Closed de ejemplo (D-07 punto 14)
+
+Autor: `architect`, 2026-12-08. Base: `docs/DECISIONS.md`, D-07 punto 14. **Sustituye** a: sección 0 («dos reviews»), 3.3 (una sola review Closed), 3.7 (tabla de dos reviews), fila 4 de la sección 4 («`loadCrossPeriodContext` → `NONE`») y el texto «2 por juego» de `SampleDataStatusResponse`. Todo lo demás del plan sigue vigente. Leyenda como en la cabecera: [V] verificado en código, [P] propuesta, [D] duda. No hay código de producto escrito.
+
+### 13.0 Resumen
+
+- `Add` crea 5 reviews: 4 Closed (índice de periodo `k` = 0..3, 0 = la más reciente) y la Open de hoy, sin cambios.
+- Una sola lectura de señales (`assignPeers`, últimos 90 días, como hoy) y **una sola lectura de evidencias por persona sobre los ~363 días enteros**, repartida en memoria por periodo (mismo coste de lectura que hoy; ver 13.5).
+- Las Closed entran en Insights generales (`loadCrossPeriodContext` pasa a `ALL`); siguen fuera: managed reviews, agente Rovo, My results/My reviews de otros, avisos de review cerrada (13.4).
+- Notas: distribución por periodo con tendencia creciente (13.3). La IA no puntúa; sin IA en notas ni comentarios.
+- Cabe en el resolver (25 s) con un tope de personas; no se mueve a la cola (13.5).
+
+### 13.1 Nombres de las 4 Closed (borrador, pendiente de aprobación del usuario)
+
+| `k` | Periodo (hoy = día de carga) | Nombre |
+| --- | --- | --- |
+| 0 | `hoy−90 … hoy` | `Sample – {Team} – Last quarter` (igual que hoy) |
+| 1 | `hoy−181 … hoy−91` | `Sample – {Team} – 2 quarters ago` |
+| 2 | `hoy−272 … hoy−182` | `Sample – {Team} – 3 quarters ago` |
+| 3 | `hoy−363 … hoy−273` | `Sample – {Team} – 4 quarters ago` |
+| Open | `hoy−90 … hoy` (igual que hoy) | `Sample – {Team} – In progress` (igual que hoy) |
+
+Por qué «quarters ago» y no `Q1 2026`: los periodos son ventanas móviles de 90 días desde el día de carga, no trimestres de calendario; una etiqueta `Q3` sería falsa. Dos juegos cargados el mismo día repiten nombre: `reviewHeaders` (`static/frontend/src/features/crossPeriod/utils/format.ts`) [V] ya añade el periodo y un ordinal cuando hay nombres repetidos.
+
+### 13.2 Fechas: periodo, ventana, `closedAt` y orden en Insights generales
+
+Cómo elige y ordena Insights generales [V `selectCrossPeriodReviews.ts:14-30`, `loadCrossPeriodContext.ts:90-129`]:
+- Solo `status = CLOSED`, con ≥ 1 asignación `SUBMITTED` (`listReviewIdsWithSubmissions`) y ≥ 1 persona en el alcance del visor; mínimo 2 reviews (`MIN_REVIEWS`).
+- Orden ascendente por `periodTo`, luego `periodFrom`, luego `closedAt`, luego `id`. **`closedAt` solo desempata**; manda `periodTo`.
+- `Last 3 reviews` = las 3 últimas de esa lista; `Last 2 years` = `dayOf(periodTo) >= hoy − 2 años`. Las 4 de ejemplo caen dentro (la más antigua termina en `hoy−273`).
+- Las cifras de cada review exigen ≥ 3 personas y 3 de 3 pares (D-03); las de ejemplo cumplen si el equipo da 3 pares a ≥ 3 personas.
+
+Propuesta [P] (constantes en `sampleConstants.ts`):
+
+```ts
+export const SAMPLE_CLOSED_REVIEWS = 4;
+export const SAMPLE_PERIOD_DAYS = 90;          // periodFrom = periodTo - 90 d (como hoy)
+export const SAMPLE_PERIOD_STRIDE_DAYS = 91;   // periodTo(k) = hoy - 91 * k; sin día compartido
+```
+- `periodTo(k) = hoy − 91·k`, `periodFrom(k) = periodTo(k) − 90`. Contiguos y sin solape (el periodo `k+1` acaba el día anterior al inicio del `k`). Abarcan ~363 días. [D menor] el usuario dijo «90–180, 180–270…»: con paso 90 el día frontera se repetiría en dos periodos y sus evidencias podrían salir en ambos; con 91 no. Confirmar.
+- Ventana de cada Closed, como hoy pero relativa a su `periodTo(k)`: `windowOpens = periodTo(k) − 14`, `windowCloses = periodTo(k) − 7`, `launchedAt = windowOpens`. Dentro del periodo y ya cerrada.
+- `closedAt = now` **para las cuatro** [P]. Razones: (1) no cambia el orden (manda `periodTo`); (2) el barrido horario `listRecentlyClosedReviews` solo reintenta resúmenes de reviews cerradas en las últimas 24 h [V `listRecentlyClosedReviews.ts:4-16`], así que un `closedAt` retrasado dejaría sin reintento a las 3 antiguas; (3) ninguna pantalla muestra `closedAt` [V grep: solo `ORDER BY` de avisos, que ya excluyen samples]. Alternativa: `closedAt = windowCloses(k)` (más realista, sin reintento del barrido). [D menor]
+- Open: sin cambios (periodo `hoy−90…hoy`, ventana `hoy…hoy+30`). Comparte periodo con la Closed `k=0` y no cuenta como periodo (no es Closed). Ver duda 3 sobre su cierre automático.
+- `answers.updated_at` de cada Closed = `windowCloses(k)` a las 12:00 UTC, igual para todas las respuestas de esa review (nada ordena por evaluador, D-03).
+
+### 13.3 Variación de notas entre periodos (plantilla, sin IA)
+
+Regla que no cambia [V `pickSampleRating.ts`, `buildSampleAnswers.ts`]: con evidencia disponible el rango es 1–5, sin ella 2–4; toda nota 1 o 5 adjunta ≥ 1 evidencia (peers y self en el ejemplo); las demás 0–2. Las notas salen solo del `RandomSource` (no de ids, señales ni puntuación de colaboración). «Determinista» aquí = la **distribución** es una constante por periodo; los sorteos son criptográficos como hoy (los tests usan `cyclingRandom`).
+
+Modelo [P]: un perfil por periodo, índice `k` (0 = más reciente). Todos los números son inventados y se declaran así; el usuario puede retocarlos. Pesos en %, suman 100.
+
+| `k` | Pares con evidencia (1,2,3,4,5) → media | Pares sin evidencia (2,3,4) → media | `selfLiftPercent` | `evidenceAttachPercent` |
+| --- | --- | --- | --- | --- |
+| 0 | 2, 8, 25, 40, 25 → 3.78 | 10, 40, 50 → 3.40 | 10 | 70 |
+| 1 | 3, 14, 34, 36, 13 → 3.42 | 15, 45, 40 → 3.25 | 25 | 55 |
+| 2 | 4, 17, 37, 31, 11 → 3.28 | 20, 45, 35 → 3.15 | 40 | 40 |
+| 3 | 5, 20, 40, 25, 10 → 3.15 | 25, 50, 25 → 3.00 | 55 | 30 |
+
+- **Media de pares** sube de ~3.1 a ~3.6 en el año (peer average KPI y líneas por competencia).
+- **Salto mayor entre `k=0` y `k=1`** a propósito: los temas de Insights generales comparan solo las dos últimas reviews (`getCrossPeriodThemes.ts:15`, `REVIEWS_COMPARED = 2`); el comentario depende de la banda de nota, así que cambiar la mezcla de bandas entre esas dos hace que el LLM vea temas que suben o bajan. Con un salto pequeño saldrían todos `stable`.
+- **Gap Self–Peers**: la nota Self se saca como la de pares y, con probabilidad `selfLiftPercent`, sube 1 punto (tope 4 sin evidencia; 5 solo con evidencia). Gap esperado ≈ +0.10 (reciente) … +0.55 (antiguo): la brecha se cierra con el tiempo. Cálculo en backend (`aggregateAcrossReviews.gapOf`), sin cambios.
+- **% con evidencia**: `evidenceAttachPercent` es la probabilidad de adjuntar 1..2 evidencias a una respuesta NO extrema cuando la persona tiene evidencia; las 1 y 5 siempre ≥ 1. Sube de ~30 % a ~70 %. Sustituye al `random.nextInt(room + 1)` actual.
+- **Por competencia** (Execution, Delivery, Collaboration, Communication, Ownership; `QUESTION_TEMPLATE` D-09): perfil efectivo = `clamp(k + SAMPLE_COMPETENCY_PERIOD_OFFSET[order − 1], 0, 3)` con `[0, 0, +1, −1, 0]`: Collaboration mejora más tarde y Communication ya parte alto; así las líneas no salen paralelas.
+- **Completitud**: 100 % en las cuatro (todo `SUBMITTED`). No se simula falta de respuestas (cambiaría la elegibilidad 3 de 3).
+- **Cola de realidad**: la evidencia es real. Si el site no tiene incidencias de esa persona en un periodo antiguo, ese periodo sale con notas 2–4, sin evidencia y 0 % de evidencia (sin inventar nada; ver duda 1).
+
+Tipos y firmas:
+
+```ts
+// src/sample/domain/sampleConstants.ts
+export interface SamplePeriodProfile {
+  readonly peerWithEvidence: readonly RatingWeight[];
+  readonly peerWithoutEvidence: readonly RatingWeight[];
+  readonly selfLiftPercent: number;
+  readonly evidenceAttachPercent: number;
+}
+export const SAMPLE_PERIOD_PROFILES: readonly SamplePeriodProfile[]; // length 4, index = k
+export const SAMPLE_COMPETENCY_PERIOD_OFFSET: readonly number[];     // length 5
+// Sustituye a RATING_WEIGHTS_WITH(OUT)_EVIDENCE (se borran).
+
+// pickSampleRating.ts
+export const pickSampleRating: (
+  hasEvidence: boolean,
+  random: RandomSource,
+  options: { readonly periodIndex: number; readonly competencyOrder: number; readonly isSelf: boolean },
+) => Rating;
+
+// buildSampleAnswers.ts: añade periodIndex y updatedAt por review
+export const buildSampleAnswers: (
+  assignments: readonly Assignment[],
+  questions: readonly Question[],
+  evidenceByReviewee: ReadonlyMap<string, readonly EvidenceCandidate[]>,
+  dependencies: {
+    readonly ids: IdProvider;
+    readonly random: RandomSource;
+    readonly updatedAt: IsoDateTime;
+    readonly periodIndex: number;
+  },
+) => SampleAnswers; // se llama 4 veces, una por Closed
+```
+
+### 13.4 Dónde se excluían samples y qué cambia
+
+**Cambia (Insights generales):**
+
+| # | Sitio | Hoy [V] | Cambio |
+| --- | --- | --- | --- |
+| 1 | `src/insight/domain/services/loadCrossPeriodContext.ts:90` (usado por `getCrossPeriodInsights` y `getCrossPeriodThemes`) | `listReviewsByStatus('CLOSED', { kind: 'NONE' })` | `{ kind: 'ALL' }`. Defensa añadida: tras el filtro `status === 'CLOSED'`, descartar `review.isSample === true` si `!input.viewer.isHrAdmin`. Hoy un manager ya los pierde en `scopeReviews` (los samples no tienen manager, `resolveInsightScope.ts:11-14`), pero la regla explícita evita depender de eso. |
+| 2 | `src/insight/domain/services/aggregateAcrossReviews.ts:214-219` (`reviews`) | `{ reviewId, reviewName, periodFrom, periodTo }` | añadir `...(review.isSample ? { isSample: true } : {})` |
+| 3 | `src/shared/types/crossPeriod.ts:26-31` `CrossPeriodReviewView` | sin marca | `readonly isSample?: boolean;` (marca de la review, no identifica a nadie; D-03 intacto) |
+| 4 | `static/frontend/src/features/crossPeriod/components/EvidenceTrend.tsx:~67` (tabla `Ratings with evidence by review`) | solo `reviewName` | `{review.isSample && <SampleLabel />}` junto al nombre. Las etiquetas de ejes y leyendas de gráficos son texto plano: ahí vale el prefijo `Sample –` del nombre [D 6]. |
+| 5 | `src/insight/domain/services/__tests__/crossPeriodInsights.test.ts:244-247` | exige `NONE` | cambiar a `ALL` (ver 13.7) |
+| 6 | `docs/ARCHITECTURE.md` (nota «Pendiente de revisar» de `loadCrossPeriodContext`) y DECISIONS D-07 («Propuesta de diseño»: «fuera de Insights generales», «Dos reviews», líneas 229 y 231) | texto antiguo | anotar «sustituido por el punto 14» |
+
+**Cambia por rendimiento (consultas por elemento, obligatorio en este slice):** `loadCrossPeriodContext.ts` hace `Promise.all` por review en `scopeReviews` (línea 49, `listParticipants`) y en `slices` (línea 131, `listQuestions` + `loadReviewData` con ~3 consultas cada uno). Cada `Add` suma 4 Closed visibles para HR y `Add` siempre añade juegos nuevos, así que el pico crece sin tope: con 3 juegos y un par de reviews reales son ~14 reviews × (1 + 4) consultas simultáneas, justo el patrón que dio `CONNECTION_QUEUE_LIMIT_REACHED` (`docs/ARCHITECTURE.md` «Consultas por invocación», que ya lista este fichero como pendiente). Cambio [P]: ejecutar ambos bucles **en serie o en lotes de 3** (helper `mapInChunks(items, size, fn)` en `src/insight/domain/services/`, sin cambiar puertos). Las llamadas globales ya van con `IN`: `listReviewIdsWithSubmissions`. Mismo cambio para `getMyResults.ts:48-53` (`Promise.all` por review + `isMyClosedReview` + `loadReviewData`: quien carga ve ahora 4 filas más por juego). Un puerto con `IN (...)`/`GROUP BY` (`listParticipantsByReview(ids)`) sería mejor pero toca puertos y adapters de insight; [D 7].
+
+**Se mantienen excluidas / filtradas (sin cambio):**
+
+| Sitio | Qué hace |
+| --- | --- |
+| `src/insight/infrastructure/sqlInsightReviewRepository.ts:31` `listReviewsManagedBy` → `NONE` | Managed reviews / `Reviews with your team`: los samples no tienen manager (D-07 punto 5). |
+| `src/rovo/resolvers/listVisibleReviews.ts:20-21` → `NONE` | El agente Rovo excluye las de ejemplo (D-07 punto 7). |
+| `src/insight/domain/services/getMyResults.ts:44-47` → `OWNED_BY` | My results de otros: solo ve las suyas quien cargó (punto 10). |
+| `src/insight/domain/services/getMyResultDetail.ts:31` y `isReviewVisibleTo.ts` | Detalle por id oculto a terceros (`NOT_FOUND`). |
+| `src/answer/domain/services/buildMyAssignments.ts:89`, `loadOpenAssignment.ts:30`, `src/rovo/domain/services/selectSuggestionTarget.ts:53` | My reviews, formulario y `suggest-evidence`: solo el cargador. |
+| `src/answer/infrastructure/sqlPendingWorkRepository.ts:17,20,30` | Contador y avisos de review cerrada: sin samples ajenos. Las Closed son todo `SUBMITTED`, así que nadie recibe aviso. |
+| `src/identity/infrastructure/sqlParticipantRoleRepository.ts:9,14` | Un miembro del equipo no gana `My reviews`/`My results` por un sample ajeno. |
+| `closeExpiredReviews.ts:15`, `listRecentlyClosedReviews.ts:13`, `listReviews.ts:29` → `ALL` | Cierre automático, barrido de resúmenes y lista HR cubren samples. |
+
+Insights por review (`loadInsightContext`, `getInsights`, `getPersonAnswers`): sin cambio; HR abre cualquier sample por id.
+
+**D-03 (no se cambia, y se refuerza):** las 5 reviews usan las mismas parejas (una sola lectura de señales). Si se copiasen también las etiquetas, `Peer A` sería la misma cuenta en las 4 Closed y HR podría cruzarlas. Por eso `cloneSampleAssignments` **reparte etiquetas A/B/C de nuevo, al azar, por review y por evaluado** (`shuffleItems` con `RandomSource`, como `assignPeers` líneas ~119-130). Test obligatorio (13.7). Ningún DTO nuevo lleva `accountId`; `CrossPeriodReviewView.isSample` es un booleano de la review.
+
+### 13.5 Coste y tiempo
+
+Hoy (medido): Add ≈ 8 s con 4 personas, 5.5 s con 8 personas; límite del resolver 25 s [V `AGENTS.md` §5]. Lo siguiente es **estimación, no medición**.
+
+| Pieza | Hoy | Nuevo | Δ |
+| --- | --- | --- | --- |
+| Señales TWG (`assignPeers`) | 1 lectura, en paralelo con evidencias | igual (periodo `k=0`) | 0 |
+| Evidencias Jira | 1 llamada por persona (2 consultas TWG paginadas + 1 de trabajo + hasta 30 incidencias × comentarios, concurrencia 8, 8 s por persona) | **1 llamada por persona con `periodFrom = periodFrom(3)` y `periodTo = hoy`**, `limit` 100; después `filterEvidenceByPeriod` por periodo y tope 10 por persona y periodo, en memoria | ≈ 0 en nº de llamadas; ventana de comentarios `since` más larga (P364D): +0.5–1.5 s, acotado por los 6,5 s de comentarios y 8 s por persona |
+| Escrituras SQL (lotes de 100, en serie) | ~9 sentencias | N=4: ~16; N=8: ~20–28; N=12: ~30–40 | +0.8 s (N=4), +1.5–3 s (N=8) |
+| Encolar resúmenes | 1 review × ~6 consultas + 1 `push` | 4 reviews, **en serie**, ~6 consultas + 1 `push` cada una | +1–1.5 s |
+| Total estimado | 8 s (N=4), 5.5 s (N=8) | **≈ 10–11 s (N=4), 8–11 s (N=8), 12–15 s (N=12), 18–22 s (N=20)** | |
+
+Nº de filas con N personas (+ el cargador si no es miembro): asignaciones ≈ 4N por review (1 Self + hasta 3 pares) × 5 reviews; respuestas = asignaciones de las 4 Closed × 5 preguntas = 80N (≤ 4×20N); evidencias ≤ 2 por respuesta (en la práctica ~0.7–1 por respuesta). N=8: ~640 respuestas ≈ 7 lotes, ≤ 1280 evidencias ≈ ≤ 13 lotes.
+
+Decisión [P]:
+1. **Se queda en el resolver.** Un consumer no tiene `asUser()` (R1 de la sección 10: sin él no hay `requestTeamworkGraph`), y llevar el juego ya construido (≈ 1000–2500 filas) por eventos de cola supera el tamaño razonable de un evento y complica la compensación. Lo que sí es asíncrono ya lo es: los resúmenes (consumer `fairview-summary-consumer`, `summaryConsumer.ts`, `timeoutSeconds: 120`, concurrencia 2).
+2. **Tope de personas `SAMPLE_MAX_PEOPLE`** (abierto en D-07: «tras medir en `david-dev`»). Con estas estimaciones propongo `12` provisional y medir con 4, 8, 12 y 20 personas antes de fijarlo. Regla de decisión: si N=12 supera 18 s medidos, bajar el tope; **no** dividir `Add` en dos llamadas ni mover escrituras a la cola.
+3. **Presupuesto para el encolado.** `addSampleData` mide el tiempo transcurrido con el `Clock` inyectado; si pasan 20 s antes de encolar los resúmenes de una review, deja de encolar y devuelve igualmente `ok` (las que falten las recoge el barrido horario, posible porque `closedAt = now`, 13.2). Constante `SAMPLE_ENQUEUE_DEADLINE_MS = 20_000`. Encolado siempre en serie, cada review en su `try/catch` (como hoy).
+4. Sin `Promise.all` por elemento sobre SQL; las lecturas a Jira/TWG siguen con `mapWithConcurrency(8)`. Las escrituras siguen siendo lotes de 100 en serie, tabla a tabla, `reviews` primero (5 filas, 1 lote) para que `removeByIds` siempre encuentre los 5 ids.
+5. Resúmenes Rovo: ×4 trabajos (N personas elegibles por review). Con N=8 son ~32 trabajos del LLM, a concurrencia 2: del orden de minutos en segundo plano; la UI ya trata el resumen como «generándose». Los temas por review se generan en la primera visita (D-16 revisada) y los de Insights generales (2 últimas) en la primera visita a esa pantalla, con una llamada al LLM en ese resolver y caché por reviews y personas; sin cambios.
+6. `Remove`: sigue con las 9 sentencias fijas [V `sqlSampleDataRepository.ts:22-36`]. La tabla `cross_period_themes` no se limpia: su clave es un hash de `reviewId`+personas, sin `review_id`; las filas de un juego borrado quedan huérfanas y nunca se leen (solo JSON de títulos, sin datos personales). Vaciarla entera destruiría la caché de las reviews reales. [D 4]
+
+Riesgo de lectura (consultas simultáneas): ver 13.4, cambio de rendimiento.
+
+### 13.6 Textos que cambian
+
+**`Review rules` (D-11), revisada fila a fila:** ninguna afirmación pasa a ser falsa; no hay que cambiar `reviewRulesTopics.ts` ni pedir aprobación.
+- Asignación, límite de 3, `Peer A/B/C`, umbral 3/3, 3 personas por equipo/proyecto, evidencia 1/5, Rovo, estados, cierre y manager: se cumplen igual; las Closed de ejemplo usan el algoritmo real y las mismas reglas.
+- «Peer A, B y C, never with a name»: sigue cierto; las etiquetas se reparten de nuevo por review (13.4).
+- «Team and project figures need at least 3 people»: sigue cierto en Insights generales (las cifras de cada review exigen 3).
+- «Reviews go from Draft to Open to Closed»: igual que con una sola Closed de ejemplo (nacen sin pasar por Draft; ya anotado en la sección 7).
+- Texto de D-11 que sí hay que anotar en DECISIONS al implementar: «revisado el 2026-12-08, sin cambios por D-07 punto 14».
+
+**Sección `Sample data`** (`static/frontend/src/features/settings/components/SampleDataSection.tsx:32-36`, `useSampleData.ts:59`), borrador para aprobar:
+
+| Sitio | Hoy | Borrador |
+| --- | --- | --- |
+| Descripción | `Load two example reviews built from a real team and its Jira work in the last 90 days, so you can explore Insights, answers and summaries. Ratings and comments are made up and marked as Sample. Nothing is sent to anyone.` | `Load five example reviews built from a real team and its Jira work: four closed reviews, one for each of the last four quarters, and one open review you can answer. Ratings and comments are made up and marked as Sample. Sample reviews also count in Insights across reviews, together with real ones, until you remove them. Nothing is sent to anyone.` |
+| Éxito al añadir | `Sample data added: {n} reviews with {m} people. Find them in Reviews and My reviews.` | sin cambio (`reviewsCreated` pasa a 5; el texto ya es dinámico) |
+| Aviso para quien no es HR admin | `Only HR admins see sample reviews in Reviews and Insights. You can still answer yours in My reviews.` | sin cambio (sigue cierto) |
+| Modal de `Remove` | `This deletes every sample review, with its answers and summaries. Real reviews are not affected.` | sin cambio |
+| Aviso opcional tras `Add` [D 5] | — | `Summaries are generated in the background and can take a few minutes.` |
+
+Ayuda del selector (`Teams with {n} or more people...`): sin cambio.
+
+### 13.7 Tests
+
+Actualizar:
+- `addSampleData.test.ts`: 5 reviews (4 `CLOSED` + 1 `OPEN`), `reviewsCreated: 5`, nombres de 13.1, periodos de 13.2 con reloj falso (`NOW`) contiguos y sin solape, ventanas, `closedAt = now`, `isSample` y `createdBy` en las 5; `assignPeers` se llama una vez; `findCollaborators` una vez; evidencias: una búsqueda por persona (no por periodo); `insertSet` recibe respuestas solo de las 4 Closed; si falla `insertSet`, `removeByIds` recibe los 5 ids; encola resúmenes de las 4 Closed y no de la Open; sin presupuesto (`clock` avanza > 20 s) deja de encolar y devuelve `ok`.
+- `pickSampleRating.test.ts` (nueva firma): sin evidencia nunca 1 ni 5 en ningún `k`, incluso con `selfLift`; con `random` forzado, la media crece de `k=3` a `k=0`; `competencyOrder` aplica el desplazamiento y hace `clamp`; no depende de ids.
+- `buildSampleAnswers.test.ts`: toda 1 o 5 lleva ≥ 1 evidencia en cada `periodIndex`; persona sin evidencias en un periodo → 2–4 y sin evidencias solo en ese periodo; `evidenceAttachPercent` respetado con `random` forzado; `updatedAt` único por review.
+- `gatherSampleEvidence.test.ts`: una llamada por persona con el rango completo; nuevo test de `splitEvidenceByPeriod`: cada candidata solo en los periodos donde tiene actividad, tope 10, un periodo vacío no afecta a los demás.
+- `sqlSampleDataRepository.test.ts`: con 5 reviews, `reviews` en un solo lote y primero; lotes ≤ 100 y en serie; `removeByIds` con 5 ids genera `IN (?,?,?,?,?)` con los parámetros copiados por cada subconsulta y sin `IN ()` vacío; `removeAll` sigue en 9 sentencias.
+- `sampleStatusAndRemove.test.ts` y `sampleDataEntryPoints.test.ts`: `sampleReviewCount` cuenta 5 por juego; `assertNoPeerAuthorLeak` sobre las tres respuestas.
+- `crossPeriodInsights.test.ts:244-247`: ahora pide `ALL` y un sample entra en `reviews` con `isSample: true`.
+- `crossPeriodThemes.test.ts`: con dos samples Closed y ≥ 3 personas con comentarios hay temas; el LLM se llama una vez y se guarda con la clave de los dos `reviewId`.
+- `sampleFakes.ts` (fixtures): `NOW`, periodos, `jiraSource` que devuelve actividad en varios periodos.
+- Frontend: texto de la descripción y de `SampleLabel` en `EvidenceTrend` (si hay marco de tests); comprobar en el navegador con `david-dev`.
+
+Nuevas (reglas nuevas, AGENTS.md §7):
+- `cloneSampleAssignments.test.ts`: mismas parejas y motivos en las 5 reviews, ids nuevos, 4 Closed `SUBMITTED` y Open `NOT_STARTED`; **etiquetas redistribuidas por review y por evaluado**: con `RandomSource` falso distinto por llamada, el mapa `evaluador → etiqueta` difiere entre dos reviews y cada evaluado sigue teniendo A/B/C sin repetir y sin huecos.
+- `buildSampleReviews.test.ts`: fechas, nombres y ventanas de las 5 reviews; `periodFrom(k) − periodTo(k+1) = 1 día`.
+- `loadCrossPeriodContext` (en `crossPeriodInsights.test.ts` o fichero nuevo `crossPeriodSamples.test.ts`): (a) HR admin ve los samples Closed ordenados por `periodTo` entre reales; (b) un manager sin reportes en el sample no los ve y no recibe `FORBIDDEN` si tiene otras reviews; (c) un visor no HR con un sample entre las reviews devueltas por el repositorio no lo recibe (defensa explícita); (d) `Last 3 reviews` devuelve los 3 más recientes y `Last 2 years` las 4; (e) una Closed de ejemplo sin respuestas se omite; (f) los bucles de `scopeReviews` y `slices` no lanzan más de 3 consultas a la vez (`mapInChunks`).
+- `mapInChunks.test.ts`: orden preservado, tamaño de lote, errores se propagan.
+- `aggregateAcrossReviews` / `crossPeriodInsights.test.ts`: `reviews[i].isSample` solo en samples.
+- Anonimato: `JSON.stringify` de `CrossPeriodInsightsView` con samples no contiene `accountId` ni `assignmentId` de la fixture ni etiquetas de peer.
+
+### 13.8 Reparto de ficheros (sin solapes)
+
+**Paso 0, secuencial, `domain-impl` (fija el contrato, 3 ficheros):** `src/shared/types/crossPeriod.ts` (`isSample?`), comentarios de `src/shared/types/sampleData.ts` (5 reviews por juego), `src/sample/domain/ports.ts` (comentario de `SampleDataSet`). Con eso `ui-impl` puede empezar.
+
+**Paso 1, en paralelo:**
+
+| Tarea | Dueño | Ficheros |
+| --- | --- | --- |
+| B-sample-domain | `domain-impl` A | `src/sample/domain/sampleConstants.ts`, `services/{buildSampleReviews,cloneSampleAssignments,pickSampleRating,buildSampleAnswers,gatherSampleEvidence,addSampleData}.ts`, nuevo `services/splitEvidenceByPeriod.ts`, `__fixtures__/sampleFakes.ts` y todos los `__tests__` de `src/sample/domain/services/` |
+| B-sample-infra | `domain-impl` B | `src/sample/infrastructure/__tests__/sqlSampleDataRepository.test.ts` (+ cambios mínimos en `sqlSampleDataRepository.ts` solo si algún test lo exige; lotes y `removeByIds` ya sirven para 5 reviews) |
+| B-insight-general | `domain-impl` C | `src/insight/domain/services/{loadCrossPeriodContext,aggregateAcrossReviews,getMyResults}.ts`, nuevo `mapInChunks.ts`, `__fixtures__/crossPeriodFakes.ts`, `__tests__/{crossPeriodInsights,crossPeriodThemes,myResults}.test.ts`, nuevo `crossPeriodSamples.test.ts`, `mapInChunks.test.ts` |
+| F-sample-ui | `ui-impl` | `static/frontend/src/features/settings/components/SampleDataSection.tsx` (descripción), `features/crossPeriod/components/EvidenceTrend.tsx` (`SampleLabel`) |
+
+**Paso 2 (docs, `domain-impl` C al terminar):** `docs/DECISIONS.md` (anotar en D-07 líneas 229/231 que el punto 14 las sustituye; D-11 «revisado sin cambios»), `docs/ARCHITECTURE.md` (quitar `loadCrossPeriodContext` y `getMyResults` de «Pendiente de revisar» si se aplica `mapInChunks`), `docs/DEMO.md`, `docs/SEED_DATA.md`, `src/README.md`. Sin cambios en `manifest.yml`, scopes ni resolvers (`addSampleData`, `getSampleDataStatus` y `removeSampleData` no cambian de firma). `forge lint` debe pasar igual.
+
+Orden de verificación: `npm run validate`, `forge lint`, y en `david-dev` (túnel activo): `Add` con 4, 8, 12 y 20 personas midiendo el tiempo; abrir Insights generales con `Last 3 reviews` y `Last 2 years`; comprobar `Sample`, tendencias y que Rovo no lista las de ejemplo.
+
+### 13.9 Dudas abiertas (no decididas)
+
+1. **Antigüedad de los datos de Jira.** Las evidencias son reales; si el site de pruebas solo tiene incidencias de las últimas semanas, los periodos `k ≥ 1` saldrán sin evidencia (notas 2–4, 0 % de evidencia) y el KPI `Ratings with evidence` será plano o solo con el último periodo. ¿Se acepta, o se prefiere otra fuente para periodos antiguos? (No se propone inventar evidencias: D-07 las quiere reales.)
+2. **Paso de 91 días** frente a 90 (13.2) y **`closedAt = now`** frente a `windowCloses` (sin reintento del barrido horario).
+3. **Open que se cierra sola (+30 días, D-07 punto 8).** Si quien carga respondió alguna tarea, esa review pasa a Closed con el mismo `periodTo` que la `k=0`, entra en Insights generales como quinta columna «más reciente» (desempate por `closedAt`) con menos de 3 de 3: sus KPIs salen `null` y `completion` bajo, y los KPIs de «última review» dejarían de verse. Sin respuestas se omite sola. ¿Se acepta, se desplaza el periodo de la Open o se excluyen del general las Closed de ejemplo con menos de 3 de 3?
+4. **`cross_period_themes` huérfanas tras `Remove`:** se dejan (13.5.6). ¿Conforme?
+5. **Aviso de resúmenes** tras `Add` (texto de 13.6) y si debe mostrarse.
+6. **Etiqueta `Sample` en gráficos de Insights generales.** D-07 punto 10 pide la etiqueta «en todos los sitios donde aparece una review de ejemplo». En la tabla de `EvidenceTrend` cabe el `Lozenge`; en ejes y leyendas de gráficos (`CompetencyTrend`, `TeamTrend`, KPIs) solo hay texto, y se apoya en el prefijo `Sample –` del nombre. ¿Basta?
+7. **Consultas por elemento en `loadCrossPeriodContext` y `getMyResults`:** el plan propone `mapInChunks` (sin tocar puertos). ¿O prefiere el usuario el puerto con `IN (...)`, más correcto pero con más ficheros?
+8. **`SAMPLE_MAX_PEOPLE`:** 12 provisional (13.5); la decisión de D-07 es fijarlo tras medir.
+9. **Nombres de las Closed** (13.1) y **descripción de `Sample data`** (13.6): borrador a aprobar.
+10. **Perfiles de nota** (13.3): números inventados (media de pares ~3.1 → ~3.6 y brecha Self–Peers que se cierra); el usuario puede pedir otra forma (p. ej. descenso o bajada intermedia).
+
+Contradicciones con DECISIONS.md: ninguna nueva. Quedan textos antiguos que punto 14 sustituye (líneas 229 y 231 de DECISIONS.md y la fila 4 de la sección 4 de este plan); el implementador debe anotarlos, no ignorarlos.

@@ -120,7 +120,9 @@ Regla para cualquier lectura nueva:
 - El `IN` se construye con un `?` por id y `bindParams(...ids)`; nunca concatenando valores.
 - Un `COUNT(*)` puede volver como texto: conviértelo con `Number()`.
 
-Pendiente de revisar con la misma regla (mismo patrón de consultas por elemento en paralelo): `src/rovo/resolvers/listVisibleReviews.ts`, `src/rovo/domain/services/selectSuggestionTarget.ts` e `src/insight/domain/services/loadCrossPeriodContext.ts`.
+Pendiente de revisar con la misma regla (mismo patrón de consultas por elemento en paralelo): `src/rovo/resolvers/listVisibleReviews.ts`, `src/rovo/domain/services/selectSuggestionTarget.ts`.
+
+Resuelto (2026-12-08, D-07 punto 14): `loadCrossPeriodContext.ts` y `getMyResults.ts` leen preguntas, participantes, asignaciones, respuestas y presencia de evidencias de todas las reviews con una consulta `IN (...)` por tabla (`listQuestionsByReviews`, `listParticipantsByReviews`, `loadReviewsData`), sin una consulta por review.
 
 ## Frontend
 

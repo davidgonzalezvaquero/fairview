@@ -105,7 +105,7 @@ describe('getCrossPeriodThemes', () => {
   it('sends only the two latest reviews, alternating opaque refs', async () => {
     const deps = makeCrossDependencies([period('r0', '2024-06-30', [7, 8, 9]), older, newer]);
     await run(deps);
-    expect(deps.data.loadReviewData.mock.calls.map(([id]) => id)).toEqual(['r1', 'r2']);
+    expect(deps.data.loadReviewsData.mock.calls).toEqual([[['r1', 'r2']]]);
     expect(deps.detect).toHaveBeenCalledTimes(1);
     const first = deps.detect.mock.calls[0]?.[0].comments.slice(0, 4);
     expect(first?.map((c) => c.ref)).toEqual(['c1', 'c2', 'c3', 'c4']);

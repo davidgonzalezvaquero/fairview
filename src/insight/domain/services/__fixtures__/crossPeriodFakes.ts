@@ -15,6 +15,8 @@ export interface PeriodSeed {
   readonly status?: Review['status'];
   /** Competency of `q1` and `q2`. */
   readonly competencies?: readonly [string, string];
+  /** Other fields of the review, such as `isSample` and its window. */
+  readonly review?: Partial<Review>;
 }
 
 export const reviewOf = (id: string, periodTo: string, extra: Partial<Review> = {}): Review => ({
@@ -37,7 +39,7 @@ const questionsOf = (seed: PeriodSeed): readonly Question[] =>
 export const sliceOf = (seed: PeriodSeed): PeriodSlice => {
   const data = dataset(...seed.people);
   return {
-    review: reviewOf(seed.id, seed.periodTo, { status: seed.status ?? 'CLOSED' }),
+    review: reviewOf(seed.id, seed.periodTo, { status: seed.status ?? 'CLOSED', ...seed.review }),
     questions: questionsOf(seed),
     data,
     personIds: data.participants.map((p) => p.accountId),
@@ -82,6 +84,10 @@ export const makeCrossDependencies = (
     reviews: {
       getReview: jest.fn(async (id: string) => slices.get(id)?.review ?? null),
       listQuestions: jest.fn(async (id: string) => slices.get(id)?.questions ?? []),
+      listQuestionsByReviews: jest.fn(
+        async (ids: readonly string[]) =>
+          new Map(ids.map((id) => [id, slices.get(id)?.questions ?? []])),
+      ),
       // Returns every status, to prove the domain keeps CLOSED only.
       listReviewsByStatus: jest.fn(async () => all),
       markClosed: jest.fn(async () => true),
@@ -99,9 +105,17 @@ export const makeCrossDependencies = (
           ),
       ),
     },
-    participants: { listParticipants: jest.fn(async (id: string) => dataOf(id).participants) },
+    participants: {
+      listParticipants: jest.fn(async (id: string) => dataOf(id).participants),
+      listParticipantsByReviews: jest.fn(
+        async (ids: readonly string[]) => new Map(ids.map((id) => [id, dataOf(id).participants])),
+      ),
+    },
     data: {
       loadReviewData: jest.fn(async (id: string) => dataOf(id)),
+      loadReviewsData: jest.fn(
+        async (ids: readonly string[]) => new Map(ids.map((id) => [id, dataOf(id)])),
+      ),
       listSelfEvidence: jest.fn<
         ReturnType<CrossPeriodDependencies['data']['listSelfEvidence']>,
         [string, string]
