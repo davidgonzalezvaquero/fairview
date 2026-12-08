@@ -86,6 +86,7 @@ Propuesta: añadir al final de la Definición un apartado «Decisiones de implem
 | El aviso de evidencia (`EvidenceStatus.tsx`) se montaba con su `role="status"`, así que no se anunciaba. | Región siempre montada; el espacio solo se añade cuando hay mensaje. |
 | El error de `+ Add evidence by link` no estaba asociado al campo. | `isInvalid` y `aria-describedby` en `LabeledField`. |
 | El error al guardar del wizard no se anunciaba. | Región `alert` siempre montada. |
+| El error al guardar del wizard salía arriba, fuera de la vista de quien pulsa `Save review` al final de Questions. | Al aparecer el error, la página sube hasta la cabecera. Comprobado en `david-dev`. |
 | Con el nombre vacío y sin equipos, `Save review` decía `Selected teams have no members`: `saveReviewWithPeople.ts` leía los equipos y sus miembros antes de validar el formulario. | Valida primero con `validateReviewInput`. Test nuevo. Comprobado en `david-dev`: sin nombre sale `Review name is required` y, con nombre y sin equipos, `Select at least one team`. |
 
 Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a 1440 px:
@@ -98,7 +99,7 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
   - La zona `alert` vacía no deja hueco.
   - El error de guardado sale dentro de ella, con su espacio.
 - **Datos tocados:** queda guardada la nota 5 de la primera pregunta en esa evaluación de `Test 2`, que es de prueba. No se creó ninguna review.
-- **Sin probar:** la acción `suggest-evidence` desde el chat de Rovo.
+- **Rovo `suggest-evidence`** (agente `Fairview` abierto desde `Ask Rovo` en Jira; desde la página de la app el buscador de agentes no lo encuentra): sin datos de entrada devuelve las tareas pendientes para elegir; con review, persona y pregunta devuelve cinco incidencias de Jira como evidencia. Sin `FORBIDDEN` y sin identificadores de cuenta en la respuesta.
 
 ### Abiertos
 
@@ -106,7 +107,6 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
 | --- | --- | --- |
 | 🟡 | **`personKey` calculable desde fuera:** `sha256(reviewId:accountId)`, sin secreto. | Propuesto como riesgo aceptado, pendiente de confirmar (ver [DECISIONS.md](DECISIONS.md), «personKey sin secreto»). Siempre viaja junto al nombre de la persona evaluada, nunca junto a una respuesta de compañero, así que invertirlo no revela nada que la pantalla no muestre. Un HMAC obligaría a cambiar el puerto `PersonKeyProvider` a asíncrono en siete sitios y a guardar un secreto. |
 | 🟡 | **`Next` y `Submit` deshabilitados** en el formulario (`FormActions.tsx`) no reciben foco ni dicen por qué. | Se mantiene `isDisabled`, porque la Definición pide «se bloquea Next» y debe verse bloqueado. Con el aviso de evidencia ya anunciado, quien usa un lector de pantalla oye el motivo al elegir la nota. Pendiente de confirmar (ver [DECISIONS.md](DECISIONS.md)). |
-| 🟡 | **El error al guardar del wizard queda fuera de la vista:** sale arriba, encima de los pasos, y quien pulsa `Save review` está al final de Questions. | Llevar el foco o el scroll al error. Ya se anuncia con lector de pantalla. |
 | 🟡 | **El wizard deja avanzar con el nombre vacío.** `Next` pasa de Details a People sin aviso; el error solo llega al pulsar `Save review`. | Validar cada paso al pulsar `Next`, con el error junto al campo. La Definición se cumple en backend; esto es UX. Los errores del wizard tampoco se asocian a su campo: el backend no dice qué campo falla. |
 | 🟡 | **Calibración ausente sin explicación:** con equipos de menos de 3 evaluadores se suprime entera y HR no distingue «no hay» de «está oculto». | Mostrar el bloque con el texto de datos ocultos. Necesita un texto nuevo aprobado. |
 | 🟡 | **`setManager` sin validar tipo ni estado de cuenta, ni longitud.** | Mismo filtro que `jiraUserSearch.ts`. |
@@ -125,7 +125,6 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
 
   Necesitan una segunda cuenta y una review lanzada con manager.
 - **Settings con un usuario que no es administrador de Jira:** que no aparezca y que el resolver devuelva `FORBIDDEN`.
-- **Acción `suggest-evidence` con la comprobación de identidad nueva**, desde el chat de Rovo.
 - **Fuentes de evidencia Bitbucket y Goals** (D-08) y **fecha de resolución de Jira** dentro del periodo.
 - **Restricciones de página de Confluence** en Teamwork Graph y site sin instalación en Confluence (D-10).
 - **`Try again`** de la carga de equipos y la causa de `TWG_NOT_PERMITTED`.

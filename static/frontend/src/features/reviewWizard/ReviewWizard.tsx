@@ -7,7 +7,7 @@ import SectionMessage from '@atlaskit/section-message/message';
 import SectionMessageAction from '@atlaskit/section-message/section-message-action';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { ReviewDetailView } from '@shared/types';
-import { useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
 import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
 import { DetailsStep } from './components/DetailsStep';
@@ -58,6 +58,12 @@ const WizardForm = ({
   const [visited, setVisited] = useState<readonly number[]>([0]);
   const [error, setError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  // Save review sits at the end of a long step: bring the error above the steps into view.
+  useEffect(() => {
+    if (error) headerRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [error]);
   const { form } = wizard;
 
   const goTo = (index: number): void => {
@@ -101,7 +107,7 @@ const WizardForm = ({
 
   return (
     <Stack space="space.300">
-      <div>
+      <div ref={headerRef}>
         <Stack space="space.100">
           <Breadcrumbs label="Breadcrumb">
             <BreadcrumbsItem text="Reviews" onClick={onCancel} />
