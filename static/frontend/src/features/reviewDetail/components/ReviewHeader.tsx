@@ -5,6 +5,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewDetailView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { SampleLabel } from '../../../components/SampleLabel';
 import { StatusLozenge } from '../../../components/StatusLozenge';
 import { formatPeriod } from '../../reviews/utils/format';
 import { CloseReviewButton } from './CloseReviewButton';
@@ -47,6 +48,7 @@ export const ReviewHeader = ({
           {review.name}
         </Heading>
         <StatusLozenge status={review.status} />
+        {review.isSample && <SampleLabel />}
       </Inline>
       <Inline space="space.100">
         {review.status === 'DRAFT' && onDelete && <DeleteReviewButton onDelete={onDelete} />}

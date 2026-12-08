@@ -25,6 +25,8 @@ export interface SectionContentProps extends AppDependencies {
   readonly onOpenReviewList: () => void;
   readonly returnTo: PersonRoute | undefined;
   readonly onOpenAnswers: (route: PersonRoute) => void;
+  /** The backend put Reviews in this user's menu. */
+  readonly isHrAdmin: boolean;
 }
 
 /** Route switch. `section` always comes from the menu the backend sent for this user. */
@@ -51,6 +53,8 @@ export const SectionContent = ({
   crossPeriodApi,
   myResultsApi,
   settingsApi,
+  sampleDataApi,
+  isHrAdmin,
 }: SectionContentProps): ReactElement => {
   if (section === 'insights') {
     return teamReviewId === undefined ? (
@@ -71,7 +75,7 @@ export const SectionContent = ({
   }
 
   if (section === 'settings') {
-    return <SettingsPage api={settingsApi} />;
+    return <SettingsPage api={settingsApi} sampleDataApi={sampleDataApi} isHrAdmin={isHrAdmin} />;
   }
 
   if (section === 'reviews') {

@@ -84,6 +84,13 @@ describe('closeExpiredReviews', () => {
     expect(await closeExpiredReviews(deps)).toEqual({ closedIds, failed: 0 });
   });
 
+  it('closes a sample Open review after its window like a real one and reads every scope', async () => {
+    const reviews = repository([{ ...open, isSample: true }]);
+    const result = await closeExpiredReviews({ reviews, clock: clock() });
+    expect(result).toEqual({ closedIds: ['r1'], failed: 0 });
+    expect(reviews.listReviewsByStatus).toHaveBeenCalledWith('OPEN', { kind: 'ALL' });
+  });
+
   it('goes on after a failure', async () => {
     const reviews = repository([open, { ...open, id: 'r2' }]);
     reviews.markClosed.mockRejectedValueOnce(new Error('sql'));
@@ -117,6 +124,17 @@ describe('summary queue', () => {
     ]);
     const now = clock('2026-07-17T00:00:00.000Z');
     expect(await listRecentlyClosedReviews({ reviews, clock: now })).toEqual(['r1']);
+  });
+});
+
+describe('summary sweep of samples', () => {
+  it('includes a sample Closed review recently closed (scope ALL)', async () => {
+    const reviews = repository([
+      { ...review, isSample: true, closedAt: '2026-07-16T00:00:00.000Z' },
+    ]);
+    const now = clock('2026-07-17T00:00:00.000Z');
+    expect(await listRecentlyClosedReviews({ reviews, clock: now })).toEqual(['r1']);
+    expect(reviews.listReviewsByStatus).toHaveBeenCalledWith('CLOSED', { kind: 'ALL' });
   });
 });
 

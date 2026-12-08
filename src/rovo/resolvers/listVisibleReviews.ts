@@ -9,15 +9,16 @@ import type { Result } from '../../shared/types';
 
 /**
  * The Open and Closed reviews the viewer may see, each with the participants in their scope,
- * decided by the same rule as the UI. Somebody without any is rejected.
+ * decided by the same rule as the UI. Somebody without any is rejected. Sample reviews
+ * (D-07) are excluded: the Rovo agent never reads them.
  */
 export const listVisibleReviews = async (
   viewer: InsightViewer,
   dependencies: Pick<InsightReadDependencies, 'reviews' | 'data'>,
 ): Promise<Result<readonly InsightContext[]>> => {
   const [open, closed] = await Promise.all([
-    dependencies.reviews.listReviewsByStatus('OPEN'),
-    dependencies.reviews.listReviewsByStatus('CLOSED'),
+    dependencies.reviews.listReviewsByStatus('OPEN', { kind: 'NONE' }),
+    dependencies.reviews.listReviewsByStatus('CLOSED', { kind: 'NONE' }),
   ]);
   const loaded = await Promise.all(
     [...open, ...closed].map((review) =>

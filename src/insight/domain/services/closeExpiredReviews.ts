@@ -8,10 +8,11 @@ export const closeExpiredReviews = async (dependencies: {
   readonly reviews: InsightReviewRepository;
   readonly clock: Clock;
 }): Promise<{ readonly closedIds: readonly string[]; readonly failed: number }> => {
+  // ALL: a sample Open review closes on its own after its window, like a real one (D-07).
   const today = utcDay(dependencies.clock.now());
   const closedIds: string[] = [];
   let failed = 0;
-  for (const review of await dependencies.reviews.listReviewsByStatus('OPEN')) {
+  for (const review of await dependencies.reviews.listReviewsByStatus('OPEN', { kind: 'ALL' })) {
     try {
       if (today <= utcDay(review.windowCloses)) continue;
       const closed = await closeReview({ reviewId: review.id }, dependencies);

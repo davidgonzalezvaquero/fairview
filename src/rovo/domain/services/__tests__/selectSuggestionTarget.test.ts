@@ -151,4 +151,29 @@ describe('selectSuggestionTarget', () => {
       error: { code: 'INTERNAL_ERROR' },
     });
   });
+
+  describe('sample reviews (D-07)', () => {
+    const sample = { ...review, isSample: true, createdBy: 'acc-loader' };
+
+    it('works on the open sample of whoever loaded it', async () => {
+      const deps = makeDependencies({
+        assignments: [assignment({ reviewerId: 'acc-loader' })],
+        reviews: [sample],
+        questions: [question(1)],
+      });
+
+      await expect(
+        selectSuggestionTarget({ actorAccountId: 'acc-loader' }, deps),
+      ).resolves.toMatchObject({ ok: true, value: { kind: 'TARGET', reviewId: 'r1' } });
+    });
+
+    it('finds nothing in the open sample of somebody else', async () => {
+      const deps = makeDependencies({ reviews: [sample] });
+
+      await expect(selectSuggestionTarget(actor, deps)).resolves.toMatchObject({
+        ok: false,
+        error: { code: 'NOT_FOUND' },
+      });
+    });
+  });
 });

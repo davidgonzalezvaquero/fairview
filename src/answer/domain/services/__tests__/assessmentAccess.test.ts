@@ -11,6 +11,11 @@ const cases = [
   ['another reviewer', { assignments: [assignment({ reviewerId: 'x' })] }, 'FORBIDDEN'],
   ['draft review', { reviews: [{ ...review, status: 'DRAFT' as const }] }, 'VALIDATION_ERROR'],
   ['closed review', { reviews: [{ ...review, status: 'CLOSED' as const }] }, 'VALIDATION_ERROR'],
+  [
+    'sample loaded by someone else',
+    { reviews: [{ ...review, isSample: true, createdBy: 'acc-loader' }] },
+    'NOT_FOUND',
+  ],
   ['submitted', { assignments: [assignment({ status: 'SUBMITTED' })] }, 'VALIDATION_ERROR'],
 ] as const;
 

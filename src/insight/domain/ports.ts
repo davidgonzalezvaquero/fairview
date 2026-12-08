@@ -9,13 +9,14 @@ import type {
   Result,
   Review,
 } from '../../shared/types';
+import type { SampleScope } from '../../review/domain/ports';
 import type { CrossPeriodThemeView, ProjectMembership, ReviewInsightData } from './entities';
 
 export interface InsightReviewRepository {
   getReview(id: string): Promise<Review | null>;
   listQuestions(reviewId: string): Promise<readonly Question[]>;
   /** Used by the scheduled trigger. */
-  listReviewsByStatus(status: 'OPEN' | 'CLOSED'): Promise<readonly Review[]>;
+  listReviewsByStatus(status: 'OPEN' | 'CLOSED', samples: SampleScope): Promise<readonly Review[]>;
   /** OPEN or CLOSED reviews with a participant whose manager is `accountId`. Never DRAFT. */
   listReviewsManagedBy(accountId: string): Promise<readonly Review[]>;
   /** Sets CLOSED and `closedAt` only if still OPEN. Returns false when nothing changed. */

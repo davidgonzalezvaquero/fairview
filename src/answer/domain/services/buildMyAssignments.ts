@@ -1,3 +1,4 @@
+import { isReviewVisibleTo } from '../../../review/domain/services/isReviewVisibleTo';
 import type {
   Assignment,
   MyAssignmentTaskView,
@@ -60,6 +61,7 @@ const buildCard = async (
     periodFrom: review.periodFrom,
     periodTo: review.periodTo,
     windowCloses: review.windowCloses,
+    ...(review.isSample ? { isSample: true } : {}),
     pendingCount: tasks.length,
     tasks: tasks.sort(compareTasks),
   });
@@ -83,6 +85,8 @@ export const buildMyAssignments = async (
   for (const reviewId of new Set(pending.map((assignment) => assignment.reviewId))) {
     const review = await dependencies.reviews.getReview(reviewId);
     if (review?.status !== 'OPEN') continue;
+    // D-07: a sample is only visible to whoever loaded it.
+    if (!isReviewVisibleTo(review, input.actorAccountId)) continue;
     const card = await buildCard(
       review,
       pending.filter((assignment) => assignment.reviewId === reviewId),

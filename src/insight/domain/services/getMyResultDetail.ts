@@ -1,3 +1,4 @@
+import { isReviewVisibleTo } from '../../../review/domain/services/isReviewVisibleTo';
 import { err, ok } from '../../../shared/result';
 import type { GetMyResultDetailRequest, Result } from '../../../shared/types';
 import type { GetMyResultDetailResponse, MyResultQuestionView } from '../entities';
@@ -26,7 +27,13 @@ export const getMyResultDetail = async (
   const { actorAccountId } = input;
   const review = await dependencies.reviews.getReview(input.reviewId);
   // Unknown, not closed and somebody else's look the same.
-  if (!review || !(await isMyClosedReview(review, actorAccountId, dependencies.participants))) {
+  // A sample is visible only to whoever loaded it (D-07).
+  const hiddenSample = review ? !isReviewVisibleTo(review, actorAccountId) : false;
+  if (
+    !review ||
+    hiddenSample ||
+    !(await isMyClosedReview(review, actorAccountId, dependencies.participants))
+  ) {
     return err('NOT_FOUND', 'Results not found');
   }
   const data = await dependencies.data.loadReviewData(review.id);
@@ -66,6 +73,7 @@ export const getMyResultDetail = async (
     peersAverage: averageOf(group.peerAnswers.map((answer) => answer.rating)),
     evidenceItems: selfItems + peerItems,
     questions,
+    ...(review.isSample ? { isSample: true } : {}),
     summary: summary
       ? {
           strengths: summary.strengths,

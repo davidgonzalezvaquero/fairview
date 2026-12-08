@@ -19,6 +19,7 @@ interface ReviewRow {
   readonly created_by: string;
   readonly launched_at: string | null;
   readonly closed_at: string | null;
+  readonly is_sample: number | boolean;
 }
 
 interface QuestionRow {
@@ -33,7 +34,7 @@ interface QuestionRow {
 }
 
 const SELECT_REVIEWS = `SELECT id, name, status, period_from, period_to, window_opens,
-  window_closes, team_ids, created_by, launched_at, closed_at FROM reviews`;
+  window_closes, team_ids, created_by, launched_at, closed_at, is_sample FROM reviews`;
 const SELECT_REVIEW = `${SELECT_REVIEWS} WHERE id = ? LIMIT 1`;
 const SELECT_QUESTIONS = `SELECT id, review_id, order_index, title, help_text, competency,
   scale_min, scale_max FROM questions WHERE review_id = ? ORDER BY order_index ASC`;
@@ -97,6 +98,7 @@ const toReview = (row: ReviewRow): Review => ({
   createdBy: row.created_by,
   launchedAt: row.launched_at ?? undefined,
   closedAt: row.closed_at ?? undefined,
+  isSample: Boolean(Number(row.is_sample)),
 });
 
 const toQuestion = (row: QuestionRow): Question => ({
@@ -111,11 +113,24 @@ const toQuestion = (row: QuestionRow): Question => ({
 });
 
 export const sqlReviewRepository: ReviewRepository = {
-  async listReviews(query?: ListReviewsQuery): Promise<readonly Review[]> {
-    const statement = query?.status
-      ? sql.prepare<ReviewRow>(`${SELECT_REVIEWS} WHERE status = ?`)
-      : sql.prepare<ReviewRow>(SELECT_REVIEWS);
-    const result = await (query?.status ? statement.bindParams(query.status) : statement).execute();
+  async listReviews(query: ListReviewsQuery): Promise<readonly Review[]> {
+    const conditions: string[] = [];
+    const params: string[] = [];
+    if (query.status) {
+      conditions.push('status = ?');
+      params.push(query.status);
+    }
+    if (query.samples.kind === 'NONE') {
+      conditions.push('is_sample = 0');
+    } else if (query.samples.kind === 'OWNED_BY') {
+      conditions.push('(is_sample = 0 OR created_by = ?)');
+      params.push(query.samples.accountId);
+    }
+    const where = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+    const statement = sql.prepare<ReviewRow>(`${SELECT_REVIEWS}${where}`);
+    const result = await (
+      params.length > 0 ? statement.bindParams(...params) : statement
+    ).execute();
     return result.rows.map(toReview);
   },
 

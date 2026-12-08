@@ -241,6 +241,12 @@ describe('getCrossPeriodInsights', () => {
     expect(ids(result.reviews)).toEqual(['r0', 'r1']);
   });
 
+  it('asks for real reviews only: samples stay out of the general insights (D-07)', async () => {
+    const deps = makeCrossDependencies([period('r1', '2026-03-31')]);
+    await getCrossPeriodInsights({ viewer: hr, range: 'LAST_3_REVIEWS' }, deps);
+    expect(deps.reviews.listReviewsByStatus).toHaveBeenCalledWith('CLOSED', { kind: 'NONE' });
+  });
+
   it('filters by team before applying the range', async () => {
     const seeds = [
       period('r1', '2025-03-31', t2),

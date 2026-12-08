@@ -1,4 +1,4 @@
-import type { AppRole, JiraIdentity } from '../../shared/types';
+import type { AppRole, HrAccessSettings, JiraIdentity } from '../../shared/types';
 
 /** Backend-only identity lookup. The UI never decides roles. */
 export interface IdentityProvider {
@@ -17,8 +17,8 @@ export interface GroupDirectory {
   searchGroups(query: string): Promise<readonly string[]>;
 }
 
-/** HR group configuration. Defaults are applied by the domain, not by the adapter. */
+/** HR access configuration. A missing stored value is defaulted by the adapter reading it. */
 export interface AppConfigStore {
-  getHrGroup(): Promise<string | undefined>;
-  setHrGroup(group: string): Promise<void>;
+  getHrAccess(): Promise<HrAccessSettings>;
+  setHrAccess(access: HrAccessSettings): Promise<void>;
 }

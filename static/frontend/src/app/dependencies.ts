@@ -7,6 +7,7 @@ import { forgeBridgeMyResultsApi } from '../adapters/forgeBridgeMyResultsApi';
 import { forgeBridgeNavigation } from '../adapters/forgeBridgeNavigation';
 import { forgeBridgeReviewDeleteApi } from '../adapters/forgeBridgeReviewDeleteApi';
 import { forgeBridgeReviewLaunchApi } from '../adapters/forgeBridgeReviewLaunchApi';
+import { forgeBridgeSampleDataApi } from '../adapters/forgeBridgeSampleDataApi';
 import { forgeBridgeSettingsApi } from '../adapters/forgeBridgeSettingsApi';
 import type { AssessmentApi } from '../ports/AssessmentApi';
 import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
@@ -17,6 +18,7 @@ import type { MyResultsApi } from '../ports/MyResultsApi';
 import type { NavigationPort } from '../ports/NavigationPort';
 import type { ReviewDeleteApi } from '../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
+import type { SampleDataApi } from '../ports/SampleDataApi';
 import type { SettingsApi } from '../ports/SettingsApi';
 
 export interface AppDependencies {
@@ -29,6 +31,7 @@ export interface AppDependencies {
   readonly crossPeriodApi: CrossPeriodInsightsApi;
   readonly myResultsApi: MyResultsApi;
   readonly settingsApi: SettingsApi;
+  readonly sampleDataApi: SampleDataApi;
   readonly navigationPort: NavigationPort;
 }
 
@@ -43,5 +46,6 @@ export const dependencies: AppDependencies = {
   crossPeriodApi: forgeBridgeCrossPeriodApi,
   myResultsApi: forgeBridgeMyResultsApi,
   settingsApi: forgeBridgeSettingsApi,
+  sampleDataApi: forgeBridgeSampleDataApi,
   navigationPort: forgeBridgeNavigation,
 };

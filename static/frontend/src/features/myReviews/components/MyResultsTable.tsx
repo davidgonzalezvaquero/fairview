@@ -1,9 +1,11 @@
 import Button from '@atlaskit/button/default/button';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { MyResultRowView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
 import { DataTable, TableRow } from '../../../components/DataTable';
+import { SampleLabel } from '../../../components/SampleLabel';
 import { ScrollArea } from '../../../components/ScrollArea';
 import { formatPercent, formatValue } from '../../insights/utils/format';
 
@@ -22,9 +24,10 @@ export const MyResultsTable = (props: MyResultsTableProps): ReactElement => (
           <TableRow
             key={result.reviewId}
             cells={[
-              <Text key="review" weight="bold">
-                {result.reviewName}
-              </Text>,
+              <Inline key="review" space="space.100" alignBlock="center" shouldWrap>
+                <Text weight="bold">{result.reviewName}</Text>
+                {result.isSample && <SampleLabel />}
+              </Inline>,
               <Text key="self">{formatValue(result.selfAverage)}</Text>,
               <Text key="peers">{formatValue(result.peersAverage)}</Text>,
               <Text key="evidence">{formatPercent(result.evidencePercentage)}</Text>,

@@ -11,11 +11,11 @@ import type { JiraIdentity } from '../../shared/types';
 export const guardHrAdmin = async (): Promise<Result<JiraIdentity>> => {
   try {
     await runMigrations();
-    const [identity, hrGroup] = await Promise.all([
+    const [identity, hrAccess] = await Promise.all([
       jiraIdentityProvider.getCurrentIdentity(),
-      sqlAppConfigStore.getHrGroup(),
+      sqlAppConfigStore.getHrAccess(),
     ]);
-    if (!isHrAdmin(identity, hrGroup)) {
+    if (!isHrAdmin(identity, hrAccess)) {
       return err('FORBIDDEN', 'Only HR admins can manage reviews');
     }
     return ok(identity);

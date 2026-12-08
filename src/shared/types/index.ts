@@ -4,3 +4,4 @@ export * from './domain';
 export * from './insights';
 export * from './myResults';
 export * from './result';
+export * from './sampleData';

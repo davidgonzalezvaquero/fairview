@@ -1,3 +1,4 @@
+import { isReviewVisibleTo } from '../../../review/domain/services/isReviewVisibleTo';
 import type { Assignment, Question, Result, Review } from '../../../shared/types';
 import { err, ok } from '../../../shared/result';
 import type {
@@ -34,8 +35,12 @@ interface QuestionOption {
 
 type Input = SuggestEvidenceActionInput & { readonly actorAccountId: string };
 
-/** The pending ones, of Open reviews, among the actor's own assignments. */
+/**
+ * The pending ones, of Open reviews, among the actor's own assignments. A sample review
+ * (D-07) only counts for whoever loaded it.
+ */
 const listPending = async (
+  actorAccountId: string,
   assignments: readonly Assignment[],
   dependencies: SelectSuggestionTargetDependencies,
 ): Promise<readonly OpenAssignment[]> => {
@@ -44,7 +49,9 @@ const listPending = async (
   const reviews = await Promise.all(reviewIds.map((id) => dependencies.reviews.getReview(id)));
   return pending.flatMap((assignment) => {
     const review = reviews.find((item) => item?.id === assignment.reviewId);
-    return review?.status === 'OPEN' ? [{ assignment, review }] : [];
+    const usable =
+      review?.status === 'OPEN' && isReviewVisibleTo(review, actorAccountId);
+    return review && usable ? [{ assignment, review }] : [];
   });
 };
 
@@ -95,13 +102,13 @@ const matchOptions = async (
       if (!loaded.ok) return loaded;
       assessments = [loaded.value];
     } else {
-      assessments = await listPending(named, dependencies);
+      assessments = await listPending(actorAccountId, named, dependencies);
     }
     const options = await listQuestionOptions(assessments, questionId, dependencies);
     if (options.length > 0 || !questionId) return ok({ options, ignored: false });
   }
 
-  const pending = await listPending(own, dependencies);
+  const pending = await listPending(actorAccountId, own, dependencies);
   const options = await listQuestionOptions(pending, undefined, dependencies);
   return ok({ options, ignored: true });
 };

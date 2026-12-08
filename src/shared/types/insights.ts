@@ -262,6 +262,8 @@ export interface PersonAnswersView {
   readonly questions: readonly PersonQuestionAnswersView[];
   /** The stored summary, generated when the review closes. Reading never generates it. */
   readonly summary?: PersonSummaryView;
+  /** D-07: the review is sample data; the page shows `Sample`. */
+  readonly isSample?: boolean;
 }
 
 export type ThemeTone = 'CONCERN' | 'STRENGTH';

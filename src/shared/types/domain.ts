@@ -48,6 +48,8 @@ export interface Review {
   readonly createdBy: string;
   readonly launchedAt?: IsoDateTime;
   readonly closedAt?: IsoDateTime;
+  /** D-07: loaded as sample data. Absent means a real review. */
+  readonly isSample?: boolean;
 }
 
 export interface Question {
@@ -255,6 +257,8 @@ export interface MyReviewCardView {
   readonly periodFrom: IsoDateTime;
   readonly periodTo: IsoDateTime;
   readonly windowCloses: IsoDateTime;
+  /** D-07: example review. Absent means a real review. */
+  readonly isSample?: boolean;
   readonly pendingCount: number;
   readonly tasks: readonly MyAssignmentTaskView[];
 }

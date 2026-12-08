@@ -26,7 +26,8 @@ describe('sqlPendingWorkRepository', () => {
     await expect(sqlPendingWorkRepository.countPending('acc-me')).resolves.toBe(3);
 
     expect(mockCalls).toHaveLength(1);
-    expect(mockCalls[0]?.params).toEqual(['acc-me']);
+    expect(mockCalls[0]?.params).toEqual(['acc-me', 'acc-me']);
+    expect(mockCalls[0]?.statement).toContain('r.is_sample = 0 OR r.created_by = ?');
     expect(mockCalls[0]?.statement).toContain("r.status = 'OPEN'");
     expect(mockCalls[0]?.statement).toContain('removed_at IS NULL');
     expect(mockCalls[0]?.statement).toContain("status <> 'SUBMITTED'");
@@ -42,6 +43,7 @@ describe('sqlPendingWorkRepository', () => {
     expect(mockCalls).toHaveLength(1);
     expect(mockCalls[0]?.statement).toContain("r.status = 'CLOSED'");
     expect(mockCalls[0]?.statement).toContain('NOT EXISTS');
+    expect(mockCalls[0]?.statement).toContain('r.is_sample = 0');
   });
 
   it('dismisses a notice without failing when it was already dismissed', async () => {
@@ -49,6 +51,7 @@ describe('sqlPendingWorkRepository', () => {
 
     expect(mockCalls[0]?.statement).toContain('INSERT IGNORE');
     expect(mockCalls[0]?.statement).toContain("r.status = 'CLOSED'");
+    expect(mockCalls[0]?.statement).toContain('r.is_sample = 0');
     expect(mockCalls[0]?.params).toEqual(['acc-me', '2026-12-05T10:00:00.000Z', 'r1', 'acc-me']);
   });
 });

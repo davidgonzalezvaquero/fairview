@@ -21,9 +21,12 @@ export interface ListReviewsDependencies {
 }
 
 export const listReviews = async (
-  query: ListReviewsQuery | undefined,
+  query: Pick<ListReviewsQuery, 'status'> | undefined,
   dependencies: ListReviewsDependencies,
 ): Promise<readonly ReviewSummaryView[]> => {
-  const reviews = sortReviews(await dependencies.repository.listReviews(query));
+  // D-07: HR sees sample reviews in the list (the UI labels them).
+  const reviews = sortReviews(
+    await dependencies.repository.listReviews({ status: query?.status, samples: { kind: 'ALL' } }),
+  );
   return dependencies.views.buildSummaries(reviews);
 };

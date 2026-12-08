@@ -5,6 +5,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
+import { SampleLabel } from '../../../components/SampleLabel';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResultDetail } from '../hooks/useMyResultDetail';
 import { MyResultBody } from './MyResultBody';
@@ -23,9 +24,12 @@ export const MyResultDetail = (props: MyResultDetailProps): ReactElement => {
     <Stack space="space.300">
       <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
         {/* Section name until the review name arrives. */}
-        <Heading as="h1" size="large">
-          {result?.reviewName ?? 'My results'}
-        </Heading>
+        <Inline space="space.150" alignBlock="center" shouldWrap>
+          <Heading as="h1" size="large">
+            {result?.reviewName ?? 'My results'}
+          </Heading>
+          {result?.isSample && <SampleLabel />}
+        </Inline>
         <Button autoFocus onClick={props.onBack}>
           Back to My results
         </Button>

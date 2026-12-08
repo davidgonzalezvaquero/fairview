@@ -8,6 +8,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { MyReviewCardView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { SampleLabel } from '../../../components/SampleLabel';
 import { formatDate, formatPeriod } from '../../reviews/utils/format';
 import { TaskRow } from './TaskRow';
 
@@ -32,9 +33,12 @@ export const ReviewCard = ({ review, onOpenAssessment }: ReviewCardProps): React
     <Stack space="space.150">
       <Inline space="space.200" spread="space-between" alignBlock="start">
         <Stack space="space.050">
-          <Heading as="h2" size="medium">
-            {review.reviewName}
-          </Heading>
+          <Inline space="space.100" alignBlock="center" shouldWrap>
+            <Heading as="h2" size="medium">
+              {review.reviewName}
+            </Heading>
+            {review.isSample && <SampleLabel />}
+          </Inline>
           <Text size="small" color="color.text.subtle">
             Your work from {formatPeriod(review.periodFrom, review.periodTo)} · answer by{' '}
             {formatDate(review.windowCloses)}

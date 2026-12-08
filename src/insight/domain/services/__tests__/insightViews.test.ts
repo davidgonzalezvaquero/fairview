@@ -398,6 +398,17 @@ describe('getPersonAnswers', () => {
     expect(panel.questions[0]?.selfComment).toBeUndefined();
     expect(deps.data.listSelfEvidence).not.toHaveBeenCalled();
   });
+
+  it('marks a sample review so the page shows Sample (D-07), and only then', async () => {
+    const sample = makeDependencies(dataset(...three), { review: { ...review, isSample: true } });
+    const real = makeDependencies(dataset(...three));
+
+    const samplePanel = unwrap(await getPersonAnswers({ ...request, personKey: keyOf(1) }, sample));
+    const realPanel = unwrap(await getPersonAnswers({ ...request, personKey: keyOf(1) }, real));
+
+    expect(samplePanel.isSample).toBe(true);
+    expect(realPanel.isSample).toBeUndefined();
+  });
 });
 
 describe('getReviewThemes', () => {

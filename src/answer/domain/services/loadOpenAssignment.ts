@@ -1,3 +1,4 @@
+import { isReviewVisibleTo } from '../../../review/domain/services/isReviewVisibleTo';
 import type { Assignment, Result, Review } from '../../../shared/types';
 import { err, ok } from '../../../shared/result';
 import type { AssessmentReviewReader, ReviewerAssignmentRepository } from '../ports';
@@ -25,6 +26,10 @@ export const loadOpenAssignment = async (
 
   const review = await dependencies.reviews.getReview(assignment.reviewId);
   if (!review) return err('NOT_FOUND', 'Review not found');
+  // D-07: same answer as a missing review, so a sample does not reveal itself.
+  if (!isReviewVisibleTo(review, input.actorAccountId)) {
+    return err('NOT_FOUND', 'Review not found');
+  }
   if (review.status !== 'OPEN') return err('VALIDATION_ERROR', 'This review is not open');
   if (assignment.status === 'SUBMITTED') {
     return err('VALIDATION_ERROR', 'This assessment has already been submitted');

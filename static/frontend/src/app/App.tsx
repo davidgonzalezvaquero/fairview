@@ -94,6 +94,7 @@ export const App = (props: AppProps): ReactElement => {
             key={`${section}-${visit}-${person.pathname}`}
             {...props}
             section={section}
+            isHrAdmin={user.menu.includes('reviews')}
             assignmentId={assignmentId}
             reviewId={person.reviewId}
             teamReviewId={person.teamReviewId}

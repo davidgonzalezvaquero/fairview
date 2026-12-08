@@ -65,6 +65,32 @@ describe('buildMyAssignments', () => {
     expect(result.ok && result.value.reviews.map((card) => card.reviewId)).toEqual(['r2', 'r1']);
   });
 
+  it('shows a sample only to whoever loaded it, flagged as Sample', async () => {
+    const sample = { ...review, isSample: true, createdBy: 'acc-me' };
+    const own = await buildMyAssignments(
+      input,
+      makeDependencies({
+        reviews: [sample],
+        assignments: [assignment()],
+        questions: [question(1)],
+      }),
+    );
+    expect(own).toMatchObject({
+      ok: true,
+      value: { reviews: [{ reviewId: 'r1', isSample: true }] },
+    });
+
+    const other = await buildMyAssignments(
+      input,
+      makeDependencies({
+        reviews: [{ ...sample, createdBy: 'acc-other' }],
+        assignments: [assignment()],
+        questions: [question(1)],
+      }),
+    );
+    expect(other).toEqual({ ok: true, value: { reviews: [] } });
+  });
+
   it('filters by reviewId', async () => {
     const result = await buildMyAssignments({ ...input, reviewId: 'other' }, makeDependencies());
 

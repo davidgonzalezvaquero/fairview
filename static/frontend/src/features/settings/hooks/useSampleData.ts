@@ -1,0 +1,96 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { SampleDataStatusResponse } from '@shared/types';
+import type { SampleDataApi } from '../../../ports/SampleDataApi';
+
+export interface SampleDataState {
+  readonly status?: SampleDataStatusResponse;
+  readonly isLoading: boolean;
+  readonly loadError?: string;
+  readonly isAdding: boolean;
+  readonly isRemoving: boolean;
+  readonly message?: { readonly kind: 'success' | 'error'; readonly text: string };
+  readonly add: (teamId: string) => void;
+  readonly remove: () => void;
+}
+
+const ADD_ERROR = "Sample data couldn't be added. Nothing was saved. Try again.";
+const REMOVE_ERROR = "Sample data couldn't be removed. Try again.";
+
+export const useSampleData = (api: SampleDataApi): SampleDataState => {
+  const [status, setStatus] = useState<SampleDataStatusResponse>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string>();
+  const [isAdding, setIsAdding] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [message, setMessage] = useState<SampleDataState['message']>();
+
+  const reload = useCallback(async (): Promise<void> => {
+    try {
+      const result = await api.getSampleDataStatus({});
+      if (result.ok) setStatus(result.value);
+      else setLoadError(result.error.message);
+    } catch (cause: unknown) {
+      console.error('getSampleDataStatus failed', cause);
+      setLoadError('Unable to load the sample data');
+    }
+  }, [api]);
+
+  useEffect(() => {
+    let active = true;
+    void reload().finally(() => {
+      if (active) setIsLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [reload]);
+
+  const add = useCallback(
+    (teamId: string): void => {
+      setIsAdding(true);
+      setMessage(undefined);
+      api
+        .addSampleData({ teamId })
+        .then(async (result) => {
+          if (result.ok) {
+            const { reviewsCreated, peopleCount } = result.value;
+            setMessage({
+              kind: 'success',
+              text: `Sample data added: ${reviewsCreated} reviews with ${peopleCount} people. Find them in Reviews and My reviews.`,
+            });
+            await reload();
+          } else {
+            setMessage({ kind: 'error', text: ADD_ERROR });
+          }
+        })
+        .catch((cause: unknown) => {
+          console.error('addSampleData failed', cause);
+          setMessage({ kind: 'error', text: ADD_ERROR });
+        })
+        .finally(() => setIsAdding(false));
+    },
+    [api, reload],
+  );
+
+  const remove = useCallback((): void => {
+    setIsRemoving(true);
+    setMessage(undefined);
+    api
+      .removeSampleData({})
+      .then(async (result) => {
+        if (result.ok) {
+          setMessage({ kind: 'success', text: 'Sample data removed.' });
+          await reload();
+        } else {
+          setMessage({ kind: 'error', text: REMOVE_ERROR });
+        }
+      })
+      .catch((cause: unknown) => {
+        console.error('removeSampleData failed', cause);
+        setMessage({ kind: 'error', text: REMOVE_ERROR });
+      })
+      .finally(() => setIsRemoving(false));
+  }, [api, reload]);
+
+  return { status, isLoading, loadError, isAdding, isRemoving, message, add, remove };
+};

@@ -5,6 +5,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import type { PersonAnswersView } from '@shared/types';
 import type { ReactElement, ReactNode } from 'react';
 import { PersonAvatar } from '../../../components/PersonAvatar';
+import { SampleLabel } from '../../../components/SampleLabel';
 
 export interface AnswersHeaderProps {
   /** Absent while loading: the way back stays mounted and keeps focus. */
@@ -24,9 +25,12 @@ export const AnswersHeader = ({ person, action }: AnswersHeaderProps): ReactElem
       {person && <PersonAvatar name={person.displayName} />}
       {person && (
         <Stack>
-          <Heading as="h1" size="large">
-            {person.displayName}
-          </Heading>
+          <Inline space="space.100" alignBlock="center">
+            <Heading as="h1" size="large">
+              {person.displayName}
+            </Heading>
+            {person.isSample === true && <SampleLabel />}
+          </Inline>
           <Text size="small" color="color.text.subtle">
             {subtitle(person)}
           </Text>

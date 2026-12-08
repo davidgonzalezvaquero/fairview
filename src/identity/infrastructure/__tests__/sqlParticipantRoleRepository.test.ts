@@ -33,4 +33,18 @@ describe('sqlParticipantRoleRepository', () => {
 
     await expect(sqlParticipantRoleRepository.findRoles('acc-boss')).resolves.toEqual([]);
   });
+
+  it('ignores sample reviews loaded by someone else for both roles', async () => {
+    mockExecute.mockResolvedValue({ rows: [] });
+
+    await sqlParticipantRoleRepository.findRoles('acc-member');
+
+    for (const [query] of mockPrepare.mock.calls) {
+      expect(String(query)).toMatch(/JOIN reviews r ON r.id = p.review_id/);
+      expect(String(query)).toMatch(/(r.is_sample = 0 OR r.created_by = ?)/);
+    }
+    expect(mockBindParams).toHaveBeenCalledTimes(2);
+    expect(mockBindParams).toHaveBeenNthCalledWith(1, 'acc-member', 'acc-member');
+    expect(mockBindParams).toHaveBeenNthCalledWith(2, 'acc-member', 'acc-member');
+  });
 });

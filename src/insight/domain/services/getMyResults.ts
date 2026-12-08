@@ -31,6 +31,7 @@ const toRow = async (
     // `peerAnswers` is empty without 3 of 3, so both peer figures are null then (D-03).
     peersAverage: averageOf(group.peerAnswers.map((answer) => answer.rating)),
     evidencePercentage: evidencePercentageOf(group.peerAnswers),
+    ...(review.isSample ? { isSample: true } : {}),
   };
 };
 
@@ -40,7 +41,10 @@ export const getMyResults = async (
   dependencies: GetMyResultsDependencies,
 ): Promise<Result<GetMyResultsResponse>> => {
   const { actorAccountId } = input;
-  const closed = await dependencies.reviews.listReviewsByStatus('CLOSED');
+  const closed = await dependencies.reviews.listReviewsByStatus('CLOSED', {
+    kind: 'OWNED_BY',
+    accountId: actorAccountId,
+  });
   const rows = await Promise.all(
     closed.map(async (review): Promise<readonly MyResultRowView[]> => {
       const mine = await isMyClosedReview(review, actorAccountId, dependencies.participants);

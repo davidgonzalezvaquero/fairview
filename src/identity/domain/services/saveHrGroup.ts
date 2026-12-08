@@ -7,21 +7,44 @@ export interface SaveHrGroupDependencies {
   readonly groups: GroupDirectory;
 }
 
-/** Only Jira administrators choose the HR group, and only among existing groups (D-06). */
+export interface RequestedHrAccess {
+  readonly hrGroups?: unknown;
+  readonly includeJiraAdmins?: unknown;
+}
+
+/**
+ * Only Jira administrators choose who the HR admins are: the fixed "Jira administrators"
+ * option and/or existing Jira groups, at least one option checked (D-06).
+ */
 export const saveHrGroup = async (
   identity: JiraIdentity,
-  requested: unknown,
+  requested: RequestedHrAccess | undefined,
   dependencies: SaveHrGroupDependencies,
 ): Promise<Result<AppConfigResponse>> => {
   if (!identity.isJiraAdmin) {
-    return err('FORBIDDEN', 'Only Jira administrators can change the HR group');
+    return err('FORBIDDEN', 'Only Jira administrators can change the HR admin settings');
   }
-  const group = typeof requested === 'string' ? requested.trim() : '';
-  if (!group) return err('VALIDATION_ERROR', 'Group is required');
+  const includeJiraAdmins = requested?.includeJiraAdmins;
+  const rawGroups = requested?.hrGroups;
+  if (typeof includeJiraAdmins !== 'boolean') {
+    return err('VALIDATION_ERROR', 'Jira administrators option is required');
+  }
+  if (!Array.isArray(rawGroups) || rawGroups.some((group) => typeof group !== 'string')) {
+    return err('VALIDATION_ERROR', 'Groups must be a list of names');
+  }
+  const hrGroups = Array.from(
+    new Set((rawGroups as string[]).map((group) => group.trim()).filter((group) => group !== '')),
+  );
+  if (!includeJiraAdmins && hrGroups.length === 0) {
+    return err('VALIDATION_ERROR', 'Choose at least one option');
+  }
 
-  const matches = await dependencies.groups.searchGroups(group);
-  if (!matches.includes(group)) return err('VALIDATION_ERROR', 'Group not found');
+  for (const group of hrGroups) {
+    const matches = await dependencies.groups.searchGroups(group);
+    if (!matches.includes(group)) return err('VALIDATION_ERROR', 'Group not found');
+  }
 
-  await dependencies.config.setHrGroup(group);
-  return ok({ hrGroup: group });
+  const access = { hrGroups, includeJiraAdmins };
+  await dependencies.config.setHrAccess(access);
+  return ok(access);
 };

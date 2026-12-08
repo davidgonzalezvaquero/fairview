@@ -9,8 +9,15 @@ import type {
 } from '../../shared/types';
 import type { ReviewParticipantView } from './entities';
 
+/** D-07: which sample reviews a reader may see. Every reader decides; there is no default. */
+export type SampleScope =
+  | { readonly kind: 'NONE' } // real reviews only
+  | { readonly kind: 'ALL' } // real and sample
+  | { readonly kind: 'OWNED_BY'; readonly accountId: string }; // real + samples loaded by that person
+
 export interface ListReviewsQuery {
   readonly status?: ReviewStatus;
+  readonly samples: SampleScope;
 }
 
 export interface SaveDraftReviewInput {
@@ -27,7 +34,7 @@ export interface SaveDraftReviewInput {
 
 /** Persistence contract for Review and its Questions. Implemented only by the SQL adapter. */
 export interface ReviewRepository {
-  listReviews(query?: ListReviewsQuery): Promise<readonly Review[]>;
+  listReviews(query: ListReviewsQuery): Promise<readonly Review[]>;
   getReview(id: string): Promise<Review | null>;
   saveDraft(review: Review, questions: readonly Question[]): Promise<Review>;
   listQuestions(reviewId: string): Promise<readonly Question[]>;

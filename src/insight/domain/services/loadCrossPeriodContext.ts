@@ -87,7 +87,7 @@ export const loadCrossPeriodContext = async (
   deps: CrossPeriodDependencies,
   options?: { readonly latest: number },
 ): Promise<Result<CrossPeriodContext>> => {
-  const closed = (await deps.reviews.listReviewsByStatus('CLOSED')).filter(
+  const closed = (await deps.reviews.listReviewsByStatus('CLOSED', { kind: 'NONE' })).filter(
     (review) => review.status === 'CLOSED',
   );
   const scoped = await scopeReviews(input.viewer, closed, deps.participants);

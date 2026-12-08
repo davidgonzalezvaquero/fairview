@@ -52,8 +52,8 @@ export const resolveActionViewer = async (
   try {
     const identity = await confirmActor(context);
     if (!identity) return forbidden();
-    const hrGroup = await sqlAppConfigStore.getHrGroup();
-    return ok({ actorAccountId: identity.accountId, isHrAdmin: isHrAdmin(identity, hrGroup) });
+    const hrAccess = await sqlAppConfigStore.getHrAccess();
+    return ok({ actorAccountId: identity.accountId, isHrAdmin: isHrAdmin(identity, hrAccess) });
   } catch (error) {
     logError('Rovo action permission check failed', error);
     return forbidden();

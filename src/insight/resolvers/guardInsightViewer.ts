@@ -14,11 +14,11 @@ import type { InsightViewer } from '../domain/entities';
 export const guardInsightViewer = async (): Promise<Result<InsightViewer>> => {
   try {
     await runMigrations();
-    const [identity, hrGroup] = await Promise.all([
+    const [identity, hrAccess] = await Promise.all([
       jiraIdentityProvider.getCurrentIdentity(),
-      sqlAppConfigStore.getHrGroup(),
+      sqlAppConfigStore.getHrAccess(),
     ]);
-    return ok({ actorAccountId: identity.accountId, isHrAdmin: isHrAdmin(identity, hrGroup) });
+    return ok({ actorAccountId: identity.accountId, isHrAdmin: isHrAdmin(identity, hrAccess) });
   } catch (error) {
     logError('Insight permission check failed', error);
     return err('INTERNAL_ERROR', 'Unable to verify permissions');

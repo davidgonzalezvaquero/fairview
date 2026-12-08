@@ -1,10 +1,9 @@
-import type { JiraIdentity } from '../../../shared/types';
+import type { HrAccessSettings, JiraIdentity } from '../../../shared/types';
 
 /**
- * HR permission is decided in the resolver, never in the UI. Without a configured group,
- * Jira administrators are the HR admins (D-06).
+ * HR permission is decided in the resolver, never in the UI. An HR admin is whoever meets any
+ * checked option: the fixed "Jira administrators" option or membership of a chosen group (D-06).
  */
-export const isHrAdmin = (identity: JiraIdentity, configuredGroup?: string): boolean => {
-  const group = configuredGroup?.trim();
-  return group ? identity.groups.includes(group) : identity.isJiraAdmin === true;
-};
+export const isHrAdmin = (identity: JiraIdentity, access: HrAccessSettings): boolean =>
+  (access.includeJiraAdmins && identity.isJiraAdmin === true) ||
+  access.hrGroups.some((group) => identity.groups.includes(group));

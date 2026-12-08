@@ -30,6 +30,9 @@ import { handler as getCrossPeriodInsightsHandler } from '../insight/resolvers/g
 import { handler as getCrossPeriodThemesHandler } from '../insight/resolvers/getCrossPeriodThemes';
 import { handler as getMyResultsHandler } from '../insight/resolvers/getMyResults';
 import { handler as getMyResultDetailHandler } from '../insight/resolvers/getMyResultDetail';
+import { handler as getSampleDataStatusHandler } from '../sample/resolvers/getSampleDataStatus';
+import { handler as addSampleDataHandler } from '../sample/resolvers/addSampleData';
+import { handler as removeSampleDataHandler } from '../sample/resolvers/removeSampleData';
 
 type DefinitionsHandler = ReturnType<Resolver['getDefinitions']>;
 
@@ -69,6 +72,9 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   getCrossPeriodThemes: getCrossPeriodThemesHandler,
   getMyResults: getMyResultsHandler,
   getMyResultDetail: getMyResultDetailHandler,
+  getSampleDataStatus: getSampleDataStatusHandler,
+  addSampleData: addSampleDataHandler,
+  removeSampleData: removeSampleDataHandler,
 };
 
 export const handler: DefinitionsHandler = async (request, backendPayload) => {

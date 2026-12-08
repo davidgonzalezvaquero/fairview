@@ -10,7 +10,7 @@
 | D-04 | **Origen de `managerAccountId`:** cerrado como relación `reports-to` de `AtlassianUser` en Teamwork Graph. | FV-1, FV-2 | Cerrada (2026-12-01): HR elige el manager a mano en People de una Draft (ver cuerpo de D-04) |
 | D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Cerrada (2026-11-28); sustituida por D-19 (2026-11-30): página completa con URL, breadcrumb y flechas |
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
-| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | En diseño (2026-12-08): datos de ejemplo dentro de la app, opción B; ver «D-07 — Datos de ejemplo dentro de la app» |
+| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | En diseño (2026-12-08): datos de ejemplo dentro de la app, opción B, solo botón (no al instalar); ver «D-07 — Datos de ejemplo dentro de la app» |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-29): `rovo:agent` + módulos `action`; Forge LLM aceptado bajo la etiqueta «by Rovo» en sugerencias y resúmenes, con su coste y la versión major. Prompts aprobados el 2026-12-01. Pendiente: viabilidad de Bitbucket y Goals |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
 | D-10 | **Señales de colaboración (asignación de FV-2):** de dónde se leen y qué cuenta dentro del periodo. | FV-2 | Parcial (2026-11-30): incidencias y comentarios de Jira y objetivos desde consultas curadas de Teamwork Graph; páginas con CQL de Confluence. Sin pasos manuales del evaluador. Pendiente: páginas coeditadas en Teamwork Graph; los objetivos no se filtran por periodo |
@@ -87,6 +87,8 @@ El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. P
 > Cambios respecto al texto original: «administrador de Jira» es quien tiene el permiso global `ADMINISTER` (`/rest/api/3/mypermissions`), no pertenecer al grupo `administrators`, que en sites nuevos no existe (usan `org-admins`, `site-admins` y `jira-admins-{site}`, según la [documentación de grupos por defecto](https://support.atlassian.com/user-management/docs/default-groups-and-permissions/)). Mientras no haya grupo guardado, los administradores de Jira son HR admin; con grupo guardado, solo sus miembros. `setHrGroup` solo guarda grupos que existan. `Settings` aparece en el menú solo a administradores de Jira. Sin verificar en el site: que `groups/picker` y `mypermissions` funcionen con los scopes actuales; el menú no se actualiza hasta recargar tras guardar.
 >
 > **Actualizada el 2026-12-01, a petición del usuario:** el wizard e Insights muestran todos los equipos del site que ve quien consulta, no solo los suyos (un HR admin no tiene por qué pertenecer a los equipos que evalúa). Las consultas curadas no los listan, así que se usa una consulta persistida de Cypher, `MATCH (team:AtlassianTeam) RETURN team`, registrada con autorización del usuario para la app (`queryKey` `b859d83d-3381-451b-836f-cb26fe862e05`) y ejecutada con `customQuery` como el usuario actual. En el Query Builder devolvió los 23 equipos de `one-atlas-aklz`. Riesgos: API en Preview; la consulta es inmutable; la documentación no dice si la clave sirve en otros sites o entornos.
+>
+> **2026-12-08, decisión del usuario (surge de D-07):** el selector `HR admin group` pasa a ser múltiple. Incluye una opción fija «Jira administrators», marcada por defecto, que significa «quien tiene el permiso global `ADMINISTER`», sea cual sea su grupo. Además se puede elegir cualquier otro grupo de Jira existente. Es HR admin quien cumple cualquiera de las opciones marcadas. Por qué una opción fija y no los grupos por nombre: en `one-atlas-aklz` los grupos de administración de Jira son `jira-admins-one-atlas-aklz`, `site-admins` y `administrators`, pero los nombres cambian de un site a otro y la API pública no permite listar a quién se concede un permiso global. Sustituye a «Mientras no haya grupo guardado…». Pendiente: aprobar la etiqueta de la opción y del selector, y migrar el grupo único guardado hoy (`hr-group`).
 
 ### D-09 — Plantilla de preguntas
 
@@ -236,7 +238,24 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 3. **`Add` con datos ya cargados:** añade un juego nuevo; no reemplaza ni bloquea. `Remove` borra todos los datos de ejemplo.
 4. **Datos actuales de `one-atlas-aklz`** (reviews de prueba como `Demo (simulated)` o `Test 2`): no se tienen en cuenta ni se migran; se borran al reinstalar la app antes de la entrega.
 
-**Siguiente paso:** `architect` diseña contrato, puertos y migración a partir de esta sección; luego `domain-impl` y `ui-impl`.
+**Plan del `architect`:** [`.claude/plans/d07-sample-data.plan.md`](../.claude/plans/d07-sample-data.plan.md).
+
+**Al instalar: no, solo botón.** Todo el Teamwork Graph y las evidencias van con `asUser().requestTeamworkGraph`; `asApp()` no lo tiene en `@forge/api` 8.5.1, y el evento de instalación no lleva usuario. Además el equipo lo elige quien carga. Contrastado con el código y los tipos de `@forge/api`, no con la documentación de Forge.
+
+**Respuestas del usuario a las dudas del plan (2026-12-08), contrastadas con la Definición:**
+
+5. **Manager vacío y sin edición.** La Definición solo deja editar en Draft («OPEN: Nada es editable») y las reviews de ejemplo nacen Open o Closed. Sustituye a «HR puede elegirlo luego»: ningún manager ve los datos de ejemplo.
+6. **Equipo:** cualquier equipo real de 4 o más personas. Si quien carga no es miembro, se le añade como participante solo en esas reviews de ejemplo, sin tocar el equipo real. No se crea ningún equipo ni grupo: el Teamwork Graph es de solo lectura, la API de Teams pide una clave de la organización y un grupo de Jira exige ser administrador del site, no se borraría con `Remove` y los participantes salen de equipos (D-06).
+7. **Rovo:** se generan el resumen por persona y los temas de la review Closed de ejemplo, como en una review real (quedan marcados como `Sample`). El agente Rovo excluye las reviews de ejemplo.
+8. **Ventana de la review Open de ejemplo:** `windowOpens` = día de carga, `windowCloses` = +30 días. Pasado ese plazo se cierra sola, como dice la Definición.
+9. **Anonimato en la review Open de ejemplo:** se acepta. Solo responde de verdad quien carga, así que el `x of 3` revela que escribió esa persona. Las notas siguen ocultas sin 3 de 3 y son datos de ejemplo de quien los cargó.
+10. **Etiqueta `Sample`** en todos los sitios donde aparece una review de ejemplo: lista, detalle, card de My reviews, fila de My results y página de respuestas de una persona.
+11. **Acceso de quien carga:** sin regla nueva de permisos. El selector de HR admin pasa a ser múltiple, con una opción fija «Jira administrators» marcada por defecto (ver la nota de D-06 del 2026-12-08). Con eso el administrador de Jira es HR admin salvo que se desmarque.
+12. **Textos:** escribo un borrador en el plan (nombres de las dos reviews, aviso sin equipo de 4+, selector de equipo, confirmación de `Remove`, mensajes de éxito y error, plantillas de comentario por banda de nota). El usuario lo revisa antes de implementar la UI; el backend puede avanzar.
+
+Decididas por mí, sin cambio funcional: evidencias de ejemplo con `suggested_by_rovo = false`; si fallan las evidencias de una persona, sus notas quedan entre 2 y 4; entidad nueva `src/sample/`; el tope de personas por juego se fija tras medir en `david-dev`.
+
+**Siguiente paso:** borrador de textos; luego `domain-impl` y `ui-impl` según la sección 9 del plan.
 
 ## Contexto adicional
 

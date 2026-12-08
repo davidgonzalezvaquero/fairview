@@ -118,6 +118,9 @@ export const DELETE_ORPHAN_EVIDENCE = `DELETE FROM evidence
 export const CREATE_ANSWERS_UNIQUE_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS
   answers_assignment_question ON answers (assignment_id, question_id)`;
 
+/** D-07: reviews loaded as sample data. Not a business state. 0 for every existing row. */
+export const ADD_REVIEWS_IS_SAMPLE_COLUMN = `ALTER TABLE reviews ADD COLUMN is_sample BOOLEAN NOT NULL DEFAULT 0`;
+
 /** Which closed-review notices a person has dismissed. Holds no evaluation data. */
 export const CREATE_CLOSED_NOTICES_TABLE = `CREATE TABLE IF NOT EXISTS closed_review_notices (
   account_id VARCHAR(255) NOT NULL,

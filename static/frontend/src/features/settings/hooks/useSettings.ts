@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { HrAccessSettings } from '@shared/types';
 import type { SettingsApi } from '../../../ports/SettingsApi';
 
 export interface SettingsState {
-  readonly hrGroup?: string;
+  readonly saved?: HrAccessSettings;
   readonly error?: string;
   readonly isLoading: boolean;
   readonly isSaving: boolean;
   readonly isSaved: boolean;
-  readonly save: (group: string) => void;
+  readonly save: (settings: HrAccessSettings) => void;
 }
 
 export const useSettings = (api: SettingsApi): SettingsState => {
-  const [hrGroup, setHrGroup] = useState<string>();
+  const [saved, setSaved] = useState<HrAccessSettings>();
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -23,7 +24,7 @@ export const useSettings = (api: SettingsApi): SettingsState => {
       .getSettings()
       .then((result) => {
         if (!active) return;
-        if (result.ok) setHrGroup(result.value.hrGroup);
+        if (result.ok) setSaved(result.value);
         else setError(result.error.message);
         setIsLoading(false);
       })
@@ -39,15 +40,15 @@ export const useSettings = (api: SettingsApi): SettingsState => {
   }, [api]);
 
   const save = useCallback(
-    (group: string): void => {
+    (settings: HrAccessSettings): void => {
       setIsSaving(true);
       setIsSaved(false);
       setError(undefined);
       api
-        .setHrGroup({ group })
+        .setHrGroup({ hrGroups: settings.hrGroups, includeJiraAdmins: settings.includeJiraAdmins })
         .then((result) => {
           if (result.ok) {
-            setHrGroup(result.value.hrGroup);
+            setSaved(result.value);
             setIsSaved(true);
           } else {
             setError(result.error.message);
@@ -55,12 +56,12 @@ export const useSettings = (api: SettingsApi): SettingsState => {
         })
         .catch((cause: unknown) => {
           console.error('save settings failed', cause);
-          setError('Unable to save the HR group');
+          setError('Unable to save the HR admin groups');
         })
         .finally(() => setIsSaving(false));
     },
     [api],
   );
 
-  return { hrGroup, error, isLoading, isSaving, isSaved, save };
+  return { saved, error, isLoading, isSaving, isSaved, save };
 };

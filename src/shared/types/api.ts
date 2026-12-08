@@ -30,19 +30,26 @@ export type EmptyRequest = Record<string, never>;
 
 export type GetCurrentUserResponse = CurrentUserView;
 
+/**
+ * Who counts as HR admin (D-06): anyone who meets any checked option. `includeJiraAdmins` is the
+ * fixed option "Jira administrators" (global permission `ADMINISTER`); `hrGroups` are Jira groups.
+ */
+export interface HrAccessSettings {
+  readonly hrGroups: readonly string[];
+  readonly includeJiraAdmins: boolean;
+}
+
 export interface SetHrGroupRequest {
-  /** Exact name of the Jira group that identifies HR admins. */
-  readonly group: string;
+  /** Exact names of the Jira groups whose members are HR admins. */
+  readonly hrGroups: readonly string[];
+  /** The fixed option "Jira administrators". */
+  readonly includeJiraAdmins: boolean;
 }
 
-export interface AppConfigResponse {
-  readonly hrGroup: string;
-}
+export type AppConfigResponse = HrAccessSettings;
 
-export interface SettingsResponse {
-  /** Absent until a Jira administrator chooses a group. */
-  readonly hrGroup?: string;
-}
+/** Always present: with nothing stored it is `{ hrGroups: [], includeJiraAdmins: true }`. */
+export type SettingsResponse = HrAccessSettings;
 
 export interface SearchGroupsRequest {
   readonly query: string;

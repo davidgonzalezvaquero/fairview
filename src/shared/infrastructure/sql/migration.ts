@@ -1,6 +1,7 @@
 import { migrationRunner } from '@forge/sql';
 import { logError } from '../../logError';
 import {
+  ADD_REVIEWS_IS_SAMPLE_COLUMN,
   CREATE_ANSWERS_TABLE,
   CREATE_ANSWERS_UNIQUE_INDEX,
   CREATE_APP_CONFIG_TABLE,
@@ -32,7 +33,8 @@ const migrations = migrationRunner
   .enqueue('v011_delete_duplicate_answers', DELETE_DUPLICATE_ANSWERS)
   .enqueue('v012_delete_orphan_evidence', DELETE_ORPHAN_EVIDENCE)
   .enqueue('v013_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX)
-  .enqueue('v014_create_closed_notices_table', CREATE_CLOSED_NOTICES_TABLE);
+  .enqueue('v014_create_closed_notices_table', CREATE_CLOSED_NOTICES_TABLE)
+  .enqueue('v015_add_reviews_is_sample', ADD_REVIEWS_IS_SAMPLE_COLUMN);
 
 let migrationsPromise: Promise<void> | undefined;
 

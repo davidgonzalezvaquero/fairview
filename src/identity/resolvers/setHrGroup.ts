@@ -13,7 +13,7 @@ resolver.define<SetHrGroupRequest, Result<AppConfigResponse>>('setHrGroup', asyn
   const guard = await guardJiraAdmin();
   if (!guard.ok) return guard;
   try {
-    return await saveHrGroup(guard.value, payload.group, {
+    return await saveHrGroup(guard.value, payload, {
       config: sqlAppConfigStore,
       groups: jiraGroupDirectory,
     });

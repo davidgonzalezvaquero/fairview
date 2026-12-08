@@ -8,8 +8,9 @@ export const listRecentlyClosedReviews = async (dependencies: {
   readonly reviews: InsightReviewRepository;
   readonly clock: Clock;
 }): Promise<readonly string[]> => {
+  // ALL: the summary sweep must also cover the sample Closed review (D-07).
   const since = Date.parse(dependencies.clock.now()) - SWEEP_WINDOW_MS;
-  const closed = await dependencies.reviews.listReviewsByStatus('CLOSED');
+  const closed = await dependencies.reviews.listReviewsByStatus('CLOSED', { kind: 'ALL' });
   return closed
     .filter((review) => review.closedAt !== undefined && Date.parse(review.closedAt) >= since)
     .map((review) => review.id);

@@ -160,3 +160,31 @@ describe('anonymity of the responses (D-03)', () => {
     }
   });
 });
+
+describe('sample reviews (D-07)', () => {
+  const sample: Review = { ...review, isSample: true, createdBy: ME };
+
+  it("asks only for the actor's own samples and labels the row", async () => {
+    const dependencies = setup(mine, sample);
+    dependencies.reviews.listReviewsByStatus.mockResolvedValue([sample]);
+
+    const result = await getMyResults({ actorAccountId: ME }, dependencies);
+
+    expect(dependencies.reviews.listReviewsByStatus).toHaveBeenCalledWith('CLOSED', {
+      kind: 'OWNED_BY',
+      accountId: ME,
+    });
+    expect(result.ok && result.value.results[0]?.isSample).toBe(true);
+  });
+
+  it('shows the detail of a sample to its loader only, as not found to anyone else', async () => {
+    const own = await detail(setup(mine, sample));
+    expect(own.ok && own.value.isSample).toBe(true);
+
+    const other = { ...sample, createdBy: idOf(9) };
+    await expect(detail(setup(mine, other))).resolves.toMatchObject({
+      ok: false,
+      error: { code: 'NOT_FOUND' },
+    });
+  });
+});

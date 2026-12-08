@@ -1,7 +1,9 @@
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewSummaryView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { DataTable, TableRow } from '../../../components/DataTable';
+import { SampleLabel } from '../../../components/SampleLabel';
 import { StatusLozenge } from '../../../components/StatusLozenge';
 import { TextLink } from '../../../components/TextLink';
 import type { FairviewApi } from '../../../ports/FairviewApi';
@@ -38,9 +40,10 @@ export const ReviewsTable = ({
       <TableRow
         key={review.id}
         cells={[
-          <TextLink key="name" onClick={() => onOpenReview(review.id)}>
-            {review.name}
-          </TextLink>,
+          <Inline key="name" space="space.100" alignBlock="center" shouldWrap>
+            <TextLink onClick={() => onOpenReview(review.id)}>{review.name}</TextLink>
+            {review.isSample && <SampleLabel />}
+          </Inline>,
           <StatusLozenge key="status" status={review.status} />,
           <Text key="period">{formatPeriod(review.periodFrom, review.periodTo)}</Text>,
           <Text key="people">{review.peopleCount}</Text>,

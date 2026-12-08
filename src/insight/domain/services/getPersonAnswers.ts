@@ -25,20 +25,20 @@ export const getPersonAnswers = async (
   const teamNames = await dependencies.teams.listTeamNames(input.viewer.actorAccountId);
   const group = groupAnswersByPerson(data)(person.accountId);
 
-  return ok(
-    buildPersonAnswers({
-      data,
-      questions: await dependencies.reviews.listQuestions(review.id),
-      revieweeId: person.accountId,
-      personKey: input.personKey,
-      displayName,
-      teamName: teamNames.get(person.teamId),
-      selfEvidence: group.selfSubmitted
-        ? await dependencies.data.listSelfEvidence(review.id, person.accountId)
-        : [],
-      summary: group.peerEligible
-        ? await dependencies.summaries.findSummary(review.id, person.accountId)
-        : null,
-    }),
-  );
+  const view = buildPersonAnswers({
+    data,
+    questions: await dependencies.reviews.listQuestions(review.id),
+    revieweeId: person.accountId,
+    personKey: input.personKey,
+    displayName,
+    teamName: teamNames.get(person.teamId),
+    selfEvidence: group.selfSubmitted
+      ? await dependencies.data.listSelfEvidence(review.id, person.accountId)
+      : [],
+    summary: group.peerEligible
+      ? await dependencies.summaries.findSummary(review.id, person.accountId)
+      : null,
+  });
+  // D-07: the page shows `Sample` for an example review.
+  return ok(review.isSample === true ? { ...view, isSample: true } : view);
 };
