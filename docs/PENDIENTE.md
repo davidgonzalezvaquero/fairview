@@ -22,7 +22,7 @@ Leyenda: 🔴 bloquea la entrega o la demo · 🟠 importante · 🟡 menor · �
 
 | | Pendiente | Detalle |
 | --- | --- | --- |
-| 🔴 | **Datos semilla** (D-07) | Sin crear. Sin ellos, el panel *Suggested by Rovo* sale vacío (`No suggestions found.`) y lo principal de la app no luce. La Definición los exige en la definición de terminado: «funciona con los datos semilla». Plan en [SEED_DATA.md](SEED_DATA.md). |
+| 🔴 | **Datos semilla** (D-07) | Sin crear. Sin ellos, el panel *Suggested by Rovo* sale vacío (`No suggestions found.`) y lo principal de la app no luce. La Definición los exige en la definición de terminado: «funciona con los datos semilla». Decidido (2026-12-08): datos de ejemplo dentro de la app desde `Settings` (opción B); diseño y preguntas abiertas en [DECISIONS.md](DECISIONS.md), «D-07 — Datos de ejemplo dentro de la app». |
 | 🔴 | **Consulta persistida de equipos en otro site** (D-06) | `teamworkGraphTeamDirectory.ts` fija una `queryKey` registrada para esta app en `one-atlas-aklz`. `saveReviewWithPeople.ts` llama a `listTeams()` sin alternativa: si falla en `production` o en el site del jurado, no se puede guardar ninguna review. Probar en un site limpio y, si falla, decidir una alternativa o al menos un error claro. |
 | 🔴 | **HR admin en una instalación limpia** (D-06) | Sin grupo guardado, es HR admin quien tiene `ADMINISTER`. Falta comprobar que `mypermissions` funciona en un site nuevo; si falla, nadie es HR admin. |
 | 🔴 | **Enlace de instalación** | `forge deploy -e production`, distribución en la consola de Forge y prueba del enlace en un site limpio, aceptando los scopes `read:graph:*` y `llm`. Necesita confirmación del usuario antes de desplegar. |
@@ -133,7 +133,7 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
 ## 7. Decisiones abiertas que afectan a lo anterior
 
 - **Anonimato de los peers asignados:** ver §2.
-- **D-07, datos semilla:** abierta.
+- **D-07, datos semilla:** opción B elegida (2026-12-08); quedan 3 preguntas en DECISIONS.md.
 - **D-08:** Bitbucket y Goals sin comprobar en el site.
 - **D-10:**
   - Objetivos sin filtro de periodo.

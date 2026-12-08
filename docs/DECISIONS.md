@@ -10,7 +10,7 @@
 | D-04 | **Origen de `managerAccountId`:** cerrado como relación `reports-to` de `AtlassianUser` en Teamwork Graph. | FV-1, FV-2 | Cerrada (2026-12-01): HR elige el manager a mano en People de una Draft (ver cuerpo de D-04) |
 | D-05 | **Alcance de `View answers`:** la página completa de respuestas por persona está marcada como NICE TO HAVE. ¿Se implementa en el MVP o se sustituye por un panel inline en Insights? | FV-4, FV-5, FV-8 | Cerrada (2026-11-28); sustituida por D-19 (2026-11-30): página completa con URL, breadcrumb y flechas |
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
-| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | Abierta: plan definido, pendiente de crear en el site |
+| D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | En diseño (2026-12-08): datos de ejemplo dentro de la app, opción B; ver «D-07 — Datos de ejemplo dentro de la app» |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-29): `rovo:agent` + módulos `action`; Forge LLM aceptado bajo la etiqueta «by Rovo» en sugerencias y resúmenes, con su coste y la versión major. Prompts aprobados el 2026-12-01. Pendiente: viabilidad de Bitbucket y Goals |
 | D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
 | D-10 | **Señales de colaboración (asignación de FV-2):** de dónde se leen y qué cuenta dentro del periodo. | FV-2 | Parcial (2026-11-30): incidencias y comentarios de Jira y objetivos desde consultas curadas de Teamwork Graph; páginas con CQL de Confluence. Sin pasos manuales del evaluador. Pendiente: páginas coeditadas en Teamwork Graph; los objetivos no se filtran por periodo |
@@ -208,6 +208,34 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 
 - **personKey sin secreto:** `sha256PersonKeyProvider` calcula `sha256(reviewId:accountId)` sin secreto, así que quien conozca un `accountId` puede calcular su `personKey`. Se propone aceptarlo como riesgo: la `personKey` solo identifica a la persona evaluada y siempre viaja junto a su nombre (`PersonRatingRowView`, `PersonAnswersView`, People en Draft, URL de la página de respuestas); nunca va junto a una respuesta de compañero, así que no afecta a D-03. Cambiarla a HMAC con secreto por instalación obligaría a hacer asíncrono el puerto `PersonKeyProvider` (siete puntos de uso) y a guardar el secreto en `app_config`, y rompería los enlaces ya copiados a páginas de respuestas.
 - **`Next` y `Submit` bloqueados en el formulario:** siguen con `isDisabled`, sin foco ni `aria-describedby`, porque la Definición pide que Next se vea bloqueado con nota 1 o 5 sin evidencias. Desde el 2026-12-08 el aviso de evidencia se anuncia al elegir la nota (`EvidenceStatus.tsx`), así que quien usa un lector de pantalla oye el motivo. La alternativa (`aria-disabled` con el botón activo y estilo propio) se aparta de ADS.
+
+### D-07 — Datos de ejemplo dentro de la app (2026-12-08, opción B)
+
+**Fuente:** la Definición solo dice «funciona con los datos semilla y se puede mostrar en la demo»; no dice quién los crea ni dónde. Choca con «las notas son siempre de personas» y con `DEMO.md` («no se inventan respuestas»), salvo que los datos queden marcados como ejemplo y separados de lo real.
+
+**Decidido por el usuario:**
+
+- **Opción B:** sección *Sample data* en `Settings` con `Add sample data` y `Remove sample data`. Reabre la nota del 2026-12-01 («Sin pantalla de datos iniciales»). Por qué: un jurado o un cliente que instale la app en su site, con otros usuarios, tiene que ver Insights, respuestas, resumen y temas sin montar nada. El vídeo se sigue grabando en nuestro site con respuestas reales (opción A, `DEMO.md`).
+- **Relaciones reales:** equipo real del site, elegido por quien carga los datos. La asignación de compañeros pasa por el algoritmo real con señales del Teamwork Graph del periodo (límite de 3, respaldo y motivo legible reales).
+- **Evidencias reales:** cada respuesta de ejemplo lleva evidencias reales de la persona evaluada en el periodo, con su URL, de la misma fuente que `suggest-evidence`. **Solo incidencias de Jira**, para no guardar títulos de páginas restringidas (D-10). Nota 1 o 5 solo si la persona tiene al menos una evidencia; si no, notas de 2 a 4.
+- **Inventado, y marcado como ejemplo:** las notas y los comentarios. Comentarios de plantilla que citan la evidencia real (p. ej. «Drove MC-64 Newsletter automation setup through to done»). **No** los genera el LLM: la IA no escribe la opinión de un compañero.
+- **Manager:** vacío (D-04); HR puede elegirlo luego como en una review normal.
+- **Sin sincronización:** foto fija. Nombres y sugerencias de Rovo ya se leen en vivo; fechas relativas al día de carga (periodo: últimos 90 días). Para refrescar, `Remove` + `Add`.
+
+**Propuesta de diseño, sin implementar:**
+
+- Dos reviews: una `Closed` con respuestas de ejemplo (Insights, heatmap, calibración, resumen generado al cerrar, My results) y una `Open` donde quien carga los datos tiene sus tareas reales (formulario con evidencias de Rovo).
+- Columna `is_sample` en `reviews`; el resto cuelga por `review_id`. `Remove` borra solo eso con `IN (...)`, sin una consulta por fila. `Add` no duplica: si ya hay datos de ejemplo, no hace nada o los reemplaza.
+- Aisladas: etiqueta `Sample` en lista y detalle; fuera de Insights generales, My reviews y My results de los demás; sin invitaciones; el agente las excluye o las marca. Revisar los textos de `Review rules` (D-11) si cambia lo que se muestra.
+- Permisos en el resolver, como el resto de `Settings`.
+
+**Abiertas, preguntar al empezar:**
+
+1. Quién puede cargarlos: solo administradores de Jira (quienes ven `Settings`) o también HR admin. Propuesta: solo quienes ven `Settings`.
+2. Site sin un equipo de 4 o más personas: mensaje con el mínimo (propuesta) o personas ficticias (opción C) como respaldo.
+3. ¿`Add` con datos ya cargados los reemplaza o se bloquea hasta `Remove`?
+
+**Siguiente paso:** `architect` diseña contrato, puertos y migración a partir de esta sección; luego `domain-impl` y `ui-impl`.
 
 ## Contexto adicional
 
