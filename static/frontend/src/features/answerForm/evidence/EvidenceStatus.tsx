@@ -1,8 +1,13 @@
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
+import { token } from '@atlaskit/tokens';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { Rating } from '@shared/types';
 import type { ReactElement } from 'react';
 import { needsEvidence } from './needsEvidence';
+
+// Same gap as the Stack around the rating scale (QuestionCard).
+const styles = cssMap({ shown: { paddingBlockStart: token('space.200') } });
 
 export interface EvidenceStatusProps {
   readonly rating?: Rating;
@@ -18,15 +23,19 @@ export const EvidenceStatus = ({
   rating,
   requiredRatings,
   attachedCount,
-}: EvidenceStatusProps): ReactElement | null => {
-  if (rating === undefined || !requiredRatings.includes(rating)) return null;
-  const isMissing = needsEvidence(rating, requiredRatings, attachedCount);
+}: EvidenceStatusProps): ReactElement => {
+  const applies = rating !== undefined && requiredRatings.includes(rating);
+  const isMissing = applies && needsEvidence(rating, requiredRatings, attachedCount);
 
+  // Always mounted, like SuggestionsNotice: a live region added together with its message
+  // is not announced by screen readers.
   return (
-    <Box role="status">
-      <SectionMessage appearance={isMissing ? 'warning' : 'success'}>
-        {isMissing ? MISSING_EVIDENCE_MESSAGE : EVIDENCE_ADDED_MESSAGE}
-      </SectionMessage>
+    <Box role="status" xcss={applies ? styles.shown : undefined}>
+      {applies && (
+        <SectionMessage appearance={isMissing ? 'warning' : 'success'}>
+          {isMissing ? MISSING_EVIDENCE_MESSAGE : EVIDENCE_ADDED_MESSAGE}
+        </SectionMessage>
+      )}
     </Box>
   );
 };

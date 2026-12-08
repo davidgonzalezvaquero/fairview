@@ -9,6 +9,10 @@ export interface LabeledFieldProps {
   readonly value: string;
   readonly type?: 'text' | 'date';
   readonly onChange: (value: string) => void;
+  /** Marks the field as invalid for sight and for assistive technology. */
+  readonly isInvalid?: boolean;
+  /** Id of the element that explains the field, such as its error message. */
+  readonly describedBy?: string;
 }
 
 /** TextField has no label of its own: pair it with an ADS Label so it is visible and accessible. */
@@ -18,6 +22,8 @@ export const LabeledField = ({
   value,
   type = 'text',
   onChange,
+  isInvalid = false,
+  describedBy,
 }: LabeledFieldProps): ReactElement => (
   <Stack space="space.050">
     <Label htmlFor={name}>{label}</Label>
@@ -26,6 +32,8 @@ export const LabeledField = ({
       name={name}
       type={type}
       value={value}
+      isInvalid={isInvalid}
+      aria-describedby={describedBy}
       onChange={(event) => onChange(event.currentTarget.value)}
     />
   </Stack>

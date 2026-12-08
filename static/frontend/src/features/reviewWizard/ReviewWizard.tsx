@@ -23,6 +23,8 @@ import { useReviewWizard } from './hooks/useReviewWizard';
 import { useTeams } from './hooks/useTeams';
 
 const styles = cssMap({
+  // Same gap as the page Stack, only while the save error is shown.
+  saveError: { paddingBlockStart: token('space.300') },
   wizardLayout: {
     display: 'grid',
     gridTemplateColumns: '220px minmax(0, 1fr)',
@@ -99,16 +101,21 @@ const WizardForm = ({
 
   return (
     <Stack space="space.300">
-      <Stack space="space.100">
-        <Breadcrumbs label="Breadcrumb">
-          <BreadcrumbsItem text="Reviews" onClick={onCancel} />
-          <BreadcrumbsItem text={detail ? detail.name : 'New review'} />
-        </Breadcrumbs>
-        <Heading as="h1" size="large">
-          {detail ? detail.name : 'New performance review'}
-        </Heading>
-      </Stack>
-      {error && <SectionMessage appearance="error">{error}</SectionMessage>}
+      <div>
+        <Stack space="space.100">
+          <Breadcrumbs label="Breadcrumb">
+            <BreadcrumbsItem text="Reviews" onClick={onCancel} />
+            <BreadcrumbsItem text={detail ? detail.name : 'New review'} />
+          </Breadcrumbs>
+          <Heading as="h1" size="large">
+            {detail ? detail.name : 'New performance review'}
+          </Heading>
+        </Stack>
+        {/* Always mounted so the save error is announced when it appears. */}
+        <Box role="alert" xcss={error ? styles.saveError : undefined}>
+          {error && <SectionMessage appearance="error">{error}</SectionMessage>}
+        </Box>
+      </div>
       {teams.error && (
         <SectionMessage
           appearance="error"

@@ -34,16 +34,20 @@ export const QuestionCard = ({
       </Heading>
       {question.helpText && <Text color="color.text.subtle">{question.helpText}</Text>}
     </Stack>
-    <RatingScale
-      name={`rating-${question.id}`}
-      min={question.scaleMin}
-      max={question.scaleMax}
-      value={draft.rating}
-      isDisabled={isDisabled}
-      helpText={ratingHelp}
-      onChange={(rating) => onChange({ rating })}
-    />
-    {ratingNotice}
+    {/* One child of the outer Stack: the notice's live region is always mounted and
+        adds its own top space only while it shows a message. */}
+    <div>
+      <RatingScale
+        name={`rating-${question.id}`}
+        min={question.scaleMin}
+        max={question.scaleMax}
+        value={draft.rating}
+        isDisabled={isDisabled}
+        helpText={ratingHelp}
+        onChange={(rating) => onChange({ rating })}
+      />
+      {ratingNotice}
+    </div>
     <Stack space="space.050">
       <Label htmlFor={`comment-${question.id}`}>Comment</Label>
       <TextArea
