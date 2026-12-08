@@ -11,7 +11,9 @@ export const getSampleDataStatus = async (dependencies: {
 }): Promise<Result<SampleDataStatusResponse>> => {
   const teams = await dependencies.directory.listTeams();
   const members =
-    teams.length === 0 ? [] : await dependencies.directory.listTeamMembers(teams.map((team) => team.id));
+    teams.length === 0
+      ? []
+      : await dependencies.directory.listTeamMembers(teams.map((team) => team.id));
   const peopleByTeam = new Map<string, Set<string>>();
   for (const member of members) {
     const people = peopleByTeam.get(member.teamId) ?? new Set<string>();
@@ -19,7 +21,13 @@ export const getSampleDataStatus = async (dependencies: {
     peopleByTeam.set(member.teamId, people);
   }
   const options = teams
-    .map((team) => ({ id: team.id, name: team.name, memberCount: peopleByTeam.get(team.id)?.size ?? 0 }))
+    .map((team) => ({
+      id: team.id,
+      name: team.name,
+      memberCount: peopleByTeam.get(team.id)?.size ?? 0,
+      ...(team.avatarUrl ? { avatarUrl: team.avatarUrl } : {}),
+      ...(team.description ? { description: team.description } : {}),
+    }))
     .filter((team) => team.memberCount >= SAMPLE_MIN_TEAM_SIZE)
     .sort((left, right) => left.name.localeCompare(right.name));
   return ok({

@@ -8,7 +8,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { TeamView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { atlaskitIcon } from './atlaskitIcon';
+import { atlaskitIcon } from '../features/reviewWizard/components/atlaskitIcon';
 
 const CheckCircleIcon = atlaskitIcon(CheckCircleModule);
 

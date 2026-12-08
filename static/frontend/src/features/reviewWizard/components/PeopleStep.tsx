@@ -11,7 +11,7 @@ import { token } from '@atlaskit/tokens';
 import type { TeamView } from '@shared/types';
 import { useState, type ReactElement } from 'react';
 import { atlaskitIcon } from './atlaskitIcon';
-import { TeamCard } from './TeamCard';
+import { TeamCard } from '../../../components/TeamCard';
 
 const SearchIcon = atlaskitIcon(SearchModule);
 

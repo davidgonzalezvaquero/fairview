@@ -1,11 +1,11 @@
 import type { EmptyRequest } from './api';
+import type { TeamView } from './domain';
 
-/** A team the Jira admin can load sample data from. Only teams with enough people. */
-export interface SampleTeamOption {
-  readonly id: string;
-  readonly name: string;
-  readonly memberCount: number;
-}
+/**
+ * A team the Jira admin can load sample data from. Only teams with enough people. Same
+ * shape as the wizard's teams, so `Settings` shows the same team cards.
+ */
+export type SampleTeamOption = TeamView;
 
 export type GetSampleDataStatusRequest = EmptyRequest;
 

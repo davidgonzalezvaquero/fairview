@@ -253,6 +253,8 @@ Confirmado por el usuario y contrastado con la Definición el 2026-11-30. Rellen
 11. **Acceso de quien carga:** sin regla nueva de permisos. El selector de HR admin pasa a ser múltiple, con una opción fija «Jira administrators» marcada por defecto (ver la nota de D-06 del 2026-12-08). Con eso el administrador de Jira es HR admin salvo que se desmarque.
 12. **Textos:** escribo un borrador en el plan (nombres de las dos reviews, aviso sin equipo de 4+, selector de equipo, confirmación de `Remove`, mensajes de éxito y error, plantillas de comentario por banda de nota). El usuario lo revisa antes de implementar la UI; el backend puede avanzar.
 
+13. **Pantalla (2026-12-08, tras verla en `david-dev`):** `Settings` pasa a tener dos pestañas ADS, `HR admins` y `Sample data`. En `Sample data` el equipo se elige con el mismo selector que el paso People del wizard (buscador `Search teams` y rejilla de tarjetas con avatar, descripción y tamaño), con selección de un solo equipo. Sustituye al desplegable `Team`.
+
 Decididas por mí, sin cambio funcional: evidencias de ejemplo con `suggested_by_rovo = false`; si fallan las evidencias de una persona, sus notas quedan entre 2 y 4; entidad nueva `src/sample/`; el tope de personas por juego se fija tras medir en `david-dev`.
 
 **Siguiente paso:** borrador de textos; luego `domain-impl` y `ui-impl` según la sección 9 del plan.
