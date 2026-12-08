@@ -52,8 +52,7 @@ export interface SuggestEvidenceChoice {
 }
 
 export type SuggestEvidenceActionResponse =
-  | SuggestEvidenceResponse
-  | { readonly choices: readonly SuggestEvidenceChoice[] };
+  SuggestEvidenceResponse | { readonly choices: readonly SuggestEvidenceChoice[] };
 
 /**
  * The only data of `Strengths` and `Where to grow` that reaches the LLM. No names, ids,
@@ -114,8 +113,7 @@ export interface PersonChoice extends ReviewChoice {
 }
 
 export type PersonSummaryActionResponse =
-  | { readonly summary: PersonSummaryView | null }
-  | { readonly choices: readonly PersonChoice[] };
+  { readonly summary: PersonSummaryView | null } | { readonly choices: readonly PersonChoice[] };
 
 /** No averages, cells or counts of people below a rating: the agent never returns ratings. */
 export type ReviewThemesActionResponse =

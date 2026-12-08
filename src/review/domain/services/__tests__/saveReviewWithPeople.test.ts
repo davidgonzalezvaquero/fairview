@@ -107,19 +107,16 @@ describe('saveReviewWithPeople', () => {
   it.each([
     [{ name: ' ', teamIds: [] }, 'Review name is required'],
     [{ teamIds: [] }, 'Select at least one team'],
-  ])(
-    'validates the form before reading teams (%o)',
-    async (change, message) => {
-      const { dependencies, writes } = setup();
-      const listTeams = jest.spyOn(dependencies.directory, 'listTeams');
+  ])('validates the form before reading teams (%o)', async (change, message) => {
+    const { dependencies, writes } = setup();
+    const listTeams = jest.spyOn(dependencies.directory, 'listTeams');
 
-      const result = await saveReviewWithPeople({ ...input, ...change }, dependencies);
+    const result = await saveReviewWithPeople({ ...input, ...change }, dependencies);
 
-      expect(result).toEqual({ ok: false, error: { code: 'VALIDATION_ERROR', message } });
-      expect(listTeams).not.toHaveBeenCalled();
-      expect(writes).toEqual([]);
-    },
-  );
+    expect(result).toEqual({ ok: false, error: { code: 'VALIDATION_ERROR', message } });
+    expect(listTeams).not.toHaveBeenCalled();
+    expect(writes).toEqual([]);
+  });
 
   it('leaves the assignments incomplete when writing them fails, so Launch refuses', async () => {
     const { dependencies } = setup(previous);
