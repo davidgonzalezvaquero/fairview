@@ -16,6 +16,7 @@ import type { IdProvider, ReviewRepository, SaveDraftReviewInput } from '../port
 import { hasCompleteAssignments } from './hasCompleteAssignments';
 import { replaceReviewAssignments } from './replaceReviewAssignments';
 import { saveDraftReview } from './saveDraftReview';
+import { validateReviewInput } from './validateReviewInput';
 
 export interface SaveReviewDependencies {
   readonly reviews: ReviewRepository;
@@ -46,6 +47,10 @@ export const saveReviewWithPeople = async (
   input: SaveDraftReviewInput,
   dependencies: SaveReviewDependencies,
 ): Promise<Result<SaveReviewOutcome>> => {
+  // The form first: with no team selected, reading members would report the wrong error.
+  const valid = validateReviewInput(input);
+  if (!valid.ok) return valid;
+
   const availableTeams = await dependencies.directory.listTeams();
   const selectedTeamIds = new Set(input.teamIds);
   const selectedTeams = availableTeams.filter((team) => selectedTeamIds.has(team.id));
