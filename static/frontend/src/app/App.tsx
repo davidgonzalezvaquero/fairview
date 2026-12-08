@@ -23,7 +23,8 @@ const styles = cssMap({
     boxSizing: 'border-box',
     minHeight: '100vh',
     padding: token('space.400'),
-    backgroundColor: token('elevation.surface.sunken'),
+    // White like Jira (decision of 2026-12-08); cards keep their border.
+    backgroundColor: token('elevation.surface'),
     '@media not all and (min-width: 48rem)': { padding: token('space.200') },
   },
 });

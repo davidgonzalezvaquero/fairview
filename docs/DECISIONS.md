@@ -259,6 +259,10 @@ Decididas por mí, sin cambio funcional: evidencias de ejemplo con `suggested_by
 
 **Siguiente paso:** borrador de textos; luego `domain-impl` y `ui-impl` según la sección 9 del plan.
 
+### Fondo de la app (2026-12-08, decisión del usuario)
+
+Toda la app usa fondo blanco (`elevation.surface`), como Jira, en lugar del gris `elevation.surface.sunken` que tenía desde FV-0. Las tarjetas conservan su borde.
+
 ## Contexto adicional
 
 El comentario abierto en la Definición (2026-11-25) pide validar con Elena Bastida y Leo Díaz si falta o sobra algo del alcance. Trátalo como una invitación a confirmar, no como una decisión ya tomada.
