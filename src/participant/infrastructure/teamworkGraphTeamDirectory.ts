@@ -51,8 +51,39 @@ query Fairview_ListTeamMembers($teamAri: ID!, $after: String) {
 
 interface GraphResponse<T> {
   readonly data?: T;
-  readonly errors?: readonly { readonly message: string }[];
+  readonly errors?: readonly {
+    readonly message: string;
+    readonly path?: readonly unknown[];
+    readonly extensions?: {
+      readonly errorType?: unknown;
+      readonly classification?: unknown;
+      readonly statusCode?: unknown;
+    };
+  }[];
 }
+
+const token = (value: unknown): string | undefined =>
+  (typeof value === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(value)) || typeof value === 'number'
+    ? String(value)
+    : undefined;
+
+/**
+ * Failing field, error type and status, e.g. `TWG_customQuery_DataFetchingException_404`:
+ * logError keeps it, never the message (D-03).
+ */
+const graphErrorCode = (
+  errors: NonNullable<GraphResponse<unknown>['errors']>,
+  field: string,
+): string => {
+  const first = errors[0];
+  const extensions = first?.extensions;
+  const parts = [
+    token(first?.path?.[0]) ?? field,
+    token(extensions?.errorType ?? extensions?.classification),
+    token(extensions?.statusCode),
+  ].filter((part): part is string => part !== undefined);
+  return parts.length > 0 ? `TWG_${parts.join('_')}`.slice(0, 64) : 'TWG_ERROR';
+};
 
 interface Connection<N> {
   readonly edges?: readonly { readonly node?: N }[];
@@ -77,17 +108,24 @@ interface MemberNode {
   readonly name?: string;
 }
 
-const queryGraph = async <T>(query: string, variables: Record<string, unknown>): Promise<T> => {
+/** `field` names the queried root field in the log when the error has no `path`. */
+const queryGraph = async <T>(
+  query: string,
+  variables: Record<string, unknown>,
+  field: 'customQuery' | 'atlassianTeamMembers',
+): Promise<T> => {
   const { body } = await sendWithRetry<APIResponse, GraphResponse<T>>(() =>
     api.asUser().requestTeamworkGraph(query, variables, undefined, undefined),
   );
   if (body.errors?.length) {
     const failure = new Error(body.errors.map((error) => error.message).join('; '));
     // logError keeps the code but never the message: this tells the known intermittent error apart.
-    throw isTransient(body) ? Object.assign(failure, { code: 'TWG_NOT_PERMITTED' }) : failure;
+    throw Object.assign(failure, {
+      code: isTransient(body) ? 'TWG_NOT_PERMITTED' : graphErrorCode(body.errors, field),
+    });
   }
   if (!body.data) {
-    throw new Error('Teamwork Graph returned no data');
+    throw Object.assign(new Error('Teamwork Graph returned no data'), { code: 'TWG_NO_DATA' });
   }
   return body.data;
 };
@@ -117,6 +155,7 @@ const listMembersOf = async (teamId: string): Promise<readonly TeamMemberEntry[]
     const data = await queryGraph<{ readonly atlassianTeamMembers?: Connection<MemberNode> }>(
       MEMBERS_QUERY,
       { teamAri: teamId, after },
+      'atlassianTeamMembers',
     );
     return data.atlassianTeamMembers;
   });
@@ -134,6 +173,7 @@ export const teamworkGraphTeamDirectory: TeamDirectoryGateway = {
       const data = await queryGraph<{ readonly customQuery?: Connection<TeamRow> | null }>(
         TEAMS_QUERY,
         { queryKey: TEAMS_QUERY_KEY, after },
+        'customQuery',
       );
       return data.customQuery;
     });

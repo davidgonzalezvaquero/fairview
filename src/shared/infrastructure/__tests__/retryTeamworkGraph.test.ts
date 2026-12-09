@@ -23,6 +23,20 @@ describe('sendWithRetry', () => {
     expect(body).toHaveProperty('errors');
   });
 
+  it('retries a Teamwork Graph 503 until it succeeds', async () => {
+    const unavailable = reply({
+      errors: [
+        { message: 'x', extensions: { errorType: 'DataFetchingException', statusCode: 503 } },
+      ],
+    });
+    const send = jest.fn().mockResolvedValueOnce(unavailable).mockResolvedValue(success);
+
+    await expect(sendWithRetry(send, [0, 0])).resolves.toMatchObject({
+      body: { data: { ok: true } },
+    });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it('does not retry other errors', async () => {
     const send = jest.fn().mockResolvedValue(reply({ errors: [{ message: 'Bad query' }] }));
 

@@ -167,12 +167,38 @@ describe('teamworkGraphTeamDirectory', () => {
       expect(mockRequestTeamworkGraph).toHaveBeenCalledTimes(7);
     });
 
-    it('leaves other errors unmarked', async () => {
+    it('marks other errors with a generic code and does not retry them', async () => {
       const error = await failureOf('Bad query');
 
       expect(error).toBeInstanceOf(Error);
-      expect(error).not.toHaveProperty('code');
+      expect(error).toMatchObject({ code: 'TWG_customQuery' });
       expect(mockRequestTeamworkGraph).toHaveBeenCalledTimes(1);
+    });
+
+    it('marks an error with its GraphQL error type, never its message', async () => {
+      mockRequestTeamworkGraph.mockResolvedValue(
+        respond({
+          errors: [
+            {
+              message: 'secret',
+              path: ['customQuery'],
+              extensions: { errorType: 'NOT_FOUND', statusCode: 404 },
+            },
+          ],
+        }),
+      );
+
+      await expect(teamworkGraphTeamDirectory.listTeams()).rejects.toMatchObject({
+        code: 'TWG_customQuery_NOT_FOUND_404',
+      });
+    });
+
+    it('marks a response without data', async () => {
+      mockRequestTeamworkGraph.mockResolvedValue(respond({}));
+
+      await expect(teamworkGraphTeamDirectory.listTeams()).rejects.toMatchObject({
+        code: 'TWG_NO_DATA',
+      });
     });
   });
 });
