@@ -34,7 +34,11 @@ const everyone = (teams: Record<string, readonly string[]>) =>
     ),
   );
 
-const setup = (teams: Record<string, readonly string[]>, seed: number, overrides: Partial<AddSampleDataDependencies> = {}) => {
+const setup = (
+  teams: Record<string, readonly string[]>,
+  seed: number,
+  overrides: Partial<AddSampleDataDependencies> = {},
+) => {
   const samples = fakeRepository();
   const findCollaborators = jest.fn(async () => []);
   const collaborators: CollaborationSignalsGateway = { findCollaborators };
@@ -89,7 +93,9 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     expect(inOpen.find((p) => p.accountId === LOADER)?.teamId).toBe('t1');
     for (const review of set!.reviews) {
       expect(review.teamIds).toEqual(['t1', 't2', 't3']);
-      expect(review.name === 'Sample – In progress' || review.name.startsWith('Sample – ')).toBe(true);
+      expect(review.name === 'Sample – In progress' || review.name.startsWith('Sample – ')).toBe(
+        true,
+      );
     }
   });
 
@@ -131,7 +137,9 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
   it('reads signals once per person and the evidence once per person, whatever the teams', async () => {
     const { findCollaborators, dependencies } = await run(TEAMS, ['t1', 't2']);
     expect(findCollaborators).toHaveBeenCalledTimes(12);
-    expect((dependencies.reader.readActivity as jest.Mock).mock.calls).toHaveLength(12);
+    const calls = (dependencies.reader.readActivity as jest.Mock).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0].subjectAccountIds).toHaveLength(12);
   });
 
   describe('invariants over many random loads (D-03 and the fixed rules)', () => {
@@ -143,41 +151,52 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       ['three teams', TEAMS, ['t1', 't2', 't3']],
     ];
 
-    it.each(layouts)('%s: 3 peers each, 3 people per team, 1 and 5 with evidence, sets consistent', async (_n, teams, teamIds) => {
-      for (const seed of SEEDS) {
-        const { result, set } = await run(teams, teamIds, seed);
-        expect(result.ok).toBe(true);
-        const data = set!;
-        const closed = data.reviews.filter((r) => r.status === 'CLOSED');
-        expect(closed).toHaveLength(4);
-        for (const review of data.reviews) {
-          const people = participantsOf(data, review.id);
-          const present = new Set(people.map((p) => p.accountId));
-          expect(people.length).toBe(present.size);
-          // Every team of the review keeps at least 3 people with a row (the heatmap rule) and 4 here.
-          const byTeam = new Map<string, number>();
-          for (const p of people) byTeam.set(p.teamId, (byTeam.get(p.teamId) ?? 0) + 1);
-          for (const count of byTeam.values()) expect(count).toBeGreaterThanOrEqual(4);
-          const assignments = data.assignments.filter((a) => a.reviewId === review.id);
-          for (const accountId of present) {
-            const peers = assignments.filter((a) => a.revieweeId === accountId && a.type === 'PEER');
-            expect(peers).toHaveLength(3);
-            expect(peers.every((peer) => present.has(peer.reviewerId))).toBe(true);
+    it.each(layouts)(
+      '%s: 3 peers each, 3 people per team, 1 and 5 with evidence, sets consistent',
+      async (_n, teams, teamIds) => {
+        for (const seed of SEEDS) {
+          const { result, set } = await run(teams, teamIds, seed);
+          expect(result.ok).toBe(true);
+          const data = set!;
+          const closed = data.reviews.filter((r) => r.status === 'CLOSED');
+          expect(closed).toHaveLength(4);
+          for (const review of data.reviews) {
+            const people = participantsOf(data, review.id);
+            const present = new Set(people.map((p) => p.accountId));
+            expect(people.length).toBe(present.size);
+            // Every team of the review keeps at least 3 people with a row (the heatmap rule) and 4 here.
+            const byTeam = new Map<string, number>();
+            for (const p of people) byTeam.set(p.teamId, (byTeam.get(p.teamId) ?? 0) + 1);
+            for (const count of byTeam.values()) expect(count).toBeGreaterThanOrEqual(4);
+            const assignments = data.assignments.filter((a) => a.reviewId === review.id);
+            for (const accountId of present) {
+              const peers = assignments.filter(
+                (a) => a.revieweeId === accountId && a.type === 'PEER',
+              );
+              expect(peers).toHaveLength(3);
+              expect(peers.every((peer) => present.has(peer.reviewerId))).toBe(true);
+            }
+            expect(
+              assignments.every((a) => present.has(a.revieweeId) && present.has(a.reviewerId)),
+            ).toBe(true);
           }
-          expect(assignments.every((a) => present.has(a.revieweeId) && present.has(a.reviewerId))).toBe(true);
+          // The Open review has everyone; the latest Closed one too.
+          const open = data.reviews.find((r) => r.status === 'OPEN')!;
+          expect(participantsOf(data, open.id).length).toBe(
+            participantsOf(data, closed[0]!.id).length,
+          );
+          // 1 and 5 only with evidence.
+          const withEvidence = new Set(data.evidence.map((e) => e.answerId));
+          for (const answer of data.answers.filter((a) => a.rating === 1 || a.rating === 5)) {
+            expect(withEvidence.has(answer.id)).toBe(true);
+          }
+          // Every stored evidence is a real candidate of the period it was attached in.
+          expect(data.evidence.every((e) => e.suggestedByRovo === false && e.type === 'JIRA')).toBe(
+            true,
+          );
         }
-        // The Open review has everyone; the latest Closed one too.
-        const open = data.reviews.find((r) => r.status === 'OPEN')!;
-        expect(participantsOf(data, open.id).length).toBe(participantsOf(data, closed[0]!.id).length);
-        // 1 and 5 only with evidence.
-        const withEvidence = new Set(data.evidence.map((e) => e.answerId));
-        for (const answer of data.answers.filter((a) => a.rating === 1 || a.rating === 5)) {
-          expect(withEvidence.has(answer.id)).toBe(true);
-        }
-        // Every stored evidence is a real candidate of the period it was attached in.
-        expect(data.evidence.every((e) => e.suggestedByRovo === false && e.type === 'JIRA')).toBe(true);
-      }
-    });
+      },
+    );
   });
 
   describe('anonymity and logs (D-03)', () => {
@@ -188,9 +207,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       for (const id of [LOADER, ...Object.values(TEAMS).flat()]) expect(json).not.toContain(id);
       for (const assignment of set!.assignments) expect(json).not.toContain(assignment.id);
       expect(json).not.toMatch(/story|plan|NEW_JOINER|RECOVERS/);
-      const logged = JSON.stringify(
-        [...logSpy.mock.calls, ...warnSpy.mock.calls],
-      );
+      const logged = JSON.stringify([...logSpy.mock.calls, ...warnSpy.mock.calls]);
       for (const id of [LOADER, ...Object.values(TEAMS).flat()]) expect(logged).not.toContain(id);
       expect(logged).not.toMatch(/NEW_JOINER|RECOVERS|INFLATED|STEADY|UNDERRATES|DISAGREE/);
     });
@@ -199,7 +216,9 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       await run(TEAMS, ['t1']);
       const lines = logSpy.mock.calls.map(([line]) => String(line));
       for (const phase of ['teams', 'signals', 'evidence', 'write', 'summaries']) {
-        expect(lines.some((line) => new RegExp(`^addSampleData phase=${phase} ms=\\d+$`).test(line))).toBe(true);
+        expect(
+          lines.some((line) => new RegExp(`^addSampleData phase=${phase} ms=\\d+$`).test(line)),
+        ).toBe(true);
       }
       expect(lines.some((line) => /^addSampleData total ms=\d+$/.test(line))).toBe(true);
     });
@@ -234,8 +253,12 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     );
     const { set } = await run({ t1: TEAMS.t1 }, ['t1'], 1, { reader });
     const oldest = set!.reviews.filter((r) => r.status === 'CLOSED')[3]!;
-    const assignmentIds = new Set(set!.assignments.filter((a) => a.reviewId === oldest.id).map((a) => a.id));
-    const answerIds = new Set(set!.answers.filter((a) => assignmentIds.has(a.assignmentId)).map((a) => a.id));
+    const assignmentIds = new Set(
+      set!.assignments.filter((a) => a.reviewId === oldest.id).map((a) => a.id),
+    );
+    const answerIds = new Set(
+      set!.answers.filter((a) => assignmentIds.has(a.assignmentId)).map((a) => a.id),
+    );
     const keys = set!.evidence.filter((e) => answerIds.has(e.answerId)).map((e) => e.externalId);
     expect(keys.length).toBeGreaterThan(0);
     expect(keys.every((key) => key === 'OLD-1')).toBe(true);
@@ -246,7 +269,10 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     samples.insertSet = async () => {
       throw new Error('write acc-secret');
     };
-    const result = await addSampleData({ actorAccountId: LOADER, teamIds: ['t1', 't2'] }, dependencies);
+    const result = await addSampleData(
+      { actorAccountId: LOADER, teamIds: ['t1', 't2'] },
+      dependencies,
+    );
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
     expect(samples.removed[0]).toHaveLength(5);
     expect(JSON.stringify(result)).not.toContain('acc-secret');

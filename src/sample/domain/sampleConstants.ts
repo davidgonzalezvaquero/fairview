@@ -31,19 +31,20 @@ export const SAMPLE_OPEN_WINDOW_DAYS = 30;
 /** Past this time `addSampleData` stops queueing summaries; the hourly sweep does the rest. */
 export const SAMPLE_ENQUEUE_DEADLINE_MS = 20_000;
 
-/** Evidence readers run at most this many at a time (one per person; plan 14.1). */
-export const SAMPLE_EVIDENCE_CONCURRENCY = 12;
 /** Most evidence candidates kept per person AND period: a period no longer competes with the others. */
 export const SAMPLE_EVIDENCE_LIMIT = 10;
-/** Deadline of the read of one person and of the whole evidence phase. What is not read counts as no evidence. */
-export const SAMPLE_EVIDENCE_PERSON_DEADLINE_MS = 10_000;
+/** Deadline of the whole evidence phase. What is not read counts as no evidence. */
 export const SAMPLE_EVIDENCE_PHASE_BUDGET_MS = 11_000;
-/** Pages (25 items) read per list of Jira work items of one person. */
-export const SAMPLE_ACTIVITY_MAX_PAGES = 12;
-/** Issues whose comments are read per person (one call each, not one per period). */
-export const SAMPLE_COMMENT_ISSUES_PER_PERSON = 40;
-/** Comment calls in flight per person. */
-export const SAMPLE_COMMENT_CONCURRENCY = 8;
+/** People per JQL search: keeps the query short (two `in (...)` lists of quoted account ids). */
+export const SAMPLE_JQL_ACCOUNTS_PER_QUERY = 25;
+/** Issues per page of `POST /rest/api/3/search/jql` (comments are requested, so pages stay small). */
+export const SAMPLE_JQL_PAGE_SIZE = 100;
+/** Most issues read in all pages of all searches of one Add; the rest counts as no evidence. */
+export const SAMPLE_JQL_MAX_ISSUES = 600;
+/** Most issues kept per person: past it their older issues are ignored, so one very active person cannot starve the rest. */
+export const SAMPLE_JQL_ISSUES_PER_PERSON = 60;
+/** Jira calls (people filter pages, searches) in flight at a time. */
+export const SAMPLE_JIRA_BATCH_CONCURRENCY = 4;
 
 /** Chance (percent) that a comment follows the theme of the story when its polarity fits the rating. */
 export const SAMPLE_THEME_SHARE_PERCENT = 55;

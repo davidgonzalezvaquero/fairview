@@ -7,8 +7,10 @@ import { enqueueDependencies } from '../../insight/resolvers/dependencies';
 import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
 import type { AddSampleDataDependencies } from '../domain/services/addSampleData';
 import type { Clock } from '../../review/domain/ports';
+import { peopleOnlyDirectory } from '../domain/services/peopleOnlyDirectory';
+import { jiraPeopleFilter } from './jiraPeopleFilter';
 import { sqlSampleDataRepository } from './sqlSampleDataRepository';
-import { twgJiraActivityReader } from './twgJiraActivityReader';
+import { jiraActivityReader } from './jiraActivityReader';
 
 /**
  * Composition root of the sample data use cases (D-07). Wires ports to adapters only.
@@ -22,10 +24,11 @@ export type SampleDataDependencies = AddSampleDataDependencies;
 
 export const createSampleDataDependencies = (): SampleDataDependencies => ({
   samples: sqlSampleDataRepository,
-  directory: teamworkGraphTeamDirectory,
+  /** Without apps and bots: only for sample data, the review wizard keeps the plain directory. */
+  directory: peopleOnlyDirectory(teamworkGraphTeamDirectory, jiraPeopleFilter),
   collaborators: createTeamworkGraphCollaboratorsGateway(),
-  /** Only Jira: no restricted page titles are stored (D-07). One read per person over the whole span. */
-  reader: twgJiraActivityReader,
+  /** Only Jira: no restricted page titles are stored (D-07). One JQL search for all people over the whole span. */
+  reader: jiraActivityReader,
   filterByPeriod: filterEvidenceByPeriod,
   /** Same queue and dependencies as `closeReview`. */
   enqueueSummaries: (reviewId) => enqueueReviewSummaries(reviewId, enqueueDependencies),

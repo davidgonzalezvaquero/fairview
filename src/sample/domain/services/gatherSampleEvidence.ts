@@ -2,12 +2,7 @@ import type { EvidenceCandidate } from '../../../evidence/domain/entities';
 import { logError } from '../../../shared/logError';
 import type { IsoDateTime } from '../../../shared/types';
 import type { SampleEvidenceReader } from '../ports';
-import {
-  SAMPLE_EVIDENCE_CONCURRENCY,
-  SAMPLE_EVIDENCE_PERSON_DEADLINE_MS,
-  SAMPLE_EVIDENCE_PHASE_BUDGET_MS,
-} from '../sampleConstants';
-import { mapWithConcurrency } from './mapWithConcurrency';
+import { SAMPLE_EVIDENCE_PHASE_BUDGET_MS } from '../sampleConstants';
 
 export interface GatherSampleEvidenceDependencies {
   /** Jira only (D-07): no titles of restricted pages are stored. */
@@ -26,40 +21,35 @@ const timeoutAfter = (ms: number): { promise: Promise<null>; cancel: () => void 
 };
 
 /**
- * The real work items of each reviewee over the whole span of the set: ONE read per person
- * (the Teamwork Graph queries have no date filter), as the person who loads the data;
- * `splitEvidenceByPeriod` shares them out per period. Each person has `SAMPLE_EVIDENCE_PERSON_DEADLINE_MS`
- * and the whole phase `SAMPLE_EVIDENCE_PHASE_BUDGET_MS`; a person who is not read in time, or
- * whose read fails, counts as having no evidence (ratings 2 to 4) and the failure is logged
- * without ids. Nothing leaves memory except what `buildSampleAnswers` stores.
+ * The real work items of every reviewee over the whole span of the set, as the person who loads
+ * the data: ONE call to the reader for everyone (it batches the Jira reads across people),
+ * `splitEvidenceByPeriod` shares the result out per period. The whole phase has
+ * `SAMPLE_EVIDENCE_PHASE_BUDGET_MS`; people who are not read in time, or whose read fails, count
+ * as having no evidence (ratings 2 to 4) and the failure is logged without ids. Nothing leaves
+ * memory except what `buildSampleAnswers` stores.
  */
 export const gatherSampleEvidence = async (
   accountIds: readonly string[],
   span: { readonly from: IsoDateTime; readonly to: IsoDateTime },
   dependencies: GatherSampleEvidenceDependencies,
-  now: () => number = Date.now,
 ): Promise<ReadonlyMap<string, readonly EvidenceCandidate[]>> => {
-  const phaseEndsAt = now() + SAMPLE_EVIDENCE_PHASE_BUDGET_MS;
-  const found = await mapWithConcurrency(
-    accountIds,
-    SAMPLE_EVIDENCE_CONCURRENCY,
-    async (accountId) => {
-      const deadlineMs = Math.min(SAMPLE_EVIDENCE_PERSON_DEADLINE_MS, phaseEndsAt - now());
-      if (deadlineMs <= 0) return [accountId, []] as const;
-      const guard = timeoutAfter(deadlineMs + GRACE_MS);
-      try {
-        const candidates = await Promise.race([
-          dependencies.reader.readActivity({ subjectAccountId: accountId, ...span, deadlineMs }),
-          guard.promise,
-        ]);
-        return [accountId, candidates ?? []] as const;
-      } catch (error) {
-        logError('sample evidence read failed', error);
-        return [accountId, []] as const;
-      } finally {
-        guard.cancel();
-      }
-    },
-  );
-  return new Map(found);
+  const found = new Map<string, readonly EvidenceCandidate[]>(accountIds.map((id) => [id, []]));
+  if (accountIds.length === 0) return found;
+  const guard = timeoutAfter(SAMPLE_EVIDENCE_PHASE_BUDGET_MS + GRACE_MS);
+  try {
+    const read = await Promise.race([
+      dependencies.reader.readActivity({
+        subjectAccountIds: accountIds,
+        ...span,
+        deadlineMs: SAMPLE_EVIDENCE_PHASE_BUDGET_MS,
+      }),
+      guard.promise,
+    ]);
+    for (const accountId of accountIds) found.set(accountId, read?.get(accountId) ?? []);
+  } catch (error) {
+    logError('sample evidence read failed', error);
+  } finally {
+    guard.cancel();
+  }
+  return found;
 };

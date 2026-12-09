@@ -14,7 +14,7 @@ const CONCURRENCY = 8;
 const MAX_COMMENT_PAGES = 2;
 
 // The work query also returns pages and comments, and repeats items.
-export const WORK_ISSUES_QUERY = `
+const WORK_ISSUES_QUERY = `
 query Fairview_ListWorkIssues($userId: ID!, $after: String) {
   atlassianUserWorkQuery(userId: $userId, first: 25, after: $after) {
     edges { node { ... on JiraWorkItem { id key summary webUrl createdAt resolvedAt } } }

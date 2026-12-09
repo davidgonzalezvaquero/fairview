@@ -38,7 +38,10 @@ export const ACTIVITY_DAYS = [
   '2026-05-15T00:00:00.000Z',
 ] as const;
 
-export const candidate = (key: string, activityDay: string = ACTIVITY_DAYS[0]): EvidenceCandidate => ({
+export const candidate = (
+  key: string,
+  activityDay: string = ACTIVITY_DAYS[0],
+): EvidenceCandidate => ({
   type: 'JIRA',
   externalId: key,
   title: `Title of ${key}`,
@@ -50,8 +53,9 @@ export const candidate = (key: string, activityDay: string = ACTIVITY_DAYS[0]): 
 export const fakeReader = (
   byAccount: Readonly<Record<string, readonly EvidenceCandidate[]>>,
 ): SampleEvidenceReader & { readActivity: jest.Mock } => ({
-  readActivity: jest.fn(async (input: { readonly subjectAccountId: string }) =>
-    byAccount[input.subjectAccountId] ?? [],
+  readActivity: jest.fn(
+    async (input: { readonly subjectAccountIds: readonly string[] }) =>
+      new Map(input.subjectAccountIds.map((id) => [id, byAccount[id] ?? []] as const)),
   ),
 });
 
@@ -69,7 +73,10 @@ export const teamsDirectory = (
   listManagers: async () => [],
 });
 
-export const fakeRepository = (): SampleDataRepository & { sets: SampleDataSet[]; removed: string[][] } => {
+export const fakeRepository = (): SampleDataRepository & {
+  sets: SampleDataSet[];
+  removed: string[][];
+} => {
   const sets: SampleDataSet[] = [];
   const removed: string[][] = [];
   return {
