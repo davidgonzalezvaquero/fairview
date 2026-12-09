@@ -57,9 +57,19 @@ afterEach(() => jest.restoreAllMocks());
 describe('twgJiraActivityReader', () => {
   it('reads the three lists and keeps every date of each issue, deduplicated by issue', async () => {
     graph({
-      atlassianUserAssignedJiraWorkItems: () => page('atlassianUserAssignedJiraWorkItems', [issue('AA-1', '2026-05-01T00:00:00Z', '2026-06-01T00:00:00Z')]),
-      atlassianUserReportedJiraWorkItems: () => page('atlassianUserReportedJiraWorkItems', [issue('AA-1', '2026-05-01T00:00:00Z', '2026-06-01T00:00:00Z'), issue('BB-2', '2026-11-20T00:00:00Z')]),
-      atlassianUserWorkQuery: () => page('atlassianUserWorkQuery', [issue('AA-1', '2026-05-01T00:00:00Z', '2026-06-01T00:00:00Z')]),
+      atlassianUserAssignedJiraWorkItems: () =>
+        page('atlassianUserAssignedJiraWorkItems', [
+          issue('AA-1', '2026-05-01T00:00:00Z', '2026-06-01T00:00:00Z'),
+        ]),
+      atlassianUserReportedJiraWorkItems: () =>
+        page('atlassianUserReportedJiraWorkItems', [
+          issue('AA-1', '2026-05-01T00:00:00Z', '2026-06-01T00:00:00Z'),
+          issue('BB-2', '2026-11-20T00:00:00Z'),
+        ]),
+      atlassianUserWorkQuery: () =>
+        page('atlassianUserWorkQuery', [
+          issue('AA-1', '2026-05-01T00:00:00Z', '2026-06-01T00:00:00Z'),
+        ]),
       jiraWorkItemComments: () => page('jiraWorkItemComments', []),
     });
     const result = await read();
@@ -74,8 +84,14 @@ describe('twgJiraActivityReader', () => {
     graph({
       atlassianUserAssignedJiraWorkItems: (variables) => {
         const n = variables.after ? Number(variables.after) : 0;
-        const nodes = Array.from({ length: 25 }, (_, i) => issue(`AS-${n * 25 + i}`, '2026-08-01T00:00:00Z'));
-        return page('atlassianUserAssignedJiraWorkItems', nodes, n + 1 < pages ? String(n + 1) : undefined);
+        const nodes = Array.from({ length: 25 }, (_, i) =>
+          issue(`AS-${n * 25 + i}`, '2026-08-01T00:00:00Z'),
+        );
+        return page(
+          'atlassianUserAssignedJiraWorkItems',
+          nodes,
+          n + 1 < pages ? String(n + 1) : undefined,
+        );
       },
     });
     const result = await read();
@@ -91,7 +107,11 @@ describe('twgJiraActivityReader', () => {
       ]),
     );
     graph({
-      atlassianUserWorkQuery: () => page('atlassianUserWorkQuery', [issue('ONLY-1', '2025-01-01T00:00:00Z'), issue('ONLY-2', '2025-01-01T00:00:00Z')]),
+      atlassianUserWorkQuery: () =>
+        page('atlassianUserWorkQuery', [
+          issue('ONLY-1', '2025-01-01T00:00:00Z'),
+          issue('ONLY-2', '2025-01-01T00:00:00Z'),
+        ]),
       jiraWorkItemComments: comments,
     });
     const result = await read();
@@ -103,7 +123,9 @@ describe('twgJiraActivityReader', () => {
     // Only in the work feed: the creation date was someone else's, and the comment of 2025 is
     // outside the span, so only the subject's comment of the span is kept.
     expect(result[0]?.activityDates).toEqual(['2026-10-10T00:00:00Z']);
-    expect(mockGraph.mock.calls.every(([query]) => !/comment[^s]*text|body/i.test(String(query)))).toBe(true);
+    expect(
+      mockGraph.mock.calls.every(([query]) => !/comment[^s]*text|body/i.test(String(query))),
+    ).toBe(true);
   });
 
   it('reads comments of at most 40 issues, those only in the work query first', async () => {
@@ -125,10 +147,15 @@ describe('twgJiraActivityReader', () => {
 
   it('drops an issue only in the work feed when the subject did not comment on it', async () => {
     graph({
-      atlassianUserAssignedJiraWorkItems: () => page('atlassianUserAssignedJiraWorkItems', [issue('MINE-1', '2026-09-01T00:00:00Z')]),
+      atlassianUserAssignedJiraWorkItems: () =>
+        page('atlassianUserAssignedJiraWorkItems', [issue('MINE-1', '2026-09-01T00:00:00Z')]),
       atlassianUserWorkQuery: () =>
-        page('atlassianUserWorkQuery', [issue('MINE-1', '2026-09-01T00:00:00Z'), issue('WATCHED-1', '2026-09-01T00:00:00Z', '2026-10-01T00:00:00Z')]),
-      jiraWorkItemComments: () => page('jiraWorkItemComments', [{ createdAt: '2026-09-15T00:00:00Z', author: OTHER }]),
+        page('atlassianUserWorkQuery', [
+          issue('MINE-1', '2026-09-01T00:00:00Z'),
+          issue('WATCHED-1', '2026-09-01T00:00:00Z', '2026-10-01T00:00:00Z'),
+        ]),
+      jiraWorkItemComments: () =>
+        page('jiraWorkItemComments', [{ createdAt: '2026-09-15T00:00:00Z', author: OTHER }]),
     });
     expect((await read()).map((c) => c.externalId)).toEqual(['MINE-1']);
   });
@@ -147,8 +174,13 @@ describe('twgJiraActivityReader', () => {
 
   it('keeps what it read when one list fails and rejects only when none could be read', async () => {
     graph({
-      atlassianUserAssignedJiraWorkItems: () => page('atlassianUserAssignedJiraWorkItems', [issue('OK-1', '2026-09-01T00:00:00Z')]),
-      atlassianUserReportedJiraWorkItems: () => ({ ok: false, status: 500, json: async () => ({}) }),
+      atlassianUserAssignedJiraWorkItems: () =>
+        page('atlassianUserAssignedJiraWorkItems', [issue('OK-1', '2026-09-01T00:00:00Z')]),
+      atlassianUserReportedJiraWorkItems: () => ({
+        ok: false,
+        status: 500,
+        json: async () => ({}),
+      }),
     });
     expect((await read()).map((c) => c.externalId)).toEqual(['OK-1']);
 
@@ -161,7 +193,8 @@ describe('twgJiraActivityReader', () => {
     jest.useFakeTimers();
     try {
       graph({
-        atlassianUserAssignedJiraWorkItems: () => page('atlassianUserAssignedJiraWorkItems', [issue('FAST-1', '2026-09-01T00:00:00Z')]),
+        atlassianUserAssignedJiraWorkItems: () =>
+          page('atlassianUserAssignedJiraWorkItems', [issue('FAST-1', '2026-09-01T00:00:00Z')]),
         atlassianUserReportedJiraWorkItems: () => new Promise(() => undefined),
         atlassianUserWorkQuery: () => new Promise(() => undefined),
       });
@@ -175,7 +208,8 @@ describe('twgJiraActivityReader', () => {
 
   it('logs no account id when something fails', async () => {
     graph({
-      atlassianUserAssignedJiraWorkItems: () => page('atlassianUserAssignedJiraWorkItems', [issue('OK-1', '2026-09-01T00:00:00Z')]),
+      atlassianUserAssignedJiraWorkItems: () =>
+        page('atlassianUserAssignedJiraWorkItems', [issue('OK-1', '2026-09-01T00:00:00Z')]),
       atlassianUserReportedJiraWorkItems: () => {
         throw new Error(`failed for ${SUBJECT}`);
       },

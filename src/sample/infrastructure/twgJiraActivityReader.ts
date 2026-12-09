@@ -171,7 +171,11 @@ export const twgJiraActivityReader: SampleEvidenceReader = {
     const period = { periodFrom: from, periodTo: to };
     const byKey = new Map<string, EvidenceCandidate>();
     for (const [id, node] of new Map([...state.worked, ...state.owned])) {
-      for (const candidate of toCandidate(node, state.commentDates.get(id) ?? [], state.owned.has(id))) {
+      for (const candidate of toCandidate(
+        node,
+        state.commentDates.get(id) ?? [],
+        state.owned.has(id),
+      )) {
         if (candidate.activityDates.some((date) => isInPeriod(date, period))) {
           byKey.set(candidate.externalId ?? candidate.url, candidate);
         }
