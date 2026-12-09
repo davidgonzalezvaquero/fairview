@@ -69,9 +69,7 @@ export const SettingsPage = ({ api, sampleDataApi, isHrAdmin }: SettingsPageProp
         </TabPanel>
         <TabPanel>
           <Box xcss={styles.panel}>
-            <Card>
-              <SampleDataSection api={sampleDataApi} isHrAdmin={isHrAdmin} />
-            </Card>
+            <SampleDataSection api={sampleDataApi} isHrAdmin={isHrAdmin} />
           </Box>
         </TabPanel>
       </Tabs>
