@@ -2,7 +2,6 @@ import type { CollaborationSignalsGateway } from '../../../../assignment/domain/
 import { filterEvidenceByPeriod } from '../../../../evidence/domain/services/filterEvidenceByPeriod';
 import { assertNoPeerAuthorLeak } from '../../../../shared/anonymity';
 import type { SampleDataSet } from '../../ports';
-import { OVERLAPPING_TEAMS_MESSAGE } from '../resolveSampleTeams';
 import { addSampleData, type AddSampleDataDependencies } from '../addSampleData';
 import {
   ACTIVITY_DAYS,
@@ -119,19 +118,36 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     }
   });
 
-  it('rejects overlapping teams that leave one under 4 different people with the exact text', async () => {
-    const same = names('p', 4);
+  it('rejects teams with fewer than 4 different people in total with the exact text', async () => {
+    const same = names('p', 3);
     const { result, samples } = await run({ t1: same, t2: same }, ['t1', 't2']);
     expect(result).toEqual({
       ok: false,
       error: {
         code: 'VALIDATION_ERROR',
-        message:
-          'Each team needs at least 4 different people. Some people belong to more than one of the teams you chose.',
+        message: 'Sample data needs at least 4 different people across the teams you choose',
       },
     });
-    expect(OVERLAPPING_TEAMS_MESSAGE).toContain('at least 4 different people');
     expect(samples.sets).toHaveLength(0);
+  });
+
+  it('loads heavily overlapping teams (people in several teams): 3 peers each, teams may be small or empty', async () => {
+    const same = names('p', 5);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { result, set } = await run({ t1: same, t2: same, t3: same }, ['t1', 't2', 't3'], seed);
+      expect(result.ok).toBe(true);
+      for (const review of set!.reviews) {
+        expect(review.teamIds).toEqual(['t1', 't2', 't3']);
+        const people = participantsOf(set!, review.id);
+        const present = new Set(people.map((p) => p.accountId));
+        const assignments = set!.assignments.filter((a) => a.reviewId === review.id);
+        for (const accountId of present) {
+          const peers = assignments.filter((a) => a.revieweeId === accountId && a.type === 'PEER');
+          expect(peers).toHaveLength(3);
+          expect(peers.every((peer) => present.has(peer.reviewerId))).toBe(true);
+        }
+      }
+    }
   });
 
   it('reads signals once per person and the evidence once per person, whatever the teams', async () => {

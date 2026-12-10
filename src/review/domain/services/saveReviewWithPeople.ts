@@ -13,6 +13,7 @@ import type { Assignment, Participant, Question, Result } from '../../../shared/
 import { logError } from '../../../shared/logError';
 import { err, ok } from '../../../shared/result';
 import type { IdProvider, ReviewRepository, SaveDraftReviewInput } from '../ports';
+import { assignMembersToTeams } from '../../../participant/domain/services/assignMembersToTeams';
 import { hasCompleteAssignments } from './hasCompleteAssignments';
 import { replaceReviewAssignments } from './replaceReviewAssignments';
 import { saveDraftReview } from './saveDraftReview';
@@ -59,8 +60,9 @@ export const saveReviewWithPeople = async (
   }
 
   const members = await dependencies.directory.listTeamMembers([...selectedTeamIds]);
-  const uniqueMembers = new Map(members.map((member) => [member.accountId, member]));
-  if (uniqueMembers.size === 0) {
+  // One team per person, deterministic: re-saving never moves anybody.
+  const uniqueMembers = assignMembersToTeams(members, input.teamIds);
+  if (uniqueMembers.length === 0) {
     return err('VALIDATION_ERROR', 'Selected teams have no members');
   }
 
@@ -86,7 +88,7 @@ export const saveReviewWithPeople = async (
   const managerById = new Map(
     stored.map((participant) => [participant.accountId, participant.managerAccountId]),
   );
-  const participants: readonly Participant[] = [...uniqueMembers.values()].map((member) => ({
+  const participants: readonly Participant[] = uniqueMembers.map((member) => ({
     reviewId: review.id,
     accountId: member.accountId,
     teamId: member.teamId,

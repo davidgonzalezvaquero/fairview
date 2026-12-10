@@ -1,5 +1,5 @@
 import { SAMPLE_MAX_TEAMS } from '../../sampleConstants';
-import { OVERLAPPING_TEAMS_MESSAGE, resolveSampleTeams } from '../resolveSampleTeams';
+import { resolveSampleTeams } from '../resolveSampleTeams';
 import { teamsDirectory } from '../__fixtures__/sampleFakes';
 
 const people = (prefix: string, count: number): string[] =>
@@ -25,7 +25,10 @@ describe('resolveSampleTeams', () => {
   });
 
   it('ignores repeated teams and reads the teams once and the members in one call', async () => {
-    const { directory, listTeams, listTeamMembers } = directoryOf({ a: people('a', 4), b: people('b', 4) });
+    const { directory, listTeams, listTeamMembers } = directoryOf({
+      a: people('a', 4),
+      b: people('b', 4),
+    });
     const result = await resolveSampleTeams(['a', 'b', 'a'], directory);
     expect(result.ok && result.value.map((team) => team.id)).toEqual(['a', 'b']);
     expect(listTeams).toHaveBeenCalledTimes(1);
@@ -90,21 +93,52 @@ describe('resolveSampleTeams', () => {
     expect(result.ok && result.value[0]?.accountIds).toContain('x');
   });
 
-  it('gives the exact error when the overlap leaves a team under 4 different people', async () => {
-    const { directory } = directoryOf({ a: ['p1', 'p2', 'p3', 'p4'], b: ['p1', 'p2', 'p3', 'p4'] });
-    const result = await resolveSampleTeams(['a', 'b'], directory);
-    expect(result).toEqual({
+  it('accepts heavy overlap of 3 teams when there are at least 4 distinct people, and a team may end empty', async () => {
+    const same = ['p1', 'p2', 'p3', 'p4'];
+    const { directory } = directoryOf({ a: same, b: same, c: same });
+    const result = await resolveSampleTeams(['a', 'b', 'c'], directory);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.map((team) => team.id)).toEqual(['a', 'b', 'c']);
+    const all = result.value.flatMap((team) => team.accountIds);
+    expect([...all].sort()).toEqual(same);
+    expect(result.value.map((team) => team.accountIds.length)).toEqual([2, 1, 1]);
+    const lopsided = directoryOf({ a: same, b: ['p1'], c: ['p2'] });
+    const empty = await resolveSampleTeams(['a', 'b', 'c'], lopsided.directory);
+    expect(empty.ok && empty.value.flatMap((team) => team.accountIds)).toHaveLength(4);
+  });
+
+  it('gives the exact error when the teams together have fewer than 4 different people', async () => {
+    const { directory } = directoryOf({ a: ['p1', 'p2', 'p3'], b: ['p1', 'p2', 'p3'] });
+    expect(await resolveSampleTeams(['a', 'b'], directory)).toEqual({
       ok: false,
-      error: { code: 'VALIDATION_ERROR', message: OVERLAPPING_TEAMS_MESSAGE },
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Sample data needs at least 4 different people across the teams you choose',
+      },
     });
-    expect(OVERLAPPING_TEAMS_MESSAGE).toBe(
-      'Each team needs at least 4 different people. Some people belong to more than one of the teams you chose.',
-    );
+  });
+
+  it('gives the one-team error text for a single small team', async () => {
+    const { directory } = directoryOf({ a: ['p1', 'p2', 'p3'] });
+    expect(await resolveSampleTeams(['a'], directory)).toEqual({
+      ok: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Sample data needs a team with at least 4 people',
+      },
+    });
   });
 
   it('is deterministic whatever the order the directory lists the members in', async () => {
-    const forward = directoryOf({ a: [...people('a', 3), 'x', 'y'], b: [...people('b', 4), 'x', 'y'] });
-    const reversed = directoryOf({ a: [...people('a', 3), 'y', 'x'].reverse(), b: [...people('b', 4), 'y', 'x'] });
+    const forward = directoryOf({
+      a: [...people('a', 3), 'x', 'y'],
+      b: [...people('b', 4), 'x', 'y'],
+    });
+    const reversed = directoryOf({
+      a: [...people('a', 3), 'y', 'x'].reverse(),
+      b: [...people('b', 4), 'y', 'x'],
+    });
     expect(await resolveSampleTeams(['a', 'b'], forward.directory)).toEqual(
       await resolveSampleTeams(['a', 'b'], reversed.directory),
     );
