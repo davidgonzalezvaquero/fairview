@@ -1,15 +1,10 @@
 import { participantNameReader } from '../../answer/infrastructure/participantNameReader';
 import { detectThemes } from '../../rovo/domain/services/detectThemes';
 import { summarizePerson } from '../../rovo/domain/services/summarizePerson';
-import {
-  INSIGHT_SENTENCES_VERSION,
-  writeInsightSentences,
-} from '../../rovo/domain/services/writeInsightSentences';
 import { forgeLlmInsightsGateway } from '../../rovo/infrastructure/forgeLlmInsightsGateway';
 import { sqlParticipantListReader } from '../infrastructure/sqlParticipantListReader';
 import { logError } from '../../shared/logError';
-import type { Clock, DetectThemes, InsightSentenceWriter, TeamNameReader } from '../domain/ports';
-import type { InsightSentenceDependencies } from '../domain/services/findOrWriteInsightSentences';
+import type { Clock, DetectThemes, TeamNameReader } from '../domain/ports';
 import type { GeneratePersonSummaryDependencies } from '../domain/services/generatePersonSummary';
 import type { ReviewThemeDependencies } from '../domain/services/getReviewThemes';
 import type { InsightReadDependencies } from '../domain/services/loadInsightContext';
@@ -21,7 +16,6 @@ import {
 } from '../infrastructure/jiraProjectMembershipReader';
 import { sha256PersonKeyProvider } from '../infrastructure/sha256PersonKeyProvider';
 import { sqlInsightDataReader } from '../infrastructure/sqlInsightDataReader';
-import { sqlInsightSentenceRepository } from '../infrastructure/sqlInsightSentenceRepository';
 import { sqlInsightReviewRepository } from '../infrastructure/sqlInsightReviewRepository';
 import { sqlPersonSummaryRepository } from '../infrastructure/sqlPersonSummaryRepository';
 import { sqlReviewThemeRepository } from '../infrastructure/sqlReviewThemeRepository';
@@ -70,31 +64,6 @@ export const reviewThemeDependencies: ReviewThemeDependencies = {
   detect,
   themes: sqlReviewThemeRepository,
   clock,
-};
-
-/**
- * Sentences about aggregated figures. A failure is logged here, with the code only, and the
- * use case answers ok with no sentences: Insights never breaks because of the LLM (D-18).
- */
-const sentenceWriter: InsightSentenceWriter = {
-  version: INSIGHT_SENTENCES_VERSION,
-  async write(input) {
-    const result = await writeInsightSentences(input, { rovo: forgeLlmInsightsGateway });
-    if (!result.ok) console.error('Insight sentences not written', result.error.code);
-    return result;
-  },
-};
-
-export const insightSentenceDependencies: InsightSentenceDependencies = {
-  sentenceWriter,
-  sentences: sqlInsightSentenceRepository,
-  clock,
-};
-
-/** Sentence of a closed review: found once per figures, then read from SQL (D-18). */
-export const reviewSummaryDependencies = {
-  ...insightReadDependencies,
-  ...insightSentenceDependencies,
 };
 
 export const closeDependencies = { reviews: sqlInsightReviewRepository, clock };

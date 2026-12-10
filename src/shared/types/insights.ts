@@ -313,22 +313,3 @@ export interface CloseReviewRequest {
 }
 
 export type CloseReviewResponse = ReviewDetailView;
-
-/** Only `Self vs peers by competency` has a sentence, and only in a Closed review (D-18). */
-export type ReviewSentenceKey = 'competencies';
-
-export interface ReviewSummariesView {
-  /**
-   * True when no sentence will ever come: Open review, fewer than 3 people in the selection or
-   * fewer than 2 competencies with self and peer averages. The UI shows no loading indicator.
-   */
-  readonly hidden: boolean;
-  /** Only keys that have a sentence. Empty when the LLM failed: the next visit tries again. */
-  readonly sentences: Readonly<Partial<Record<ReviewSentenceKey, string>>>;
-}
-
-export interface GetReviewSummariesRequest extends InsightsFilter {
-  readonly reviewId: string;
-}
-
-export type GetReviewSummariesResponse = ReviewSummariesView;

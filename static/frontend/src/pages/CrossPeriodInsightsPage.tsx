@@ -23,7 +23,7 @@ export const CrossPeriodInsightsPage = ({
   insightsApi,
   onOpenTeamReview,
 }: CrossPeriodInsightsPageProps): ReactElement => {
-  const { filter, setFilter, insights, themes, summaries } = useCrossPeriodInsights(api);
+  const { filter, setFilter, insights, themes } = useCrossPeriodInsights(api);
   const view = insights.data;
 
   return (
@@ -52,9 +52,7 @@ export const CrossPeriodInsightsPage = ({
       )}
       {insights.isLoading && <Spinner label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
-      {view && !insights.error && (
-        <CrossPeriodContent view={view} themes={themes} summaries={summaries} />
-      )}
+      {view && !insights.error && <CrossPeriodContent view={view} themes={themes} />}
     </Stack>
   );
 };

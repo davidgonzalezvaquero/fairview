@@ -3,17 +3,11 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
-import type {
-  CompetencyTrendRowView,
-  CrossPeriodReviewView,
-  CrossPeriodSentenceKey,
-} from '@shared/types';
+import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
-import { SummarySentence } from '../../../components/SummarySentence';
-import type { Summaries } from '../../insights/hooks/useSummaries';
 import { formatValue } from '../../insights/utils/format';
 import { periodLabels } from '../utils/format';
 import { AccessibleChart } from './AccessibleChart';
@@ -31,14 +25,9 @@ const styles = cssMap({
 export interface CompetencyTrendProps {
   readonly reviews: readonly CrossPeriodReviewView[];
   readonly rows: readonly CompetencyTrendRowView[];
-  readonly summaries: Summaries<CrossPeriodSentenceKey>;
 }
 
-export const CompetencyTrend = ({
-  reviews,
-  rows,
-  summaries,
-}: CompetencyTrendProps): ReactElement => {
+export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactElement => {
   const headers = periodLabels(reviews);
   return (
     <CollapsibleCard
@@ -58,7 +47,6 @@ export const CompetencyTrend = ({
           Average rating per competency in each closed review. The dashed line is Self and the solid
           line is the peers average.
         </Text>
-        <SummarySentence pending={summaries.pending} sentence={summaries.sentences.competencies} />
         <AccessibleChart
           label="One line chart per competency with the Self and Peers average ratings across reviews. The table below has the same values."
           table={

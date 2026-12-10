@@ -1,8 +1,6 @@
 import type {
   GetCrossPeriodInsightsRequest,
   GetCrossPeriodInsightsResponse,
-  GetCrossPeriodSummariesRequest,
-  GetCrossPeriodSummariesResponse,
   GetCrossPeriodThemesRequest,
   GetCrossPeriodThemesResponse,
   Result,
@@ -13,9 +11,6 @@ export interface CrossPeriodInsightsApi {
   getCrossPeriodInsights(
     r: GetCrossPeriodInsightsRequest,
   ): Promise<Result<GetCrossPeriodInsightsResponse>>;
-  getCrossPeriodSummaries(
-    r: GetCrossPeriodSummariesRequest,
-  ): Promise<Result<GetCrossPeriodSummariesResponse>>;
   getCrossPeriodThemes(
     r: GetCrossPeriodThemesRequest,
   ): Promise<Result<GetCrossPeriodThemesResponse>>;

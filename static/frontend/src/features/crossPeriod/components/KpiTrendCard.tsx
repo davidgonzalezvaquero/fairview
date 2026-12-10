@@ -3,7 +3,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
 import { MiniBars } from './MiniBars';
 
@@ -23,8 +23,6 @@ export interface KpiTrendCardProps {
   /** `Q2 → Q4`, only when the review names are available. */
   readonly range: string | null;
   readonly description?: string;
-  /** Sentence by Rovo about these numbers. */
-  readonly summary?: ReactNode;
 }
 
 export const KpiTrendCard = ({
@@ -36,7 +34,6 @@ export const KpiTrendCard = ({
   format,
   range,
   description,
-  summary,
 }: KpiTrendCardProps): ReactElement => (
   <Card>
     <Stack space="space.100">
@@ -61,7 +58,6 @@ export const KpiTrendCard = ({
           </Text>
         </Box>
       )}
-      {summary}
       {description && (
         <Text size="small" color="color.text.subtle">
           {description}

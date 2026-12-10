@@ -10,8 +10,6 @@ export type {
   CrossPeriodInsightsView,
   CrossPeriodKpisView,
   CrossPeriodRange,
-  CrossPeriodSentenceKey,
-  CrossPeriodSummariesView,
   CrossPeriodThemesView,
   CrossPeriodThemeView,
   GetMyResultDetailResponse,
@@ -35,8 +33,6 @@ export type {
   Review,
   ReviewerCalibrationView,
   ReviewInsightsView,
-  ReviewSentenceKey,
-  ReviewSummariesView,
   ReviewThemesView,
   ReviewThemeView,
   TeamTrendRowView,
@@ -86,59 +82,3 @@ export interface PeriodSlice {
   /** accountIds in the viewer's scope BEFORE the team filter: reference of relative cells. */
   readonly scopePersonIds: readonly string[];
 }
-
-export type TrendDirection = 'UP' | 'DOWN' | 'FLAT' | 'MIXED';
-
-/** One series of an aggregate figure over the reviews shown. Numbers only (D-03). */
-export interface TrendSeriesFact {
-  readonly unit: 'RATING' | 'PERCENT' | 'GAP';
-  /** Period labels such as `Q2 2026`, oldest first. */
-  readonly periods: readonly string[];
-  /** Same length as `periods`. A series with a hidden (null) value is never built. */
-  readonly values: readonly number[];
-  /** Latest minus previous. */
-  readonly change: number;
-  /** Latest minus first. */
-  readonly changeSinceFirst: number;
-  /** `MIXED` unless every step of the series moves the same way. */
-  readonly direction: TrendDirection;
-  /** Latest steps in a row that move like the last one. */
-  readonly streak: number;
-}
-
-export interface AcrossReviewsFacts {
-  readonly peerAverage?: TrendSeriesFact;
-  readonly ratingsWithEvidence?: TrendSeriesFact;
-  readonly completion?: TrendSeriesFact;
-  /** `closing`: the absolute gap of the latest review is smaller than the previous one. */
-  readonly selfPeersGap?: TrendSeriesFact & { readonly closing: boolean };
-  /** Latest review against the previous one, over the competencies with a visible change. */
-  readonly competencies?: {
-    readonly total: number;
-    readonly up: number;
-    readonly flat: number;
-    /** Competency names, sorted. */
-    readonly down: readonly string[];
-  };
-}
-
-export interface ReviewCompetencyFacts {
-  /** Question order. `gap` is self minus peers, one decimal. */
-  readonly competencies: readonly {
-    readonly name: string;
-    readonly self: number;
-    readonly peers: number;
-    readonly gap: number;
-  }[];
-  /** Name of the competency with the largest absolute gap. */
-  readonly biggestGap: string;
-  /** Name of the competency with the smallest absolute gap. Never the same as `biggestGap`. */
-  readonly closestGap: string;
-}
-
-export type InsightSentenceInput =
-  | { readonly kind: 'ACROSS_REVIEWS'; readonly facts: AcrossReviewsFacts }
-  | { readonly kind: 'REVIEW'; readonly facts: ReviewCompetencyFacts };
-
-/** Sentence by key. Only keys that have a sentence. */
-export type InsightSentences = Readonly<Record<string, string>>;

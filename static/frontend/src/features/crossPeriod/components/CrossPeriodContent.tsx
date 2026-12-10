@@ -3,15 +3,10 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
-import type {
-  CrossPeriodInsightsView,
-  CrossPeriodSentenceKey,
-  CrossPeriodThemesView,
-} from '@shared/types';
+import type { CrossPeriodInsightsView, CrossPeriodThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
 import type { RemoteResult } from '../../insights/hooks/useRemoteResult';
-import type { Summaries } from '../../insights/hooks/useSummaries';
 import { CompetencyTrend } from './CompetencyTrend';
 import { CrossPeriodKpis } from './CrossPeriodKpis';
 import { EvidenceTrend } from './EvidenceTrend';
@@ -33,14 +28,9 @@ const styles = cssMap({
 export interface CrossPeriodContentProps {
   readonly view: CrossPeriodInsightsView;
   readonly themes: RemoteResult<CrossPeriodThemesView>;
-  readonly summaries: Summaries<CrossPeriodSentenceKey>;
 }
 
-export const CrossPeriodContent = ({
-  view,
-  themes,
-  summaries,
-}: CrossPeriodContentProps): ReactElement => {
+export const CrossPeriodContent = ({ view, themes }: CrossPeriodContentProps): ReactElement => {
   const { reviews } = view;
   if (view.notEnoughReviews || reviews.length === 0) {
     return (
@@ -52,15 +42,13 @@ export const CrossPeriodContent = ({
 
   return (
     <Stack space="space.200">
-      {view.kpis && (
-        <CrossPeriodKpis kpis={view.kpis} reviews={view.reviews} summaries={summaries} />
-      )}
+      {view.kpis && <CrossPeriodKpis kpis={view.kpis} reviews={view.reviews} />}
       {view.competencies.length > 0 && (
-        <CompetencyTrend reviews={reviews} rows={view.competencies} summaries={summaries} />
+        <CompetencyTrend reviews={reviews} rows={view.competencies} />
       )}
       <Box xcss={styles.pair}>
         <Box xcss={styles.evidence}>
-          <EvidenceTrend reviews={reviews} values={view.evidenceByReview} summaries={summaries} />
+          <EvidenceTrend reviews={reviews} values={view.evidenceByReview} />
         </Box>
         <ThemesOverTime themes={themes} />
       </Box>

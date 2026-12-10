@@ -26,7 +26,6 @@ import { teamworkGraphTeamNameReader } from '../../infrastructure/teamworkGraphT
 import { handler as closeReview } from '../closeReview';
 import { handler as getInsights } from '../getInsights';
 import { handler as getPersonAnswers } from '../getPersonAnswers';
-import { handler as getReviewSummaries } from '../getReviewSummaries';
 import { handler as getReviewThemes } from '../getReviewThemes';
 
 jest.mock('../../../shared/infrastructure/sql/migration', () => ({
@@ -69,12 +68,6 @@ jest.mock('../../infrastructure/sqlReviewThemeRepository', () => ({
     saveThemes: jest.fn(async () => undefined),
   },
 }));
-jest.mock('../../infrastructure/sqlInsightSentenceRepository', () => ({
-  sqlInsightSentenceRepository: {
-    findSentences: jest.fn(async () => null),
-    saveSentences: jest.fn(async () => undefined),
-  },
-}));
 jest.mock('../../infrastructure/teamworkGraphTeamNameReader', () => ({
   teamworkGraphTeamNameReader: { listTeamNames: jest.fn() },
 }));
@@ -89,11 +82,7 @@ jest.mock('../../infrastructure/forgeSummaryJobQueue', () => ({
   forgeSummaryJobQueue: { enqueue: jest.fn() },
 }));
 jest.mock('../../../rovo/infrastructure/forgeLlmInsightsGateway', () => ({
-  forgeLlmInsightsGateway: {
-    summarizePerson: jest.fn(),
-    detectThemes: jest.fn(),
-    writeInsightSentences: jest.fn(),
-  },
+  forgeLlmInsightsGateway: { summarizePerson: jest.fn(), detectThemes: jest.fn() },
 }));
 
 // People 1-3 report to `acc-boss`; person 4 does not.
@@ -155,7 +144,6 @@ const readCalls = [
       personKey: keyFor(1),
     }),
   () => invoke(getReviewThemes as Handler, 'getReviewThemes', { reviewId: 'r1' }),
-  () => invoke(getReviewSummaries as Handler, 'getReviewSummaries', { reviewId: 'r1' }),
 ];
 const close = (): Promise<unknown> =>
   invoke(closeReview as Handler, 'closeReview', { reviewId: 'r1' });
@@ -204,9 +192,6 @@ beforeEach(() => {
     .mockResolvedValue(
       '{"themes":[{"title":"Estimates","tone":"CONCERN","refs":["c1","c2","c3"]}]}',
     );
-  jest
-    .mocked(forgeLlmInsightsGateway.writeInsightSentences)
-    .mockResolvedValue('{"competencies":"Biggest gap in Question 1, closest in Question 2."}');
   jest.mocked(reviewViews.buildDetail).mockResolvedValue(detail);
   asHr();
 });
@@ -268,7 +253,6 @@ describe('permissions', () => {
     }
     expect(sqlInsightReviewRepository.markClosed).not.toHaveBeenCalled();
     expect(forgeLlmInsightsGateway.detectThemes).not.toHaveBeenCalled();
-    expect(forgeLlmInsightsGateway.writeInsightSentences).not.toHaveBeenCalled();
   });
 
   it('limits a manager to their team, without calibration', async () => {
@@ -328,7 +312,6 @@ describe('payloads', () => {
         ['getInsights', getInsights],
         ['getPersonAnswers', getPersonAnswers],
         ['getReviewThemes', getReviewThemes],
-        ['getReviewSummaries', getReviewSummaries],
         ['closeReview', closeReview],
       ] as const) {
         expect(await invoke(handler as Handler, name, payload)).toMatchObject({
@@ -339,43 +322,6 @@ describe('payloads', () => {
       expect(sqlInsightReviewRepository.getReview).not.toHaveBeenCalled();
     },
   );
-});
-
-describe('getReviewSummaries', () => {
-  const summaries = (): Promise<unknown> =>
-    invoke(getReviewSummaries as Handler, 'getReviewSummaries', { reviewId: 'r1' });
-
-  it('gives the sentence of a Closed review', async () => {
-    expect(await summaries()).toEqual({
-      ok: true,
-      value: {
-        hidden: false,
-        sentences: { competencies: 'Biggest gap in Question 1, closest in Question 2.' },
-      },
-    });
-  });
-
-  it('gives no sentence for an Open review, without calling the LLM', async () => {
-    jest.mocked(sqlInsightReviewRepository.getReview).mockResolvedValue({ ...review, status: 'OPEN' });
-
-    expect(await summaries()).toEqual({ ok: true, value: { hidden: true, sentences: {} } });
-    expect(forgeLlmInsightsGateway.writeInsightSentences).not.toHaveBeenCalled();
-  });
-
-  it('answers ok with no sentence when the LLM fails, and logs it', async () => {
-    jest.mocked(forgeLlmInsightsGateway.writeInsightSentences).mockRejectedValue(new Error('acc-1'));
-
-    expect(await summaries()).toEqual({ ok: true, value: { hidden: false, sentences: {} } });
-    expect(logged()).toMatch(/Insight sentences not written/);
-    expect(logged()).not.toMatch(PRIVATE);
-  });
-
-  it('keeps a manager to their own team', async () => {
-    asManager();
-    expect(await summaries()).toMatchObject({ ok: true });
-    const input = jest.mocked(forgeLlmInsightsGateway.writeInsightSentences).mock.calls[0]?.[0];
-    expect(JSON.stringify(input)).not.toMatch(PRIVATE);
-  });
 });
 
 describe('Rovo actions', () => {

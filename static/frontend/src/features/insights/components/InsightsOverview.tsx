@@ -15,7 +15,7 @@ export interface InsightsOverviewProps {
 }
 
 export const InsightsOverview = (props: InsightsOverviewProps): ReactElement => {
-  const { insights, themes, summaries, filter, setFilter } = props.state;
+  const { insights, themes, filter, setFilter } = props.state;
   const view = insights.data;
 
   return (
@@ -32,7 +32,6 @@ export const InsightsOverview = (props: InsightsOverviewProps): ReactElement => 
         <InsightsContent
           view={view}
           themes={themes}
-          summaries={summaries}
           focusPersonKey={props.focusPersonKey}
           onViewAnswers={props.onViewAnswers}
         />

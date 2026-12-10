@@ -19,7 +19,6 @@ const gateway = (answer: () => Promise<unknown>) => {
     summarizePerson: jest.fn(),
     describeContext: jest.fn(),
     detectThemes: detect,
-    writeInsightSentences: jest.fn(),
   };
   return { rovo, detect };
 };
