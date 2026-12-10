@@ -94,6 +94,12 @@ export type GetReviewResponse = ReviewDetailView | null;
 
 export type ListTeamsResponse = readonly TeamView[];
 
+/**
+ * Competencies to suggest in the wizard (D-09): the template ones first, in template order,
+ * then any other already used in a question, alphabetically. Deduplicated by normalized key.
+ */
+export type ListCompetenciesResponse = readonly string[];
+
 export interface RemovePeerRequest {
   /** Opaque assignment id from the People table; never an accountId. */
   readonly assignmentId: string;

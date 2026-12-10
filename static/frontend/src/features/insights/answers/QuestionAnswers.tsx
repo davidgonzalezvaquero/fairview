@@ -16,9 +16,14 @@ export interface QuestionAnswersProps {
 export const QuestionAnswers = ({ question }: QuestionAnswersProps): ReactElement => (
   <Stack space="space.100">
     <Inline space="space.100" spread="space-between" alignBlock="center">
-      <Heading as="h2" size="xsmall">
-        {question.order}. {question.title}
-      </Heading>
+      <Stack space="space.025">
+        <Text size="small" color="color.text.subtle">
+          {question.competency}
+        </Text>
+        <Heading as="h2" size="xsmall">
+          {question.order}. {question.title}
+        </Heading>
+      </Stack>
       {question.peersAverage !== null && (
         <Text size="small" color="color.text.subtle">
           Peers avg {formatValue(question.peersAverage)}

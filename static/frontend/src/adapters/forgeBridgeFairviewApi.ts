@@ -7,6 +7,7 @@ import type {
   HealthResponse,
   ListReviewsRequest,
   ListReviewsResponse,
+  ListCompetenciesResponse,
   ListTeamsResponse,
   RemovePeerRequest,
   RemovePeerResponse,
@@ -48,6 +49,11 @@ export const forgeBridgeFairviewApi: FairviewApi = {
 
   listTeams: async (): Promise<Result<ListTeamsResponse>> =>
     unwrapResponse(await invoke<Record<string, never>, Result<ListTeamsResponse>>('listTeams', {})),
+
+  listCompetencies: async (): Promise<Result<ListCompetenciesResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, never>, Result<ListCompetenciesResponse>>('listCompetencies', {}),
+    ),
 
   removePeer: async (request: RemovePeerRequest): Promise<Result<RemovePeerResponse>> =>
     unwrapResponse(

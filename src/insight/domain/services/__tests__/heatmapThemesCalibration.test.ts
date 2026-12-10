@@ -51,17 +51,16 @@ describe('buildHeatmap', () => {
       projects: [project('B', [1, 2, 3], 'Zeta'), project('A', [1, 2, 3], 'Alpha')],
     });
     expect(view.columns).toEqual([
-      { questionId: 'q1', title: 'Question 1', reviewAverage: 4 },
-      { questionId: 'q2', title: 'Question 2', reviewAverage: 4 },
+      { key: 'delivery', competency: 'Delivery', reviewAverage: 4 },
+      { key: 'teamwork', competency: 'Teamwork', reviewAverage: 4 },
     ]);
     expect(view.reviewAverage).toBe(4);
     expect(view.rows.map((row) => row.projectName)).toEqual(['Alpha', 'Zeta']);
   });
 
-  it('names columns with the current question title, not the stored competency', () => {
-    // A renamed question keeps its original competency; the column must show the new title.
+  it('names columns after the competency, not the question title', () => {
     const renamed = questions.map((q) =>
-      q.id === 'q1' ? { ...q, title: 'Delivers on commitments', competency: 'Delivery' } : q,
+      q.id === 'q1' ? { ...q, title: 'Delivers on commitments', competency: ' Delivery  ' } : q,
     );
     const data = dataset({ n: 1 }, { n: 2 }, { n: 3 });
     const view = buildHeatmap({
@@ -70,23 +69,32 @@ describe('buildHeatmap', () => {
       questions: renamed,
       projects: [project('ATL', [1, 2, 3])],
     });
-    expect(view.columns.map((column) => column.title)).toEqual([
-      'Delivers on commitments',
-      'Question 2',
-    ]);
+    expect(view.columns.map((column) => column.competency)).toEqual(['Delivery', 'Teamwork']);
   });
 
-  it('gives each question its own column even when two share a competency', () => {
-    const shared = questions.map((q) => ({ ...q, competency: 'Delivery' }));
-    const data = dataset(...[1, 2, 3].map((n): PersonSeed => ({ n, peers: [4, 4, 4] })));
+  it('pools the questions of a shared competency in one column and one cell', () => {
+    const shared = questions.map((q) => ({
+      ...q,
+      competency: q.id === 'q1' ? 'Delivery' : 'delivery ',
+    }));
+    const base = dataset(...[1, 2, 3].map((n): PersonSeed => ({ n, peers: [4, 4, 4] })));
+    const data = {
+      ...base,
+      answers: base.answers.map((answer) =>
+        answer.questionId === 'q2' ? { ...answer, rating: 2 as Rating } : answer,
+      ),
+    };
     const view = buildHeatmap({
       data,
       reference: data,
       questions: shared,
       projects: [project('ATL', [1, 2, 3])],
     });
-    expect(view.columns).toHaveLength(2);
-    expect(view.rows[0]?.cells).toHaveLength(2);
+    expect(view.columns).toHaveLength(1);
+    expect(view.columns[0]).toMatchObject({ key: 'delivery', competency: 'Delivery' });
+    expect(view.columns[0]?.reviewAverage).toBe(3);
+    expect(view.rows[0]?.cells).toHaveLength(1);
+    expect(view.rows[0]?.cells[0]?.value).toBe(3);
   });
 
   it('shows value, delta and band against the review mean', () => {

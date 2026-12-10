@@ -19,7 +19,11 @@ describe('buildSampleReviews', () => {
     expect(closed.every((review) => review.status === 'CLOSED')).toBe(true);
     expect(open.status).toBe('OPEN');
     for (const review of [...closed, open]) {
-      expect(review).toMatchObject({ isSample: true, createdBy: 'loader', teamIds: ['team-1', 'team-2'] });
+      expect(review).toMatchObject({
+        isSample: true,
+        createdBy: 'loader',
+        teamIds: ['team-1', 'team-2'],
+      });
     }
     expect(new Set([...closed, open].map((review) => review.id)).size).toBe(5);
   });
@@ -80,10 +84,16 @@ describe('buildSampleReviews', () => {
     expect(open.closedAt).toBeUndefined();
   });
 
-  it('gives each of the 5 reviews its 5 questions', () => {
+  it('gives each of the 5 reviews the template and one extra question in Collaboration', () => {
     const { closed, open, questions } = build();
     for (const review of [...closed, open]) {
-      expect(questions.filter((question) => question.reviewId === review.id)).toHaveLength(5);
+      expect(questions.filter((question) => question.reviewId === review.id)).toHaveLength(6);
     }
+    const own = questions.filter((question) => question.reviewId === open.id);
+    expect(own.map((question) => question.order)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(own[5]).toMatchObject({
+      competency: 'Collaboration',
+      title: "Gives useful and timely feedback on others' work.",
+    });
   });
 });

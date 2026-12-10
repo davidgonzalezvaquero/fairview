@@ -39,6 +39,7 @@ export const buildPersonAnswers = (input: {
         questionId: question.id,
         order: question.order,
         title: question.title,
+        competency: question.competency,
         selfRating: self?.rating ?? null,
         selfComment: self?.comment,
         selfEvidence: input.selfEvidence

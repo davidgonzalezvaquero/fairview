@@ -20,6 +20,7 @@ import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { Card } from '../../components/Card';
 import { useReviewWizard } from './hooks/useReviewWizard';
+import { useCompetencies } from './hooks/useCompetencies';
 import { useTeams } from './hooks/useTeams';
 
 const styles = cssMap({
@@ -54,6 +55,7 @@ const WizardForm = ({
 }: ReviewWizardProps & { readonly detail: ReviewDetailView | undefined }): ReactElement => {
   const wizard = useReviewWizard(detail);
   const teams = useTeams(api);
+  const competencies = useCompetencies(api, wizard.form.questions);
   const [active, setActive] = useState(0);
   const [visited, setVisited] = useState<readonly number[]>([0]);
   const [error, setError] = useState<string | undefined>();
@@ -157,6 +159,7 @@ const WizardForm = ({
             {active === 2 && (
               <QuestionsStep
                 questions={form.questions}
+                competencies={competencies.options}
                 onQuestionChange={wizard.setQuestion}
                 onAdd={wizard.addQuestion}
                 onRemove={wizard.removeQuestion}

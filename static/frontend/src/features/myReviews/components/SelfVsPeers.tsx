@@ -1,5 +1,6 @@
 import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import type { MyResultQuestionView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { SectionCard } from '../../insights/components/SectionCard';
@@ -14,6 +15,9 @@ export const SelfVsPeers = ({ questions }: SelfVsPeersProps): ReactElement => (
     <Stack space="space.200">
       {questions.map((question) => (
         <Stack key={question.questionId} space="space.050">
+          <Text size="small" color="color.text.subtle">
+            {question.competency}
+          </Text>
           <Heading as="h3" size="xxsmall">
             {question.order}. {question.title}
           </Heading>

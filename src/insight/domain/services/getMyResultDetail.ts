@@ -54,6 +54,7 @@ export const getMyResultDetail = async (
       questionId: question.id,
       order: question.order,
       title: question.title,
+      competency: question.competency,
       selfRating:
         group.selfAnswers.find((answer) => answer.questionId === question.id)?.rating ?? null,
       peersAverage: averageOf(

@@ -9,6 +9,7 @@ import { handler as listReviewsHandler } from '../review/resolvers/listReviews';
 import { handler as getReviewHandler } from '../review/resolvers/getReview';
 import { handler as saveDraftReviewHandler } from '../review/resolvers/saveDraftReview';
 import { handler as listTeamsHandler } from '../review/resolvers/listTeams';
+import { handler as listCompetenciesHandler } from '../review/resolvers/listCompetencies';
 import { handler as setManagerHandler } from '../review/resolvers/setManager';
 import { handler as searchUsersHandler } from '../participant/resolvers/searchUsers';
 import { handler as listTeamReviewsHandler } from '../insight/resolvers/listTeamReviews';
@@ -30,7 +31,7 @@ import { handler as getCrossPeriodInsightsHandler } from '../insight/resolvers/g
 import { handler as getCrossPeriodThemesHandler } from '../insight/resolvers/getCrossPeriodThemes';
 import { handler as getMyResultsHandler } from '../insight/resolvers/getMyResults';
 import { handler as getMyResultDetailHandler } from '../insight/resolvers/getMyResultDetail';
-import { handler as getSampleDataStatusHandler } from '../sample/resolvers/getSampleDataStatus';
+import { handler as getSampleDataStatusHandler } from '../sample/resolvers/getSampleDataStatus';
 import { handler as addSampleDataHandler } from '../sample/resolvers/addSampleData';
 import { handler as removeSampleDataHandler } from '../sample/resolvers/removeSampleData';
 
@@ -51,6 +52,7 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   getReview: getReviewHandler,
   saveDraftReview: saveDraftReviewHandler,
   listTeams: listTeamsHandler,
+  listCompetencies: listCompetenciesHandler,
   removePeer: removePeerHandler,
   setManager: setManagerHandler,
   searchUsers: searchUsersHandler,

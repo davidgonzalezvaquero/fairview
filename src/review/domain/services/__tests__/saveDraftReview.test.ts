@@ -50,23 +50,24 @@ describe('saveDraftReview', () => {
     );
   });
 
-  it('names the competency after the current title, so a renamed question is renamed everywhere', async () => {
+  it('keeps the title and stores the competency with its spaces collapsed', async () => {
     const saved = jest.fn(repository().saveDraft);
     await saveDraftReview(
       {
         ...input(),
         questions: [
-          { id: 'q1', title: ' Delivers on commitments ', competency: 'Execution' },
-          { title: '', helpText: 'Only help', competency: 'Ownership' },
+          { id: 'q1', title: ' Delivers on commitments ', competency: '  Team   work ' },
+          { title: 'Owns the outcome', competency: 'Ownership' },
         ],
       },
       { repository: { ...repository(), saveDraft: saved }, ids },
     );
     const questions = saved.mock.calls[0]?.[1] ?? [];
-    expect(questions.map((question) => question.competency)).toEqual([
+    expect(questions.map((question) => question.title)).toEqual([
       'Delivers on commitments',
-      'Ownership',
+      'Owns the outcome',
     ]);
+    expect(questions.map((question) => question.competency)).toEqual(['Team work', 'Ownership']);
   });
 
   it('recalculates only when period or teams change', async () => {

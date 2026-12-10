@@ -6,6 +6,7 @@ import type {
   HealthResponse,
   ListReviewsRequest,
   ListReviewsResponse,
+  ListCompetenciesResponse,
   ListTeamsResponse,
   RemovePeerRequest,
   RemovePeerResponse,
@@ -26,6 +27,8 @@ export interface FairviewApi {
   getReview(request: GetReviewRequest): Promise<Result<GetReviewResponse>>;
   saveDraftReview(request: SaveDraftReviewRequest): Promise<Result<SaveDraftReviewResponse>>;
   listTeams(): Promise<Result<ListTeamsResponse>>;
+  /** HR admin only. Competency suggestions for the review questions. */
+  listCompetencies(): Promise<Result<ListCompetenciesResponse>>;
   removePeer(request: RemovePeerRequest): Promise<Result<RemovePeerResponse>>;
   /** HR admin only. The accountId of a manager candidate travels here and in `setManager`. */
   searchUsers(request: SearchUsersRequest): Promise<Result<SearchUsersResponse>>;

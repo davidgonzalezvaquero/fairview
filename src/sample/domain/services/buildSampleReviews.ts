@@ -1,6 +1,6 @@
 import type { IdProvider } from '../../../assignment/domain/ports';
 import { QUESTION_TEMPLATE } from '../../../review/domain/entities';
-import type { IsoDateTime, Question, Review } from '../../../shared/types';
+import type { IsoDateTime, Question, Review, ReviewQuestionInput } from '../../../shared/types';
 import {
   SAMPLE_CLOSED_REVIEWS,
   SAMPLE_CLOSED_WINDOW_CLOSES_DAYS_BEFORE_END,
@@ -18,6 +18,18 @@ export interface SampleReviews {
   /** Questions of every review. */
   readonly questions: readonly Question[];
 }
+
+/** Appended after the template so two questions share one competency and insights pool them. */
+const EXTRA_SAMPLE_QUESTION: ReviewQuestionInput = {
+  title: "Gives useful and timely feedback on others' work.",
+  helpText: 'Think about reviews, comments and pages others asked them to look at.',
+  competency: 'Collaboration',
+};
+
+const SAMPLE_QUESTIONS: readonly ReviewQuestionInput[] = [
+  ...QUESTION_TEMPLATE,
+  EXTRA_SAMPLE_QUESTION,
+];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -81,7 +93,7 @@ export const buildSampleReviews = (
   };
 
   const questions = [...closed, open].flatMap((review) =>
-    QUESTION_TEMPLATE.map((template, index): Question => ({
+    SAMPLE_QUESTIONS.map((template, index): Question => ({
       id: ids.newId(),
       reviewId: review.id,
       order: index + 1,

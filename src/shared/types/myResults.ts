@@ -28,6 +28,8 @@ export interface MyResultQuestionView {
   readonly questionId: string;
   readonly order: number;
   readonly title: string;
+  /** The category of the question (D-09), shown above its title. */
+  readonly competency: string;
   readonly selfRating: Rating | null;
   readonly peersAverage: number | null;
 }

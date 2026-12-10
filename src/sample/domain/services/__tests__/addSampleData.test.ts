@@ -204,10 +204,10 @@ describe('addSampleData', () => {
     for (const review of closedOf(set)) {
       const assignments = set.assignments.filter((a) => a.reviewId === review.id);
       expect(assignments.every((a) => a.status === 'SUBMITTED')).toBe(true);
-      expect(answersOf(set, review.id)).toHaveLength(assignments.length * 5);
+      expect(answersOf(set, review.id)).toHaveLength(assignments.length * 6);
     }
-    expect(set.questions.filter((q) => q.reviewId === open.id)).toHaveLength(5);
-    expect(set.questions).toHaveLength(25);
+    expect(set.questions.filter((q) => q.reviewId === open.id)).toHaveLength(6);
+    expect(set.questions).toHaveLength(30);
   });
 
   it('stamps the answers of each Closed review at noon of the day its window closed', async () => {

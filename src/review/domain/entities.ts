@@ -1,13 +1,37 @@
 export type { Question, Rating, Review, ReviewStatus } from '../../shared/types';
 import type { AssignmentStatus, ReviewQuestionInput } from '../../shared/types';
 
-/** The five competencies confirmed by the product (D-09). HR can edit them. */
+/**
+ * Starting questions, one per competency confirmed by the product (D-09). The competency is the
+ * category that groups insights; the title is the sentence people rate. HR can edit both and
+ * type other competencies in the wizard.
+ */
 export const QUESTION_TEMPLATE: readonly ReviewQuestionInput[] = [
-  { title: 'Execution', competency: 'Execution' },
-  { title: 'Delivery', competency: 'Delivery' },
-  { title: 'Collaboration', competency: 'Collaboration' },
-  { title: 'Communication', competency: 'Communication' },
-  { title: 'Ownership', competency: 'Ownership' },
+  {
+    title: 'Plans and completes their work with the expected quality.',
+    helpText: 'Think about how work was broken down, estimated and finished in the period.',
+    competency: 'Execution',
+  },
+  {
+    title: 'Delivers what they commit to, on time.',
+    helpText: 'Think about commitments, deadlines and how scope changes were handled.',
+    competency: 'Delivery',
+  },
+  {
+    title: 'Works with others to reach shared goals.',
+    helpText: 'Think about shared work items, reviews and help given to the team.',
+    competency: 'Collaboration',
+  },
+  {
+    title: 'Shares information and context clearly and on time.',
+    helpText: 'Think about comments, pages and updates others relied on.',
+    competency: 'Communication',
+  },
+  {
+    title: 'Takes responsibility for outcomes and follows problems through.',
+    helpText: 'Think about issues they picked up, unblocked or saw to the end.',
+    competency: 'Ownership',
+  },
 ];
 
 export interface ReviewParticipantView {
@@ -33,8 +57,16 @@ export interface AssignedPeerView {
 
 /** True when a Draft edit changes the inputs used to assign peers. */
 export const requiresAssignmentRecalculation = (
-  previous: { readonly periodFrom: string; readonly periodTo: string; readonly teamIds: readonly string[] },
-  next: { readonly periodFrom: string; readonly periodTo: string; readonly teamIds: readonly string[] },
+  previous: {
+    readonly periodFrom: string;
+    readonly periodTo: string;
+    readonly teamIds: readonly string[];
+  },
+  next: {
+    readonly periodFrom: string;
+    readonly periodTo: string;
+    readonly teamIds: readonly string[];
+  },
 ): boolean =>
   previous.periodFrom !== next.periodFrom ||
   previous.periodTo !== next.periodTo ||

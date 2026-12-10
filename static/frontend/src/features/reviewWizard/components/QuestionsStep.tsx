@@ -1,13 +1,14 @@
 import Button from '@atlaskit/button/default/button';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewQuestionInput } from '@shared/types';
 import type { ReactElement } from 'react';
-import { LabeledField } from '../../../components/LabeledField';
+import { QuestionEditor } from './QuestionEditor';
 
 export interface QuestionsStepProps {
   readonly questions: readonly ReviewQuestionInput[];
+  /** Existing competencies to pick from; HR can also type a new one. */
+  readonly competencies: readonly string[];
   readonly onQuestionChange: (index: number, patch: Partial<ReviewQuestionInput>) => void;
   readonly onAdd: () => void;
   readonly onRemove: (index: number) => void;
@@ -16,6 +17,7 @@ export interface QuestionsStepProps {
 
 export const QuestionsStep = ({
   questions,
+  competencies,
   onQuestionChange,
   onAdd,
   onRemove,
@@ -26,48 +28,16 @@ export const QuestionsStep = ({
     <ol>
       {questions.map((question, index) => (
         <li key={question.id ?? `new-${index}`}>
-          <Stack space="space.100">
-            <LabeledField
-              label={`Question ${index + 1}`}
-              name={`question-${index}`}
-              value={question.title}
-              onChange={(title) => onQuestionChange(index, { title })}
-            />
-            <LabeledField
-              label={`Help text ${index + 1}`}
-              name={`help-${index}`}
-              value={question.helpText ?? ''}
-              onChange={(helpText) => onQuestionChange(index, { helpText })}
-            />
-            <Inline space="space.100">
-              <Button
-                appearance="subtle"
-                spacing="compact"
-                isDisabled={index === 0}
-                aria-label={`Move question ${index + 1} up`}
-                onClick={() => onMove(index, -1)}
-              >
-                Move up
-              </Button>
-              <Button
-                appearance="subtle"
-                spacing="compact"
-                isDisabled={index === questions.length - 1}
-                aria-label={`Move question ${index + 1} down`}
-                onClick={() => onMove(index, 1)}
-              >
-                Move down
-              </Button>
-              <Button
-                appearance="subtle"
-                spacing="compact"
-                aria-label={`Remove question ${index + 1}`}
-                onClick={() => onRemove(index)}
-              >
-                Remove
-              </Button>
-            </Inline>
-          </Stack>
+          <QuestionEditor
+            question={question}
+            position={index + 1}
+            isFirst={index === 0}
+            isLast={index === questions.length - 1}
+            competencies={competencies}
+            onChange={(patch) => onQuestionChange(index, patch)}
+            onMove={(delta) => onMove(index, delta)}
+            onRemove={() => onRemove(index)}
+          />
         </li>
       ))}
     </ol>

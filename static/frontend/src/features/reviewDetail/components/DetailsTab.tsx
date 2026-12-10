@@ -41,9 +41,14 @@ export const DetailsTab = ({ review }: { readonly review: ReviewDetailView }): R
     <Stack space="space.050">
       <Text weight="bold">Questions</Text>
       {review.questions.map((question, index) => (
-        <Text key={question.id}>
-          {index + 1}. {question.title}
-        </Text>
+        <Stack key={question.id} space="space.025">
+          <Text size="small" color="color.text.subtle">
+            {question.competency}
+          </Text>
+          <Text>
+            {index + 1}. {question.title}
+          </Text>
+        </Stack>
       ))}
     </Stack>
   </Stack>

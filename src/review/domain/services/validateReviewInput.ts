@@ -1,6 +1,10 @@
 import type { Result } from '../../../shared/types';
+import { collapseCompetency } from '../../../shared/competency';
 import { err, ok } from '../../../shared/result';
 import type { SaveDraftReviewInput } from '../ports';
+
+const MAX_TITLE_LENGTH = 500;
+const MAX_COMPETENCY_LENGTH = 255;
 
 export const normalizeQuestions = (
   questions: SaveDraftReviewInput['questions'],
@@ -26,8 +30,26 @@ export const validateReviewInput = (input: SaveDraftReviewInput): Result<void> =
   if (input.teamIds.length === 0) {
     return err('VALIDATION_ERROR', 'Select at least one team');
   }
-  if (normalizeQuestions(input.questions).length === 0) {
+  const questions = normalizeQuestions(input.questions);
+  if (questions.length === 0) {
     return err('VALIDATION_ERROR', 'Add at least one question');
+  }
+  if (questions.some((question) => question.title.trim().length === 0)) {
+    return err('VALIDATION_ERROR', 'Each question needs a question text');
+  }
+  if (questions.some((question) => collapseCompetency(question.competency).length === 0)) {
+    return err('VALIDATION_ERROR', 'Each question needs a competency');
+  }
+  // Column sizes in schema.ts: questions.title VARCHAR(500), questions.competency VARCHAR(255).
+  if (questions.some((question) => question.title.trim().length > MAX_TITLE_LENGTH)) {
+    return err('VALIDATION_ERROR', `Question text can't exceed ${MAX_TITLE_LENGTH} characters`);
+  }
+  if (
+    questions.some(
+      (question) => collapseCompetency(question.competency).length > MAX_COMPETENCY_LENGTH,
+    )
+  ) {
+    return err('VALIDATION_ERROR', `Competency can't exceed ${MAX_COMPETENCY_LENGTH} characters`);
   }
   return ok(undefined);
 };

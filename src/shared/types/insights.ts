@@ -117,10 +117,12 @@ export interface HiddenPeopleView {
   readonly text: string;
 }
 
+/** One per competency of the review (D-09): its questions are averaged together. */
 export interface CompetencyPairView {
-  readonly questionId: string;
-  /** Current question title, same as HeatmapColumnView.title. */
-  readonly title: string;
+  /** Normalized competency key (trimmed, single spaces, lower case). Stable React key. */
+  readonly key: string;
+  /** Competency name as written in the first question (by order) that uses it. */
+  readonly competency: string;
   /** Mean of submitted self answers of the selection. Null if none. */
   readonly selfAverage: number | null;
   /** Null when fewer than 3 selected users have visible peer data. */
@@ -148,16 +150,17 @@ export interface ProjectRowView {
   readonly signal?: ContextSignalView;
 }
 
-/** One column per question, named by its current title (a renamed question keeps its id). */
+/** One column per competency of the review (D-09), in the order of its first question. */
 export interface HeatmapColumnView {
-  readonly questionId: string;
-  readonly title: string;
+  /** Normalized competency key, same as CompetencyPairView.key. */
+  readonly key: string;
+  readonly competency: string;
   /** Review mean of this column: the reference of the relative cells. Null under 3 eligible users. */
   readonly reviewAverage: number | null;
 }
 
 export interface ProjectHeatmapView {
-  /** Sorted by question order. */
+  /** Sorted by the order of the first question of each competency. */
   readonly columns: readonly HeatmapColumnView[];
   /** Review mean of Overall: the reference of the relative Overall cells. */
   readonly reviewAverage: number | null;
@@ -225,6 +228,8 @@ export interface PersonQuestionAnswersView {
   readonly questionId: string;
   readonly order: number;
   readonly title: string;
+  /** The category of the question (D-09), shown above its title. */
+  readonly competency: string;
   readonly selfRating: Rating | null;
   /** Self fields come only from a submitted self-review, even when peers are hidden. */
   readonly selfComment?: string;

@@ -1,4 +1,5 @@
 import type { Question, Result } from '../../../shared/types';
+import { collapseCompetency } from '../../../shared/competency';
 import { err, ok } from '../../../shared/result';
 import { requiresAssignmentRecalculation, type Review } from '../entities';
 import type { IdProvider, ReviewRepository, SaveDraftReviewInput } from '../ports';
@@ -26,8 +27,7 @@ const toQuestion = (
   order,
   title: input.title.trim(),
   helpText: input.helpText?.trim() || undefined,
-  // The wizard only edits the title: the competency follows it, so a rename reaches every screen.
-  competency: input.title.trim() || input.competency.trim(),
+  competency: collapseCompetency(input.competency),
   scaleMin: 1 as const,
   scaleMax: 5 as const,
 });

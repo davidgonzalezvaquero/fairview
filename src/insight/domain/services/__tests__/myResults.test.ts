@@ -141,8 +141,22 @@ describe('the 3 of 3 threshold', () => {
       summary: { strengths: 'Clear' },
     });
     expect(result.ok && result.value.questions).toEqual([
-      { questionId: 'q1', order: 1, title: 'Question 1', selfRating: 5, peersAverage: 2.7 },
-      { questionId: 'q2', order: 2, title: 'Question 2', selfRating: 5, peersAverage: 2.7 },
+      {
+        questionId: 'q1',
+        order: 1,
+        title: 'Question 1',
+        competency: 'Delivery',
+        selfRating: 5,
+        peersAverage: 2.7,
+      },
+      {
+        questionId: 'q2',
+        order: 2,
+        title: 'Question 2',
+        competency: 'Teamwork',
+        selfRating: 5,
+        peersAverage: 2.7,
+      },
     ]);
     expect(dependencies.data.countPeerEvidenceItems).toHaveBeenCalledWith('r1', ME);
   });

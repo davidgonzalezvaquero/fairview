@@ -1,6 +1,7 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Question, Review, ReviewStatus } from '../../shared/types';
 import type {
+  CompetencyRepository,
   ListReviewsQuery,
   ReviewDeleteRepository,
   ReviewLaunchRepository,
@@ -252,5 +253,18 @@ export const sqlReviewLaunchRepository: ReviewLaunchRepository = {
       .bindParams(launchedAt, ...Array<string>(6).fill(reviewId))
       .execute();
     return result.rows.affectedRows > 0;
+  },
+};
+
+interface CompetencyRow {
+  readonly competency: string;
+}
+
+export const sqlCompetencyRepository: CompetencyRepository = {
+  async listUsedCompetencies(): Promise<readonly string[]> {
+    const result = await sql
+      .prepare<CompetencyRow>('SELECT DISTINCT competency FROM questions')
+      .execute();
+    return result.rows.map((row) => row.competency);
   },
 };

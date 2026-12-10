@@ -56,12 +56,12 @@ const PairBars = ({ pair }: { readonly pair: CompetencyPairView }): ReactElement
     <PairBar
       value={pair.selfAverage}
       fill={chartColors.self}
-      tip={`${pair.title} · Self: ${formatValue(pair.selfAverage)}`}
+      tip={`${pair.competency} · Self: ${formatValue(pair.selfAverage)}`}
     />
     <PairBar
       value={pair.peersAverage}
       fill={chartColors.peers}
-      tip={`${pair.title} · Peers avg: ${formatValue(pair.peersAverage)}`}
+      tip={`${pair.competency} · Peers avg: ${formatValue(pair.peersAverage)}`}
     />
   </Stack>
 );
@@ -96,8 +96,8 @@ export const CompetencyPairsChart = ({ competencies }: CompetencyPairsChartProps
       >
         <Stack space="space.100">
           {competencies.map((pair) => (
-            <Box as="li" key={pair.questionId} xcss={styles.row}>
-              <Text>{pair.title}</Text>
+            <Box as="li" key={pair.key} xcss={styles.row}>
+              <Text>{pair.competency}</Text>
               <PairBars pair={pair} />
               <Box xcss={styles.values}>
                 <RoleValue role="SELF" value={formatValue(pair.selfAverage)} />

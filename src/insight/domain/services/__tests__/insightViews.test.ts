@@ -1,5 +1,5 @@
 import { findPeerAuthorLeak } from '../../../../shared/anonymity';
-import type { Result } from '../../../../shared/types';
+import type { Rating, Result } from '../../../../shared/types';
 import {
   dataset,
   hr,
@@ -202,7 +202,7 @@ describe('getInsights', () => {
     expect(view.competencies).toBeUndefined();
   });
 
-  it('pairs self and peers by question with the current title', async () => {
+  it('pairs self and peers by competency', async () => {
     const data = dataset(
       { n: 1, self: 5, peers: [3, 3, 3] },
       { n: 2, self: 3, peers: [3, 3, 3] },
@@ -215,10 +215,34 @@ describe('getInsights', () => {
     deps.reviews.listQuestions.mockResolvedValue(renamed);
     const view = unwrap(await getInsights(request, deps));
     expect(view.competencies).toEqual([
-      { questionId: 'q1', title: 'Delivers on commitments', selfAverage: 4, peersAverage: 3 },
-      { questionId: 'q2', title: 'Question 2', selfAverage: 4, peersAverage: 3 },
+      { key: 'delivery', competency: 'Delivery', selfAverage: 4, peersAverage: 3 },
+      { key: 'teamwork', competency: 'Teamwork', selfAverage: 4, peersAverage: 3 },
     ]);
     expectNoIdentifiers(view);
+  });
+
+  it('pools two questions of the same competency into one pair', async () => {
+    const base = dataset(
+      { n: 1, self: 5, peers: [4, 4, 4] },
+      { n: 2, self: 5, peers: [4, 4, 4] },
+      { n: 3, self: 5, peers: [4, 4, 4] },
+    );
+    const data = {
+      ...base,
+      answers: base.answers.map((answer) =>
+        answer.questionId === 'q2' ? { ...answer, rating: 2 as Rating } : answer,
+      ),
+    };
+    const shared = questionsFixture.map((q) => ({
+      ...q,
+      competency: q.id === 'q1' ? 'Delivery' : ' DELIVERY',
+    }));
+    const deps = makeDependencies(data);
+    deps.reviews.listQuestions.mockResolvedValue(shared);
+    const view = unwrap(await getInsights(request, deps));
+    expect(view.competencies).toEqual([
+      { key: 'delivery', competency: 'Delivery', selfAverage: 3.5, peersAverage: 3 },
+    ]);
   });
 
   it('gives no peers average to a selection with fewer than 3 eligible users', async () => {

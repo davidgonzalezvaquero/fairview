@@ -65,6 +65,12 @@ export interface ReviewPeopleRepository {
   removePeer(assignmentId: string): Promise<void>;
 }
 
+/** Competencies already written in any question, for the wizard suggestions (D-09). */
+export interface CompetencyRepository {
+  /** One query. Names as stored; the caller deduplicates. */
+  listUsedCompetencies(): Promise<readonly string[]>;
+}
+
 export interface IdProvider {
   newId(): string;
 }

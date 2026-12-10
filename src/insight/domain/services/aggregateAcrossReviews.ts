@@ -1,3 +1,4 @@
+import { collapseCompetency, competencyKey } from '../../../shared/competency';
 import { describeReviewPeriods, labelReviewPeriods } from '../../../shared/labelReviewPeriods';
 import type { PeriodKpiView, RelativeHeatCellView } from '../../../shared/types';
 import type {
@@ -44,11 +45,6 @@ const EMPTY_FIGURES: PeriodFigures = {
   selfCompetencies: new Map(),
   teams: new Map(),
 };
-
-const collapse = (name: string): string => name.trim().replace(/\s+/g, ' ');
-
-/** Competencies of different reviews are the same one when their names match. */
-const competencyKey = (name: string): string => collapse(name).toLowerCase();
 
 const ratingsOf = (answers: readonly InsightAnswer[]): readonly number[] =>
   answers.map((answer) => answer.rating);
@@ -163,7 +159,9 @@ const competencyRows = (
   // Slices are oldest first, so the label of the most recent review is the one that stays.
   const labels = new Map(
     slices.flatMap((slice) =>
-      slice.questions.map((q) => [competencyKey(q.competency), collapse(q.competency)] as const),
+      slice.questions.map(
+        (q) => [competencyKey(q.competency), collapseCompetency(q.competency)] as const,
+      ),
     ),
   );
   return [...labels]

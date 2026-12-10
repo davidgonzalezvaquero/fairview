@@ -20,10 +20,30 @@ export const NEW_REVIEW_TEMPLATE: ReviewFormState = {
   windowCloses: '2027-04-15',
   teamIds: [],
   questions: [
-    { title: 'Execution', competency: 'Execution' },
-    { title: 'Delivery', competency: 'Delivery' },
-    { title: 'Collaboration', competency: 'Collaboration' },
-    { title: 'Communication', competency: 'Communication' },
-    { title: 'Ownership', competency: 'Ownership' },
+    {
+      title: 'Plans and completes their work with the expected quality.',
+      helpText: 'Think about how work was broken down, estimated and finished in the period.',
+      competency: 'Execution',
+    },
+    {
+      title: 'Delivers what they commit to, on time.',
+      helpText: 'Think about commitments, deadlines and how scope changes were handled.',
+      competency: 'Delivery',
+    },
+    {
+      title: 'Works with others to reach shared goals.',
+      helpText: 'Think about shared work items, reviews and help given to the team.',
+      competency: 'Collaboration',
+    },
+    {
+      title: 'Shares information and context clearly and on time.',
+      helpText: 'Think about comments, pages and updates others relied on.',
+      competency: 'Communication',
+    },
+    {
+      title: 'Takes responsibility for outcomes and follows problems through.',
+      helpText: 'Think about issues they picked up, unblocked or saw to the end.',
+      competency: 'Ownership',
+    },
   ],
 };

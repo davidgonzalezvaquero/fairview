@@ -12,7 +12,7 @@
 | D-06 | **Grupo HR y origen de equipos:** grupo HR configurable por administradores del sitio (FV-0); origen de equipos cerrado como Jira Teams de Teamwork Graph. | — | Cerrada |
 | D-07 | **Datos semilla:** qué usuarios, equipos, work items, páginas, PRs, objetivos y fechas se crearán para que la asignación y las evidencias sean creíbles. Plan en [`SEED_DATA.md`](SEED_DATA.md). | FV-1, FV-7 | En diseño (2026-12-08): datos de ejemplo dentro de la app, opción B, solo botón (no al instalar); ver «D-07 — Datos de ejemplo dentro de la app» |
 | D-08 | **Rovo:** prompts definitivos de sugerencia/resumen, acciones a registrar y compatibilidad multi-producto necesaria para que el agente vea Jira + Confluence + Bitbucket + Goals. | FV-3, FV-4, FV-6 | Parcial (2026-11-29): `rovo:agent` + módulos `action`; Forge LLM aceptado bajo la etiqueta «by Rovo» en sugerencias y resúmenes, con su coste y la versión major. Prompts aprobados el 2026-12-01. Pendiente: viabilidad de Bitbucket y Goals |
-| D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. | FV-1 | Cerrada (2026-11-29) |
+| D-09 | **Plantilla de preguntas:** la Definición pide 5 competencias pero no las nombra. Confirmadas por el usuario: `Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`. Revisada el 2026-12-10: competencia y pregunta van separadas, Insights agrupa por competencia y HR admin puede crear competencias (ver «D-09» abajo). | FV-1 | Cerrada (2026-12-10) |
 | D-10 | **Señales de colaboración (asignación de FV-2):** de dónde se leen y qué cuenta dentro del periodo. | FV-2 | Parcial (2026-11-30): incidencias y comentarios de Jira y objetivos desde consultas curadas de Teamwork Graph; páginas con CQL de Confluence. Sin pasos manuales del evaluador. Pendiente: páginas coeditadas en Teamwork Graph; los objetivos no se filtran por periodo |
 | D-11 | **Contenido del acordeón `Review rules`:** la Definición y los wireframes solo muestran el título, cerrado. Textos aprobados por el usuario; **hay que revisarlos si cambia alguna regla** (ver «D-11» abajo). | FV-1 | Cerrada (2026-12-01) |
 | D-12 | **Peers en el detalle de la review:** qué ve RRHH sobre los evaluadores asignados en Draft, Open y Closed. | FV-2, FV-5 | Cerrada (2026-11-29) |
@@ -96,7 +96,29 @@ El rol `HR_ADMIN` se resuelve por pertenencia a un grupo de Jira configurable. P
 
 > Actualizada el 2026-11-29 con los nombres confirmados por el usuario.
 
-La plantilla tiene cinco preguntas, todas rellenas, con el mismo texto en título y competencia: `Execution`, `Delivery`, `Collaboration`, `Communication` y `Ownership`. El backend sigue sin persistir filas vacías.
+~~La plantilla tiene cinco preguntas, todas rellenas, con el mismo texto en título y competencia.~~ Sustituido el 2026-12-10.
+
+> **Revisada el 2026-12-10 (decisión del usuario).** Con título y competencia iguales, cada pregunta era una sola palabra y cualquier pregunta reescrita aparecía en Insights como una competencia nueva. La Definición ya separa `title`, `helpText` y `competency` en `Question` (sección 07) y habla de «Average peer rating by competency». Desde ahora:
+>
+> - **Competency** es la categoría y **Question** (`title`) es la frase que se valora. Insights agrupa siempre por competencia: si varias preguntas comparten competencia, se hace la media de todas. Esto aplica a Self vs peers, al heatmap por proyecto y a la comparación entre periodos. Las respuestas de una persona y My results siguen yendo por pregunta, con la competencia encima.
+> - **HR admin puede crear competencias** escribiéndolas en el selector del wizard (`CreatableSelect`). No hay pantalla para gestionarlas: una competencia existe mientras alguna pregunta la usa. El resolver `listCompetencies` sugiere primero las de la plantilla y después las ya usadas, por orden alfabético. Se guarda con los espacios normalizados y se agrupa sin distinguir mayúsculas.
+> - **Plantilla** (valores reales, no placeholders):
+>
+>   | Competency | Question | Help text |
+>   | --- | --- | --- |
+>   | Execution | Plans and completes their work with the expected quality. | Think about how work was broken down, estimated and finished in the period. |
+>   | Delivery | Delivers what they commit to, on time. | Think about commitments, deadlines and how scope changes were handled. |
+>   | Collaboration | Works with others to reach shared goals. | Think about shared work items, reviews and help given to the team. |
+>   | Communication | Shares information and context clearly and on time. | Think about comments, pages and updates others relied on. |
+>   | Ownership | Takes responsibility for outcomes and follows problems through. | Think about issues they picked up, unblocked or saw to the end. |
+>
+> - Las preguntas que se añaden con `+ Add question` empiezan vacías, con placeholders `e.g. Delivers what they commit to, on time.` y `e.g. Think about commitments, deadlines and scope changes.`
+> - Los datos de prueba añaden una sexta pregunta de `Collaboration` («Gives useful and timely feedback on others' work.») para que se vea la media de dos preguntas en una competencia.
+> - Riesgo aceptado: una errata crea una competencia nueva. Renombrar o fusionar competencias queda fuera.
+>
+> No cambia ninguna regla de D-11.
+
+El backend sigue sin persistir filas vacías.
 
 ### D-12 — Peers en el detalle de la review
 
