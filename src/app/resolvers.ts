@@ -23,6 +23,7 @@ import { handler as saveAnswerHandler } from '../answer/resolvers/saveAnswer';
 import { handler as submitAssignmentHandler } from '../answer/resolvers/submitAssignment';
 import { handler as verifyEvidenceLinkHandler } from '../evidence/resolvers/verifyEvidenceLink';
 import { handler as suggestEvidenceHandler } from '../rovo/resolvers/suggestEvidence';
+import { handler as suggestQuestionsHandler } from '../rovo/resolvers/suggestQuestions';
 import { handler as getInsightsHandler } from '../insight/resolvers/getInsights';
 import { handler as getPersonAnswersHandler } from '../insight/resolvers/getPersonAnswers';
 import { handler as getReviewThemesHandler } from '../insight/resolvers/getReviewThemes';
@@ -65,6 +66,7 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   saveAnswer: saveAnswerHandler,
   submitAssignment: submitAssignmentHandler,
   suggestEvidence: suggestEvidenceHandler,
+  suggestQuestions: suggestQuestionsHandler,
   verifyEvidenceLink: verifyEvidenceLinkHandler,
   getInsights: getInsightsHandler,
   getPersonAnswers: getPersonAnswersHandler,

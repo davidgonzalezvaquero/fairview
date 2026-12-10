@@ -24,6 +24,7 @@
 | D-18 | **Insights entre periodos:** fórmulas, periodo anterior, tendencia de temas, anonimato por diferencia y textos que la Definición no recoge. | FV-9 | Cerrada (2026-11-30) |
 | D-19 | **FV-8:** recuento de `evidence items`, URL de la página de respuestas, flechas y textos que la Definición no recoge. | FV-8 | Cerrada (2026-11-30) |
 | D-20 | **Punto de acceso:** `global:ui` en lugar de `global:fullPage`. | FV-0, FV-7 | Cerrada (2026-12-01) |
+| D-21 | **Preguntas sugeridas por Rovo:** la Definición no incluye redactar preguntas entre lo que hace la IA. | FV-10 | Cerrada (2026-12-10) |
 
 ## Decisiones cerradas
 
@@ -51,6 +52,21 @@ Presentación elegida por el usuario (2026-12-01): acordeón cerrado por defecto
 | Cierre automático o `Close review`; cada persona ve sus resultados | D-02, `Close review` o My results (D-19) |
 
 El texto no menciona las invitaciones (no se envían, D-01): si cambia, valorar añadirlo.
+
+### D-21 — Preguntas sugeridas por Rovo (FV-10, 2026-12-10)
+
+Decisión del usuario; amplía la tabla «Role of AI» de la Definición, que no recoge redactar preguntas. Se registra aquí y no se cambia Confluence.
+
+- En el paso Questions del wizard, HR admin describe en un texto qué quiere medir y Rovo (Forge LLM) propone 5, 8 o 10 preguntas con texto de ayuda y competencia. HR marca las que quiere y las añade al final de la lista o la reemplaza (con confirmación). Puede pedir cambios en lenguaje natural hasta 5 veces; las ya elegidas se conservan y no se repiten.
+- **Se mantiene la plantilla** de 5 competencias como punto de partida. La lista pasa a un formato compacto: una fila por pregunta (número, texto, competencia, subir, bajar, Edit, Remove); Edit abre los campos de siempre.
+- **Se permiten competencias nuevas**; se marcan con `New competency` (calculado en backend con `competencyKey`) porque no se comparan con periodos anteriores.
+- No se guarda ni el texto ni qué preguntas vinieron de Rovo. Al LLM solo llegan el texto de HR, los cambios, las preguntas ya elegidas y las competencias existentes; nunca personas, equipos ni respuestas. Los logs solo llevan un código.
+- Rovo no puntúa: la escala sigue fija en 1–5 y el backend descarta sugerencias que pidan notas o comparen personas.
+- Fuera de alcance: rellenar nombre y fechas de Details desde el texto (fase C de la propuesta), descartada por el usuario.
+- Datos de ejemplo: siguen usando las preguntas de la plantilla.
+- Coste: no hay tope de llamadas en servidor; el límite de 5 cambios es de la UI. Se acepta porque solo HR admin puede llamar, cada llamada está acotada (1500 tokens, 20 s) y nunca se llama al cargar (revisión de seguridad, 2026-12-10).
+- `Review rules` (D-11): se añade «Rovo can suggest review questions. HR admins choose and edit them.» en «Evidence and AI». Aprobado por el usuario (2026-12-10).
+- Especificación y maquetas: https://claude.ai/artifact/6S9EX1vEocKvKcdrFMFVpS
 
 ### D-20 — Acceso por `global:ui` (2026-12-01)
 

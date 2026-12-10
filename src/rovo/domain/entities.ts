@@ -125,3 +125,15 @@ export type ReviewThemesActionResponse =
       }[];
     }
   | { readonly choices: readonly ReviewChoice[] };
+
+/**
+ * The only data of `Suggest questions` that reaches the LLM (D-21): HR's own text and the
+ * competency names. No people, teams, answers or ids.
+ */
+export interface QuestionDraftInput {
+  readonly brief: string;
+  readonly changes: readonly string[];
+  readonly keep: readonly string[];
+  readonly existingCompetencies: readonly string[];
+  readonly count: number;
+}

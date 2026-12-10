@@ -158,10 +158,14 @@ const WizardForm = ({
             )}
             {active === 2 && (
               <QuestionsStep
+                api={api}
                 questions={form.questions}
+                questionKeys={wizard.questionKeys}
                 competencies={competencies.options}
                 onQuestionChange={wizard.setQuestion}
                 onAdd={wizard.addQuestion}
+                onAddMany={wizard.addQuestions}
+                onReplaceAll={wizard.replaceQuestions}
                 onRemove={wizard.removeQuestion}
                 onMove={wizard.moveQuestion}
               />

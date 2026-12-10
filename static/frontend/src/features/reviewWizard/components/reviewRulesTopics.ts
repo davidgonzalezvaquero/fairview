@@ -33,6 +33,7 @@ export const REVIEW_RULES_TOPICS: readonly RuleTopicText[] = [
     rules: [
       'A peer rating of 1 or 5 needs at least one piece of evidence. Evidence is optional in self-reviews.',
       'Rovo suggests evidence and summarizes answers. It never gives ratings or ranks people.',
+      'Rovo can suggest review questions. HR admins choose and edit them.',
     ],
   },
   {

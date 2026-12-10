@@ -100,6 +100,36 @@ export type ListTeamsResponse = readonly TeamView[];
  */
 export type ListCompetenciesResponse = readonly string[];
 
+/** How many question suggestions HR can ask Rovo for (D-21). */
+export type QuestionSuggestionCount = 5 | 8 | 10;
+
+/**
+ * HR admin only (D-21). Rovo drafts review questions from a free text; HR chooses and edits
+ * them in the wizard. Nothing is stored. No people, teams or answers reach the LLM.
+ */
+export interface SuggestQuestionsRequest {
+  /** What HR wants to measure. 1..1500 characters after trim. */
+  readonly brief: string;
+  /** Follow-up requests, oldest first ("more about on-call"). 0..5, each 1..300 characters. */
+  readonly changes?: readonly string[];
+  /** Titles HR already picked: Rovo must not repeat them. 0..30, each ≤ 500 characters. */
+  readonly keep?: readonly string[];
+  readonly count: QuestionSuggestionCount;
+}
+
+export interface QuestionSuggestion {
+  /** ≤ 200 characters. */
+  readonly title: string;
+  /** ≤ 400 characters (the prompt asks for 200). */
+  readonly helpText: string;
+  /** ≤ 40 characters, collapsed with `@shared/competency`. */
+  readonly competency: string;
+  /** Computed by the backend against the existing competencies, never by the LLM. */
+  readonly isNewCompetency: boolean;
+}
+
+export type SuggestQuestionsResponse = readonly QuestionSuggestion[];
+
 export interface RemovePeerRequest {
   /** Opaque assignment id from the People table; never an accountId. */
   readonly assignmentId: string;

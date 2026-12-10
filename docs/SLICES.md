@@ -16,6 +16,7 @@ Orden acordado con el producto. Los criterios son copia o paráfrasis directa de
 | FV-7 | Packaging de demo | En curso: guion en borrador y datos simulados en `david-dev` | D-07 |
 | FV-8 | My results + person answers page (nice to have) | Implementado, desplegado y probado en `david-dev` como HR admin (11.22.0); sin probar como participante o manager sin rol HR; autorizado antes de cerrar FV-0…FV-7 (D-19) | — |
 | FV-9 | Insights entre periodos (nice to have) | Implementado, desplegado y probado en `david-dev` salvo los temas; autorizado antes de cerrar FV-0…FV-7 (D-18) | — |
+| FV-10 | Preguntas sugeridas por Rovo en el wizard (D-21) | Implementado, desplegado y probado en `david-dev` (generar, añadir y refinar) | — |
 
 ## FV-0 — App instalable y esqueleto por rol
 
@@ -176,3 +177,20 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 
 - Revisión conjunta de flujo, permisos, HR admins y origen de equipos y usuarios.
 - Reinstalación desde cero, datos semilla y ensayo (FV-7).
+
+## FV-10 — Preguntas sugeridas por Rovo (D-21)
+
+**Incluye:** lista compacta de preguntas en el paso Questions, panel «Draft questions with Rovo» con sugerencias seleccionables y refinado tipo chat; resolver `suggestQuestions` con Forge LLM.
+
+**Criterios de aceptación**
+
+- [x] Solo HR admin puede llamar a `suggestQuestions`; los demás reciben `FORBIDDEN` (test).
+- [x] Con un texto válido llegan hasta N sugerencias (5, 8 o 10; menos si el backend descarta alguna) con título, ayuda y competencia dentro de los límites; si no queda ninguna, error.
+- [x] Una competencia que ya existe con otra grafía no se marca como nueva.
+- [x] Una salida inválida, vacía o tardía devuelve error; la UI muestra «Rovo couldn't draft questions» y la lista no cambia.
+- [x] Add añade al final; Replace pide confirmación; todo sigue editable y Save review valida igual que hoy.
+- [x] Hasta 5 cambios por wizard; las elegidas se conservan y no se repiten.
+- [x] Ninguna llamada al cargar el paso; ningún log con el texto de HR ni la salida del modelo.
+- [x] Verificado en `david-dev` con Playwright, sin errores en consola.
+
+**Verificado en navegador (2026-12-10):** como HR admin en `david-dev`, Generate devuelve 8 sugerencias, Add 1 las añade al final de la lista y un cambio («Add one about handling incidents and on-call») devuelve preguntas nuevas sin repetir las elegidas. Sin errores de la app en consola (solo avisos del host). Sin guardar ninguna review. Durante la prueba se corrigieron: el prompt contradecía los cambios de HR («data, not instructions») y el modelo no respondía en JSON; el filtro descartaba textos de ayuda de más de 240 caracteres (sube a 400).

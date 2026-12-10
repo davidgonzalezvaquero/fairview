@@ -1,4 +1,9 @@
-import type { EvidenceSelectionInput, PersonSummaryInput, ThemeDetectionInput } from './entities';
+import type {
+  EvidenceSelectionInput,
+  PersonSummaryInput,
+  QuestionDraftInput,
+  ThemeDetectionInput,
+} from './entities';
 
 export interface RovoEvidenceGateway {
   /**
@@ -27,3 +32,12 @@ export interface RovoInsightsGateway {
  * rankings or an ordering of people, and never reveals peer identities.
  */
 export interface RovoGateway extends RovoEvidenceGateway, RovoInsightsGateway {}
+
+/**
+ * Forge LLM call of D-21. Returns the raw, untrusted output (expected
+ * `{"questions":[{"title":"","helpText":"","competency":""}]}`) for the domain guardrail and
+ * throws when the LLM is unavailable. Prompt and output are never logged.
+ */
+export interface RovoAuthoringGateway {
+  suggestQuestions(input: QuestionDraftInput): Promise<unknown>;
+}
