@@ -52,14 +52,17 @@ const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
       );
     }
     const connection = body.data?.atlassianUserGoalsAndProjects;
-    if (body.errors?.length) {
+    if (!connection) {
       throw graphFailure(
         'Teamwork Graph goals query failed',
-        graphErrorCode(body.errors, GOALS_FIELD),
+        body.errors?.length
+          ? graphErrorCode(body.errors, GOALS_FIELD)
+          : `TWG_${GOALS_FIELD}_NO_DATA`,
       );
     }
-    if (!connection) {
-      throw graphFailure('Teamwork Graph goals query failed', `TWG_${GOALS_FIELD}_NO_DATA`);
+    // A partial result keeps its good items, as in `listNodes`.
+    if (body.errors?.length) {
+      console.warn(`Teamwork Graph partial result: ${graphErrorCode(body.errors, GOALS_FIELD)}`);
     }
     // Projects match no fragment, so they carry no id and are not counted.
     for (const edge of connection.edges ?? []) {
