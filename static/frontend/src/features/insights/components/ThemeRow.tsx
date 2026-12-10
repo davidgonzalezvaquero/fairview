@@ -15,17 +15,12 @@ const ArrowUp = atlaskitIcon(ArrowUpModule);
 
 // Tone is told by icon and label, not by colour: amber means Self, never red or green.
 const styles = cssMap({
-  card: {
-    flexGrow: 1,
-    flexBasis: '240px',
+  row: {
     minWidth: '0px',
-    boxSizing: 'border-box',
-    borderWidth: token('border.width'),
-    borderStyle: 'solid',
-    borderColor: token('color.border'),
-    borderRadius: token('radius.medium'),
-    padding: token('space.150'),
-    backgroundColor: token('color.background.input'),
+    borderBlockStartWidth: token('border.width'),
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: token('color.border'),
+    paddingBlock: token('space.150'),
   },
   circle: {
     display: 'flex',
@@ -54,7 +49,7 @@ export interface ThemeRowProps {
 }
 
 export const ThemeRow = ({ theme }: ThemeRowProps): ReactElement => (
-  <Box xcss={styles.card}>
+  <Box xcss={styles.row}>
     <Inline space="space.150" alignBlock="start">
       <Box xcss={styles.circle}>
         {theme.tone === 'STRENGTH' ? (

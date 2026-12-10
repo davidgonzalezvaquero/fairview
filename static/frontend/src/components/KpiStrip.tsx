@@ -11,10 +11,11 @@ const styles = cssMap({
   },
 });
 
-export interface KpiRowProps {
+export interface KpiStripProps {
   readonly children: ReactNode;
 }
 
-export const KpiRow = ({ children }: KpiRowProps): ReactElement => (
+/** Row of `KpiTile`s: four across, fewer on narrow screens. */
+export const KpiStrip = ({ children }: KpiStripProps): ReactElement => (
   <Box xcss={styles.row}>{children}</Box>
 );

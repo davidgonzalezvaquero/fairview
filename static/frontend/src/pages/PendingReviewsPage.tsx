@@ -1,7 +1,7 @@
-import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
+import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { ReviewCard } from '../features/myReviews/components/ReviewCard';
 import { useMyAssignments } from '../features/myReviews/hooks/useMyAssignments';
@@ -19,9 +19,7 @@ export const PendingReviewsPage = (props: PendingReviewsPageProps): ReactElement
 
   return (
     <Stack space="space.300">
-      <Heading as="h1" size="large">
-        Pending reviews
-      </Heading>
+      <PageHeader title="Pending reviews" />
       {closedNotices.map((notice) => (
         <SectionMessage key={notice.reviewId} appearance="information">
           “{notice.reviewName}” has closed. Pending reviews can no longer be submitted.

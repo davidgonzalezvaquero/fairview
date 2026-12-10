@@ -1,5 +1,4 @@
 import { cssMap } from '@atlaskit/css';
-import Heading from '@atlaskit/heading/heading';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
@@ -8,6 +7,7 @@ import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
 import { token } from '@atlaskit/tokens';
+import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { Card } from '../components/Card';
 import { HrGroupForm } from '../features/settings/components/HrGroupForm';
@@ -34,9 +34,7 @@ export const SettingsPage = ({ api, sampleDataApi, isHrAdmin }: SettingsPageProp
 
   return (
     <Stack space="space.300">
-      <Heading as="h1" size="large">
-        Settings
-      </Heading>
+      <PageHeader title="Settings" />
       <Tabs id="settings">
         <TabList>
           <Tab>HR admins</Tab>

@@ -46,7 +46,7 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
       {sample.loadError && <SectionMessage appearance="error">{sample.loadError}</SectionMessage>}
       <Card>
         <Stack space="space.150">
-          <Heading as="h2" size="medium">
+          <Heading as="h2" size="small">
             Sample data
           </Heading>
           <Text color="color.text.subtle">
@@ -107,7 +107,7 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
       {status && (
         <Card>
           <Stack space="space.150">
-            <Heading as="h2" size="medium">
+            <Heading as="h2" size="small">
               Remove sample data
             </Heading>
             <Text color="color.text.subtle">

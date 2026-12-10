@@ -34,7 +34,7 @@ export const ReviewCard = ({ review, onOpenAssessment }: ReviewCardProps): React
       <Inline space="space.200" spread="space-between" alignBlock="start">
         <Stack space="space.050">
           <Inline space="space.100" alignBlock="center" shouldWrap>
-            <Heading as="h2" size="medium">
+            <Heading as="h2" size="small">
               {review.reviewName}
             </Heading>
             {review.isSample && <SampleLabel />}

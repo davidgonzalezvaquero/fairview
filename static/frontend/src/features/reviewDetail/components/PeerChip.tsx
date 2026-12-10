@@ -1,4 +1,5 @@
-import Tag from '@atlaskit/tag/removable-tag';
+import Avatar from '@atlaskit/avatar/avatar';
+import AvatarTag from '@atlaskit/tag/avatar-tag';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReviewPeerView } from '@shared/types';
 import type { ReactElement } from 'react';
@@ -9,14 +10,18 @@ export interface PeerChipProps {
   readonly onRemove: (assignmentId: string) => void;
 }
 
-/** Peer chip. The assignment reason (sent by the backend only in Draft) shows as a tooltip. */
+/**
+ * Peer chip: the ADS tag for people, rounded (decision P-6). The DTO carries no photo, so the
+ * avatar is the ADS default. The assignment reason (sent only in Draft) shows as a tooltip.
+ */
 export const PeerChip = ({ peer, isRemovable, onRemove }: PeerChipProps): ReactElement => {
   const chip = (
-    <Tag
+    <AvatarTag
+      type="user"
       text={peer.displayName}
-      color="teal"
+      avatar={Avatar}
       isRemovable={isRemovable}
-      // Tag appends its text to this label: "Remove <displayName>".
+      // The tag appends its text to this label: "Remove <displayName>".
       removeButtonLabel="Remove"
       onAfterRemoveAction={() => onRemove(peer.assignmentId)}
     />

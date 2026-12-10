@@ -27,22 +27,44 @@ const styles = cssMap({
   },
   // Heat-map columns: the coloured cell fills the whole `td`, so neighbours touch (wireframe 04).
   flush: { padding: token('space.0') },
+  // Read by screen readers, not shown (e.g. the `Actions` column of icon menus).
+  hidden: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+  },
 });
 
 export interface DataTableProps {
   readonly label: string;
   readonly headers: readonly string[];
+  /** Indexes of headers read by screen readers but not shown, such as `Actions`. */
+  readonly hiddenHeaders?: ReadonlySet<number>;
   readonly children: ReactNode;
 }
 
 /** Small semantic table; all styling comes from ADS tokens through xcss. */
-export const DataTable = ({ label, headers, children }: DataTableProps): ReactElement => (
+export const DataTable = ({
+  label,
+  headers,
+  hiddenHeaders,
+  children,
+}: DataTableProps): ReactElement => (
   <Box as="table" xcss={styles.table} aria-label={label}>
     <Box as="thead" xcss={styles.section}>
       <tr>
-        {headers.map((header) => (
+        {headers.map((header, index) => (
           <Box as="th" key={header} scope="col" xcss={styles.header}>
-            {header}
+            {hiddenHeaders?.has(index) ? (
+              <Box as="span" xcss={styles.hidden}>
+                {header}
+              </Box>
+            ) : (
+              header
+            )}
           </Box>
         ))}
       </tr>

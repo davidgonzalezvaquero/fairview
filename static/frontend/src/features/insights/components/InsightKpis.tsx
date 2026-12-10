@@ -1,8 +1,8 @@
 import type { InsightKpisView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { formatPercent, formatSigned, GAP_DETAIL } from '../utils/format';
-import { KpiCard } from './KpiCard';
-import { KpiRow } from './KpiRow';
+import { KpiTile } from '../../../components/KpiTile';
+import { KpiStrip } from '../../../components/KpiStrip';
 
 export interface InsightKpisProps {
   readonly kpis: InsightKpisView;
@@ -14,31 +14,31 @@ export const InsightKpis = ({ kpis }: InsightKpisProps): ReactElement => {
   const direction = selfPeersGap?.direction;
 
   return (
-    <KpiRow>
-      <KpiCard
+    <KpiStrip>
+      <KpiTile
         label="Reviews completed"
         value={formatPercent(completion.percentage)}
         detail={`${completion.submitted} of ${completion.expected}`}
       />
       {ratingsWithEvidence && (
-        <KpiCard
+        <KpiTile
           label="Ratings with evidence"
           value={formatPercent(ratingsWithEvidence.percentage)}
           detail={extreme === null ? undefined : `${extreme}% of 1s and 5s`}
         />
       )}
       {selfPeersGap && (
-        <KpiCard
+        <KpiTile
           label="Self vs peers gap"
           value={formatSigned(selfPeersGap.value)}
           detail={selfPeersGap.reading ?? (direction ? GAP_DETAIL[direction] : undefined)}
         />
       )}
-      <KpiCard
+      <KpiTile
         label="Peer reviews submitted"
         value={`${peerReviewsSubmitted.submitted} / ${peerReviewsSubmitted.expected}`}
         detail={`${peerReviewsSubmitted.notSubmitted} not submitted`}
       />
-    </KpiRow>
+    </KpiStrip>
   );
 };

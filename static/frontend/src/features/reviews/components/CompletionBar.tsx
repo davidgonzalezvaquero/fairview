@@ -1,13 +1,14 @@
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
 
 const styles = cssMap({
   track: {
-    width: '100%',
+    width: '80px',
+    flexShrink: 0,
     height: '6px',
     overflow: 'hidden',
     borderRadius: token('radius.full'),
@@ -32,7 +33,7 @@ export const CompletionBar = ({ reviewName, percentage }: CompletionBarProps): R
   const fill =
     value >= 100 ? token('color.background.success.bold') : token('color.background.brand.bold');
   return (
-    <Stack space="space.050">
+    <Inline space="space.100" alignBlock="center">
       <Box
         xcss={styles.track}
         role="progressbar"
@@ -52,7 +53,7 @@ export const CompletionBar = ({ reviewName, percentage }: CompletionBarProps): R
           <rect x="0" y="0" width={value} height="1" fill={fill} />
         </svg>
       </Box>
-      <Text size="small">{percentage}%</Text>
-    </Stack>
+      <Text>{percentage}%</Text>
+    </Inline>
   );
 };

@@ -5,7 +5,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { CrossPeriodThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { RovoSparkle } from '../../../components/RovoSparkle';
+import { RovoLabel } from '../../../components/RovoLabel';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import type { RemoteResult } from '../../insights/hooks/useRemoteResult';
 import { TrendThemeRow } from './TrendThemeRow';
@@ -34,12 +34,7 @@ export const ThemesOverTime = ({ themes }: ThemesOverTimeProps): ReactElement | 
       <CollapsibleCard
         title="Themes over time"
         storageKey="crossPeriod.themes"
-        titleIcon={<RovoSparkle />}
-        aside={
-          <Text size="small" color="color.text.accent.purple">
-            by Rovo
-          </Text>
-        }
+        aside={<RovoLabel />}
       >
         {themes.isLoading ? (
           <Spinner label="Loading themes" />

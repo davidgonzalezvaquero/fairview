@@ -1,6 +1,6 @@
 import type { CrossPeriodKpisView, CrossPeriodReviewView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { KpiRow } from '../../insights/components/KpiRow';
+import { KpiStrip } from '../../../components/KpiStrip';
 import { formatPercent, formatSigned, formatValue, GAP_DETAIL } from '../../insights/utils/format';
 import { deltaText, shortLabels } from '../utils/format';
 import { KpiTrendCard } from './KpiTrendCard';
@@ -19,7 +19,7 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
   const previous = headers.length >= 2 ? (headers[headers.length - 2] ?? null) : null;
   const range = headers.length >= 2 && first && last ? `${first} → ${last}` : null;
   return (
-    <KpiRow>
+    <KpiStrip>
       <KpiTrendCard
         label="Average peer rating"
         value={formatValue(peerAverage.value)}
@@ -57,6 +57,6 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
         range={range}
         description={selfPeersGap.direction ? GAP_DETAIL[selfPeersGap.direction] : undefined}
       />
-    </KpiRow>
+    </KpiStrip>
   );
 };

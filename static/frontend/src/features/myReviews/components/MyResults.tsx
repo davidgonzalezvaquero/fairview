@@ -40,7 +40,7 @@ export const MyResults = (props: MyResultsProps): ReactElement | null => {
 
   return (
     <Stack space="space.150">
-      <Heading as={props.asPageTitle ? 'h1' : 'h2'} size={props.asPageTitle ? 'large' : 'medium'}>
+      <Heading as={props.asPageTitle ? 'h1' : 'h2'} size={props.asPageTitle ? 'large' : 'small'}>
         My results
       </Heading>
       <MyResultsTable

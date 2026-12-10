@@ -36,7 +36,7 @@ export const SectionCard = ({
         <Inline space="space.100" spread="space-between" alignBlock="center" shouldWrap>
           <Inline space="space.100" alignBlock="center">
             {titleIcon}
-            <Heading as="h2" size="xsmall">
+            <Heading as="h2" size="small">
               {title}
             </Heading>
           </Inline>

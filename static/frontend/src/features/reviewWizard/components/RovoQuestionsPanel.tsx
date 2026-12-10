@@ -1,6 +1,5 @@
 import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
-import Lozenge from '@atlaskit/lozenge';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -8,6 +7,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReviewQuestionInput } from '@shared/types';
 import type { ReactElement } from 'react';
+import { RovoLabel } from '../../../components/RovoLabel';
 import type { FairviewApi } from '../../../ports/FairviewApi';
 import { useQuestionSuggestions } from '../hooks/useQuestionSuggestions';
 import { RovoBriefForm } from './RovoBriefForm';
@@ -21,9 +21,9 @@ const styles = cssMap({
   panel: {
     borderWidth: token('border.width'),
     borderStyle: 'solid',
-    borderColor: token('color.border.discovery'),
+    borderColor: token('color.border'),
     borderRadius: token('radius.large'),
-    backgroundColor: token('color.background.discovery'),
+    backgroundColor: token('elevation.surface'),
     padding: token('space.200'),
   },
 });
@@ -48,10 +48,10 @@ export const RovoQuestionsPanel = ({
     <Box xcss={styles.panel}>
       <Stack space="space.150">
         <Inline space="space.100" alignBlock="center">
-          <Heading as="h3" size="small">
+          <Heading as="h3" size="xsmall">
             Draft questions with Rovo
           </Heading>
-          <Lozenge appearance="new">by Rovo</Lozenge>
+          <RovoLabel />
         </Inline>
         <Text>
           Describe what you want to learn from this review. Rovo suggests questions on the 1–5

@@ -24,7 +24,7 @@ const styles = cssMap({
     borderRadius: token('radius.small'),
     backgroundColor: token('color.background.neutral.subtle'),
     color: token('color.text'),
-    font: token('font.heading.xsmall'),
+    font: token('font.heading.small'),
     cursor: 'pointer',
     paddingBlock: token('space.050'),
     paddingInlineStart: token('space.050'),
@@ -66,7 +66,7 @@ export const CollapsibleCard = ({
     <Card>
       <Stack space="space.150">
         <Inline space="space.100" spread="space-between" alignBlock="center" shouldWrap>
-          <Heading as="h2" size="xsmall">
+          <Heading as="h2" size="small">
             <Pressable xcss={styles.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
               <Chevron label="" size="small" color={token('color.icon.subtle')} />
               {titleIcon}

@@ -143,7 +143,7 @@ const WizardForm = ({
         </Stack>
         <Card>
           <Stack space="space.300">
-            <Heading as="h2" size="medium">
+            <Heading as="h2" size="small">
               {STEPS[active]?.title}
             </Heading>
             {active === 0 && <DetailsStep form={form} setField={wizard.setField} />}

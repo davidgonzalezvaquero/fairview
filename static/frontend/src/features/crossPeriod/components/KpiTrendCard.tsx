@@ -1,10 +1,8 @@
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
-import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReactElement } from 'react';
-import { Card } from '../../../components/Card';
+import { KpiTile } from '../../../components/KpiTile';
 import { MiniBars } from './MiniBars';
 
 const styles = cssMap({
@@ -25,6 +23,7 @@ export interface KpiTrendCardProps {
   readonly description?: string;
 }
 
+/** `KpiTile` with the history bars of the last reviews. */
 export const KpiTrendCard = ({
   label,
   value,
@@ -35,34 +34,14 @@ export const KpiTrendCard = ({
   range,
   description,
 }: KpiTrendCardProps): ReactElement => (
-  <Card>
-    <Stack space="space.100">
-      <Text size="small" color="color.text.subtle">
-        {label}
-      </Text>
-      <Inline space="space.100" alignBlock="end" shouldWrap>
-        <Text weight="bold" size="large">
-          {value}
-        </Text>
-        {delta && (
-          <Text size="small" color="color.text.subtle">
-            {delta}
-          </Text>
-        )}
-      </Inline>
-      <MiniBars values={history} labels={reviewLabels} format={format} />
-      {range && (
-        <Box xcss={styles.range}>
-          <Text size="small" color="color.text.subtle">
-            {range}
-          </Text>
-        </Box>
-      )}
-      {description && (
+  <KpiTile label={label} value={value} delta={delta} detail={description}>
+    <MiniBars values={history} labels={reviewLabels} format={format} />
+    {range && (
+      <Box xcss={styles.range}>
         <Text size="small" color="color.text.subtle">
-          {description}
+          {range}
         </Text>
-      )}
-    </Stack>
-  </Card>
+      </Box>
+    )}
+  </KpiTile>
 );

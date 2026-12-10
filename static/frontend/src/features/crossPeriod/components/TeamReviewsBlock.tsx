@@ -25,7 +25,7 @@ export const TeamReviewsBlock = ({ api, onOpenReview }: TeamReviewsBlockProps): 
 
   return (
     <Stack space="space.100">
-      <Heading as="h2" size="medium">
+      <Heading as="h2" size="small">
         Reviews with your team
       </Heading>
       <Card>

@@ -1,14 +1,14 @@
 import Button from '@atlaskit/button/default/button';
-import Heading from '@atlaskit/heading/heading';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
+import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { Card } from '../components/Card';
 import { ReviewDetail } from '../features/reviewDetail/ReviewDetail';
 import { ReviewsTable } from '../features/reviews/components/ReviewsTable';
 import { useReviews } from '../features/reviews/hooks/useReviews';
+import { useAppHref } from '../hooks/useAppHref';
 import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
 import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
@@ -41,6 +41,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
     props;
   const [wizard, setWizard] = useState<Wizard | undefined>();
   const { reviews, error, isLoading, reload } = useReviews(api);
+  const appHref = useAppHref(props.navigationPort);
 
   if (wizard) {
     return (
@@ -75,14 +76,14 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
 
   return (
     <Stack space="space.300">
-      <Inline space="space.200" spread="space-between" alignBlock="center">
-        <Heading as="h1" size="large">
-          Performance reviews
-        </Heading>
-        <Button appearance="primary" onClick={() => setWizard('new')}>
-          New performance review
-        </Button>
-      </Inline>
+      <PageHeader
+        title="Performance reviews"
+        actions={
+          <Button appearance="primary" onClick={() => setWizard('new')}>
+            New performance review
+          </Button>
+        }
+      />
       {isLoading && <PageLoading label="Loading reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {!isLoading && !error && (
@@ -94,6 +95,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
             deleteApi={deleteApi}
             insightsApi={insightsApi}
             onOpenReview={onOpenReview}
+            appHref={appHref}
             onChanged={reload}
           />
         </Card>

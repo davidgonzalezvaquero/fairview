@@ -1,8 +1,6 @@
-import Heading from '@atlaskit/heading/heading';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
+import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { CrossPeriodContent } from '../features/crossPeriod/components/CrossPeriodContent';
 import { CrossPeriodFilters } from '../features/crossPeriod/components/CrossPeriodFilters';
@@ -27,24 +25,22 @@ export const CrossPeriodInsightsPage = ({
   const view = insights.data;
 
   return (
-    <Stack space="space.200">
-      <Stack space="space.050">
-        <Heading as="h1" size="large">
-          Insights
-        </Heading>
-        <Text color="color.text.subtle">Comparison across closed reviews</Text>
-      </Stack>
-      <TeamReviewsBlock api={insightsApi} onOpenReview={onOpenTeamReview} />
-      <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
-        <Text size="small" color="color.text.subtle">
-          {view?.periodsText
+    <Stack space="space.300">
+      <PageHeader
+        title="Insights"
+        description="Comparison across closed reviews"
+        meta={
+          view?.periodsText
             ? `${view.periodsText}. Only closed reviews with answers are included. Groups under 3 people are hidden. No rankings.`
-            : 'Aggregated data only. Groups under 3 people are hidden. No rankings.'}
-        </Text>
-        {view && (
-          <CrossPeriodFilters teams={view.filters.teams} value={filter} onChange={setFilter} />
-        )}
-      </Inline>
+            : 'Aggregated data only. Groups under 3 people are hidden. No rankings.'
+        }
+        actions={
+          view && (
+            <CrossPeriodFilters teams={view.filters.teams} value={filter} onChange={setFilter} />
+          )
+        }
+      />
+      <TeamReviewsBlock api={insightsApi} onOpenReview={onOpenTeamReview} />
       {view?.includesSampleData && (
         <SectionMessage appearance="information">
           Includes sample data. A Jira admin can remove it in Settings.

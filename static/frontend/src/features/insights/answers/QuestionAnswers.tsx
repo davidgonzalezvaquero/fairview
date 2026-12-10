@@ -20,7 +20,7 @@ export const QuestionAnswers = ({ question }: QuestionAnswersProps): ReactElemen
         <Text size="small" color="color.text.subtle">
           {question.competency}
         </Text>
-        <Heading as="h2" size="xsmall">
+        <Heading as="h2" size="small">
           {question.order}. {question.title}
         </Heading>
       </Stack>
