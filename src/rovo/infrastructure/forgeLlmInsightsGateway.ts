@@ -151,7 +151,10 @@ const complete = async (system: string, data: string, maxTokens: number): Promis
   });
   const content = response.choices[0]?.message.content;
   const text = Array.isArray(content) ? content.map((part) => part.text).join('') : content;
-  if (!text) throw new Error(`Forge LLM returned no content (${String(response.choices[0]?.finish_reason)})`);
+  if (!text)
+    throw new Error(
+      `Forge LLM returned no content (${String(response.choices[0]?.finish_reason)})`,
+    );
   return stripFence(text);
 };
 
