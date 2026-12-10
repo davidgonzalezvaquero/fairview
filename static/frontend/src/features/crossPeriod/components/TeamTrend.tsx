@@ -23,7 +23,7 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
     <CollapsibleCard title="Teams over time" storageKey="crossPeriod.teams">
       <Stack space="space.100">
         <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
-          <Text size="small" color="color.text.subtle">
+          <Text color="color.text.subtle">
             Each cell compares the team’s average peer rating with the average of the same review.
           </Text>
           <HeatLegend />

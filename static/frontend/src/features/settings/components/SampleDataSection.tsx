@@ -71,7 +71,7 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
           )}
           {status && !noTeams && (
             <Stack space="space.050">
-              <Text size="small" color="color.text.subtle">
+              <Text color="color.text.subtle">
                 Choose up to {status.maxTeams} teams with {status.minTeamSize} or more people each.
                 Sample data uses at most {status.maxPeople} people in total. If you are not in a
                 team you choose, you are added to the sample reviews so you can try the review form.

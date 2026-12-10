@@ -44,7 +44,7 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
       }
     >
       <Stack space="space.100">
-        <Text size="small" color="color.text.subtle">
+        <Text color="color.text.subtle">
           Average rating per competency in each closed review. The dashed line is Self and the solid
           line is the peers average.
         </Text>

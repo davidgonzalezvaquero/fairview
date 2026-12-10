@@ -68,11 +68,7 @@ export const TeamCard = ({
       </Inline>
       <Stack space="space.050">
         <Text weight="bold">{team.name}</Text>
-        {team.description && (
-          <Text size="small" maxLines={2}>
-            {team.description}
-          </Text>
-        )}
+        {team.description && <Text maxLines={2}>{team.description}</Text>}
         <Text size="small" color="color.text.subtle">
           {team.memberCount === 1 ? '1 person' : `${team.memberCount} people`}
         </Text>

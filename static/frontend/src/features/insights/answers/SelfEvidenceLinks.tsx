@@ -12,7 +12,7 @@ export interface SelfEvidenceLinksProps {
 export const SelfEvidenceLinks = ({ evidence }: SelfEvidenceLinksProps): ReactElement => (
   <Inline space="space.150" shouldWrap>
     {evidence.map((item) => (
-      <Text key={item.url} size="small">
+      <Text key={item.url}>
         <ExternalLink href={item.url}>{item.title}</ExternalLink>
       </Text>
     ))}

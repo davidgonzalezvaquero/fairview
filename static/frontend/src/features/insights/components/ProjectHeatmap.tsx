@@ -27,7 +27,7 @@ export const ProjectHeatmap = ({
   <SectionCard title="Projects and clients" collapseKey="review.projects">
     <Stack space="space.100">
       <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
-        <Text size="small" color="color.text.subtle">
+        <Text color="color.text.subtle">
           Average ratings of people who worked on each project, against the review average
         </Text>
         <HeatLegend />

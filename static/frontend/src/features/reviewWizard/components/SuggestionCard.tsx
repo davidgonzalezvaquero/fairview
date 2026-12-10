@@ -46,7 +46,7 @@ export const SuggestionCard = ({
         />
         <Box xcss={styles.indent}>
           <Stack space="space.075">
-            <Text id={helpId} color="color.text.subtle" size="small">
+            <Text id={helpId} color="color.text.subtle">
               {suggestion.helpText}
             </Text>
             <Inline space="space.100" alignBlock="center">

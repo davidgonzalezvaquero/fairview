@@ -51,7 +51,7 @@ const BarTooltip = ({
 export const EvidenceTrend = ({ reviews, values }: EvidenceTrendProps): ReactElement => (
   <CollapsibleCard title="Ratings with evidence by review" storageKey="crossPeriod.evidence">
     <Stack space="space.100">
-      <Text size="small" color="color.text.subtle">
+      <Text color="color.text.subtle">
         Share of peer ratings that link to at least one piece of work, per closed review.
       </Text>
       <AccessibleChart

@@ -73,10 +73,6 @@ export const RatingScale = (props: RatingScaleProps): ReactElement => (
         </Box>
       ))}
     </Box>
-    {props.helpText && (
-      <Text size="small" color="color.text.subtle">
-        {props.helpText}
-      </Text>
-    )}
+    {props.helpText && <Text color="color.text.subtle">{props.helpText}</Text>}
   </Stack>
 );
