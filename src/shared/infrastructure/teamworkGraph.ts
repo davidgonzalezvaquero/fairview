@@ -13,7 +13,7 @@ export interface GraphUserRef {
 }
 
 interface GraphConnection<T> {
-  readonly edges?: readonly { readonly node?: T | null }[];
+  readonly edges?: readonly ({ readonly node?: T | null } | null)[];
   readonly pageInfo?: { readonly hasNextPage?: boolean; readonly endCursor?: string | null };
 }
 
@@ -89,7 +89,7 @@ export const listNodes = async <T>(
 
   for (let page = 0; page < maxPages; page += 1) {
     const connection = await requestPage<T>(query, { ...variables, after }, field);
-    const nodes = (connection.edges ?? []).flatMap((edge) => (edge.node ? [edge.node] : []));
+    const nodes = (connection.edges ?? []).flatMap((edge) => (edge?.node ? [edge.node] : []));
     found.push(...nodes);
     after = connection.pageInfo?.hasNextPage
       ? (connection.pageInfo.endCursor ?? undefined)

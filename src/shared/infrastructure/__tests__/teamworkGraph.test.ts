@@ -70,7 +70,7 @@ describe('listNodes', () => {
     it('keeps the good items and warns with the safe code only', async () => {
       mockGraph.mockResolvedValue(
         reply({
-          data: { [WORK]: { edges: [{ node: { id: 'a' } }, { node: null }], pageInfo: {} } },
+          data: { [WORK]: { edges: [{ node: { id: 'a' } }, { node: null }, null], pageInfo: {} } },
           errors: [nullField],
         }),
       );

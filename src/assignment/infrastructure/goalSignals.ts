@@ -29,7 +29,7 @@ query Fairview_ListUserGoals($userId: ID!, $after: String) {
 interface GoalsResponse {
   readonly data?: {
     readonly atlassianUserGoalsAndProjects?: {
-      readonly edges?: readonly { readonly node?: { readonly id?: string } }[];
+      readonly edges?: readonly ({ readonly node?: { readonly id?: string } | null } | null)[];
       readonly pageInfo?: { readonly hasNextPage?: boolean; readonly endCursor?: string };
     };
   };
@@ -66,7 +66,7 @@ const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
     }
     // Projects match no fragment, so they carry no id and are not counted.
     for (const edge of connection.edges ?? []) {
-      if (edge.node?.id) goals.add(edge.node.id);
+      if (edge?.node?.id) goals.add(edge.node.id);
     }
     after = connection.pageInfo?.hasNextPage ? connection.pageInfo.endCursor : undefined;
     if (!after) break;
