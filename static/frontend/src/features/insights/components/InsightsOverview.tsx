@@ -2,11 +2,11 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import type { InsightsState } from '../hooks/useInsights';
 import { InsightsContent } from './InsightsContent';
 import { InsightsFilters } from './InsightsFilters';
+import { PageLoading } from '../../../components/PageLoading';
 
 export interface InsightsOverviewProps {
   readonly state: InsightsState;
@@ -26,7 +26,7 @@ export const InsightsOverview = (props: InsightsOverviewProps): ReactElement => 
         </Text>
         {view && <InsightsFilters options={view.filters} value={filter} onChange={setFilter} />}
       </Inline>
-      {insights.isLoading && <Spinner label="Loading insights" />}
+      {insights.isLoading && <PageLoading label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
       {view && !insights.error && (
         <InsightsContent

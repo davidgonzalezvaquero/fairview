@@ -3,7 +3,6 @@ import Button from '@atlaskit/button/default/button';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import { useCallback, type ReactElement } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
 import type { PersonRoute } from '../../../types/personRoute';
@@ -12,6 +11,7 @@ import { useRemoteResult } from '../hooks/useRemoteResult';
 import { AnswersBody } from './AnswersBody';
 import { AnswersHeader } from './AnswersHeader';
 import { PersonPager } from './PersonPager';
+import { PageLoading } from '../../../components/PageLoading';
 
 export interface PersonAnswersProps {
   readonly api: InsightsApi;
@@ -53,7 +53,7 @@ export const PersonAnswers = (props: PersonAnswersProps): ReactElement => {
           </Inline>
         }
       />
-      {isLoading && <Spinner label="Loading answers" />}
+      {isLoading && <PageLoading label="Loading answers" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {positionError && <SectionMessage appearance="error">{positionError}</SectionMessage>}
       {person && <AnswersBody person={person} />}

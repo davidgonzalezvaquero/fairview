@@ -5,7 +5,6 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import SectionMessageAction from '@atlaskit/section-message/section-message-action';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReviewDetailView } from '@shared/types';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
@@ -22,6 +21,7 @@ import { Card } from '../../components/Card';
 import { useReviewWizard } from './hooks/useReviewWizard';
 import { useCompetencies } from './hooks/useCompetencies';
 import { useTeams } from './hooks/useTeams';
+import { PageLoading } from '../../components/PageLoading';
 
 const styles = cssMap({
   // Same gap as the page Stack, only while the save error is shown.
@@ -199,7 +199,7 @@ const ReviewWizardEditor = (
   props: ReviewWizardProps & { readonly reviewId: string },
 ): ReactElement => {
   const { review, error, isLoading } = useReviewDetail(props.api, props.reviewId);
-  if (isLoading) return <Spinner label="Loading review" />;
+  if (isLoading) return <PageLoading label="Loading review" />;
   if (error) return <SectionMessage appearance="error">{error}</SectionMessage>;
   if (!review) return <SectionMessage appearance="error">Review not found</SectionMessage>;
   return <WizardForm {...props} key={props.reviewId} detail={review} />;

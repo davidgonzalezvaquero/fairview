@@ -3,7 +3,6 @@ import Heading from '@atlaskit/heading/heading';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import Tab from '@atlaskit/tabs/tab';
 import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
@@ -16,6 +15,7 @@ import { SampleDataSection } from '../features/settings/components/SampleDataSec
 import { useSettings } from '../features/settings/hooks/useSettings';
 import type { SampleDataApi } from '../ports/SampleDataApi';
 import type { SettingsApi } from '../ports/SettingsApi';
+import { PageLoading } from '../components/PageLoading';
 
 // Tab panels are flex containers: without a full width the HR card shrinks to its content.
 const styles = cssMap({
@@ -45,7 +45,7 @@ export const SettingsPage = ({ api, sampleDataApi, isHrAdmin }: SettingsPageProp
         <TabPanel>
           <Box xcss={styles.panel}>
             <Stack space="space.200">
-              {settings.isLoading && <Spinner label="Loading" />}
+              {settings.isLoading && <PageLoading label="Loading" />}
               {settings.error && (
                 <SectionMessage appearance="error">{settings.error}</SectionMessage>
               )}

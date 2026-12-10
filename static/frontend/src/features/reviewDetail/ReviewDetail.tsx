@@ -1,6 +1,5 @@
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import Spinner from '@atlaskit/spinner/spinner';
 import Tab from '@atlaskit/tabs/tab';
 import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
@@ -27,6 +26,7 @@ import { useCloseReview } from './hooks/useCloseReview';
 import { useDeleteReview } from './hooks/useDeleteReview';
 import { useLaunchReview } from './hooks/useLaunchReview';
 import { useManagerAssignment } from './hooks/useManagerAssignment';
+import { PageLoading } from '../../components/PageLoading';
 
 export interface ReviewDetailProps {
   readonly api: FairviewApi;
@@ -74,7 +74,7 @@ export const ReviewDetail = ({
     setSelected(reviewStatus === 'DRAFT' ? 1 : 0);
   }, [reviewIdLoaded, reviewStatus]);
 
-  if (isLoading) return <Spinner label="Loading review" />;
+  if (isLoading) return <PageLoading label="Loading review" />;
   if (error || !review) {
     return <ReviewLoadError message={error ?? 'Review not found'} onBack={onBack} />;
   }

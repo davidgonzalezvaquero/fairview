@@ -3,12 +3,12 @@ import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import { SampleLabel } from '../../../components/SampleLabel';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResultDetail } from '../hooks/useMyResultDetail';
 import { MyResultBody } from './MyResultBody';
+import { PageLoading } from '../../../components/PageLoading';
 
 export interface MyResultDetailProps {
   readonly api: MyResultsApi;
@@ -34,7 +34,7 @@ export const MyResultDetail = (props: MyResultDetailProps): ReactElement => {
           Back to My results
         </Button>
       </Inline>
-      {isLoading && <Spinner label="Loading" />}
+      {isLoading && <PageLoading label="Loading" />}
       {error && <SectionMessage appearance="error">Unable to load your results</SectionMessage>}
       {result && <MyResultBody result={result} />}
     </Stack>

@@ -3,7 +3,9 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import type { ReactElement, ReactNode } from 'react';
 
 const styles = cssMap({
-  area: { overflowX: 'auto' },
+  // `overflowX: auto` alone turns `overflowY` into `auto` too (CSS rule), and a 1px overflow then
+  // shows a vertical scrollbar on tables that fit.
+  area: { overflowX: 'auto', overflowY: 'hidden' },
   // Narrow screens: keep columns readable and scroll, instead of splitting words.
   content: { '@media not all and (min-width: 48rem)': { minWidth: '640px' } },
 });

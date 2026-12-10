@@ -4,12 +4,21 @@ import { useNavigation } from '../hooks/useNavigation';
 import type { NavigationLocation, NavigationPort } from '../ports/NavigationPort';
 import { parsePersonRoute, toPersonPath, type PersonRoute } from '../types/personRoute';
 import {
+  parseAssessmentId,
+  parseMyResultId,
   parseReviewId,
   parseTeamReviewId,
+  toAssessmentPath,
+  toMyResultPath,
   toReviewPath,
   toTeamReviewPath,
 } from '../types/reviewRoute';
-import { INSIGHTS_PATH, REVIEWS_PATH } from '../types/sectionPaths';
+import {
+  INSIGHTS_PATH,
+  MY_RESULTS_PATH,
+  PENDING_REVIEWS_PATH,
+  REVIEWS_PATH,
+} from '../types/sectionPaths';
 
 export interface PersonRouteState {
   readonly isReady: boolean;
@@ -33,6 +42,16 @@ export interface PersonRouteState {
   readonly teamReviewId?: string;
   readonly openTeamReview: (reviewId: string) => void;
   readonly openInsightsList: () => void;
+  /** The form on screen (`/pending-reviews/<assignmentId>`). The backend checks it is the user's. */
+  readonly assessmentId?: string;
+  readonly openAssessment: (assignmentId: string) => void;
+  readonly openPendingList: () => void;
+  /** The result on screen (`/my-results/<reviewId>`). */
+  readonly myResultId?: string;
+  readonly openMyResult: (reviewId: string) => void;
+  readonly openMyResultsList: () => void;
+  /** The row a list should focus: the item the user just came back from. */
+  readonly focusId?: string;
 }
 
 const FROM_INSIGHTS = { fromInsights: true } as const;
@@ -40,6 +59,11 @@ const FROM_PERSON = { fromPerson: true } as const;
 
 const hasMark = (state: unknown, mark: 'fromInsights' | 'fromPerson'): boolean =>
   typeof state === 'object' && state !== null && mark in state;
+
+const focusOf = (state: unknown): string | undefined => {
+  if (typeof state !== 'object' || state === null || !('focusId' in state)) return undefined;
+  return typeof state.focusId === 'string' ? state.focusId : undefined;
+};
 
 /** A link (sidebar included) rather than a way back from the person page. */
 const isNewVisit = (location: NavigationLocation): boolean =>
@@ -122,5 +146,15 @@ export const usePersonRoute = (
     teamReviewId: canSeeInsights && location ? parseTeamReviewId(location.pathname) : undefined,
     openTeamReview: (reviewId) => move(() => navigation?.push(toTeamReviewPath(reviewId))),
     openInsightsList: () => move(() => navigation?.push(INSIGHTS_PATH)),
+    assessmentId: location ? parseAssessmentId(location.pathname) : undefined,
+    openAssessment: (assignmentId) => move(() => navigation?.push(toAssessmentPath(assignmentId))),
+    openPendingList: () => move(() => navigation?.push(PENDING_REVIEWS_PATH)),
+    myResultId: location ? parseMyResultId(location.pathname) : undefined,
+    openMyResult: (reviewId) => move(() => navigation?.push(toMyResultPath(reviewId))),
+    openMyResultsList: () => {
+      const reviewId = location ? parseMyResultId(location.pathname) : undefined;
+      move(() => navigation?.push(MY_RESULTS_PATH, reviewId ? { focusId: reviewId } : undefined));
+    },
+    focusId: focusOf(location?.state),
   };
 };

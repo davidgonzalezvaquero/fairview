@@ -8,8 +8,9 @@ import SectionMessageAction from '@atlaskit/section-message/section-message-acti
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';
 import type { MenuKey } from '@shared/types';
-import { useEffect, useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { ExternalLinkProvider } from '../components/ExternalLink';
+import { PageLoading } from '../components/PageLoading';
 import { NOT_READY_MESSAGE, useCurrentUser } from '../features/identity/hooks/useCurrentUser';
 import { PersonAnswersPage } from '../pages/PersonAnswersPage';
 import { sectionOfPath } from '../types/sectionPaths';
@@ -41,17 +42,12 @@ const defaultSection = (menu: readonly MenuKey[] | undefined): MenuKey | undefin
 
 export const App = (props: AppProps): ReactElement => {
   const { user, error, isLoading, isPreparing, retry } = useCurrentUser(props.api);
-  const [assignmentId, setAssignmentId] = useState<string | undefined>(undefined);
   const person = usePersonRoute(props.navigationPort, user?.menu ?? NO_MENU);
   const { route, visit } = person;
 
   // The URL only picks a section the backend put in this user's menu.
   const linked = sectionOfPath(person.pathname);
   const section = linked && user?.menu.includes(linked) ? linked : defaultSection(user?.menu);
-
-  useEffect(() => {
-    setAssignmentId(undefined);
-  }, [visit, section]);
 
   return (
     <ExternalLinkProvider open={props.openExternalUrl}>
@@ -63,7 +59,7 @@ export const App = (props: AppProps): ReactElement => {
               <Text>Getting Fairview ready… The first time can take up to a minute.</Text>
             </Inline>
           ) : (
-            (isLoading || (user && !person.isReady)) && <Spinner label="Loading" />
+            (isLoading || (user && !person.isReady)) && <PageLoading label="Loading" />
           )}
           {error && (
             <SectionMessage
@@ -98,7 +94,13 @@ export const App = (props: AppProps): ReactElement => {
               {...props}
               section={section}
               isHrAdmin={user.menu.includes('reviews')}
-              assignmentId={assignmentId}
+              assessmentId={person.assessmentId}
+              onOpenAssessment={person.openAssessment}
+              onOpenPendingList={person.openPendingList}
+              myResultId={person.myResultId}
+              onOpenMyResult={person.openMyResult}
+              onOpenMyResultsList={person.openMyResultsList}
+              focusId={person.focusId}
               reviewId={person.reviewId}
               teamReviewId={person.teamReviewId}
               onOpenTeamReview={person.openTeamReview}
@@ -107,8 +109,6 @@ export const App = (props: AppProps): ReactElement => {
               onOpenReviewList={person.openReviewList}
               returnTo={person.returnTo}
               onOpenAnswers={person.open}
-              onOpenAssessment={setAssignmentId}
-              onCloseAssessment={() => setAssignmentId(undefined)}
             />
           )}
         </Stack>

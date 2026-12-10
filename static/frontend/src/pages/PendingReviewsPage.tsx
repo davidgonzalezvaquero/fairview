@@ -2,11 +2,11 @@ import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import { ReviewCard } from '../features/myReviews/components/ReviewCard';
 import { useMyAssignments } from '../features/myReviews/hooks/useMyAssignments';
 import type { AssessmentApi } from '../ports/AssessmentApi';
+import { PageLoading } from '../components/PageLoading';
 
 export interface PendingReviewsPageProps {
   readonly api: AssessmentApi;
@@ -27,7 +27,7 @@ export const PendingReviewsPage = (props: PendingReviewsPageProps): ReactElement
           “{notice.reviewName}” has closed. Pending reviews can no longer be submitted.
         </SectionMessage>
       ))}
-      {isLoading && <Spinner label="Loading your reviews" />}
+      {isLoading && <PageLoading label="Loading your reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {!isLoading && !error && reviews.length === 0 && <Text>No pending reviews</Text>}
       {reviews.map((review) => (

@@ -11,6 +11,8 @@ const SECTION_PATHS: Readonly<Record<MenuKey, string>> = {
 
 export const REVIEWS_PATH = SECTION_PATHS.reviews;
 export const INSIGHTS_PATH = SECTION_PATHS.insights;
+export const PENDING_REVIEWS_PATH = SECTION_PATHS.pendingReviews;
+export const MY_RESULTS_PATH = SECTION_PATHS.myResults;
 
 /** The section of a path, or `undefined` for the root and for unknown paths. */
 export const sectionOfPath = (pathname: string): MenuKey | undefined =>

@@ -3,7 +3,6 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import { CrossPeriodContent } from '../features/crossPeriod/components/CrossPeriodContent';
 import { CrossPeriodFilters } from '../features/crossPeriod/components/CrossPeriodFilters';
@@ -11,6 +10,7 @@ import { TeamReviewsBlock } from '../features/crossPeriod/components/TeamReviews
 import { useCrossPeriodInsights } from '../features/crossPeriod/hooks/useCrossPeriodInsights';
 import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
 import type { InsightsApi } from '../ports/InsightsApi';
+import { PageLoading } from '../components/PageLoading';
 
 export interface CrossPeriodInsightsPageProps {
   readonly api: CrossPeriodInsightsApi;
@@ -50,7 +50,7 @@ export const CrossPeriodInsightsPage = ({
           Includes sample data. A Jira admin can remove it in Settings.
         </SectionMessage>
       )}
-      {insights.isLoading && <Spinner label="Loading insights" />}
+      {insights.isLoading && <PageLoading label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
       {view && !insights.error && <CrossPeriodContent view={view} themes={themes} />}
     </Stack>

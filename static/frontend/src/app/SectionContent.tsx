@@ -13,9 +13,16 @@ import type { AppDependencies } from './dependencies';
 
 export interface SectionContentProps extends AppDependencies {
   readonly section: MenuKey;
-  readonly assignmentId: string | undefined;
+  /** The form the URL points to (`/pending-reviews/<assignmentId>`). */
+  readonly assessmentId: string | undefined;
   readonly onOpenAssessment: (assignmentId: string) => void;
-  readonly onCloseAssessment: () => void;
+  readonly onOpenPendingList: () => void;
+  /** The result the URL points to (`/my-results/<reviewId>`). */
+  readonly myResultId: string | undefined;
+  readonly onOpenMyResult: (reviewId: string) => void;
+  readonly onOpenMyResultsList: () => void;
+  /** The row a list focuses when the user comes back to it. */
+  readonly focusId: string | undefined;
   readonly reviewId: string | undefined;
   /** The team review the URL points to, in Insights. */
   readonly teamReviewId: string | undefined;
@@ -32,9 +39,13 @@ export interface SectionContentProps extends AppDependencies {
 /** Route switch. `section` always comes from the menu the backend sent for this user. */
 export const SectionContent = ({
   section,
-  assignmentId,
+  assessmentId,
   onOpenAssessment,
-  onCloseAssessment,
+  onOpenPendingList,
+  myResultId,
+  onOpenMyResult,
+  onOpenMyResultsList,
+  focusId,
   reviewId,
   teamReviewId,
   onOpenTeamReview,
@@ -96,18 +107,26 @@ export const SectionContent = ({
   }
 
   if (section === 'myResults') {
-    return <MyResultsPage api={myResultsApi} />;
+    return (
+      <MyResultsPage
+        api={myResultsApi}
+        reviewId={myResultId}
+        focusReviewId={focusId}
+        onOpenResult={onOpenMyResult}
+        onOpenList={onOpenMyResultsList}
+      />
+    );
   }
 
   if (section === 'pendingReviews') {
-    return assignmentId === undefined ? (
+    return assessmentId === undefined ? (
       <PendingReviewsPage api={assessmentApi} onOpenAssessment={onOpenAssessment} />
     ) : (
       <AssessmentPage
         api={assessmentApi}
         evidenceApi={evidenceApi}
-        assignmentId={assignmentId}
-        onBack={onCloseAssessment}
+        assignmentId={assessmentId}
+        onBack={onOpenPendingList}
       />
     );
   }

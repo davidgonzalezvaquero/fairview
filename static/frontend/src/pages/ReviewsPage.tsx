@@ -3,7 +3,6 @@ import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
 import { Card } from '../components/Card';
@@ -17,6 +16,7 @@ import type { NavigationPort } from '../ports/NavigationPort';
 import type { ReviewDeleteApi } from '../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 import type { PersonRoute } from '../types/personRoute';
+import { PageLoading } from '../components/PageLoading';
 
 export interface ReviewsPageProps {
   readonly api: FairviewApi;
@@ -83,7 +83,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
           New performance review
         </Button>
       </Inline>
-      {isLoading && <Spinner label="Loading reviews" />}
+      {isLoading && <PageLoading label="Loading reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {!isLoading && !error && (
         <Card>

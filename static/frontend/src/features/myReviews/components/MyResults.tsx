@@ -2,11 +2,11 @@ import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
-import Spinner from '@atlaskit/spinner/spinner';
 import type { ReactElement } from 'react';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResults } from '../hooks/useMyResults';
 import { MyResultsTable } from './MyResultsTable';
+import { PageLoading } from '../../../components/PageLoading';
 
 export interface MyResultsProps {
   readonly api: MyResultsApi;
@@ -25,7 +25,7 @@ export const MyResults = (props: MyResultsProps): ReactElement | null => {
   if (error) {
     return <SectionMessage appearance="error">Unable to load your results</SectionMessage>;
   }
-  if (!data) return props.asPageTitle ? <Spinner label="Loading your results" /> : null;
+  if (!data) return props.asPageTitle ? <PageLoading label="Loading your results" /> : null;
   if (data.results.length === 0) {
     if (!props.asPageTitle) return null;
     return (
