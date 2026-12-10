@@ -62,6 +62,7 @@ Se arrastra desde el 30-nov. La Definición sigue describiendo lo original en es
 | 05 Navegación: Insights · Reviews · Me > My reviews | `Pending reviews` y `My results` arriba, y el grupo Admin (`Insights`, `Performance reviews`, `Settings`) | Propuestas 01 |
 | 06 My results: Summary by Rovo | Sin `Context`, que sale de notas de compañeros | D-19 |
 | 08 Arquitectura: app de página completa | `global:ui` con menú nativo | D-20 |
+| 06 Draft, People: «No alerts» | Icono pequeño con tooltip en las filas con menos de 3 compañeros (`Only N peers. Peer results will stay hidden.`) | Sistema visual común, P-4 |
 
 Propuesta: añadir al final de la Definición un apartado «Decisiones de implementación» con una línea por cada una. También están abiertas las mejoras a la Definición D1–D19 de [MEJORAS.md](MEJORAS.md) §1.
 

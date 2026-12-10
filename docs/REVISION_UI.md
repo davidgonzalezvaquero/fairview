@@ -177,7 +177,9 @@ Cada fase se valida con `npm run validate`, `forge lint` y una revisión en el n
 
 ---
 
-## 6. Decisiones pendientes para el usuario
+## 6. Decisiones (todas aceptadas por el usuario el 2026-12-10)
+
+Maqueta: [Fairview — propuesta visual](https://claude.ai/artifact/VQ18LmFM9makXff2ARRZk4). Registro en `DECISIONS.md`, «Sistema visual común».
 
 | # | Pregunta | Qué dice la fuente | Propuesta |
 | --- | --- | --- | --- |
