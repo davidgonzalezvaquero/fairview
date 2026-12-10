@@ -3,9 +3,10 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import { token } from '@atlaskit/tokens';
-import type { ReviewInsightsView, ReviewThemesView } from '@shared/types';
+import type { ReviewInsightsView, ReviewSentenceKey, ReviewThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import type { RemoteResult } from '../hooks/useRemoteResult';
+import type { Summaries } from '../hooks/useSummaries';
 import { InsightKpis } from './InsightKpis';
 import { ProjectHeatmap } from './ProjectHeatmap';
 import { RatingDistribution } from './RatingDistribution';
@@ -22,6 +23,7 @@ const styles = cssMap({
 export interface InsightsContentProps {
   readonly view: ReviewInsightsView;
   readonly themes: RemoteResult<ReviewThemesView>;
+  readonly summaries: Summaries<ReviewSentenceKey>;
   readonly focusPersonKey?: string;
   readonly onViewAnswers: (personKey: string) => void;
 }
@@ -40,7 +42,7 @@ export const InsightsContent = (props: InsightsContentProps): ReactElement => {
         onViewAnswers={props.onViewAnswers}
       />
       {view.competencies && view.competencies.length > 0 && (
-        <CompetencyPairsChart competencies={view.competencies} />
+        <CompetencyPairsChart competencies={view.competencies} summaries={props.summaries} />
       )}
       <Box xcss={styles.pair}>
         {(view.distribution || view.hiddenPeople) && (

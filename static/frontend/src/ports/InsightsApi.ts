@@ -5,6 +5,8 @@ import type {
   GetInsightsResponse,
   GetPersonAnswersRequest,
   GetPersonAnswersResponse,
+  GetReviewSummariesRequest,
+  GetReviewSummariesResponse,
   GetReviewThemesRequest,
   GetReviewThemesResponse,
   ListTeamReviewsResponse,
@@ -14,6 +16,7 @@ import type {
 /** Frontend port for FV-5 / FV-6b. Implementations live in `adapters`. */
 export interface InsightsApi {
   getInsights(r: GetInsightsRequest): Promise<Result<GetInsightsResponse>>;
+  getReviewSummaries(r: GetReviewSummariesRequest): Promise<Result<GetReviewSummariesResponse>>;
   getReviewThemes(r: GetReviewThemesRequest): Promise<Result<GetReviewThemesResponse>>;
   getPersonAnswers(r: GetPersonAnswersRequest): Promise<Result<GetPersonAnswersResponse>>;
   listTeamReviews(): Promise<Result<ListTeamReviewsResponse>>;

@@ -75,6 +75,8 @@ export interface CompetencyTrendRowView {
    * Same order and length as `reviews`; null under the same 3-people rule as `values`.
    */
   readonly selfValues: readonly (number | null)[];
+  /** Latest minus previous review of `values`, one decimal. Null if either side has no value. */
+  readonly change: number | null;
 }
 
 /** One row of the team heatmap. */
@@ -138,3 +140,29 @@ export type GetCrossPeriodInsightsResponse = CrossPeriodInsightsView;
 export type GetCrossPeriodThemesRequest = CrossPeriodFilter;
 
 export type GetCrossPeriodThemesResponse = CrossPeriodThemesView;
+
+export type CrossPeriodSentenceKey =
+  | 'peerAverage'
+  | 'ratingsWithEvidence'
+  | 'completion'
+  | 'selfPeersGap'
+  | 'competencies'
+  | 'evidence';
+
+/**
+ * Sentences written by the LLM about the numbers on screen, stored by the backend (D-18, note of
+ * 2026-12-10). Never about people (D-03). They carry no accountId, name or count of people.
+ */
+export interface CrossPeriodSummariesView {
+  /**
+   * True when no sentence will ever come for this view (fewer than 2 reviews, or no series with
+   * a visible value in every review): the UI shows neither sentences nor a loading indicator.
+   */
+  readonly hidden: boolean;
+  /** Only keys that have a sentence. Empty when the LLM failed: the next visit tries again. */
+  readonly sentences: Readonly<Partial<Record<CrossPeriodSentenceKey, string>>>;
+}
+
+export type GetCrossPeriodSummariesRequest = CrossPeriodFilter;
+
+export type GetCrossPeriodSummariesResponse = CrossPeriodSummariesView;

@@ -1,3 +1,4 @@
+import type { InsightSentenceInput } from '../../insight/domain/entities';
 import type { EvidenceSelectionInput, PersonSummaryInput, ThemeDetectionInput } from './entities';
 
 export interface RovoEvidenceGateway {
@@ -20,6 +21,8 @@ export interface RovoInsightsGateway {
   describeContext(contextNotes: readonly string[]): Promise<unknown>;
   /** Expected `{"themes":[{"title":"","tone":"CONCERN","refs":["c1"]}]}`. */
   detectThemes(input: ThemeDetectionInput): Promise<unknown>;
+  /** One JSON object with the keys of the kind. Gets aggregated figures only (D-03). */
+  writeInsightSentences(input: InsightSentenceInput): Promise<unknown>;
 }
 
 /**

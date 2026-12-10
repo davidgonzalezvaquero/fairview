@@ -39,6 +39,13 @@ export const lastValue = (values: readonly (number | null)[]): number | null => 
   return null;
 };
 
+/** `↑ 0.1` / `↓ 0.1` / `0.0` next to a value; null shows nothing. Sign and size come from the backend. */
+export const changeText = (change: number | null): string | null => {
+  if (change === null) return null;
+  const arrow = change > 0 ? '↑ ' : change < 0 ? '↓ ' : '';
+  return `${arrow}${Math.abs(change).toFixed(1)}`;
+};
+
 /** `↑ 0.1 vs Q3`: sign and size come from the backend; zero has no arrow. */
 export const deltaText = (
   change: number | null,

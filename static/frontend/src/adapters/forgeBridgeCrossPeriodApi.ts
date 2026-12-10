@@ -2,6 +2,8 @@ import { invoke } from '@forge/bridge';
 import type {
   GetCrossPeriodInsightsRequest,
   GetCrossPeriodInsightsResponse,
+  GetCrossPeriodSummariesRequest,
+  GetCrossPeriodSummariesResponse,
   GetCrossPeriodThemesRequest,
   GetCrossPeriodThemesResponse,
   Result,
@@ -17,6 +19,16 @@ export const forgeBridgeCrossPeriodApi: CrossPeriodInsightsApi = {
     unwrapResponse(
       await invoke<Record<string, unknown>, Result<GetCrossPeriodInsightsResponse>>(
         'getCrossPeriodInsights',
+        { ...request },
+      ),
+    ),
+
+  getCrossPeriodSummaries: async (
+    request: GetCrossPeriodSummariesRequest,
+  ): Promise<Result<GetCrossPeriodSummariesResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, unknown>, Result<GetCrossPeriodSummariesResponse>>(
+        'getCrossPeriodSummaries',
         { ...request },
       ),
     ),

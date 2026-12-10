@@ -4,10 +4,12 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
-import type { CompetencyPairView } from '@shared/types';
+import type { CompetencyPairView, ReviewSentenceKey } from '@shared/types';
 import type { ReactElement } from 'react';
 import { ChartLegend } from '../../../components/ChartLegend';
 import { chartColors } from '../../../components/chartTokens';
+import { SummarySentence } from '../../../components/SummarySentence';
+import type { Summaries } from '../hooks/useSummaries';
 import { formatValue } from '../utils/format';
 import { RoleValue } from './RoleValue';
 import { SectionCard } from './SectionCard';
@@ -79,15 +81,20 @@ const Axis = (): ReactElement => (
 
 export interface CompetencyPairsChartProps {
   readonly competencies: readonly CompetencyPairView[];
+  readonly summaries: Summaries<ReviewSentenceKey>;
 }
 
-export const CompetencyPairsChart = ({ competencies }: CompetencyPairsChartProps): ReactElement => (
+export const CompetencyPairsChart = ({
+  competencies,
+  summaries,
+}: CompetencyPairsChartProps): ReactElement => (
   <SectionCard
     title="Self vs peers by competency"
     collapseKey="review.competencies"
     aside={<ChartLegend items={LEGEND} />}
   >
     <Stack space="space.100">
+      <SummarySentence pending={summaries.pending} sentence={summaries.sentences.competencies} />
       <Box
         as="ul"
         xcss={styles.list}

@@ -28,6 +28,8 @@ import { handler as getReviewThemesHandler } from '../insight/resolvers/getRevie
 import { handler as closeReviewHandler } from '../insight/resolvers/closeReview';
 import { handler as getCrossPeriodInsightsHandler } from '../insight/resolvers/getCrossPeriodInsights';
 import { handler as getCrossPeriodThemesHandler } from '../insight/resolvers/getCrossPeriodThemes';
+import { handler as getCrossPeriodSummariesHandler } from '../insight/resolvers/getCrossPeriodSummaries';
+import { handler as getReviewSummariesHandler } from '../insight/resolvers/getReviewSummaries';
 import { handler as getMyResultsHandler } from '../insight/resolvers/getMyResults';
 import { handler as getMyResultDetailHandler } from '../insight/resolvers/getMyResultDetail';
 import { handler as getSampleDataStatusHandler } from '../sample/resolvers/getSampleDataStatus';
@@ -70,6 +72,8 @@ const handlers: Readonly<Record<string, DefinitionsHandler>> = {
   closeReview: closeReviewHandler,
   getCrossPeriodInsights: getCrossPeriodInsightsHandler,
   getCrossPeriodThemes: getCrossPeriodThemesHandler,
+  getCrossPeriodSummaries: getCrossPeriodSummariesHandler,
+  getReviewSummaries: getReviewSummariesHandler,
   getMyResults: getMyResultsHandler,
   getMyResultDetail: getMyResultDetailHandler,
   getSampleDataStatus: getSampleDataStatusHandler,

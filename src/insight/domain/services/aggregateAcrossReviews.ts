@@ -167,11 +167,16 @@ const competencyRows = (
     ),
   );
   return [...labels]
-    .map(([key, competency]) => ({
-      competency,
-      values: figures.map((f) => f.competencies.get(key) ?? null),
-      selfValues: figures.map((f) => f.selfCompetencies.get(key) ?? null),
-    }))
+    .map(([key, competency]): CompetencyTrendRowView => {
+      const values = figures.map((f) => f.competencies.get(key) ?? null);
+      return {
+        competency,
+        values,
+        selfValues: figures.map((f) => f.selfCompetencies.get(key) ?? null),
+        // Latest against the one before it, as the KPIs do. Hidden on either side: null.
+        change: differenceOf(values[values.length - 1] ?? null, values[values.length - 2] ?? null),
+      };
+    })
     .sort((left, right) => left.competency.localeCompare(right.competency));
 };
 

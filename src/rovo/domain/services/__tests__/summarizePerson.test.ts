@@ -27,6 +27,7 @@ const gateway = (
     summarizePerson: summarize,
     describeContext,
     detectThemes: jest.fn(),
+    writeInsightSentences: jest.fn(),
   };
   return { rovo, summarize, describeContext };
 };

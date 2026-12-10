@@ -19,7 +19,7 @@ import type { TooltipContentProps } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import { chartColors } from '../../../components/chartTokens';
 import { formatValue } from '../../insights/utils/format';
-import { competencyPoints, lastValue } from '../utils/format';
+import { changeText, competencyPoints, lastValue } from '../utils/format';
 import type { CompetencyPoint } from '../utils/format';
 import { ChartTooltipContent } from './ChartTooltipContent';
 
@@ -61,9 +61,16 @@ export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps):
     <Stack space="space.100">
       <Inline space="space.100" spread="space-between" alignBlock="center">
         <Text weight="bold">{row.competency}</Text>
-        <Box as="span" xcss={styles.value}>
-          {formatValue(lastValue(row.values))}
-        </Box>
+        <Inline space="space.075" alignBlock="center">
+          <Box as="span" xcss={styles.value}>
+            {formatValue(lastValue(row.values))}
+          </Box>
+          {changeText(row.change) && (
+            <Text size="small" color="color.text.subtle">
+              {changeText(row.change)}
+            </Text>
+          )}
+        </Inline>
       </Inline>
       <ResponsiveContainer width="100%" height={110}>
         <LineChart

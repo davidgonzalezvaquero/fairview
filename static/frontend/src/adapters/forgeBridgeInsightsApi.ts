@@ -6,6 +6,8 @@ import type {
   GetInsightsResponse,
   GetPersonAnswersRequest,
   GetPersonAnswersResponse,
+  GetReviewSummariesRequest,
+  GetReviewSummariesResponse,
   GetReviewThemesRequest,
   GetReviewThemesResponse,
   ListTeamReviewsResponse,
@@ -22,6 +24,16 @@ export const forgeBridgeInsightsApi: InsightsApi = {
       await invoke<Record<string, unknown>, Result<GetInsightsResponse>>('getInsights', {
         ...request,
       }),
+    ),
+
+  getReviewSummaries: async (
+    request: GetReviewSummariesRequest,
+  ): Promise<Result<GetReviewSummariesResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, unknown>, Result<GetReviewSummariesResponse>>(
+        'getReviewSummaries',
+        { ...request },
+      ),
     ),
 
   getReviewThemes: async (

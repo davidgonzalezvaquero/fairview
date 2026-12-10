@@ -221,9 +221,9 @@ describe('aggregateAcrossReviews comparison', () => {
       { ...recent, competencies: ['Delivery', 'Teamwork'] },
     );
     expect(result.competencies).toEqual([
-      { competency: 'Delivery', values: [3, 3.7], selfValues: [4, 4] },
-      { competency: 'Ownership', values: [3, null], selfValues: [4, null] },
-      { competency: 'Teamwork', values: [null, 3.7], selfValues: [null, 4] },
+      { competency: 'Delivery', values: [3, 3.7], selfValues: [4, 4], change: 0.7 },
+      { competency: 'Ownership', values: [3, null], selfValues: [4, null], change: null },
+      { competency: 'Teamwork', values: [null, 3.7], selfValues: [null, 4], change: null },
     ]);
   });
 });

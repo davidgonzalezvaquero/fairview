@@ -3,7 +3,12 @@ import type { CrossPeriodFilter, CrossPeriodRange } from '../../shared/types';
 import type { CrossPeriodDependencies } from '../domain/services/loadCrossPeriodContext';
 import { sqlCrossPeriodThemeRepository } from '../infrastructure/sqlCrossPeriodThemeRepository';
 import { sqlSubmissionPresenceReader } from '../infrastructure/sqlSubmissionPresenceReader';
-import { closeDependencies, detect, insightReadDependencies } from './dependencies';
+import {
+  closeDependencies,
+  detect,
+  insightReadDependencies,
+  insightSentenceDependencies,
+} from './dependencies';
 import { parsePayload } from './parsePayload';
 
 /** Composition root and payload of the comparison resolvers (FV-9). */
@@ -24,6 +29,11 @@ export const crossPeriodThemeDependencies = {
   names,
   detect,
   themes: sqlCrossPeriodThemeRepository,
+};
+
+export const crossPeriodSummaryDependencies = {
+  ...crossPeriodDependencies,
+  ...insightSentenceDependencies,
 };
 
 const isRange = (value: string): value is CrossPeriodRange =>

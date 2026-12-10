@@ -15,12 +15,19 @@ import { sqlParticipantListReader } from '../../infrastructure/sqlParticipantLis
 import { sqlSubmissionPresenceReader } from '../../infrastructure/sqlSubmissionPresenceReader';
 import { teamworkGraphTeamNameReader } from '../../infrastructure/teamworkGraphTeamNameReader';
 import { handler as getCrossPeriodInsights } from '../getCrossPeriodInsights';
+import { handler as getCrossPeriodSummaries } from '../getCrossPeriodSummaries';
 import { handler as getCrossPeriodThemes } from '../getCrossPeriodThemes';
 
 jest.mock('../../infrastructure/sqlCrossPeriodThemeRepository', () => ({
   sqlCrossPeriodThemeRepository: {
     findThemes: jest.fn(async () => null),
     saveThemes: jest.fn(async () => undefined),
+  },
+}));
+jest.mock('../../infrastructure/sqlInsightSentenceRepository', () => ({
+  sqlInsightSentenceRepository: {
+    findSentences: jest.fn(async () => null),
+    saveSentences: jest.fn(async () => undefined),
   },
 }));
 jest.mock('../../../shared/infrastructure/sql/migration', () => ({
@@ -64,7 +71,7 @@ jest.mock('../../infrastructure/forgeSummaryJobQueue', () => ({
   forgeSummaryJobQueue: { enqueue: jest.fn() },
 }));
 jest.mock('../../../rovo/infrastructure/forgeLlmInsightsGateway', () => ({
-  forgeLlmInsightsGateway: { detectThemes: jest.fn() },
+  forgeLlmInsightsGateway: { detectThemes: jest.fn(), writeInsightSentences: jest.fn() },
 }));
 
 // People 1-3 report to `acc-boss`; person 4 does not and is alone in team `t2`.
@@ -87,9 +94,19 @@ const invoke = (handler: Handler, functionKey: string, payload: unknown): Promis
     context: {},
   } as Parameters<Handler>[0]);
 
+const SENTENCES = {
+  peerAverage: 'Average peer rating stayed at 4 across both reviews.',
+  ratingsWithEvidence: 'Ratings with evidence held at 100% across both reviews.',
+  completion: 'Completion held at 100% across both reviews.',
+  selfPeersGap: 'Self and peers stayed at the same level.',
+  competencies: 'All 2 competencies stayed stable.',
+  evidence: 'Evidence stayed at 100%.',
+};
+
 const callBoth = (payload: unknown): readonly (() => Promise<unknown>)[] => [
   () => invoke(getCrossPeriodInsights, 'getCrossPeriodInsights', payload),
   () => invoke(getCrossPeriodThemes as Handler, 'getCrossPeriodThemes', payload),
+  () => invoke(getCrossPeriodSummaries as Handler, 'getCrossPeriodSummaries', payload),
 ];
 
 const actAs = (accountId: string, groups: readonly string[] = []): void => {
@@ -123,6 +140,7 @@ beforeEach(() => {
     .mockResolvedValue(
       '{"themes":[{"title":"Estimates","tone":"CONCERN","refs":["c1","c3","c5"]}]}',
     );
+  jest.mocked(forgeLlmInsightsGateway.writeInsightSentences).mockResolvedValue(JSON.stringify(SENTENCES));
   actAs('acc-hr', ['hr-group']);
 });
 afterEach(() => {
@@ -130,11 +148,38 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
+describe('getCrossPeriodSummaries', () => {
+  const summaries = (): Promise<unknown> =>
+    invoke(getCrossPeriodSummaries as Handler, 'getCrossPeriodSummaries', { range: 'LAST_3_REVIEWS' });
+
+  it.each(['the LLM fails', 'the LLM breaks the guardrail'])(
+    'answers ok with no sentences when %s',
+    async (cause) => {
+      const gateway = jest.mocked(forgeLlmInsightsGateway.writeInsightSentences);
+      if (cause === 'the LLM fails') gateway.mockRejectedValue(new Error('down for acc-1'));
+      else gateway.mockResolvedValue(JSON.stringify({ ...SENTENCES, completion: 'Ranks 9 out of 5.' }));
+
+      const result = await summaries();
+
+      expect(result).toEqual({ ok: true, value: { hidden: false, sentences: {} } });
+      expect(logged()).toMatch(/Insight sentences not written/);
+      expect(logged()).not.toMatch(PRIVATE);
+    },
+  );
+
+  it('lets a manager of the people see sentences about their own figures', async () => {
+    actAs('acc-boss');
+    expect(await summaries()).toMatchObject({ ok: true, value: { hidden: false } });
+  });
+});
+
 describe('cross period resolvers', () => {
   it.each(['LAST_3_REVIEWS', 'LAST_2_YEARS'])(
     'returns both views for %s without leaking anyone',
     async (range) => {
-      const [insights, themes] = await Promise.all(callBoth({ range }).map((call) => call()));
+      const [insights, themes, summaries] = await Promise.all(
+        callBoth({ range }).map((call) => call()),
+      );
 
       expect(insights).toMatchObject({
         ok: true,
@@ -144,7 +189,8 @@ describe('cross period resolvers', () => {
         ok: true,
         value: { hidden: false, themes: [{ title: 'Estimates', trend: 'DOWN' }] },
       });
-      for (const result of [insights, themes]) {
+      expect(summaries).toEqual({ ok: true, value: { hidden: false, sentences: SENTENCES } });
+      for (const result of [insights, themes, summaries]) {
         expect(findPeerAuthorLeak(result)).toBeUndefined();
         expect(JSON.stringify(result)).not.toMatch(PRIVATE);
       }
@@ -163,6 +209,7 @@ describe('cross period resolvers', () => {
     }
     expect(sqlInsightDataReader.loadReviewsData).not.toHaveBeenCalled();
     expect(forgeLlmInsightsGateway.detectThemes).not.toHaveBeenCalled();
+    expect(forgeLlmInsightsGateway.writeInsightSentences).not.toHaveBeenCalled();
     expect(logged()).not.toMatch(PRIVATE);
   });
 

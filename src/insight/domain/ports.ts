@@ -10,7 +10,13 @@ import type {
   Review,
 } from '../../shared/types';
 import type { SampleScope } from '../../review/domain/ports';
-import type { CrossPeriodThemeView, ProjectMembership, ReviewInsightData } from './entities';
+import type {
+  CrossPeriodThemeView,
+  InsightSentenceInput,
+  InsightSentences,
+  ProjectMembership,
+  ReviewInsightData,
+} from './entities';
 
 export interface InsightReviewRepository {
   getReview(id: string): Promise<Review | null>;
@@ -171,6 +177,30 @@ export interface CrossPeriodThemeRepository {
     key: CrossPeriodThemeKey,
     themes: readonly CrossPeriodThemeView[],
     generatedAt: IsoDateTime,
+  ): Promise<void>;
+}
+
+/** Written by the LLM from aggregated facts only. Never throws. Implemented in `rovo`. */
+export interface InsightSentenceWriter {
+  /** Prompt version: part of the cache key, so changing the prompt regenerates. */
+  readonly version: number;
+  write(input: InsightSentenceInput): Promise<Result<InsightSentences>>;
+}
+
+/** What the sentences are about: only the aggregated figures, never who or which review. */
+export type InsightSentenceKey = InsightSentenceInput & { readonly version: number };
+
+export interface InsightSentenceRepository {
+  findSentences(key: InsightSentenceKey): Promise<InsightSentences | null>;
+  /**
+   * Insert, ignoring an existing row; then delete the rows generated before `keepAfter`.
+   * The adapter hashes the key; nothing about the viewer is stored.
+   */
+  saveSentences(
+    key: InsightSentenceKey,
+    sentences: InsightSentences,
+    generatedAt: IsoDateTime,
+    keepAfter: IsoDateTime,
   ): Promise<void>;
 }
 

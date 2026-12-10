@@ -1,7 +1,7 @@
 import { token } from '@atlaskit/tokens';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import type { CrossPeriodReviewView } from '@shared/types';
+import type { CrossPeriodReviewView, CrossPeriodSentenceKey } from '@shared/types';
 import type { ReactElement } from 'react';
 import {
   Bar,
@@ -18,6 +18,8 @@ import type { NameType, ValueType } from 'recharts/types/component/DefaultToolti
 import { brand, chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
+import { SummarySentence } from '../../../components/SummarySentence';
+import type { Summaries } from '../../insights/hooks/useSummaries';
 import { formatPercent } from '../../insights/utils/format';
 import { formatPeriod } from '../../reviews/utils/format';
 import type { EvidencePoint } from '../utils/format';
@@ -29,6 +31,7 @@ export interface EvidenceTrendProps {
   readonly reviews: readonly CrossPeriodReviewView[];
   /** Same order and length as `reviews`. */
   readonly values: readonly (number | null)[];
+  readonly summaries: Summaries<CrossPeriodSentenceKey>;
 }
 
 const percentLabel = (value: unknown): string =>
@@ -48,12 +51,13 @@ const BarTooltip = ({
   );
 };
 
-export const EvidenceTrend = ({ reviews, values }: EvidenceTrendProps): ReactElement => (
+export const EvidenceTrend = ({ reviews, values, summaries }: EvidenceTrendProps): ReactElement => (
   <CollapsibleCard title="Ratings with evidence by review" storageKey="crossPeriod.evidence">
     <Stack space="space.100">
       <Text size="small" color="color.text.subtle">
         Share of peer ratings that link to at least one piece of work, per closed review.
       </Text>
+      <SummarySentence pending={summaries.pending} sentence={summaries.sentences.evidence} />
       <AccessibleChart
         label="Bar chart of the percentage of ratings with evidence in each review. The table below has the same values."
         table={

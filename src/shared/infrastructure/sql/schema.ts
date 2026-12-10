@@ -93,6 +93,14 @@ export const CREATE_CROSS_PERIOD_THEMES_TABLE = `CREATE TABLE IF NOT EXISTS cros
   generated_at VARCHAR(40) NOT NULL
 )`;
 
+/** Sentences of Insights as JSON, keyed by a hash of the aggregated figures (D-18, 2026-12-10). */
+export const CREATE_INSIGHT_SENTENCES_TABLE = `CREATE TABLE IF NOT EXISTS insight_sentences (
+  cache_key VARCHAR(64) NOT NULL PRIMARY KEY,
+  kind VARCHAR(16) NOT NULL,
+  sentences TEXT NOT NULL,
+  generated_at VARCHAR(40) NOT NULL
+)`;
+
 /** App settings written by Jira admins (D-06). Not a business entity. */
 export const CREATE_APP_CONFIG_TABLE = `CREATE TABLE IF NOT EXISTS app_config (
   config_key VARCHAR(64) NOT NULL PRIMARY KEY,
