@@ -144,12 +144,17 @@ modules:
 resources:
   - key: fairview-ui
     path: static/frontend/build
+    tunnel:
+      port: 5173
   - key: fairview-shell
     path: static/shell/src/index.tsx
   - key: fairview-icons
     path: static/icons
 
 permissions:
+  content:
+    styles:
+      - "unsafe-inline"
   scopes:
     - read:jira-user
     - storage:app
