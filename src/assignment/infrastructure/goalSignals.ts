@@ -1,8 +1,14 @@
 import api, { type APIResponse } from '@forge/api';
+import {
+  graphErrorCode,
+  graphFailure,
+  graphStatusCode,
+} from '../../shared/infrastructure/graphErrorCode';
 import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
 import { assertAccountId, mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
 
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
+const GOALS_FIELD = 'atlassianUserGoalsAndProjects';
 
 // TODO(D-10): goals have no period filter, and without `roles` the curated query also
 // returns viewed or favorited goals; the role values are undocumented. Not verified on the
@@ -40,11 +46,20 @@ const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
       api.asUser().requestTeamworkGraph(GOALS_QUERY, { userId, after }, undefined, undefined),
     );
     if (!response.ok) {
-      throw new Error(`Teamwork Graph goals query failed with status ${response.status}`);
+      throw graphFailure(
+        'Teamwork Graph goals query failed',
+        graphStatusCode(GOALS_FIELD, response.status),
+      );
     }
     const connection = body.data?.atlassianUserGoalsAndProjects;
-    if (body.errors?.length || !connection) {
-      throw new Error('Teamwork Graph goals query failed');
+    if (body.errors?.length) {
+      throw graphFailure(
+        'Teamwork Graph goals query failed',
+        graphErrorCode(body.errors, GOALS_FIELD),
+      );
+    }
+    if (!connection) {
+      throw graphFailure('Teamwork Graph goals query failed', `TWG_${GOALS_FIELD}_NO_DATA`);
     }
     // Projects match no fragment, so they carry no id and are not counted.
     for (const edge of connection.edges ?? []) {

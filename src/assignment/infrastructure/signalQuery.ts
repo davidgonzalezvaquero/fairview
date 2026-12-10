@@ -39,7 +39,9 @@ export const toPeriod = (periodFrom: string, periodTo: string): Period => {
 
 /** accountIds are inlined into CQL strings, so anything unexpected is rejected. */
 export const assertAccountId = (accountId: string): string => {
-  if (!ACCOUNT_ID.test(accountId)) throw new Error('Invalid account identifier');
+  if (!ACCOUNT_ID.test(accountId)) {
+    throw Object.assign(new Error('Invalid account identifier'), { code: 'INVALID_ACCOUNT_ID' });
+  }
   return accountId;
 };
 

@@ -1,4 +1,5 @@
 import api, { type APIResponse } from '@forge/api';
+import { graphErrorCode, graphFailure, graphStatusCode } from './graphErrorCode';
 import { sendWithRetry } from './retryTeamworkGraph';
 
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
@@ -22,7 +23,9 @@ interface GraphResponse<T> {
 }
 
 export const toUserAri = (accountId: string): string => {
-  if (!ACCOUNT_ID.test(accountId)) throw new Error('Invalid account identifier');
+  if (!ACCOUNT_ID.test(accountId)) {
+    throw Object.assign(new Error('Invalid account identifier'), { code: 'INVALID_ACCOUNT_ID' });
+  }
   return `${USER_ARI_PREFIX}${accountId}`;
 };
 
@@ -40,13 +43,27 @@ const requestPage = async <T>(
     const reply = await sendWithRetry<APIResponse, GraphResponse<T>>(() =>
       api.asUser().requestTeamworkGraph(query, variables, undefined, undefined),
     );
-    if (!reply.response.ok) throw new Error('status');
+    if (!reply.response.ok) {
+      throw graphFailure('status', graphStatusCode(field, reply.response.status));
+    }
     body = reply.body;
-  } catch {
-    throw new Error('Teamwork Graph request failed');
+  } catch (error) {
+    const code =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      typeof error.code === 'string'
+        ? error.code
+        : `TWG_${field}_REQUEST`.slice(0, 64);
+    throw graphFailure('Teamwork Graph request failed', code);
   }
   const connection = body.data?.[field];
-  if (body.errors?.length || !connection) throw new Error('Teamwork Graph query failed');
+  if (body.errors?.length) {
+    throw graphFailure('Teamwork Graph query failed', graphErrorCode(body.errors, field));
+  }
+  if (!connection) {
+    throw graphFailure('Teamwork Graph query failed', `TWG_${field}_NO_DATA`.slice(0, 64));
+  }
   return connection;
 };
 

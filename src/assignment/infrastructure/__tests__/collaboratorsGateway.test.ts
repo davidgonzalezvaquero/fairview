@@ -251,7 +251,9 @@ describe('teamworkGraphCollaboratorsGateway', () => {
         : succeed?.(query, variables),
     );
 
-    await expect(teamworkGraphCollaboratorsGateway.findCollaborators(input)).rejects.toThrow('429');
+    await expect(teamworkGraphCollaboratorsGateway.findCollaborators(input)).rejects.toMatchObject({
+      code: 'TWG_atlassianUserGoalsAndProjects_HTTP_429',
+    });
   });
 
   it('rejects identifiers that could alter the query', async () => {
