@@ -1,9 +1,8 @@
 import Button from '@atlaskit/button/default/button';
-import Heading from '@atlaskit/heading/heading';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import { SampleLabel } from '../../../components/SampleLabel';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResultDetail } from '../hooks/useMyResultDetail';
@@ -22,18 +21,16 @@ export const MyResultDetail = (props: MyResultDetailProps): ReactElement => {
 
   return (
     <Stack space="space.300">
-      <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
-        {/* Section name until the review name arrives. */}
-        <Inline space="space.150" alignBlock="center" shouldWrap>
-          <Heading as="h1" size="large">
-            {result?.reviewName ?? 'My results'}
-          </Heading>
-          {result?.isSample && <SampleLabel />}
-        </Inline>
-        <Button autoFocus onClick={props.onBack}>
-          Back to My results
-        </Button>
-      </Inline>
+      <PageHeader
+        // Section name until the review name arrives.
+        title={result?.reviewName ?? 'My results'}
+        titleAfter={result?.isSample && <SampleLabel />}
+        actions={
+          <Button autoFocus onClick={props.onBack}>
+            Back to My results
+          </Button>
+        }
+      />
       {isLoading && <PageLoading label="Loading" />}
       {error && <SectionMessage appearance="error">Unable to load your results</SectionMessage>}
       {result && <MyResultBody result={result} />}

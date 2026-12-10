@@ -1,12 +1,11 @@
-import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
-import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
-import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewDetailView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import { SampleLabel } from '../../../components/SampleLabel';
 import { StatusLozenge } from '../../../components/StatusLozenge';
+import { REVIEWS_PATH } from '../../../types/sectionPaths';
+import { toReviewPath } from '../../../types/reviewRoute';
 import { formatPeriod } from '../../reviews/utils/format';
 import { CloseReviewButton } from './CloseReviewButton';
 import { DeleteReviewButton } from './DeleteReviewButton';
@@ -37,29 +36,25 @@ export const ReviewHeader = ({
   onLaunch,
   onClose,
 }: ReviewHeaderProps): ReactElement => (
-  <Stack space="space.100">
-    <Breadcrumbs label="Breadcrumb">
-      <BreadcrumbsItem text="Reviews" onClick={onBack} />
-      <BreadcrumbsItem text={review.name} />
-    </Breadcrumbs>
-    <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
-      <Inline space="space.150" alignBlock="center" shouldWrap>
-        <Heading as="h1" size="large">
-          {review.name}
-        </Heading>
+  <PageHeader
+    title={review.name}
+    breadcrumbs={[
+      { text: 'Reviews', path: REVIEWS_PATH, onClick: onBack },
+      { text: review.name, path: toReviewPath(review.id) },
+    ]}
+    titleAfter={
+      <>
         <StatusLozenge status={review.status} />
         {review.isSample && <SampleLabel />}
-      </Inline>
+      </>
+    }
+    actions={
       <Inline space="space.100">
         {review.status === 'DRAFT' && onDelete && <DeleteReviewButton onDelete={onDelete} />}
         {review.status === 'DRAFT' && <LaunchReviewButton onLaunch={onLaunch} />}
         {review.status === 'OPEN' && onClose && <CloseReviewButton onClose={onClose} />}
       </Inline>
-    </Inline>
-    {review.status !== 'DRAFT' && (
-      <Text size="small" color="color.text.subtle">
-        {periodLine(review)}
-      </Text>
-    )}
-  </Stack>
+    }
+    meta={review.status !== 'DRAFT' ? periodLine(review) : undefined}
+  />
 );

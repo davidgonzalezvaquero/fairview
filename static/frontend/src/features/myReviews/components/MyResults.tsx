@@ -3,6 +3,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResults } from '../hooks/useMyResults';
 import { MyResultsTable } from './MyResultsTable';
@@ -30,9 +31,7 @@ export const MyResults = (props: MyResultsProps): ReactElement | null => {
     if (!props.asPageTitle) return null;
     return (
       <Stack space="space.150">
-        <Heading as="h1" size="large">
-          My results
-        </Heading>
+        <PageHeader title="My results" />
         {props.emptyMessage && <Text>{props.emptyMessage}</Text>}
       </Stack>
     );
@@ -40,9 +39,13 @@ export const MyResults = (props: MyResultsProps): ReactElement | null => {
 
   return (
     <Stack space="space.150">
-      <Heading as={props.asPageTitle ? 'h1' : 'h2'} size={props.asPageTitle ? 'large' : 'small'}>
-        My results
-      </Heading>
+      {props.asPageTitle ? (
+        <PageHeader title="My results" />
+      ) : (
+        <Heading as="h2" size="small">
+          My results
+        </Heading>
+      )}
       <MyResultsTable
         results={data.results}
         focusReviewId={props.focusReviewId}

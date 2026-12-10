@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { NavigationPort } from '../ports/NavigationPort';
 
 /** Turns an app path into a full site link, or `undefined` while unknown or without a host. */
@@ -25,3 +25,11 @@ export const useAppHref = (port: NavigationPort): AppHref => {
 
   return href;
 };
+
+const AppHrefContext = createContext<AppHref>(noHref);
+
+/** Set once in `App`, so headers and breadcrumbs get real links without passing the port down. */
+export const AppHrefProvider = AppHrefContext.Provider;
+
+/** The app's link builder; `undefined` links until the host answers. */
+export const useAppHrefContext = (): AppHref => useContext(AppHrefContext);

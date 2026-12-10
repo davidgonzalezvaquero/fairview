@@ -1,10 +1,11 @@
-import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
-import Heading from '@atlaskit/heading/heading';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import { useCallback, type ReactElement } from 'react';
+import { PageBreadcrumbs } from '../components/PageBreadcrumbs';
+import { PageHeader } from '../components/PageHeader';
 import { StatusLozenge } from '../components/StatusLozenge';
+import { toTeamReviewPath } from '../types/reviewRoute';
+import { INSIGHTS_PATH } from '../types/sectionPaths';
 import { InsightsTab } from '../features/insights/InsightsTab';
 import { useRemoteResult } from '../features/insights/hooks/useRemoteResult';
 import type { InsightsApi } from '../ports/InsightsApi';
@@ -29,24 +30,23 @@ export const TeamReviewInsightsPage = ({
 }: TeamReviewInsightsPageProps): ReactElement => {
   const load = useCallback(() => api.getInsights({ reviewId }), [api, reviewId]);
   const { data, error } = useRemoteResult(load, 'Unable to load insights');
-  const back = returnTo?.base === 'insights' && returnTo.reviewId === reviewId ? returnTo : undefined;
+  const back =
+    returnTo?.base === 'insights' && returnTo.reviewId === reviewId ? returnTo : undefined;
 
   return (
     <Stack space="space.300">
-      <Stack space="space.100">
-        <Breadcrumbs label="Breadcrumb">
-          <BreadcrumbsItem text="Insights" onClick={onBack} />
-          {data ? <BreadcrumbsItem text={data.reviewName} /> : null}
-        </Breadcrumbs>
-        {data && (
-          <Inline space="space.150" alignBlock="center" shouldWrap>
-            <Heading as="h1" size="large">
-              {data.reviewName}
-            </Heading>
-            <StatusLozenge status={data.status} />
-          </Inline>
-        )}
-      </Stack>
+      {data ? (
+        <PageHeader
+          title={data.reviewName}
+          breadcrumbs={[
+            { text: 'Insights', path: INSIGHTS_PATH, onClick: onBack },
+            { text: data.reviewName, path: toTeamReviewPath(reviewId) },
+          ]}
+          titleAfter={<StatusLozenge status={data.status} />}
+        />
+      ) : (
+        <PageBreadcrumbs crumbs={[{ text: 'Insights', path: INSIGHTS_PATH, onClick: onBack }]} />
+      )}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       <InsightsTab
         api={api}

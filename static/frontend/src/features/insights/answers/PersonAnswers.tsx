@@ -1,11 +1,13 @@
-import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
 import Button from '@atlaskit/button/default/button';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import { useCallback, type ReactElement } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
-import type { PersonRoute } from '../../../types/personRoute';
+import { PageBreadcrumbs } from '../../../components/PageBreadcrumbs';
+import { toPersonPath, type PersonRoute } from '../../../types/personRoute';
+import { toReviewPath, toTeamReviewPath } from '../../../types/reviewRoute';
+import { INSIGHTS_PATH, REVIEWS_PATH } from '../../../types/sectionPaths';
 import { usePersonPosition } from '../hooks/usePersonPosition';
 import { useRemoteResult } from '../hooks/useRemoteResult';
 import { AnswersBody } from './AnswersBody';
@@ -34,13 +36,24 @@ export const PersonAnswers = (props: PersonAnswersProps): ReactElement => {
 
   return (
     <Stack space="space.200">
-      <Breadcrumbs label="Breadcrumb">
-        <BreadcrumbsItem
-          text={route.base === 'insights' ? 'Insights' : 'Reviews'}
-          onClick={props.onBackToReviews} />
-        {reviewName ? <BreadcrumbsItem text={reviewName} onClick={props.onBack} /> : null}
-        <BreadcrumbsItem text="Answers" />
-      </Breadcrumbs>
+      <PageBreadcrumbs
+        crumbs={[
+          route.base === 'insights'
+            ? { text: 'Insights', path: INSIGHTS_PATH, onClick: props.onBackToReviews }
+            : { text: 'Reviews', path: REVIEWS_PATH, onClick: props.onBackToReviews },
+          ...(reviewName
+            ? [
+                {
+                  text: reviewName,
+                  path:
+                    route.base === 'insights' ? toTeamReviewPath(reviewId) : toReviewPath(reviewId),
+                  onClick: props.onBack,
+                },
+              ]
+            : []),
+          { text: 'Answers', path: toPersonPath(route) },
+        ]}
+      />
       <AnswersHeader
         person={person}
         action={

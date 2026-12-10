@@ -14,10 +14,11 @@ import { PeopleStep } from './components/PeopleStep';
 import { QuestionsStep } from './components/QuestionsStep';
 import { ReviewRules } from './components/ReviewRules';
 import { WizardSteps, type WizardStep } from './components/WizardSteps';
-import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { Card } from '../../components/Card';
+import { PageHeader } from '../../components/PageHeader';
+import { REVIEWS_PATH } from '../../types/sectionPaths';
 import { useReviewWizard } from './hooks/useReviewWizard';
 import { useCompetencies } from './hooks/useCompetencies';
 import { useTeams } from './hooks/useTeams';
@@ -110,15 +111,13 @@ const WizardForm = ({
   return (
     <Stack space="space.300">
       <div ref={headerRef}>
-        <Stack space="space.100">
-          <Breadcrumbs label="Breadcrumb">
-            <BreadcrumbsItem text="Reviews" onClick={onCancel} />
-            <BreadcrumbsItem text={detail ? detail.name : 'New review'} />
-          </Breadcrumbs>
-          <Heading as="h1" size="large">
-            {detail ? detail.name : 'New performance review'}
-          </Heading>
-        </Stack>
+        <PageHeader
+          title={detail ? detail.name : 'New performance review'}
+          breadcrumbs={[
+            { text: 'Reviews', path: REVIEWS_PATH, onClick: onCancel },
+            { text: detail ? detail.name : 'New review' },
+          ]}
+        />
         {/* Always mounted so the save error is announced when it appears. */}
         <Box role="alert" xcss={error ? styles.saveError : undefined}>
           {error && <SectionMessage appearance="error">{error}</SectionMessage>}
