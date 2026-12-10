@@ -52,7 +52,8 @@ export const RovoBriefForm = ({
           id={`${id}-brief`}
           name="rovo-brief"
           value={brief}
-          minimumRows={3}
+          minimumRows={6}
+          resize="smart"
           maxLength={1500}
           onChange={(event) => onBriefChange(event.currentTarget.value)}
         />
@@ -70,8 +71,9 @@ export const RovoBriefForm = ({
             />
           </Box>
         </Stack>
+        {/* One primary per screen: Save review (P-2). */}
         <Button
-          appearance="primary"
+          appearance="default"
           isDisabled={isBusy || brief.trim() === ''}
           onClick={onGenerate}
         >

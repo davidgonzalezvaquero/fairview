@@ -74,7 +74,7 @@ export const QuestionRow = ({
             onChange={onChange}
           />
           <Inline space="space.100" alignBlock="center">
-            <Button appearance="primary" spacing="compact" onClick={() => setIsOpen(false)}>
+            <Button appearance="default" spacing="compact" onClick={() => setIsOpen(false)}>
               Done
             </Button>
             <QuestionRowActions {...actions} />

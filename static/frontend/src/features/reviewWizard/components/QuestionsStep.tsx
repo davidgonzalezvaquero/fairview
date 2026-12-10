@@ -20,8 +20,9 @@ const styles = cssMap({
     alignItems: 'flex-start',
     gap: token('space.300'),
   },
-  main: { flexGrow: 999, flexShrink: 1, flexBasis: '360px', minWidth: '0px' },
-  side: { flexGrow: 1, flexShrink: 1, flexBasis: '320px', minWidth: '0px' },
+  // Open, Rovo takes about half the card: the brief and the suggestions need room to read.
+  main: { flexGrow: 1, flexShrink: 1, flexBasis: '360px', minWidth: '0px' },
+  side: { flexGrow: 1, flexShrink: 1, flexBasis: '340px', minWidth: '0px' },
   // Closed but mounted: the suggestions and the 5-change count of D-21 survive a close.
   hidden: { display: 'none' },
   list: {

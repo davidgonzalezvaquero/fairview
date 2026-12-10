@@ -48,7 +48,7 @@ export const RovoRefineForm = ({
           />
         </Box>
         <Button
-          appearance="primary"
+          appearance="default"
           isDisabled={isFull || isBusy || draft.trim() === ''}
           onClick={onSend}
         >

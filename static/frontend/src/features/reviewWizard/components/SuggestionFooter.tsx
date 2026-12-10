@@ -21,7 +21,7 @@ export const SuggestionFooter = (props: SuggestionFooterProps): ReactElement => 
 
   return (
     <Inline space="space.150" alignBlock="center" shouldWrap>
-      <Button appearance="primary" isDisabled={none} onClick={props.onAdd}>
+      <Button appearance="default" isDisabled={none} onClick={props.onAdd}>
         {`Add ${props.selectedCount} to questions`}
       </Button>
       <Button appearance="subtle" isDisabled={none} onClick={props.onOpenReplace}>
