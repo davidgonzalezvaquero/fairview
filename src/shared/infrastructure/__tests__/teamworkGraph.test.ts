@@ -53,4 +53,40 @@ describe('listNodes', () => {
     expect(await listNodes('q', {}, FIELD)).toHaveLength(10);
     clock.mockRestore();
   });
+
+  describe('partial results', () => {
+    const WORK = 'atlassianUserAssignedJiraWorkItems';
+    const nullField = {
+      message: 'The field at path /x/edges[1]/node was declared as a non null type',
+      path: [WORK, 'edges', 1, 'node'],
+      extensions: { classification: 'NullValueInNonNullableField' },
+    };
+    const reply = (body: unknown): Record<string, unknown> => ({
+      ok: true,
+      status: 200,
+      json: async () => body,
+    });
+
+    it('keeps the good items and warns with the safe code only', async () => {
+      mockGraph.mockResolvedValue(
+        reply({
+          data: { [WORK]: { edges: [{ node: { id: 'a' } }, { node: null }], pageInfo: {} } },
+          errors: [nullField],
+        }),
+      );
+      expect(await listNodes('q', {}, WORK)).toEqual([{ id: 'a' }]);
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /^Teamwork Graph partial result: TWG_atlassianUserAssignedJiraWorkItems_NullValue/,
+        ),
+      );
+    });
+
+    it('fails with the safe code when the errors leave no data', async () => {
+      mockGraph.mockResolvedValue(reply({ data: { [WORK]: null }, errors: [nullField] }));
+      await expect(listNodes('q', {}, WORK)).rejects.toMatchObject({
+        code: expect.stringMatching(/^TWG_atlassianUserAssignedJiraWorkItems_NullValue/),
+      });
+    });
+  });
 });

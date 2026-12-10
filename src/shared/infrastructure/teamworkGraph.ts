@@ -58,11 +58,18 @@ const requestPage = async <T>(
     throw graphFailure('Teamwork Graph request failed', code);
   }
   const connection = body.data?.[field];
-  if (body.errors?.length) {
-    throw graphFailure('Teamwork Graph query failed', graphErrorCode(body.errors, field));
-  }
   if (!connection) {
-    throw graphFailure('Teamwork Graph query failed', `TWG_${field}_NO_DATA`.slice(0, 64));
+    throw graphFailure(
+      'Teamwork Graph query failed',
+      body.errors?.length
+        ? graphErrorCode(body.errors, field)
+        : `TWG_${field}_NO_DATA`.slice(0, 64),
+    );
+  }
+  // A partial result (e.g. one item with a null required field comes back as a null node): keep
+  // the rest, as with a truncated list, and leave the safe code only.
+  if (body.errors?.length) {
+    console.warn(`Teamwork Graph partial result: ${graphErrorCode(body.errors, field)}`);
   }
   return connection;
 };
