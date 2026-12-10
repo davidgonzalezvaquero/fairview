@@ -14,9 +14,12 @@ export interface CrossPeriodState {
   readonly themes: RemoteResult<CrossPeriodThemesView>;
 }
 
+/** The filter Insights opens with; the entry prefetch sends the same one. */
+export const DEFAULT_CROSS_PERIOD_FILTER: CrossPeriodFilter = { range: 'LAST_3_REVIEWS' };
+
 /** Themes have their own request so the LLM never delays the rest of the page. */
 export const useCrossPeriodInsights = (api: CrossPeriodInsightsApi): CrossPeriodState => {
-  const [filter, setFilter] = useState<CrossPeriodFilter>({ range: 'LAST_3_REVIEWS' });
+  const [filter, setFilter] = useState<CrossPeriodFilter>(DEFAULT_CROSS_PERIOD_FILTER);
 
   const loadInsights = useCallback(() => api.getCrossPeriodInsights(filter), [api, filter]);
   const loadThemes = useCallback(() => api.getCrossPeriodThemes(filter), [api, filter]);

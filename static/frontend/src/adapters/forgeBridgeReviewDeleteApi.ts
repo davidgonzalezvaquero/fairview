@@ -1,4 +1,4 @@
-import { invoke } from '@forge/bridge';
+import { invoke } from './prefetchedInvoke';
 import type { DeleteReviewRequest, DeleteReviewResponse, Result } from '@shared/types';
 import type { ReviewDeleteApi } from '../ports/ReviewDeleteApi';
 import { unwrapResponse } from './unwrapResponse';

@@ -1,4 +1,4 @@
-import { invoke } from '@forge/bridge';
+import { invoke } from './prefetchedInvoke';
 import type {
   CloseReviewRequest,
   CloseReviewResponse,

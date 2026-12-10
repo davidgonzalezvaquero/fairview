@@ -3,6 +3,7 @@ import { view } from '@forge/bridge';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { dependencies } from './dependencies';
+import { prefetchEntry } from './prefetchEntry';
 
 const render = (): void => {
   const container = document.getElementById('root');
@@ -15,6 +16,9 @@ const render = (): void => {
   // container, so modals render outside the document and look invisible.
   createRoot(container).render(<App {...dependencies} />);
 };
+
+// Ask for the user and the screen's data now, not after the theme and the first render.
+prefetchEntry();
 
 // Forge Custom UI does not inherit Jira's theme automatically. Apply it before
 // mounting so ADS tokens resolve against the host product (including dark mode).

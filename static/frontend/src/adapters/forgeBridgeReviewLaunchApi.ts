@@ -1,4 +1,4 @@
-import { invoke } from '@forge/bridge';
+import { invoke } from './prefetchedInvoke';
 import type { LaunchReviewRequest, LaunchReviewResponse, Result } from '@shared/types';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 import { notifyPendingChanged } from './notifyPendingChanged';
