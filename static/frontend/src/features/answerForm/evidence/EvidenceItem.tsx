@@ -1,12 +1,12 @@
 import Checkbox from '@atlaskit/checkbox/checkbox';
 import { cssMap, cx } from '@atlaskit/css';
-import Link from '@atlaskit/link';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { EvidenceCandidateView } from '@shared/types';
 import { useId, type ReactElement } from 'react';
+import { ExternalLink } from '../../../components/ExternalLink';
 import { evidenceTypeLabel } from './evidenceTypeLabel';
 
 const styles = cssMap({
@@ -50,9 +50,9 @@ export const EvidenceItem = (props: EvidenceItemProps): ReactElement => {
             {evidenceTypeLabel(props.item)}
           </Text>
           <Text weight="medium">
-            <Link id={titleId} href={props.item.url} target="_blank" rel="noopener noreferrer">
+            <ExternalLink id={titleId} href={props.item.url}>
               {props.item.title}
-            </Link>
+            </ExternalLink>
           </Text>
         </Stack>
       </Box>

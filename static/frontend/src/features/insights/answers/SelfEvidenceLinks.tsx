@@ -1,8 +1,8 @@
-import Link from '@atlaskit/link';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { SelfEvidenceView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { ExternalLink } from '../../../components/ExternalLink';
 
 export interface SelfEvidenceLinksProps {
   readonly evidence: readonly SelfEvidenceView[];
@@ -13,9 +13,7 @@ export const SelfEvidenceLinks = ({ evidence }: SelfEvidenceLinksProps): ReactEl
   <Inline space="space.150" shouldWrap>
     {evidence.map((item) => (
       <Text key={item.url} size="small">
-        <Link href={item.url} target="_blank" rel="noopener noreferrer">
-          {item.title}
-        </Link>
+        <ExternalLink href={item.url}>{item.title}</ExternalLink>
       </Text>
     ))}
   </Inline>

@@ -1,6 +1,7 @@
 import { forgeBridgeAssessmentApi } from '../adapters/forgeBridgeAssessmentApi';
 import { forgeBridgeCrossPeriodApi } from '../adapters/forgeBridgeCrossPeriodApi';
 import { forgeBridgeEvidenceApi } from '../adapters/forgeBridgeEvidenceApi';
+import { forgeBridgeOpenExternalUrl } from '../adapters/forgeBridgeExternalLink';
 import { forgeBridgeFairviewApi } from '../adapters/forgeBridgeFairviewApi';
 import { forgeBridgeInsightsApi } from '../adapters/forgeBridgeInsightsApi';
 import { forgeBridgeMyResultsApi } from '../adapters/forgeBridgeMyResultsApi';
@@ -12,6 +13,7 @@ import { forgeBridgeSettingsApi } from '../adapters/forgeBridgeSettingsApi';
 import type { AssessmentApi } from '../ports/AssessmentApi';
 import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
 import type { EvidenceApi } from '../ports/EvidenceApi';
+import type { OpenExternalUrl } from '../ports/ExternalLinkPort';
 import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
 import type { MyResultsApi } from '../ports/MyResultsApi';
@@ -33,6 +35,7 @@ export interface AppDependencies {
   readonly settingsApi: SettingsApi;
   readonly sampleDataApi: SampleDataApi;
   readonly navigationPort: NavigationPort;
+  readonly openExternalUrl: OpenExternalUrl;
 }
 
 /** Frontend composition root: components receive ports, never adapters directly. */
@@ -48,4 +51,5 @@ export const dependencies: AppDependencies = {
   settingsApi: forgeBridgeSettingsApi,
   sampleDataApi: forgeBridgeSampleDataApi,
   navigationPort: forgeBridgeNavigation,
+  openExternalUrl: forgeBridgeOpenExternalUrl,
 };
