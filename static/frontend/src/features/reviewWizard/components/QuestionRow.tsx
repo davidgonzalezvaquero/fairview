@@ -22,16 +22,17 @@ const styles = cssMap({
     borderBlockStartColor: token('color.border'),
     paddingBlock: token('space.150'),
   },
+  // Edit and the menu are narrow (P-2): they stay on the text's line at any width.
   collapsed: {
     display: 'flex',
-    flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     columnGap: token('space.200'),
     rowGap: token('space.050'),
   },
   number: { minWidth: '24px' },
-  text: { minWidth: '0px', flexBasis: '40ch', flexGrow: 1, overflowWrap: 'anywhere' },
+  text: { minWidth: '0px', flexGrow: 1, overflowWrap: 'anywhere' },
+  actions: { flexShrink: 0 },
 });
 
 export interface QuestionRowProps {
@@ -89,7 +90,9 @@ export const QuestionRow = ({
               </Text>
             </Stack>
           </Box>
-          <QuestionRowActions {...actions} onEdit={() => setIsOpen(true)} />
+          <Box xcss={styles.actions}>
+            <QuestionRowActions {...actions} onEdit={() => setIsOpen(true)} />
+          </Box>
         </Box>
       )}
     </Box>

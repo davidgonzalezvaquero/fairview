@@ -1,4 +1,6 @@
 import { cssMap } from '@atlaskit/css';
+import DatePicker from '@atlaskit/datetime-picker/date-picker';
+import { Label } from '@atlaskit/form';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -23,14 +25,21 @@ export interface DetailsStepProps {
 }
 
 export const DetailsStep = ({ form, setField }: DetailsStepProps): ReactElement => {
+  // ADS DatePicker (decision P-5): same `YYYY-MM-DD` value as before, shown as `Jan 1, 2027`
+  // whatever the browser language, as in the wireframe.
   const dateField = (field: Exclude<Field, 'name'>, label: string): ReactElement => (
-    <LabeledField
-      label={label}
-      name={field}
-      type="date"
-      value={form[field]}
-      onChange={(value) => setField(field, value)}
-    />
+    <Stack space="space.050">
+      <Label htmlFor={field}>{label}</Label>
+      <DatePicker
+        id={field}
+        name={field}
+        value={form[field]}
+        dateFormat="MMM D, YYYY"
+        locale="en-US"
+        clearControlLabel={`Clear ${label}`}
+        onChange={(value) => setField(field, value)}
+      />
+    </Stack>
   );
 
   return (

@@ -1,6 +1,14 @@
 import Button from '@atlaskit/button/default/button';
+import { IconButton } from '@atlaskit/button/new';
+import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
+import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
+import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
+import ShowMoreModule from '@atlaskit/icon/core/show-more-horizontal';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import type { ReactElement } from 'react';
+import { atlaskitIcon } from './atlaskitIcon';
+
+const ShowMoreIcon = atlaskitIcon(ShowMoreModule);
 
 export interface QuestionRowActionsProps {
   readonly position: number;
@@ -12,6 +20,7 @@ export interface QuestionRowActionsProps {
   readonly onRemove: () => void;
 }
 
+/** `Edit` and a `…` menu with Move up, Move down and Remove (decision P-2). */
 export const QuestionRowActions = ({
   position,
   isFirst,
@@ -21,24 +30,6 @@ export const QuestionRowActions = ({
   onRemove,
 }: QuestionRowActionsProps): ReactElement => (
   <Inline space="space.050" alignBlock="center">
-    <Button
-      appearance="subtle"
-      spacing="compact"
-      isDisabled={isFirst}
-      aria-label={`Move question ${position} up`}
-      onClick={() => onMove(-1)}
-    >
-      Move up
-    </Button>
-    <Button
-      appearance="subtle"
-      spacing="compact"
-      isDisabled={isLast}
-      aria-label={`Move question ${position} down`}
-      onClick={() => onMove(1)}
-    >
-      Move down
-    </Button>
     {onEdit && (
       <Button
         appearance="subtle"
@@ -49,13 +40,28 @@ export const QuestionRowActions = ({
         Edit
       </Button>
     )}
-    <Button
-      appearance="subtle"
-      spacing="compact"
-      aria-label={`Remove question ${position}`}
-      onClick={onRemove}
+    <DropdownMenu<HTMLButtonElement>
+      placement="bottom-end"
+      trigger={({ triggerRef, ...triggerProps }) => (
+        <IconButton
+          {...triggerProps}
+          ref={triggerRef}
+          appearance="subtle"
+          spacing="compact"
+          icon={ShowMoreIcon}
+          label={`More actions for question ${position}`}
+        />
+      )}
     >
-      Remove
-    </Button>
+      <DropdownItemGroup>
+        <DropdownItem isDisabled={isFirst} onClick={() => onMove(-1)}>
+          Move up
+        </DropdownItem>
+        <DropdownItem isDisabled={isLast} onClick={() => onMove(1)}>
+          Move down
+        </DropdownItem>
+        <DropdownItem onClick={onRemove}>Remove</DropdownItem>
+      </DropdownItemGroup>
+    </DropdownMenu>
   </Inline>
 );

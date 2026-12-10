@@ -9,10 +9,9 @@ import { SuggestionCard } from './SuggestionCard';
 import { summaryLine } from './suggestionText';
 
 const styles = cssMap({
+  // One column of rows, the same shape as the question list (P-2).
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-    gap: token('space.150'),
     margin: token('space.0'),
     padding: token('space.0'),
     listStyleType: 'none',

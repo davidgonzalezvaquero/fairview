@@ -1,5 +1,5 @@
 import Checkbox from '@atlaskit/checkbox/checkbox';
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap } from '@atlaskit/css';
 import Lozenge from '@atlaskit/lozenge';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
@@ -10,17 +10,15 @@ import type { QuestionSuggestion } from '@shared/types';
 import { useId, type ReactElement } from 'react';
 
 const styles = cssMap({
+  // A row with a rule above it, like the question list; the checkbox shows the selection.
   card: {
-    borderWidth: token('border.width'),
-    borderStyle: 'solid',
-    borderColor: token('color.border'),
-    borderRadius: token('radius.large'),
-    padding: token('space.150'),
-    backgroundColor: token('elevation.surface'),
+    borderBlockStartWidth: token('border.width'),
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: token('color.border'),
+    paddingBlock: token('space.150'),
     minWidth: '0px',
     overflowWrap: 'anywhere',
   },
-  selected: { borderColor: token('color.border.selected') },
   indent: { paddingInlineStart: token('space.300') },
 });
 
@@ -38,7 +36,7 @@ export const SuggestionCard = ({
   const helpId = useId();
 
   return (
-    <Box xcss={cx(styles.card, isSelected && styles.selected)}>
+    <Box xcss={styles.card}>
       <Stack space="space.075">
         <Checkbox
           isChecked={isSelected}

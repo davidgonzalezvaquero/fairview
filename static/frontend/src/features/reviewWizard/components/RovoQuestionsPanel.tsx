@@ -7,25 +7,29 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReviewQuestionInput } from '@shared/types';
 import type { ReactElement } from 'react';
-import { RovoLabel } from '../../../components/RovoLabel';
+import { IconButton } from '@atlaskit/button/new';
+import CrossModule from '@atlaskit/icon/core/cross';
+import { RovoSparkle } from '../../../components/RovoSparkle';
 import type { FairviewApi } from '../../../ports/FairviewApi';
 import { useQuestionSuggestions } from '../hooks/useQuestionSuggestions';
 import { RovoBriefForm } from './RovoBriefForm';
-import { RovoChat } from './RovoChat';
+import { atlaskitIcon } from './atlaskitIcon';
 import { RovoRefineForm } from './RovoRefineForm';
 import { SuggestionFooter } from './SuggestionFooter';
 import { SuggestionResults } from './SuggestionResults';
 import { RovoStatus } from './RovoStatus';
 
+// A side column split from the list by a rule, not a card inside the wizard card (P-1, P-2).
+const CrossIcon = atlaskitIcon(CrossModule);
+
 const styles = cssMap({
   panel: {
-    borderWidth: token('border.width'),
-    borderStyle: 'solid',
-    borderColor: token('color.border'),
-    borderRadius: token('radius.large'),
-    backgroundColor: token('elevation.surface'),
-    padding: token('space.200'),
+    borderInlineStartWidth: token('border.width'),
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: token('color.border'),
+    paddingInlineStart: token('space.300'),
   },
+  brief: { overflowWrap: 'anywhere', whiteSpace: 'pre-line' },
 });
 
 export interface RovoQuestionsPanelProps {
@@ -33,6 +37,7 @@ export interface RovoQuestionsPanelProps {
   readonly formQuestions: readonly ReviewQuestionInput[];
   readonly onAdd: (questions: readonly ReviewQuestionInput[]) => void;
   readonly onReplace: (questions: readonly ReviewQuestionInput[]) => void;
+  readonly onClose: () => void;
 }
 
 export const RovoQuestionsPanel = ({
@@ -40,6 +45,7 @@ export const RovoQuestionsPanel = ({
   formQuestions,
   onAdd,
   onReplace,
+  onClose,
 }: RovoQuestionsPanelProps): ReactElement => {
   const rovo = useQuestionSuggestions(api, formQuestions, onAdd, onReplace);
   const isBusy = rovo.status === 'loading';
@@ -47,18 +53,35 @@ export const RovoQuestionsPanel = ({
   return (
     <Box xcss={styles.panel}>
       <Stack space="space.150">
-        <Inline space="space.100" alignBlock="center">
-          <Heading as="h3" size="xsmall">
-            Draft questions with Rovo
-          </Heading>
-          <RovoLabel />
+        <Inline space="space.100" spread="space-between" alignBlock="center">
+          <Inline space="space.100" alignBlock="center">
+            <RovoSparkle />
+            <Heading as="h3" size="xsmall">
+              Draft questions with Rovo
+            </Heading>
+          </Inline>
+          <IconButton
+            appearance="subtle"
+            spacing="compact"
+            icon={CrossIcon}
+            label="Close"
+            onClick={onClose}
+          />
         </Inline>
         <Text>
           Describe what you want to learn from this review. Rovo suggests questions on the 1–5
           scale; you choose which ones to use. Don&apos;t include people&apos;s names.
         </Text>
         {rovo.hasGenerated ? (
-          <RovoChat brief={rovo.brief} changes={rovo.changes} />
+          // The brief stays as plain text: no chat bubbles (P-2). Changes go through the form below.
+          <Stack space="space.050">
+            <Text size="small" color="color.text.subtle">
+              What should this review measure?
+            </Text>
+            <Box xcss={styles.brief}>
+              <Text>{rovo.brief}</Text>
+            </Box>
+          </Stack>
         ) : (
           <RovoBriefForm
             brief={rovo.brief}
