@@ -29,7 +29,8 @@ describe('forgeLlmAuthoringGateway', () => {
 
     const request = mockChat.mock.calls[0]?.[0];
     expect(request.model).toBe('claude-haiku-5-5');
-    expect(request.max_completion_tokens).toBe(1500);
+    // 10 suggestions were cut off at 1500 in david-dev: the model also spends tokens the reply does not show.
+    expect(request.max_completion_tokens).toBe(3000);
     expect(JSON.stringify(request)).not.toContain('secret');
     const [system, user] = request.messages;
     expect(JSON.parse(user.content)).toEqual(input);

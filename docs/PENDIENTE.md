@@ -128,6 +128,8 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
 | 🟡 | **El wizard deja avanzar con el nombre vacío.** `Next` pasa de Details a People sin aviso; el error solo llega al pulsar `Save review`. | Validar cada paso al pulsar `Next`, con el error junto al campo. La Definición se cumple en backend; esto es UX. Los errores del wizard tampoco se asocian a su campo: el backend no dice qué campo falla. |
 | 🟡 | **Calibración ausente sin explicación:** con equipos de menos de 3 evaluadores se suprime entera y HR no distingue «no hay» de «está oculto». | Mostrar el bloque con el texto de datos ocultos. Necesita un texto nuevo aprobado. |
 | 🟡 | **`setManager` sin validar tipo ni estado de cuenta, ni longitud.** | Mismo filtro que `jiraUserSearch.ts`. |
+| 🟡 | **Sugerencias de preguntas descartadas enteras** (`no usable suggestions`): visto 1 vez en unas 33 llamadas (2026-12-12), con la respuesta completa. No se reprodujo en 18 más; causa sin saber. | Registrar en el backend cuántas descarta cada regla del filtro (solo recuentos, sin texto) y, si vuelve, ajustar la regla. |
+| 🟡 | **Posible respuesta cortada en otras llamadas al LLM:** evidencias (600 tokens) y resúmenes (800) usan el mismo modelo que las preguntas. Sin medir. | Medir `finish_reason` y tokens en david-dev y ajustar el tope. |
 | 🟡 | **Spinner largo en Insights de una review** (más de 6 s en el site). | Medir; pintar KPIs y tabla primero o mostrar un skeleton. |
 
 ## 6. Verificaciones en el site sin hacer

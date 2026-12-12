@@ -3,7 +3,9 @@ import type { QuestionDraftInput } from '../domain/entities';
 import type { RovoAuthoringGateway } from '../domain/ports';
 
 const MODEL = 'claude-haiku-5-5';
-const MAX_TOKENS = 1500;
+// Room for 10 suggestions plus the tokens the model spends outside the visible reply (a cut reply
+// is unreadable JSON). About 5.7 ms a token: 3000 stays under the 20 s timeout of the use case.
+const MAX_TOKENS = 3000;
 
 // TODO(D-08): definitive prompts pending. See docs/DECISIONS.md.
 const SYSTEM_PROMPT = [

@@ -64,7 +64,8 @@ Decisión del usuario; amplía la tabla «Role of AI» de la Definición, que no
 - Rovo no puntúa: la escala sigue fija en 1–5 y el backend descarta sugerencias que pidan notas o comparen personas.
 - Fuera de alcance: rellenar nombre y fechas de Details desde el texto (fase C de la propuesta), descartada por el usuario.
 - Datos de ejemplo: siguen usando las preguntas de la plantilla.
-- Coste: no hay tope de llamadas en servidor; el límite de 5 cambios es de la UI. Se acepta porque solo HR admin puede llamar, cada llamada está acotada (1500 tokens, 20 s) y nunca se llama al cargar (revisión de seguridad, 2026-12-10).
+- Coste: no hay tope de llamadas en servidor; el límite de 5 cambios es de la UI. Se acepta porque solo HR admin puede llamar, cada llamada está acotada (3000 tokens, 20 s) y nunca se llama al cargar (revisión de seguridad, 2026-12-10).
+  - El tope era de 1500 tokens y se subió a 3000 el 2026-12-12: en david-dev las respuestas se cortaban (`max_tokens`), sobre todo al refinar o pedir 10, y el asistente mostraba «Rovo couldn't draft questions». Los intentos correctos gastaban entre 766 y 2103 tokens; el texto visible es bastante menor.
 - `Review rules` (D-11): se añade «Rovo can suggest review questions. HR admins choose and edit them.» en «Evidence and AI». Aprobado por el usuario (2026-12-10).
 - Especificación y maquetas: https://claude.ai/artifact/6S9EX1vEocKvKcdrFMFVpS
 
