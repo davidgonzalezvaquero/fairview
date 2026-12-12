@@ -10,12 +10,10 @@ import type { QuestionSuggestion } from '@shared/types';
 import { useId, type ReactElement } from 'react';
 
 const styles = cssMap({
-  // A row with a rule above it, like the question list; the checkbox shows the selection.
   card: {
-    borderBlockStartWidth: token('border.width'),
-    borderBlockStartStyle: 'solid',
-    borderBlockStartColor: token('color.border'),
-    paddingBlock: token('space.150'),
+    borderRadius: token('radius.medium'),
+    backgroundColor: token('elevation.surface'),
+    padding: token('space.150'),
     minWidth: '0px',
     overflowWrap: 'anywhere',
   },

@@ -53,7 +53,7 @@
 |---|---|---|---|
 | S1 | 07 Formulario de evaluación | M | [x] |
 | S2 | 04 Wizard (sin Rovo) + 05 Modal de lanzar | M | [x] |
-| S3 | 04 Rovo en modal (paso Questions) | M | [ ] |
+| S3 | 04 Rovo en modal (paso Questions) | M | [x] |
 | S4 | 06 Detalle: cabecera, People Draft, Insights sin selectores | M | [ ] |
 | S5 | 06 Tooltip de compañeros vacío (investigar) | S–M, backend | [ ] |
 | S6 | 03 Lista de reviews: orden y filtros | M | [ ] |

@@ -1,25 +1,55 @@
-import { Inline } from '@atlaskit/primitives/compiled/inline';
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import SectionMessageAction from '@atlaskit/section-message/section-message-action';
-import Spinner from '@atlaskit/spinner/spinner';
+import Skeleton from '@atlaskit/skeleton';
+import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
-import { questionsCount } from './suggestionText';
+
+const styles = cssMap({
+  // ADS AI style (P-1): discovery container, inner cards on the surface.
+  generating: {
+    borderWidth: token('border.width'),
+    borderStyle: 'solid',
+    borderColor: token('color.border.discovery'),
+    borderRadius: token('radius.large'),
+    backgroundColor: token('color.background.discovery'),
+    padding: token('space.150'),
+  },
+  row: {
+    borderRadius: token('radius.medium'),
+    backgroundColor: token('elevation.surface'),
+    padding: token('space.150'),
+  },
+});
+
+const ROWS = ['first', 'second', 'third'] as const;
 
 export interface RovoStatusProps {
   readonly status: 'idle' | 'loading' | 'error';
-  readonly addedCount: number;
   readonly onRetry: () => void;
 }
 
-/** One live region for loading, error and "added": always mounted so changes are announced. */
-export const RovoStatus = ({ status, addedCount, onRetry }: RovoStatusProps): ReactElement => (
+/** One live region for loading and error: always mounted so changes are announced. */
+export const RovoStatus = ({ status, onRetry }: RovoStatusProps): ReactElement => (
   <div aria-live="polite">
     {status === 'loading' && (
-      <Inline space="space.100" alignBlock="center">
-        <Spinner size="medium" label="Rovo is drafting questions…" />
-        <Text>Rovo is drafting questions…</Text>
-      </Inline>
+      <Box xcss={styles.generating}>
+        <Stack space="space.100">
+          <Text>Rovo is drafting questions…</Text>
+          {ROWS.map((row) => (
+            <Box key={row} xcss={styles.row}>
+              <Stack space="space.100">
+                <Skeleton width="70%" height={16} isShimmering />
+                <Skeleton width="90%" height={12} isShimmering />
+                <Skeleton width="30%" height={12} isShimmering />
+              </Stack>
+            </Box>
+          ))}
+        </Stack>
+      </Box>
     )}
     {status === 'error' && (
       <SectionMessage
@@ -31,12 +61,8 @@ export const RovoStatus = ({ status, addedCount, onRetry }: RovoStatusProps): Re
           </SectionMessageAction>,
         ]}
       >
+        {/* TODO: "below" no longer fits inside the modal; needs approved copy (docs/DECISIONS.md, P-2). */}
         Try again, or edit the questions below yourself.
-      </SectionMessage>
-    )}
-    {addedCount > 0 && (
-      <SectionMessage appearance="success" title={`${questionsCount(addedCount)} added`}>
-        They&apos;re at the end of the list. Edit them like any other question.
       </SectionMessage>
     )}
   </div>

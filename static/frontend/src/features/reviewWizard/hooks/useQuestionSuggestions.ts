@@ -26,7 +26,6 @@ export interface QuestionSuggestionsState {
   readonly selectedTitles: ReadonlySet<string>;
   readonly status: Status;
   readonly hasGenerated: boolean;
-  readonly addedCount: number;
   readonly isReplaceOpen: boolean;
   readonly setBrief: (value: string) => void;
   readonly setCount: (value: QuestionSuggestionCount) => void;
@@ -47,7 +46,7 @@ const toInput = (suggestion: QuestionSuggestion): ReviewQuestionInput => ({
   competency: suggestion.competency,
 });
 
-/** All state of the Rovo panel. The backend decides what a valid suggestion is. */
+/** All state of the Rovo modal; closing it unmounts and discards everything (P-2). The backend decides what a valid suggestion is. */
 export const useQuestionSuggestions = (
   api: FairviewApi,
   formQuestions: readonly ReviewQuestionInput[],
@@ -62,7 +61,6 @@ export const useQuestionSuggestions = (
   const [selectedTitles, setSelectedTitles] = useState<ReadonlySet<string>>(new Set());
   const [status, setStatus] = useState<Status>('idle');
   const [hasGenerated, setHasGenerated] = useState(false);
-  const [addedCount, setAddedCount] = useState(0);
   const [isReplaceOpen, setIsReplaceOpen] = useState(false);
   const pending = useRef<readonly string[]>([]);
   const requestId = useRef(0);
@@ -80,7 +78,6 @@ export const useQuestionSuggestions = (
       const id = ++requestId.current;
       pending.current = nextChanges;
       setStatus('loading');
-      setAddedCount(0);
       const kept = suggestions.filter((item) => selectedTitles.has(item.title));
       const keep = [
         ...new Set([...kept.map((item) => item.title), ...formQuestions.map((q) => q.title)]),
@@ -110,7 +107,6 @@ export const useQuestionSuggestions = (
   );
 
   const toggle = useCallback((title: string) => {
-    setAddedCount(0);
     setSelectedTitles((current) => {
       const next = new Set(current);
       if (!next.delete(title)) next.add(title);
@@ -130,7 +126,6 @@ export const useQuestionSuggestions = (
     selectedTitles,
     status,
     hasGenerated,
-    addedCount,
     isReplaceOpen,
     setBrief,
     setCount,
@@ -142,20 +137,21 @@ export const useQuestionSuggestions = (
       if (text !== '' && changes.length < MAX_CHANGES) void run([...changes, text]);
     },
     retry: () => void run(pending.current),
+    // Confirming closes the modal; the selection is cleared so a second click during its exit
+    // animation can neither add the questions twice nor replace the list with nothing.
     addSelected: () => {
       const questions = chosen();
+      if (questions.length === 0) return;
       onAdd(questions);
-      setAddedCount(questions.length);
-      // Added questions now live in the list (and in keep): clear so a second Add can not duplicate them.
       setSelectedTitles(new Set());
     },
     openReplace: () => setIsReplaceOpen(true),
     closeReplace: () => setIsReplaceOpen(false),
     confirmReplace: () => {
-      onReplace(chosen());
-      setIsReplaceOpen(false);
+      const questions = chosen();
+      if (questions.length === 0) return;
+      onReplace(questions);
       setSelectedTitles(new Set());
-      setAddedCount(0);
     },
   };
 };

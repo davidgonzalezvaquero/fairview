@@ -8,10 +8,19 @@ import type { ReactElement } from 'react';
 import { SuggestionCard } from './SuggestionCard';
 import { summaryLine } from './suggestionText';
 
+// ADS AI style (P-1): discovery container, one surface card per suggestion (SuggestionCard).
 const styles = cssMap({
-  // One column of rows, the same shape as the question list (P-2).
+  container: {
+    borderWidth: token('border.width'),
+    borderStyle: 'solid',
+    borderColor: token('color.border.discovery'),
+    borderRadius: token('radius.large'),
+    backgroundColor: token('color.background.discovery'),
+    padding: token('space.150'),
+  },
   grid: {
     display: 'grid',
+    gap: token('space.100'),
     margin: token('space.0'),
     padding: token('space.0'),
     listStyleType: 'none',
@@ -29,18 +38,20 @@ export const SuggestionResults = ({
   selectedTitles,
   onToggle,
 }: SuggestionResultsProps): ReactElement => (
-  <Stack space="space.150">
-    <Text>{summaryLine(suggestions)}</Text>
-    <Box as="ul" xcss={styles.grid}>
-      {suggestions.map((suggestion) => (
-        <Box as="li" key={suggestion.title}>
-          <SuggestionCard
-            suggestion={suggestion}
-            isSelected={selectedTitles.has(suggestion.title)}
-            onToggle={() => onToggle(suggestion.title)}
-          />
-        </Box>
-      ))}
-    </Box>
-  </Stack>
+  <Box xcss={styles.container}>
+    <Stack space="space.100">
+      <Text>{summaryLine(suggestions)}</Text>
+      <Box as="ul" xcss={styles.grid}>
+        {suggestions.map((suggestion) => (
+          <Box as="li" key={suggestion.title}>
+            <SuggestionCard
+              suggestion={suggestion}
+              isSelected={selectedTitles.has(suggestion.title)}
+              onToggle={() => onToggle(suggestion.title)}
+            />
+          </Box>
+        ))}
+      </Box>
+    </Stack>
+  </Box>
 );
