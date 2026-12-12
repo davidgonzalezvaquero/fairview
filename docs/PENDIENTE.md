@@ -91,6 +91,15 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | 🟡 | 01 | Empty states con los textos de la tabla de v2 §01. Faltan las ilustraciones (las hace Elena). |
 | 🟡 | P-1 | Temas y resúmenes de Rovo en Insights vuelven al estilo de IA de ADS. |
 
+### Aparcado: evidencias desde todo el Teamwork Graph (2026-12-12)
+
+El usuario lo deja para más adelante. Objetivo: evidencias relacionadas con cada pregunta, buscadas por el grafo con todas sus relaciones. Es lo que diferencia a la app.
+
+- **Hecho:** probadas las consultas en david-dev (§5); scopes de Loom y reuniones en el manifest, desplegados e instalados en Jira y Confluence de `one-atlas-aklz` (versión 13). Aún no hay ninguna consulta de Loom en el código.
+- **Antes de seguir, datos en `one-atlas-aklz`** de alguien que esté en una review, dentro de su periodo: un vídeo de Loom (y una reunión grabada), un goal, una incidencia resuelta con fecha prevista y comentario, una página de Confluence y, si hay Bitbucket, un PR.
+- **Después:** repetir la prueba del grafo (Loom, reuniones, goals, PRs, relaciones, `resolvedAt`, `dueAt`, descripción) y traer el diseño antes de tocar código: recogida única por evaluador, persona y periodo; elección por pregunta con Rovo, que pueda decir que nada encaja; relaciones solo de los candidatos.
+- **Decidir entonces:** dónde guardar la recogida, tipo de evidencia para Loom, textos nuevos y `Review rules` (D-11).
+
 ## 5. Defectos
 
 ### Corregidos en esta revisión ✅
