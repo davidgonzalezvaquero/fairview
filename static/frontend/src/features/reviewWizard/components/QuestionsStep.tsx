@@ -1,5 +1,6 @@
 import Button from '@atlaskit/button/default/button';
 import { cssMap, cx } from '@atlaskit/css';
+import AddModule from '@atlaskit/icon/core/add';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
@@ -9,8 +10,11 @@ import type { ReviewQuestionInput } from '@shared/types';
 import { useState, type ReactElement } from 'react';
 import { RovoSparkle } from '../../../components/RovoSparkle';
 import type { FairviewApi } from '../../../ports/FairviewApi';
+import { atlaskitIcon } from './atlaskitIcon';
 import { QuestionRow } from './QuestionRow';
 import { RovoQuestionsPanel } from './RovoQuestionsPanel';
+
+const AddIcon = atlaskitIcon(AddModule);
 
 const styles = cssMap({
   // The list is the main content; Rovo sits beside it and drops below it on narrow screens.
@@ -75,8 +79,8 @@ export const QuestionsStep = ({
                   Draft questions with Rovo
                 </Button>
               )}
-              <Button appearance="default" onClick={onAdd}>
-                + Add question
+              <Button iconBefore={AddIcon} onClick={onAdd}>
+                Add question
               </Button>
             </Inline>
           </Inline>

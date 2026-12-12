@@ -23,14 +23,11 @@ const styles = cssMap({
     width: '28px',
     height: '28px',
     borderRadius: token('radius.full'),
-    borderWidth: token('border.width'),
-    borderStyle: 'solid',
-    borderColor: token('color.border.bold'),
+    backgroundColor: token('color.background.neutral'),
     color: token('color.text.subtle'),
     fontWeight: token('font.weight.bold'),
   },
-  circleActive: {
-    borderColor: token('color.border.brand'),
+  circleVisited: {
     backgroundColor: token('color.background.brand.bold'),
     color: token('color.text.inverse'),
   },
@@ -48,7 +45,12 @@ export interface WizardStepsProps {
   readonly onSelect: (index: number) => void;
 }
 
-/** Vertical numbered stepper (wireframe 02). Only visited steps can be clicked. */
+const titleColor = (isActive: boolean, isVisited: boolean) => {
+  if (isActive) return 'color.text.brand';
+  return isVisited ? 'color.text' : 'color.text.subtle';
+};
+
+/** Vertical numbered stepper (Improvements v2 §04). Only visited steps can be clicked. */
 export const WizardSteps = ({
   steps,
   active,
@@ -66,9 +68,11 @@ export const WizardSteps = ({
           onClick={() => onSelect(index)}
         >
           <Inline space="space.150" alignBlock="center">
-            <Box xcss={cx(styles.circle, active === index && styles.circleActive)}>{index + 1}</Box>
+            <Box xcss={cx(styles.circle, visited.includes(index) && styles.circleVisited)}>
+              {index + 1}
+            </Box>
             <Stack>
-              <Text weight="bold" color={active === index ? 'color.text.brand' : 'color.text'}>
+              <Text weight="bold" color={titleColor(active === index, visited.includes(index))}>
                 {step.title}
               </Text>
               <Text size="small" color="color.text.subtle">

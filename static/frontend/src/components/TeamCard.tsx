@@ -13,8 +13,12 @@ import { atlaskitIcon } from '../features/reviewWizard/components/atlaskitIcon';
 const CheckCircleIcon = atlaskitIcon(CheckCircleModule);
 
 const styles = cssMap({
+  // A button stretched by its grid row centres its content: a column keeps it at the top.
   card: {
-    display: 'block',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
     textAlign: 'start',
     padding: token('space.150'),
     borderRadius: token('radius.large'),

@@ -1,18 +1,17 @@
-import Button from '@atlaskit/button/default/button';
 import Heading from '@atlaskit/heading/heading';
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import SectionMessageAction from '@atlaskit/section-message/section-message-action';
 import type { ReviewDetailView } from '@shared/types';
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import type { FairviewApi } from '../../ports/FairviewApi';
 import { useReviewDetail } from '../reviews/hooks/useReviewDetail';
 import { DetailsStep } from './components/DetailsStep';
 import { PeopleStep } from './components/PeopleStep';
 import { QuestionsStep } from './components/QuestionsStep';
 import { ReviewRules } from './components/ReviewRules';
+import { WizardActions } from './components/WizardActions';
 import { WizardSteps, type WizardStep } from './components/WizardSteps';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
@@ -61,12 +60,6 @@ const WizardForm = ({
   const [visited, setVisited] = useState<readonly number[]>([0]);
   const [error, setError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
-  const headerRef = useRef<HTMLDivElement>(null);
-
-  // Save review sits at the end of a long step: bring the error above the steps into view.
-  useEffect(() => {
-    if (error) headerRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, [error]);
   const { form } = wizard;
 
   const goTo = (index: number): void => {
@@ -106,17 +99,25 @@ const WizardForm = ({
     }
   };
 
-  const isLastStep = active === STEPS.length - 1;
-
   return (
     <Stack space="space.300">
-      <div ref={headerRef}>
+      <div>
         <PageHeader
           title={detail ? detail.name : 'New performance review'}
-          breadcrumbs={[
-            { text: 'Reviews', path: REVIEWS_PATH, onClick: onCancel },
-            { text: detail ? detail.name : 'New review' },
-          ]}
+          breadcrumbs={[{ text: 'Performance reviews', path: REVIEWS_PATH, onClick: onCancel }]}
+          actions={
+            <WizardActions
+              isFirstStep={active === 0}
+              isLastStep={active === STEPS.length - 1}
+              isSaving={isSaving}
+              onCancel={onCancel}
+              onBack={() => goTo(active - 1)}
+              onNext={next}
+              onSave={() => {
+                void save();
+              }}
+            />
+          }
         />
         {/* Always mounted so the save error is announced when it appears. */}
         <Box role="alert" xcss={error ? styles.saveError : undefined}>
@@ -169,24 +170,6 @@ const WizardForm = ({
                 onMove={wizard.moveQuestion}
               />
             )}
-            <Inline space="space.100" spread="space-between">
-              <Button onClick={onCancel}>Cancel</Button>
-              {isLastStep ? (
-                <Button
-                  appearance="primary"
-                  isLoading={isSaving}
-                  onClick={() => {
-                    void save();
-                  }}
-                >
-                  Save review
-                </Button>
-              ) : (
-                <Button appearance="primary" onClick={next}>
-                  Next
-                </Button>
-              )}
-            </Inline>
           </Stack>
         </Card>
       </Box>

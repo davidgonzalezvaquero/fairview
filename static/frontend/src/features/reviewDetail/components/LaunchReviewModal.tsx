@@ -27,13 +27,13 @@ export const LaunchReviewModal = ({ launch, opensOn }: LaunchReviewModalProps): 
         </ModalHeader>
         <ModalBody>
           <Stack space="space.200">
+            <Text>Reviews will appear in Pending reviews. This can&apos;t be undone.</Text>
             {opensOn && (
               <SectionMessage appearance="warning">
                 The review window starts on {formatDate(opensOn)}. If you launch now, people can
                 start answering today.
               </SectionMessage>
             )}
-            <Text>Reviews will appear in Pending reviews. This can&apos;t be undone.</Text>
             {launch.error && <SectionMessage appearance="error">{launch.error}</SectionMessage>}
           </Stack>
         </ModalBody>

@@ -10,9 +10,10 @@ import { LabeledField } from '../../../components/LabeledField';
 import type { ReviewFormState } from '../../../types/reviewWizard';
 
 const styles = cssMap({
+  // Fixed-width fields that wrap on narrow screens instead of stretching.
   datePair: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, 200px)',
     gap: token('space.150'),
   },
 });
@@ -48,6 +49,7 @@ export const DetailsStep = ({ form, setField }: DetailsStepProps): ReactElement 
         label="Review name"
         name="reviewName"
         value={form.name}
+        placeholder="e.g. Q1 2027 Engineering review"
         onChange={(value) => setField('name', value)}
       />
       <fieldset>

@@ -15,16 +15,12 @@ import { TeamCard } from '../../../components/TeamCard';
 
 const SearchIcon = atlaskitIcon(SearchModule);
 
-// The grid scrolls on its own, so `Next` stays in view however many teams the site has.
 const styles = cssMap({
   searchIcon: { paddingInlineEnd: token('space.100') },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-    gap: token('space.100'),
-    maxHeight: '400px',
-    overflowY: 'auto',
-    padding: token('space.025'),
+    gap: token('space.150'),
   },
 });
 
