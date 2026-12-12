@@ -154,6 +154,7 @@ Las etiquetas A/B/C no son reproducibles: `assignPeers` las baraja con un genera
 - Las evidencias deben estar relacionadas con cada pregunta y buscarse por el Teamwork Graph, usando todo lo que ofrezca y sus relaciones: no solo incidencias y comentarios, también Confluence, Loom y el resto.
 - Amplía la Definición, que enumera *«work items, pages, PRs, goals»*: Loom (vídeos y reuniones) no está. No se cambia Confluence.
 - Scopes añadidos al manifest: `read:graph:video:loom` y `read:graph:meeting:loom` (sin scope, el grafo devuelve vacío sin error). Requiere deploy y actualizar la instalación.
+- Instalación en Confluence (usuario, 2026-12-12): la app se vuelve a instalar en Confluence de `one-atlas-aklz` (`david-dev`, versión 13), junto a la de Jira. Revisa la idea de quitarla (D-08, 2026-12-01). `one-atlas-odqd` queda en la versión 12 y no se usa para pruebas.
 - Pendiente: diseño de la recogida única y de la elección por pregunta, tipo de evidencia para Loom y textos nuevos de pantalla. Revisar `Review rules` (D-11) al implementarlo.
 
 ### D-08 — Rovo y evidencias (parcial, 2026-11-29)
