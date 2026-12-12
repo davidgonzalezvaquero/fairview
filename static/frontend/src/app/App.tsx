@@ -26,8 +26,9 @@ const styles = cssMap({
     boxSizing: 'border-box',
     minHeight: '100vh',
     padding: token('space.400'),
-    // White like Jira (decision of 2026-12-08); cards keep their border.
-    backgroundColor: token('elevation.surface'),
+    // No background of its own: the Jira page shows through, white in light mode (decision of
+    // 2026-12-12, an exception to Improvements v2 §02). Cards keep their border.
+    backgroundColor: 'transparent',
     '@media not all and (min-width: 48rem)': { padding: token('space.200') },
   },
 });

@@ -362,7 +362,13 @@ La página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FV
 - **P-4 — se mantiene**, con el icono centrado en vertical con los tags.
 - **P-5 — se mantiene**, con ancho fijo (unos 200 px) y las fechas en parejas.
 - **P-6 — se mantiene**, salvo la regla de superficies (ver abajo). Encaja con v2: acciones del wizard en la cabecera de página y orden por cabecera con `DynamicTable`.
-- **Excepción a v2 §02 (fondo):** el usuario mantiene el **fondo blanco** de la decisión del 2026-12-08, aunque v2 pide `elevation.surface.sunken`. Como consecuencia, los contenedores **conservan su borde** (sobre blanco, sin borde no se distinguen). Pendiente de comentar con Elena.
+- **Excepción a v2 §02 (fondo):** el usuario mantiene el **fondo blanco**, aunque v2 pide `elevation.surface.sunken`. La app no pinta fondo propio (`transparent` en `app/App.tsx`): se ve el blanco de la página de Jira. Los contenedores **conservan su borde**, porque sobre blanco sin borde no se distinguen (el Figma de Settings ya lo tiene). Pendiente de comentarlo con Elena.
+- **Detalles que solo están en el Figma** (frames de mejora frente a las imágenes actuales de la fila de arriba):
+  - Migas: solo la página padre, con su nombre de menú (`Performance reviews`, `Pending reviews`).
+  - Paso Questions: `Cancel` · `Save review` en la cabecera; `Draft questions with Rovo` con el icono de destello y `Add question` con `+`.
+  - Tarjeta de equipo seleccionada: fondo y borde azules.
+  - Evidencias con una etiqueta más rica (`Jira work item · LPLT-11 · Done Nov 28`).
+  - Settings no cambia.
 - **Formulario (v2 §07):** sin botón `Save`, porque el formulario guarda solo; la captura de Figma aún lo muestra y manda el texto.
 
 ## Contexto adicional
