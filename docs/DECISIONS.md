@@ -365,7 +365,7 @@ La página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FV
 - **Excepción a v2 §02 (fondo):** el usuario mantiene el **fondo blanco**, aunque v2 pide `elevation.surface.sunken`. La app no pinta fondo propio (`transparent` en `app/App.tsx`): se ve el blanco de la página de Jira. Los contenedores **conservan su borde**, porque sobre blanco sin borde no se distinguen (el Figma de Settings ya lo tiene). Pendiente de comentarlo con Elena.
 - **Detalles que solo están en el Figma** (frames de mejora frente a las imágenes actuales de la fila de arriba):
   - Migas: solo la página padre, con su nombre de menú (`Performance reviews`, `Pending reviews`).
-  - Paso Questions: `Cancel` · `Save review` en la cabecera; `Draft questions with Rovo` con el icono de destello y `Add question` con `+`.
+  - Paso Questions: `Cancel` · `Back` · `Save review` en la cabecera (`Back` en los pasos 2 y 3 lo pide el texto de Improvements v2 §04: *«Steps 2 and 3 add a **Back** button (default appearance)»*; los frames no lo dibujan y manda el texto. Los pasos posteriores ya visitados se ven como los pasados); `Draft questions with Rovo` con el icono de destello y `Add question` con `+`.
   - Tarjeta de equipo seleccionada: fondo y borde azules.
   - Evidencias con una etiqueta más rica (`Jira work item · LPLT-11 · Done Nov 28`).
   - Settings no cambia.
