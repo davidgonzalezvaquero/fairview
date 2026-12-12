@@ -129,7 +129,9 @@ Comprobado con Playwright en `david-dev` 12.39.0 (2026-12-08), como HR admin y a
 | 🟡 | **Calibración ausente sin explicación:** con equipos de menos de 3 evaluadores se suprime entera y HR no distingue «no hay» de «está oculto». | Mostrar el bloque con el texto de datos ocultos. Necesita un texto nuevo aprobado. |
 | 🟡 | **`setManager` sin validar tipo ni estado de cuenta, ni longitud.** | Mismo filtro que `jiraUserSearch.ts`. |
 | 🟡 | **Sugerencias de preguntas descartadas enteras** (`no usable suggestions`): visto 1 vez en unas 33 llamadas (2026-12-12), con la respuesta completa. No se reprodujo en 18 más; causa sin saber. | Registrar en el backend cuántas descarta cada regla del filtro (solo recuentos, sin texto) y, si vuelve, ajustar la regla. |
-| 🟡 | **Posible respuesta cortada en otras llamadas al LLM:** evidencias (600 tokens) y resúmenes (800) usan el mismo modelo que las preguntas. Sin medir. | Medir `finish_reason` y tokens en david-dev y ajustar el tope. |
+| 🔴 | **Evidencias: Teamwork Graph corta por límite de peticiones** (`RATE_LIMIT_EXCEEDED`, visto en Jira y Bitbucket, 2026-12-12). Cada pregunta repite la búsqueda de las cuatro fuentes, aunque solo depende de la persona y el periodo. Si fallan todas sale `Suggestions couldn't be loaded.`; si fallan algunas, salen menos evidencias o `No suggestions found.` sin avisar. Visto en 3 de 13 cargas seguidas, con un ritmo de prueba (una cada pocos segundos). | Buscar una vez por evaluador, persona y periodo y reutilizarlo en todas las preguntas. La clave incluye al evaluador porque se busca con sus permisos. Pendiente de decidir dónde guardarlo. |
+| ⚪ | **Tope de tokens en las evidencias (600):** medido, sobra. Entre 164 y 290 tokens y 1,5–2,2 s (timeout 10 s). | Nada. |
+| 🟡 | **Tope de tokens en los resúmenes (800):** sin medir, hace falta cerrar una review. | Medir al cerrar la próxima review de prueba. |
 | 🟡 | **Spinner largo en Insights de una review** (más de 6 s en el site). | Medir; pintar KPIs y tabla primero o mostrar un skeleton. |
 
 ## 6. Verificaciones en el site sin hacer
