@@ -4,6 +4,8 @@ Copia de los **7 adjuntos PNG** de la página [Definición funcional](https://on
 
 > **Versión 2:** las imágenes de [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) están en [`v2/`](v2/README.md) y mandan sobre estos PNG en las pantallas que cubren (Insights, Insights generales, Pending reviews, logo).
 
+> **Versión 3:** las capturas de Figma de [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) están en [`v3/`](v3/README.md) y mandan sobre v1 y v2 en las pantallas que cubren (wizard, modal de lanzar, People de una Draft, formulario), salvo el fondo gris, que no se aplica.
+
 > **Fuente de verdad:** los PNG. Los ficheros `*.ocr.txt` son transcripciones automáticas (Tesseract) y pueden contener errores: sirven para buscar texto, **no para copiar textos de UI sin contrastar con la imagen**.
 
 | Fichero local                                              | Adjunto Confluence          | `attachmentId` | Pantalla                                                    |

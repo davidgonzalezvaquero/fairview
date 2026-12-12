@@ -38,7 +38,7 @@ Antes de dar una tarea por terminada: `npm run validate` y `forge lint` deben pa
 - **Forge SQL sin consultas por elemento:** nunca `Promise.all` con una consulta por cada review, persona o asignación; falla con `CONNECTION_QUEUE_LIMIT_REACHED`. Usa `IN (...)` + `GROUP BY` ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#consultas-por-invocación)).
 - **Dependencias hexagonales:** `domain` nunca importa Forge, SQL, React ni adapters.
 - **`cssMap` en el mismo fichero:** define los estilos en el `.tsx` que los usa. Si se importan de otro módulo, Compiled no extrae las reglas y la app se ve sin márgenes ni rejillas, aunque `validate` pase.
-- **La UI se comprueba mirándola:** compara en el navegador con los PNG de `docs/wireframes/` y, en las pantallas que cubren, con los de [`docs/wireframes/v2/`](docs/wireframes/v2/README.md) (Propuestas de mejora), que mandan sobre v1; `typecheck` y `build` no detectan fallos de diseño.
+- **La UI se comprueba mirándola:** compara en el navegador con los PNG de `docs/wireframes/` y, en las pantallas que cubren, con los de [`docs/wireframes/v2/`](docs/wireframes/v2/README.md) (Propuestas de mejora), que mandan sobre v1, y con los de [`docs/wireframes/v3/`](docs/wireframes/v3/README.md) (Improvements v2), que mandan sobre v2 salvo las excepciones de `DECISIONS.md`; `typecheck` y `build` no detectan fallos de diseño.
 
 ## Arquitectura
 

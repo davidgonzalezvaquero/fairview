@@ -63,6 +63,7 @@ Se arrastra desde el 30-nov. La Definición sigue describiendo lo original en es
 | 06 My results: Summary by Rovo | Sin `Context`, que sale de notas de compañeros | D-19 |
 | 08 Arquitectura: app de página completa | `global:ui` con menú nativo | D-20 |
 | 06 Draft, People: «No alerts» | Icono pequeño con tooltip en las filas con menos de 3 compañeros (`Only N peers. Peer results will stay hidden.`) | Sistema visual común, P-4 |
+| 06 Draft, People: «4 KPIs at zero» | Sin KPIs; solo la línea `N users · N peer reviews` | Improvements v2 §06 |
 
 Propuesta: añadir al final de la Definición un apartado «Decisiones de implementación» con una línea por cada una. También están abiertas las mejoras a la Definición D1–D19 de [MEJORAS.md](MEJORAS.md) §1.
 
@@ -74,6 +75,22 @@ Propuesta: añadir al final de la Definición un apartado «Decisiones de implem
 | 🟡 | 10 | «El logo funciona como leyenda de todos los gráficos»: hoy son los mismos colores en logo y leyendas, sin dibujar el logo. El nombre *fairview* en Outfit SemiBold minúsculas no se usa; el título lo pinta Jira desde el manifest. Pendiente de confirmar con el usuario. |
 | 🟡 | Imágenes v2 | No están en el texto de la página y el backend no envía sus datos: frase de lectura en los KPIs de Insights generales, `Biggest gap in…`, variación en la cabecera de cada competencia (`3.0 ↑ 0.1`), píldora `Hidden · 2 of 3`, contador junto a `Ratings by user`, flechas de orden en las cabeceras y foto real en `Ratings by user`. Las menciones de cada tema por periodo no se harán (D-03, D-18). |
 | 🟡 | 06 | Los tooltips de los gráficos solo se abren con el ratón. Con teclado y lector de pantalla, los valores siguen en el texto y en la tabla accesible. |
+
+### Improvements v2 sin hacer (2026-12-12)
+
+Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2), capturas en [`wireframes/v3/`](wireframes/v3/README.md), decisiones en [`DECISIONS.md`](DECISIONS.md) («Improvements v2»). Orden de trabajo acordado: 07 → 04/05 → 06 → 03 → 01.
+
+| | Bloque | Falta |
+| --- | --- | --- |
+| ⚪ | 02 | Fondo gris y contenedores sin borde: **no se hace** (decisión del usuario: fondo blanco). Comentar con Elena. |
+| 🔴 | 07 | Formulario: quitar `Save`; estado `Saving…` / `Saved`; error `Couldn't save your changes. Check your connection and try again.`; reparto 2/3 – 1/3; columna de evidencias en `discovery`; mensajes debajo de la tarjeta de la pregunta; icono por tipo de objeto del Teamwork Graph. |
+| 🔴 | 04 | Wizard: Cancel · Back · Next en la cabecera; colores del stepper; placeholder `e.g. Q1 2027 Engineering review`; fechas de ~200 px en parejas; rejilla de equipos sin scroll propio y tarjetas de igual altura alineadas arriba; Rovo en `Modal` grande que descarta al cerrar. |
+| 🔴 | 05 | Modal de lanzar: el aviso va después del párrafo. |
+| 🔴 | 06 | Detalle: `Delete` con icono de papelera; People Draft sin KPIs, más espacio entre columnas, menos entre tags, icono de aviso centrado; Insights sin selectores, orden por cabecera y `Search users`. |
+| 🔴 | 06 | Comprobar si el tooltip de compañeros sale vacío por los datos de demo o porque no se leen las señales (ver `5d9d46a`). Si es lo segundo, es un defecto. |
+| 🔴 | 03 | Lista de reviews: orden por cabecera (por defecto, periodo más reciente; recordar el último), `Search reviews`, filtro `Status` múltiple, `Clear filters` y empty state sin resultados. |
+| 🟡 | 01 | Empty states con los textos de la tabla de v2 §01. Faltan las ilustraciones (las hace Elena). |
+| 🟡 | P-1 | Temas y resúmenes de Rovo en Insights vuelven al estilo de IA de ADS. |
 
 ## 5. Defectos
 

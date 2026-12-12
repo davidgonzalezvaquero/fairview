@@ -352,6 +352,19 @@ Tras la revisión de [`REVISION_UI.md`](REVISION_UI.md) y la maqueta [Fairview �
 - **P-5 — `DatePicker` de ADS** en el wizard, en lugar de los campos de fecha nativos.
 - **P-6 — Estilos comunes en toda la app, por fases** ([`REVISION_UI.md`](REVISION_UI.md) §4 y §5): un `PageHeader`, un `KpiTile`, títulos de sección `h2 small`, cuerpo a 14 px y `small` solo para metadatos, `Lozenge` solo para estado, `Tag` redondeado para personas, un nivel de tarjeta, enlaces reales para navegar y esqueletos de carga.
 
+### Improvements v2 (2026-12-12, decisión del usuario)
+
+La página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) (Elena Bastida, 2026-12-11) y sus frames de Figma ([`wireframes/v3/`](wireframes/v3/README.md)) **tienen prioridad** sobre el «Sistema visual común» y sobre Propuestas de mejora (v1) en lo que cubren. Efecto sobre P-1 a P-6:
+
+- **P-1 — sustituida.** Los bloques de Rovo vuelven al estilo de IA de ADS **en toda la app**: la columna de evidencias del formulario con `color.background.discovery` y `color.border.discovery` (tarjetas de evidencia en `elevation.surface`), el modal de preguntas con esqueleto de estilo IA, y los temas y resúmenes de Insights como pedía Propuestas de mejora 06 (*«the Rovo block with the ADS AI style»*). Coherente con «Brand identity and logo»: el violeta es solo para Rovo.
+- **P-2 — sustituida en la forma.** El flujo «Draft questions with Rovo» pasa de columna lateral a `Modal` grande de ADS: brief, esqueleto y revisión de sugerencias dentro del modal; el paso 3 no cambia hasta confirmar; cerrar o cancelar descarta las sugerencias. Se mantienen la lista de preguntas primero, las acciones `Edit` + `…` y el comportamiento de D-21.
+- **P-3 — sustituida.** Sin KPIs en People de una Draft: solo la línea `N users · N peer reviews` (Improvements v2 §06 y Propuestas de mejora 05). Contradice la Definición (*«4 KPIs at zero»*): desviación anotada en [`PENDIENTE.md`](PENDIENTE.md) §3.
+- **P-4 — se mantiene**, con el icono centrado en vertical con los tags.
+- **P-5 — se mantiene**, con ancho fijo (unos 200 px) y las fechas en parejas.
+- **P-6 — se mantiene**, salvo la regla de superficies (ver abajo). Encaja con v2: acciones del wizard en la cabecera de página y orden por cabecera con `DynamicTable`.
+- **Excepción a v2 §02 (fondo):** el usuario mantiene el **fondo blanco** de la decisión del 2026-12-08, aunque v2 pide `elevation.surface.sunken`. Como consecuencia, los contenedores **conservan su borde** (sobre blanco, sin borde no se distinguen). Pendiente de comentar con Elena.
+- **Formulario (v2 §07):** sin botón `Save`, porque el formulario guarda solo; la captura de Figma aún lo muestra y manda el texto.
+
 ## Contexto adicional
 
 El comentario abierto en la Definición (2026-11-25) pide validar con Elena Bastida y Leo Díaz si falta o sobra algo del alcance. Trátalo como una invitación a confirmar, no como una decisión ya tomada.
