@@ -31,9 +31,6 @@ export const FormActions = ({
           {STATUS_TEXT[saveState.kind]}
         </Text>
       </div>
-      <Button onClick={navigation.save} isDisabled={navigation.isBusy}>
-        Save
-      </Button>
       <Button
         appearance="primary"
         onClick={isLast ? navigation.submit : navigation.next}

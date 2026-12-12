@@ -1,8 +1,9 @@
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { token } from '@atlaskit/tokens';
 import type { AssessmentFormView, AssessmentQuestionView } from '@shared/types';
 import { useId, type ReactElement } from 'react';
-import { Card } from '../../../components/Card';
 import type { EvidenceApi } from '../../../ports/EvidenceApi';
 import { AddEvidenceLink } from './AddEvidenceLink';
 import { EvidenceIntro } from './EvidenceIntro';
@@ -14,6 +15,18 @@ import { useEvidenceRows } from './useEvidenceRows';
 import { useEvidenceSuggestions } from './useEvidenceSuggestions';
 
 export type { SelectedEvidence } from './types';
+
+// Rovo's AI style (Improvements v2 §07).
+const styles = cssMap({
+  panel: {
+    borderWidth: token('border.width'),
+    borderStyle: 'solid',
+    borderColor: token('color.border.discovery'),
+    borderRadius: token('radius.large'),
+    backgroundColor: token('color.background.discovery'),
+    padding: token('space.200'),
+  },
+});
 
 export interface EvidencePanelProps {
   readonly api: EvidenceApi;
@@ -37,33 +50,31 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
   const link = useEvidenceLink(props.api, assignmentId, evidence.addLink);
 
   return (
-    <Box as="section" aria-labelledby={headingId}>
-      <Card>
-        <Stack space="space.150">
-          <EvidenceIntro
-            headingId={headingId}
-            suggestions={suggestions}
-            assessment={props.assessment}
-            competency={props.question.competency}
-          />
-          <SuggestionsNotice
-            suggestions={suggestions}
-            owner={
-              props.assessment.type === 'SELF'
-                ? 'your'
-                : `${props.assessment.revieweeName.split(' ')[0]}’s`
-            }
-            competency={props.question.competency}
-          />
-          <EvidenceList
-            rows={evidence.rows}
-            isChecked={evidence.isChecked}
-            isDisabled={props.isDisabled}
-            onToggle={evidence.toggle}
-          />
-          <AddEvidenceLink link={link} isDisabled={props.isDisabled} />
-        </Stack>
-      </Card>
+    <Box as="section" aria-labelledby={headingId} xcss={styles.panel}>
+      <Stack space="space.150">
+        <EvidenceIntro
+          headingId={headingId}
+          suggestions={suggestions}
+          assessment={props.assessment}
+          competency={props.question.competency}
+        />
+        <SuggestionsNotice
+          suggestions={suggestions}
+          owner={
+            props.assessment.type === 'SELF'
+              ? 'your'
+              : `${props.assessment.revieweeName.split(' ')[0]}’s`
+          }
+          competency={props.question.competency}
+        />
+        <EvidenceList
+          rows={evidence.rows}
+          isChecked={evidence.isChecked}
+          isDisabled={props.isDisabled}
+          onToggle={evidence.toggle}
+        />
+        <AddEvidenceLink link={link} isDisabled={props.isDisabled} />
+      </Stack>
     </Box>
   );
 };

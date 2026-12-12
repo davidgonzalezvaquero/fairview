@@ -9,7 +9,12 @@ import {
 
 export type SaveState =
   | { readonly kind: 'idle' | 'saving' | 'saved' }
-  | { readonly kind: 'error'; readonly message: string };
+  | {
+      readonly kind: 'error';
+      readonly message: string;
+      /** The save went through but the backend refused links: `message` says why. */
+      readonly isRefusal?: boolean;
+    };
 
 export interface AnswerSaver {
   /** Queues the latest version of an answer and saves it after the debounce delay. */
@@ -99,7 +104,9 @@ export const createAnswerSaver = (options: AnswerSaverOptions): AnswerSaver => {
       }
     }
     const message = refusals.size > 0 ? [...refusals].join(' ') : undefined;
-    onState(message === undefined ? { kind: 'saved' } : { kind: 'error', message });
+    onState(
+      message === undefined ? { kind: 'saved' } : { kind: 'error', message, isRefusal: true },
+    );
     return message;
   };
 

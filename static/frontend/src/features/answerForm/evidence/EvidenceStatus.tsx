@@ -6,7 +6,7 @@ import type { Rating } from '@shared/types';
 import type { ReactElement } from 'react';
 import { needsEvidence } from './needsEvidence';
 
-// Same gap as the Stack around the rating scale (QuestionCard).
+// Space under the question card, only while there is a message.
 const styles = cssMap({ shown: { paddingBlockStart: token('space.200') } });
 
 export interface EvidenceStatusProps {

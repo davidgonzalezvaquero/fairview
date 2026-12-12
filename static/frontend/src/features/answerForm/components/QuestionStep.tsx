@@ -13,12 +13,18 @@ import type { AnswerDrafts } from '../hooks/useAnswerDrafts';
 import type { FormNavigation } from '../hooks/useFormNavigation';
 import { FormActions } from './FormActions';
 import { QuestionCard } from './QuestionCard';
+import { SaveError } from './SaveError';
 
-// Two columns that stack when the panel no longer fits beside the question.
+// Question 2/3 and evidence 1/3; one column when there is no room for both.
 const styles = cssMap({
-  columns: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: token('space.200') },
-  question: { flexGrow: 999, flexBasis: '380px', minWidth: '0px' },
-  evidence: { flexGrow: 1, flexBasis: '280px', minWidth: '0px' },
+  columns: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    alignItems: 'start',
+    gap: token('space.200'),
+    '@media (min-width: 64rem)': { gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)' },
+  },
+  column: { minWidth: '0px' },
 });
 
 // Provisional wording: the Confluence block does not give the help text.
@@ -41,7 +47,8 @@ export const QuestionStep = (props: QuestionStepProps): ReactElement => {
 
   return (
     <Box xcss={styles.columns}>
-      <Box xcss={styles.question}>
+      {/* The messages sit under the card, at its width, in regions that stay mounted. */}
+      <Box xcss={styles.column}>
         <Card>
           <Stack space="space.200">
             <QuestionCard
@@ -49,13 +56,6 @@ export const QuestionStep = (props: QuestionStepProps): ReactElement => {
               draft={draft}
               isDisabled={navigation.isBusy}
               ratingHelp={requiredRatings.length > 0 ? RATING_HELP : undefined}
-              ratingNotice={
-                <EvidenceStatus
-                  rating={draft.rating}
-                  requiredRatings={requiredRatings}
-                  attachedCount={attachedCount}
-                />
-              }
               onChange={(change) => drafts.update(question.id, change)}
             />
             <FormActions
@@ -66,8 +66,14 @@ export const QuestionStep = (props: QuestionStepProps): ReactElement => {
             />
           </Stack>
         </Card>
+        <EvidenceStatus
+          rating={draft.rating}
+          requiredRatings={requiredRatings}
+          attachedCount={attachedCount}
+        />
+        <SaveError saveState={drafts.saveState} />
       </Box>
-      <Box xcss={styles.evidence}>
+      <Box xcss={styles.column}>
         <EvidencePanel
           api={props.evidenceApi}
           reviewId={assessment.reviewId}

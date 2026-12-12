@@ -83,7 +83,7 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | | Bloque | Falta |
 | --- | --- | --- |
 | ⚪ | 02 | Fondo gris y contenedores sin borde: **no se hace** (decisión del usuario: fondo blanco, tarjetas con borde). Comentar con Elena. |
-| 🔴 | 07 | Formulario: quitar `Save`; estado `Saving…` / `Saved`; error `Couldn't save your changes. Check your connection and try again.`; reparto 2/3 – 1/3; columna de evidencias en `discovery`; mensajes debajo de la tarjeta de la pregunta; icono por tipo de objeto del Teamwork Graph. |
+| 🟡 | 07 | Hecho (S1), salvo lo que el DTO no trae: estado, fecha y duración en la etiqueta de cada evidencia (`Done Nov 28`, `6 min · Nov 14`); el tipo `Jira comment` y su icono (un comentario llega como `Jira work item`). `Loom video` se reconoce solo por el dominio del enlace pegado. Si el backend rechaza un enlace, se mantiene su mensaje en lugar de `Check your connection…`. |
 | 🔴 | 04 | Wizard: Cancel · Back · Next en la cabecera; colores del stepper; placeholder `e.g. Q1 2027 Engineering review`; fechas de ~200 px en parejas; rejilla de equipos sin scroll propio y tarjetas de igual altura alineadas arriba; Rovo en `Modal` grande que descarta al cerrar. |
 | 🔴 | 05 | Modal de lanzar: el aviso va después del párrafo. |
 | 🔴 | 06 | Detalle: `Delete` con icono de papelera; People Draft sin KPIs, más espacio entre columnas, menos entre tags, icono de aviso centrado; Insights sin selectores, orden por cabecera y `Search users`. |

@@ -8,7 +8,6 @@ export interface FormNavigation {
   readonly isBusy: boolean;
   readonly previous: () => void;
   readonly next: () => void;
-  readonly save: () => void;
   /** Opens the confirmation; nothing is sent until it is accepted. */
   readonly submit: () => void;
   readonly confirmation: SubmitConfirmationState;
@@ -50,7 +49,6 @@ export const useFormNavigation = ({
     isBusy: isBusy || confirmation.isSubmitting,
     previous: () => void afterSave(() => setIndex((current) => Math.max(0, current - 1))),
     next: () => void afterSave(() => setIndex((current) => Math.min(lastIndex, current + 1))),
-    save: () => void afterSave(() => undefined),
     submit: confirmation.open,
     confirmation,
     leave: () => void afterSave(onBack),
