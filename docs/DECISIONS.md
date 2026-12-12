@@ -149,6 +149,13 @@ Cerrada el 2026-11-29. Sustituye lo anterior sobre etiquetas y motivos en el det
 
 Las etiquetas A/B/C no son reproducibles: `assignPeers` las baraja con un generador criptográfico, sin relación con `reviewId`, `revieweeId` ni la puntuación. Son estables porque `peerLabel` se persiste; un recálculo en Draft puede cambiarlas. La lista Draft se ordena por nombre (desempate por `assignmentId`), nunca por etiqueta ni puntuación.
 
+### Evidencias desde todo el Teamwork Graph (2026-12-12, decisión del usuario)
+
+- Las evidencias deben estar relacionadas con cada pregunta y buscarse por el Teamwork Graph, usando todo lo que ofrezca y sus relaciones: no solo incidencias y comentarios, también Confluence, Loom y el resto.
+- Amplía la Definición, que enumera *«work items, pages, PRs, goals»*: Loom (vídeos y reuniones) no está. No se cambia Confluence.
+- Scopes añadidos al manifest: `read:graph:video:loom` y `read:graph:meeting:loom` (sin scope, el grafo devuelve vacío sin error). Requiere deploy y actualizar la instalación.
+- Pendiente: diseño de la recogida única y de la elección por pregunta, tipo de evidencia para Loom y textos nuevos de pantalla. Revisar `Review rules` (D-11) al implementarlo.
+
 ### D-08 — Rovo y evidencias (parcial, 2026-11-29)
 
 Confirmado por el usuario:

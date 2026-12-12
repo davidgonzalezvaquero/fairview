@@ -168,3 +168,5 @@ permissions:
     - read:graph:project:atlassian
     - read:graph:goal-update:atlassian
     - read:graph:pull-request:external
+    - read:graph:video:loom
+    - read:graph:meeting:loom
