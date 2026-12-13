@@ -126,7 +126,7 @@ Criterios del jurado (20 % cada uno) y dónde se ven: implementación técnica (
 | --- | --- |
 | Pantalla | `Reviews` → `New performance review` |
 | Acciones | `+ Create review`. En `Details`: `Review name`, `Period under review` (`From`, `To`), `Review window` (`Opens`, `Closes`). `Next`. En `People`: marcar `Fairview Demo Team (6)`. `Next`. En `Questions`: enseñar las cinco (`Execution`, `Delivery`, `Collaboration`, `Communication`, `Ownership`) y `Scale 1–5`. `Save review` |
-| Condiciones | Sesión HR admin; el equipo aparece en `People`. Cortar la espera de `Save review` |
+| Condiciones | Sesión HR admin; el equipo aparece en `People`. Poner `Period under review` del 1 de octubre al 31 de diciembre de 2026: el periodo por defecto (trimestre anterior) no tiene trabajo en este site y los compañeros saldrían como `Same team`. Cortar la espera de `Save review` |
 
 Narración:
 

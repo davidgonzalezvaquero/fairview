@@ -1,6 +1,6 @@
 import type { ReviewDetailView, ReviewQuestionInput } from '@shared/types';
 import { useCallback, useRef, useState } from 'react';
-import { NEW_REVIEW_TEMPLATE, type ReviewFormState } from '../../../types/reviewWizard';
+import { newReviewTemplate, type ReviewFormState } from '../../../types/reviewWizard';
 
 type TextFieldKey = 'name' | 'periodFrom' | 'periodTo' | 'windowOpens' | 'windowCloses';
 
@@ -37,7 +37,7 @@ export interface ReviewWizardState {
 /** Local form state only. Every rule is validated by the backend on save. */
 export const useReviewWizard = (detail: ReviewDetailView | undefined): ReviewWizardState => {
   const [form, setForm] = useState<ReviewFormState>(() =>
-    detail ? fromDetail(detail) : NEW_REVIEW_TEMPLATE,
+    detail ? fromDetail(detail) : newReviewTemplate(new Date()),
   );
 
   const nextKey = useRef(0);

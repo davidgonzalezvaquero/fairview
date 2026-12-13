@@ -1,3 +1,4 @@
+import { defaultReviewDates } from '@shared/defaultReviewDates';
 import type { ReviewQuestionInput } from '@shared/types';
 
 export interface ReviewFormState {
@@ -12,12 +13,9 @@ export interface ReviewFormState {
 }
 
 /** Same questions as the backend `QUESTION_TEMPLATE`; keep both in sync. */
-export const NEW_REVIEW_TEMPLATE: ReviewFormState = {
+export const newReviewTemplate = (today: Date): ReviewFormState => ({
   name: '',
-  periodFrom: '2027-01-01',
-  periodTo: '2027-03-31',
-  windowOpens: '2027-04-01',
-  windowCloses: '2027-04-15',
+  ...defaultReviewDates(today),
   teamIds: [],
   questions: [
     {
@@ -46,4 +44,4 @@ export const NEW_REVIEW_TEMPLATE: ReviewFormState = {
       competency: 'Ownership',
     },
   ],
-};
+});

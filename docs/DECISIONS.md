@@ -382,6 +382,10 @@ La página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FV
   - Settings no cambia.
 - **Formulario (v2 §07):** sin botón `Save`, porque el formulario guarda solo; la captura de Figma aún lo muestra y manda el texto.
 
+### Fechas por defecto del wizard (2026-12-13, decisión del usuario)
+
+La Definición no fija ninguna. `Period under review` propone el **último trimestre natural completo** y `Review window`, **desde hoy y 14 días** (la duración que ya tenía la plantilla). Antes eran fijas (enero–marzo de 2027): un periodo futuro deja la asignación sin señales y todos los compañeros salen como `Same team`. Cálculo en `src/shared/defaultReviewDates.ts`; es solo el valor inicial del formulario, y al editar una Draft se respetan sus fechas.
+
 ## Contexto adicional
 
 El comentario abierto en la Definición (2026-11-25) pide validar con Elena Bastida y Leo Díaz si falta o sobra algo del alcance. Trátalo como una invitación a confirmar, no como una decisión ya tomada.
