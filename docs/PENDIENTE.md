@@ -73,7 +73,7 @@ Propuesta: añadir al final de la Definición un apartado «Decisiones de implem
 | --- | --- | --- |
 | 🟡 | 01 | El número de pendientes sale como `Pending reviews (N)` en el texto del menú nativo de Jira, no con un *Badge* de ADS. Sin confirmar en pantalla. |
 | 🟡 | 10 | «El logo funciona como leyenda de todos los gráficos»: hoy son los mismos colores en logo y leyendas, sin dibujar el logo. El nombre *fairview* en Outfit SemiBold minúsculas no se usa; el título lo pinta Jira desde el manifest. Pendiente de confirmar con el usuario. |
-| 🟡 | Imágenes v2 | No están en el texto de la página y el backend no envía sus datos: frase de lectura en los KPIs de Insights generales, `Biggest gap in…`, variación en la cabecera de cada competencia (`3.0 ↑ 0.1`), píldora `Hidden · 2 of 3`, contador junto a `Ratings by user`, flechas de orden en las cabeceras y foto real en `Ratings by user`. Las menciones de cada tema por periodo no se harán (D-03, D-18). |
+| 🟡 | Imágenes v2 | No están en el texto de la página y el backend no envía sus datos: frase de lectura en los KPIs de Insights generales, `Biggest gap in…`, variación en la cabecera de cada competencia (`3.0 ↑ 0.1`), píldora `Hidden · 2 of 3`, contador junto a `Ratings by user` y foto real en `Ratings by user`. Las menciones de cada tema por periodo no se harán (D-03, D-18). |
 | 🟡 | 06 | Los tooltips de los gráficos solo se abren con el ratón. Con teclado y lector de pantalla, los valores siguen en el texto y en la tabla accesible. |
 
 ### Improvements v2 sin hacer (2026-12-12)
@@ -85,7 +85,6 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | ⚪ | 02 | Fondo gris y contenedores sin borde: **no se hace** (decisión del usuario: fondo blanco, tarjetas con borde). Comentar con Elena. |
 | 🟡 | 07 | Hecho (S1), salvo lo que el DTO no trae: estado, fecha y duración en la etiqueta de cada evidencia (`Done Nov 28`, `6 min · Nov 14`); el tipo `Jira comment` y su icono (un comentario llega como `Jira work item`). `Loom video` se reconoce solo por el dominio del enlace pegado. Si el backend rechaza un enlace, se mantiene su mensaje en lugar de `Check your connection…`. |
 | 🟡 | 04 | Hecho: wizard (S2) y Rovo en `Modal` grande que descarta al cerrar (S3). Falta aprobar el texto del error de Rovo dentro del modal (`…edit the questions below yourself`). |
-| 🔴 | 06 | Detalle: `Delete` con icono de papelera; People Draft sin KPIs, más espacio entre columnas, menos entre tags, icono de aviso centrado; Insights sin selectores, orden por cabecera y `Search users`. |
 | 🔴 | 06 | Comprobar si el tooltip de compañeros sale vacío por los datos de demo o porque no se leen las señales (ver `5d9d46a`). Si es lo segundo, es un defecto. |
 | 🔴 | 03 | Lista de reviews: orden por cabecera (por defecto, periodo más reciente; recordar el último), `Search reviews`, filtro `Status` múltiple, `Clear filters` y empty state sin resultados. |
 | 🟡 | 01 | Empty states con los textos de la tabla de v2 §01. Faltan las ilustraciones (las hace Elena). |

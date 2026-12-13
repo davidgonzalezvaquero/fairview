@@ -1,7 +1,7 @@
 import { cssMap, cx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
-import type { ReactElement, ReactNode } from 'react';
+import { createContext, useContext, type ReactElement, type ReactNode } from 'react';
 
 const styles = cssMap({
   table: { borderCollapse: 'collapse', width: '100%' },
@@ -25,6 +25,8 @@ const styles = cssMap({
     textAlign: 'left',
     verticalAlign: 'middle',
   },
+  // Wider gap between columns that hold controls and tags (People of a Draft).
+  spacious: { paddingInline: token('space.150') },
   // Heat-map columns: the coloured cell fills the whole `td`, so neighbours touch (wireframe 04).
   flush: { padding: token('space.0') },
   // Read by screen readers, not shown (e.g. the `Actions` column of icon menus).
@@ -38,11 +40,15 @@ const styles = cssMap({
   },
 });
 
+const SpaciousContext = createContext(false);
+
 export interface DataTableProps {
   readonly label: string;
   readonly headers: readonly string[];
   /** Indexes of headers read by screen readers but not shown, such as `Actions`. */
   readonly hiddenHeaders?: ReadonlySet<number>;
+  /** More room between columns. */
+  readonly isSpacious?: boolean;
   readonly children: ReactNode;
 }
 
@@ -51,13 +57,19 @@ export const DataTable = ({
   label,
   headers,
   hiddenHeaders,
+  isSpacious = false,
   children,
 }: DataTableProps): ReactElement => (
   <Box as="table" xcss={styles.table} aria-label={label}>
     <Box as="thead" xcss={styles.section}>
       <tr>
         {headers.map((header, index) => (
-          <Box as="th" key={header} scope="col" xcss={styles.header}>
+          <Box
+            as="th"
+            key={header}
+            scope="col"
+            xcss={cx(styles.header, isSpacious && styles.spacious)}
+          >
             {hiddenHeaders?.has(index) ? (
               <Box as="span" xcss={styles.hidden}>
                 {header}
@@ -70,7 +82,7 @@ export const DataTable = ({
       </tr>
     </Box>
     <Box as="tbody" xcss={styles.section}>
-      {children}
+      <SpaciousContext.Provider value={isSpacious}>{children}</SpaciousContext.Provider>
     </Box>
   </Box>
 );
@@ -81,12 +93,23 @@ export interface TableRowProps {
   readonly flushCells?: ReadonlySet<number>;
 }
 
-export const TableRow = ({ cells, flushCells }: TableRowProps): ReactElement => (
-  <tr>
-    {cells.map((cell, index) => (
-      <Box as="td" key={index} xcss={cx(styles.cell, flushCells?.has(index) && styles.flush)}>
-        {cell}
-      </Box>
-    ))}
-  </tr>
-);
+export const TableRow = ({ cells, flushCells }: TableRowProps): ReactElement => {
+  const isSpacious = useContext(SpaciousContext);
+  return (
+    <tr>
+      {cells.map((cell, index) => (
+        <Box
+          as="td"
+          key={index}
+          xcss={cx(
+            styles.cell,
+            isSpacious && styles.spacious,
+            flushCells?.has(index) && styles.flush,
+          )}
+        >
+          {cell}
+        </Box>
+      ))}
+    </tr>
+  );
+};

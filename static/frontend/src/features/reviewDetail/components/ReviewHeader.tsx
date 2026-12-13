@@ -5,7 +5,6 @@ import { PageHeader } from '../../../components/PageHeader';
 import { SampleLabel } from '../../../components/SampleLabel';
 import { StatusLozenge } from '../../../components/StatusLozenge';
 import { REVIEWS_PATH } from '../../../types/sectionPaths';
-import { toReviewPath } from '../../../types/reviewRoute';
 import { formatPeriod } from '../../reviews/utils/format';
 import { CloseReviewButton } from './CloseReviewButton';
 import { DeleteReviewButton } from './DeleteReviewButton';
@@ -38,10 +37,7 @@ export const ReviewHeader = ({
 }: ReviewHeaderProps): ReactElement => (
   <PageHeader
     title={review.name}
-    breadcrumbs={[
-      { text: 'Reviews', path: REVIEWS_PATH, onClick: onBack },
-      { text: review.name, path: toReviewPath(review.id) },
-    ]}
+    breadcrumbs={[{ text: 'Performance reviews', path: REVIEWS_PATH, onClick: onBack }]}
     titleAfter={
       <>
         <StatusLozenge status={review.status} />

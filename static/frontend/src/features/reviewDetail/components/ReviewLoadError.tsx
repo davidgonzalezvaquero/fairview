@@ -12,7 +12,7 @@ export interface ReviewLoadErrorProps {
 /** A review that cannot be shown still offers the way back to the list. */
 export const ReviewLoadError = ({ message, onBack }: ReviewLoadErrorProps): ReactElement => (
   <Stack space="space.200">
-    <PageBreadcrumbs crumbs={[{ text: 'Reviews', path: REVIEWS_PATH, onClick: onBack }]} />
+    <PageBreadcrumbs crumbs={[{ text: 'Performance reviews', path: REVIEWS_PATH, onClick: onBack }]} />
     <SectionMessage appearance="error">{message}</SectionMessage>
   </Stack>
 );

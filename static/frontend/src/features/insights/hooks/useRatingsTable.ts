@@ -2,15 +2,7 @@ import type { PersonRatingRowView } from '@shared/types';
 import { useMemo, useState } from 'react';
 
 export type RatingsSortKey = 'name' | 'self' | 'peers' | 'gap' | 'evidence';
-export type SortDirection = 'asc' | 'desc';
-
-export const SORT_LABELS: Readonly<Record<RatingsSortKey, string>> = {
-  name: 'User',
-  self: 'Self',
-  peers: 'Peers avg',
-  gap: 'Gap',
-  evidence: 'Evidence',
-};
+export type SortOrder = 'ASC' | 'DESC';
 
 const numeric = (row: PersonRatingRowView, key: Exclude<RatingsSortKey, 'name'>): number | null => {
   if (key === 'self') return row.selfAverage;
@@ -31,9 +23,8 @@ export interface RatingsTable {
   readonly query: string;
   readonly setQuery: (query: string) => void;
   readonly sortKey: RatingsSortKey;
-  readonly setSortKey: (key: RatingsSortKey) => void;
-  readonly direction: SortDirection;
-  readonly toggleDirection: () => void;
+  readonly sortOrder: SortOrder;
+  readonly sortBy: (key: RatingsSortKey, order: SortOrder) => void;
 }
 
 /**
@@ -42,30 +33,32 @@ export interface RatingsTable {
  */
 export const useRatingsTable = (people: readonly PersonRatingRowView[]): RatingsTable => {
   const [query, setQuery] = useState('');
-  const [sortKey, setSortKey] = useState<RatingsSortKey>('name');
-  const [direction, setDirection] = useState<SortDirection>('asc');
+  const [sort, setSort] = useState<{ key: RatingsSortKey; order: SortOrder }>({
+    key: 'name',
+    order: 'ASC',
+  });
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const found = needle
       ? people.filter((person) => person.displayName.toLowerCase().includes(needle))
       : people;
-    const sign = direction === 'asc' ? 1 : -1;
-    const withValue = (row: PersonRatingRowView): boolean =>
-      sortKey === 'name' || numeric(row, sortKey) !== null;
-    const sortable = found.filter(withValue);
-    const empty = found.filter((row) => !withValue(row));
-    if (sortKey === 'name' && direction === 'asc') return found;
-    return [...sortable].sort((a, b) => sign * compare(a, b, sortKey)).concat(empty);
-  }, [people, query, sortKey, direction]);
+    const { key, order } = sort;
+    if (key === 'name' && order === 'ASC') return found;
+    const sign = order === 'ASC' ? 1 : -1;
+    const hasValue = (row: PersonRatingRowView): boolean =>
+      key === 'name' || numeric(row, key) !== null;
+    return [...found.filter(hasValue)]
+      .sort((a, b) => sign * compare(a, b, key))
+      .concat(found.filter((row) => !hasValue(row)));
+  }, [people, query, sort]);
 
   return {
     rows,
     query,
     setQuery,
-    sortKey,
-    setSortKey,
-    direction,
-    toggleDirection: () => setDirection((current) => (current === 'asc' ? 'desc' : 'asc')),
+    sortKey: sort.key,
+    sortOrder: sort.order,
+    sortBy: (key, order) => setSort({ key, order }),
   };
 };

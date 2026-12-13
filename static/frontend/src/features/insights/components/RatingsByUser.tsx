@@ -1,13 +1,38 @@
+import { cssMap } from '@atlaskit/css';
+import DynamicTable from '@atlaskit/dynamic-table';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { PersonRatingRowView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { DataTable } from '../../../components/DataTable';
+import { LabeledField } from '../../../components/LabeledField';
 import { ScrollArea } from '../../../components/ScrollArea';
-import { useRatingsTable } from '../hooks/useRatingsTable';
-import { PersonRatingRow } from './PersonRatingRow';
-import { RatingsToolbar } from './RatingsToolbar';
+import { useRatingsTable, type RatingsSortKey } from '../hooks/useRatingsTable';
+import { personRatingRow } from './personRatingRow';
 import { SectionCard } from './SectionCard';
+
+const styles = cssMap({ search: { width: '240px' } });
+
+const column = (
+  key: RatingsSortKey,
+  content: string,
+): { key: RatingsSortKey; content: string; isSortable: boolean } => ({
+  key,
+  content,
+  isSortable: true,
+});
+
+/** The column keys are the sort keys; the last column holds the row action. */
+const HEAD = {
+  cells: [
+    column('name', 'User'),
+    column('self', 'Self'),
+    column('peers', 'Peers avg'),
+    column('gap', 'Gap'),
+    column('evidence', 'Evidence'),
+    { key: 'actions', content: '' },
+  ],
+};
 
 export interface RatingsByUserProps {
   readonly people: readonly PersonRatingRowView[];
@@ -28,21 +53,34 @@ export const RatingsByUser = (props: RatingsByUserProps): ReactElement => {
       }
     >
       <Stack space="space.150">
-        <RatingsToolbar table={table} />
+        <Box xcss={styles.search}>
+          <LabeledField
+            label="Search users"
+            name="ratings-search"
+            value={table.query}
+            onChange={table.setQuery}
+          />
+        </Box>
         <ScrollArea>
-          <DataTable
+          <DynamicTable
             label="Ratings by user"
-            headers={['User', 'Self', 'Peers avg', 'Gap', 'Evidence', '']}
-          >
-            {table.rows.map((person) => (
-              <PersonRatingRow
-                key={person.personKey}
-                person={person}
-                hasFocus={person.personKey === props.focusPersonKey}
-                onViewAnswers={props.onViewAnswers}
-              />
-            ))}
-          </DataTable>
+            head={HEAD}
+            rows={table.rows.map((person, position) =>
+              personRatingRow({
+                person,
+                position,
+                sortOrder: table.sortOrder,
+                hasFocus: person.personKey === props.focusPersonKey,
+                onViewAnswers: props.onViewAnswers,
+              }),
+            )}
+            // The first render only reads the `default*` pair; later ones follow `sortKey`/`sortOrder`.
+            defaultSortKey="name"
+            defaultSortOrder="ASC"
+            sortKey={table.sortKey}
+            sortOrder={table.sortOrder}
+            onSort={({ key, sortOrder }) => table.sortBy(key, sortOrder)}
+          />
         </ScrollArea>
       </Stack>
     </SectionCard>

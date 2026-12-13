@@ -6,8 +6,6 @@ import SectionMessage from '@atlaskit/section-message/message';
 import Lozenge from '@atlaskit/lozenge';
 import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
-import { KpiStrip } from '../../../components/KpiStrip';
-import { KpiTile } from '../../../components/KpiTile';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { ScrollArea } from '../../../components/ScrollArea';
 import { RECALCULATED_NOTICE, type ManagerAssignment } from '../hooks/useManagerAssignment';
@@ -33,16 +31,6 @@ const plural = (count: number, one: string, many: string): string =>
 const summaryLine = ({ users, peerReviews }: ReviewPeopleSummaryView): string =>
   `${plural(users, 'user', 'users')} · ${plural(peerReviews, 'peer review', 'peer reviews')}`;
 
-/** Definition, Draft: «People: 4 KPIs at zero». Counts come from the backend summary. */
-const DraftKpis = ({ summary }: { readonly summary: ReviewPeopleSummaryView }): ReactElement => (
-  <KpiStrip>
-    <KpiTile label="Reviews completed" value="0%" muted />
-    <KpiTile label="Self-reviews" value={`0 / ${summary.users}`} muted />
-    <KpiTile label="Peer reviews" value={`0 / ${summary.peerReviews}`} muted />
-    <KpiTile label="Ratings with evidence" value="0%" muted />
-  </KpiStrip>
-);
-
 const PeerCell = ({
   person,
   isDraft,
@@ -54,7 +42,7 @@ const PeerCell = ({
 }): ReactElement => (
   <Stack space="space.050">
     {isDraft ? (
-      <Inline space="space.100" shouldWrap>
+      <Inline space="space.0" alignBlock="center" shouldWrap>
         {person.peers.map((peer) => (
           <PeerChip key={peer.assignmentId} peer={peer} isRemovable onRemove={onRemovePeer} />
         ))}
@@ -84,12 +72,12 @@ export const PeopleTab = ({
     {manager.recalculated && (
       <SectionMessage appearance="information">{RECALCULATED_NOTICE}</SectionMessage>
     )}
-    {isDraft && <DraftKpis summary={summary} />}
     <Text color="color.text.subtle">{summaryLine(summary)}</Text>
     <Card>
       <ScrollArea>
         <DataTable
           label="Users"
+          isSpacious={isDraft}
           headers={
             isDraft
               ? ['User', 'Manager', 'Peers · from Teamwork Graph']
