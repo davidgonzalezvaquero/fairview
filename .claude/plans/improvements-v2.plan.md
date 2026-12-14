@@ -57,7 +57,7 @@
 | S4 | 06 Detalle: cabecera, People Draft, Insights sin selectores | M | [x] |
 | S5 | 06 Tooltip de compañeros vacío (investigar) | S–M, backend | [x] |
 | S6 | 03 Lista de reviews: orden y filtros | M | [x] |
-| S7 | P-1 Rovo con estilo IA en Insights | S | [ ] |
+| S7 | P-1 Rovo con estilo IA en Insights | S | [x] |
 | S8 | 01 Empty states | S–M | [ ] |
 | S9 | Cierre: revisión, docs y comprobación del flujo | S | [ ] |
 

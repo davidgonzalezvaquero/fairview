@@ -9,8 +9,8 @@ export interface RovoLabelProps {
 }
 
 /**
- * The only violet outside charts (decision P-1): the Rovo sparkle next to a grey label. Rovo
- * content sits in ordinary white cards, never in a violet container.
+ * The Rovo sparkle next to a grey label. Blocks written by Rovo also take ADS's AI style
+ * (`Card tone="rovo"`, Improvements v2).
  */
 export const RovoLabel = ({ text = 'by Rovo' }: RovoLabelProps): ReactElement => (
   <Inline space="space.050" alignBlock="center">

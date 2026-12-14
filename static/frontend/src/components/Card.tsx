@@ -13,13 +13,26 @@ const styles = cssMap({
     backgroundColor: token('elevation.surface'),
     padding: token('space.200'),
   },
+  // Rovo's AI style (Improvements v2), as in the evidence column of the answer form.
+  rovo: {
+    borderWidth: token('border.width'),
+    borderStyle: 'solid',
+    borderColor: token('color.border.discovery'),
+    borderRadius: token('radius.large'),
+    backgroundColor: token('color.background.discovery'),
+    padding: token('space.200'),
+  },
 });
 
+export type CardTone = 'default' | 'rovo';
+
 export interface CardProps {
+  /** `rovo` for blocks written by Rovo; their items go in `RovoItemCard`. */
+  readonly tone?: CardTone;
   readonly children: ReactNode;
 }
 
 /** White surface with border and radius, as in the wireframe cards. */
-export const Card = ({ children }: CardProps): ReactElement => (
-  <Box xcss={styles.card}>{children}</Box>
+export const Card = ({ tone = 'default', children }: CardProps): ReactElement => (
+  <Box xcss={tone === 'rovo' ? styles.rovo : styles.card}>{children}</Box>
 );

@@ -9,20 +9,15 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { CrossPeriodThemeView, ThemeTone, ThemeTrend } from '@shared/types';
 import type { ReactElement } from 'react';
+import { RovoItemCard } from '../../../components/RovoItemCard';
 import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
 
 const ArrowUp = atlaskitIcon(ArrowUpRightModule);
 const ArrowRight = atlaskitIcon(ArrowRightModule);
 const ArrowDown = atlaskitIcon(ArrowDownRightModule);
 
-// Neutral rows with a separator: the tone is written in words, never as yellow or green.
+// Neutral cards: the tone is written in words, never as yellow or green.
 const styles = cssMap({
-  row: {
-    borderBottomWidth: token('border.width'),
-    borderBottomStyle: 'solid',
-    borderBottomColor: token('color.border'),
-    paddingBlock: token('space.150'),
-  },
   circle: {
     display: 'flex',
     alignItems: 'center',
@@ -60,7 +55,7 @@ export interface TrendThemeRowProps {
 }
 
 export const TrendThemeRow = ({ theme }: TrendThemeRowProps): ReactElement => (
-  <Box xcss={styles.row}>
+  <RovoItemCard>
     <Inline space="space.200" alignBlock="center">
       <Inline space="space.100" alignBlock="center" xcss={styles.trend}>
         <Box xcss={styles.circle}>
@@ -75,5 +70,5 @@ export const TrendThemeRow = ({ theme }: TrendThemeRowProps): ReactElement => (
         </Text>
       </Stack>
     </Inline>
-  </Box>
+  </RovoItemCard>
 );

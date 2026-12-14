@@ -8,6 +8,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReviewThemeView, ThemeScopeView, ThemeTone } from '@shared/types';
 import type { ReactElement } from 'react';
+import { RovoItemCard } from '../../../components/RovoItemCard';
 import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
 
 const CheckMark = atlaskitIcon(CheckMarkModule);
@@ -15,13 +16,6 @@ const ArrowUp = atlaskitIcon(ArrowUpModule);
 
 // Tone is told by icon and label, not by colour: amber means Self, never red or green.
 const styles = cssMap({
-  row: {
-    minWidth: '0px',
-    borderBlockStartWidth: token('border.width'),
-    borderBlockStartStyle: 'solid',
-    borderBlockStartColor: token('color.border'),
-    paddingBlock: token('space.150'),
-  },
   circle: {
     display: 'flex',
     alignItems: 'center',
@@ -49,7 +43,7 @@ export interface ThemeRowProps {
 }
 
 export const ThemeRow = ({ theme }: ThemeRowProps): ReactElement => (
-  <Box xcss={styles.row}>
+  <RovoItemCard>
     <Inline space="space.150" alignBlock="start">
       <Box xcss={styles.circle}>
         {theme.tone === 'STRENGTH' ? (
@@ -69,5 +63,5 @@ export const ThemeRow = ({ theme }: ThemeRowProps): ReactElement => (
         </Text>
       </Stack>
     </Inline>
-  </Box>
+  </RovoItemCard>
 );

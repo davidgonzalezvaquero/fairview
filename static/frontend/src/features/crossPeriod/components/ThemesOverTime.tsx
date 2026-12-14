@@ -34,12 +34,13 @@ export const ThemesOverTime = ({ themes }: ThemesOverTimeProps): ReactElement | 
       <CollapsibleCard
         title="Themes over time"
         storageKey="crossPeriod.themes"
+        tone="rovo"
         aside={<RovoLabel />}
       >
         {themes.isLoading ? (
           <Spinner label="Loading themes" />
         ) : (
-          <Stack space="space.0">
+          <Stack space="space.100">
             {list.map((theme, index) => (
               // The LLM may repeat a title; the list is replaced as a whole, never reordered.
               <TrendThemeRow key={`${index}-${theme.title}`} theme={theme} />

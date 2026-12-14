@@ -88,7 +88,7 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | ✅ | 06 | Tooltip de compañeros: no es un defecto de lectura; faltaban datos en el periodo (ver §5, «Comprobado: tooltip de compañeros»). |
 | ✅ | 03 | Lista de reviews (S6): orden por cabecera, filtros y empty state sin resultados. El orden por `Status` es `Draft` → `Open` → `Closed`; se recuerda el orden, no los filtros (al volver de una review salen vacíos). |
 | 🟡 | 01 | Empty states con los textos de la tabla de v2 §01. Faltan las ilustraciones (las hace Elena). |
-| 🟡 | P-1 | Temas y resúmenes de Rovo en Insights vuelven al estilo de IA de ADS. |
+| ✅ | P-1 | Temas y resúmenes de Rovo en Insights con el estilo de IA de ADS (S7): bloque en discovery y una tarjeta en surface por tema o sección. |
 
 ### Aparcado: evidencias desde todo el Teamwork Graph (2026-12-12)
 

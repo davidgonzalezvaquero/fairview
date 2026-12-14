@@ -9,7 +9,7 @@ import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { atlaskitIcon } from '../features/reviewWizard/components/atlaskitIcon';
 import { useRememberedToggle } from '../hooks/useRememberedToggle';
-import { Card } from './Card';
+import { Card, type CardTone } from './Card';
 
 const ChevronDownIcon = atlaskitIcon(ChevronDownModule);
 const ChevronRightIcon = atlaskitIcon(ChevronRightModule);
@@ -44,6 +44,7 @@ export interface CollapsibleCardProps {
   /** Decorative icon before the title (e.g. the Rovo sparkle). */
   readonly titleIcon?: ReactNode;
   readonly defaultOpen?: boolean;
+  readonly tone?: CardTone;
   readonly children: ReactNode;
 }
 
@@ -58,12 +59,13 @@ export const CollapsibleCard = ({
   aside,
   titleIcon,
   defaultOpen = true,
+  tone,
   children,
 }: CollapsibleCardProps): ReactElement => {
   const [open, setOpen] = useRememberedToggle(storageKey, defaultOpen);
   const Chevron = open ? ChevronDownIcon : ChevronRightIcon;
   return (
-    <Card>
+    <Card tone={tone}>
       <Stack space="space.150">
         <Inline space="space.100" spread="space-between" alignBlock="center" shouldWrap>
           <Heading as="h2" size="small">
