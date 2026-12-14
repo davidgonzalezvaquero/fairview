@@ -15,6 +15,9 @@ const styles = cssMap({
   count: { width: '120px' },
 });
 
+// ADS `layers.modal()`; the portalled menu has z-index 1 by default and would sit behind it.
+const MODAL_LAYER = 510;
+
 interface CountOption {
   readonly label: string;
   readonly value: QuestionSuggestionCount;
@@ -68,6 +71,9 @@ export const RovoBriefForm = ({
               options={OPTIONS}
               value={OPTIONS.find((option) => option.value === count)}
               onChange={(option) => option && onCountChange(option.value)}
+              // Out of the modal body, whose overflow cut the menu off; above the modal's layer.
+              menuPortalTarget={document.body}
+              styles={{ menuPortal: (base) => ({ ...base, zIndex: MODAL_LAYER + 1 }) }}
             />
           </Box>
         </Stack>
