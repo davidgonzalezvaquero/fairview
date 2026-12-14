@@ -1,11 +1,11 @@
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import DynamicTable from '@atlaskit/dynamic-table';
-import EmptyState from '@atlaskit/empty-state';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import type { ReviewSummaryView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { AppEmptyState } from '../../../components/AppEmptyState';
 import { Card } from '../../../components/Card';
 import { ScrollArea } from '../../../components/ScrollArea';
 import type { AppHref } from '../../../hooks/useAppHref';
@@ -102,9 +102,10 @@ export const ReviewsTable = (props: ReviewsTableProps): ReactElement => {
       <ReviewFilters list={list} />
       <Card>
         {list.isFiltered && visible.length === 0 ? (
-          <EmptyState
-            header="No reviews match your filters"
-            headingLevel={2}
+          <AppEmptyState
+            variant="search"
+            hasIllustration={false}
+            title="No reviews match your filters"
             description="Try another name or status."
             primaryAction={<Button onClick={list.clearFilters}>Clear filters</Button>}
           />

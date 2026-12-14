@@ -87,7 +87,7 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | 🟡 | 04 | Hecho: wizard (S2) y Rovo en `Modal` grande que descarta al cerrar (S3). Falta aprobar el texto del error de Rovo dentro del modal (`…edit the questions below yourself`). |
 | ✅ | 06 | Tooltip de compañeros: no es un defecto de lectura; faltaban datos en el periodo (ver §5, «Comprobado: tooltip de compañeros»). |
 | ✅ | 03 | Lista de reviews (S6): orden por cabecera, filtros y empty state sin resultados. El orden por `Status` es `Draft` → `Open` → `Closed`; se recuerda el orden, no los filtros (al volver de una review salen vacíos). |
-| 🟡 | 01 | Empty states con los textos de la tabla de v2 §01. Faltan las ilustraciones (las hace Elena). |
+| 🟡 | 01 | Hecho (S8): empty states con los textos de la tabla de v2 §01, en `AppEmptyState`. Faltan las ilustraciones (las hace Elena): todas usan `fairview-empty-review.svg`. Sin reviews, `New performance review` sale solo en el empty state; `View performance reviews` solo lo ve HR admin. Las vistas sin datos se comprobaron forzando la condición en local, no con una base vacía. |
 | ✅ | P-1 | Temas y resúmenes de Rovo en Insights con el estilo de IA de ADS (S7): bloque en discovery y una tarjeta en surface por tema o sección. |
 
 ### Aparcado: evidencias desde todo el Teamwork Graph (2026-12-12)

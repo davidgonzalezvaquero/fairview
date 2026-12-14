@@ -14,12 +14,14 @@ export interface CrossPeriodInsightsPageProps {
   readonly api: CrossPeriodInsightsApi;
   readonly insightsApi: InsightsApi;
   readonly onOpenTeamReview: (reviewId: string) => void;
+  readonly onViewReviews?: () => void;
 }
 
 export const CrossPeriodInsightsPage = ({
   api,
   insightsApi,
   onOpenTeamReview,
+  onViewReviews,
 }: CrossPeriodInsightsPageProps): ReactElement => {
   const { filter, setFilter, insights, themes } = useCrossPeriodInsights(api);
   const view = insights.data;
@@ -48,7 +50,9 @@ export const CrossPeriodInsightsPage = ({
       )}
       {insights.isLoading && <PageLoading label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
-      {view && !insights.error && <CrossPeriodContent view={view} themes={themes} />}
+      {view && !insights.error && (
+        <CrossPeriodContent view={view} themes={themes} onViewReviews={onViewReviews} />
+      )}
     </Stack>
   );
 };

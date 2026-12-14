@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { AppEmptyState } from '../components/AppEmptyState';
 import { MyResultDetail } from '../features/myReviews/components/MyResultDetail';
 import { MyResults } from '../features/myReviews/components/MyResults';
 import type { MyResultsApi } from '../ports/MyResultsApi';
@@ -19,7 +20,12 @@ export const MyResultsPage = (props: MyResultsPageProps): ReactElement =>
     <MyResults
       api={props.api}
       asPageTitle
-      emptyMessage="No results yet"
+      emptyState={
+        <AppEmptyState
+          title="Your results will show up here"
+          description="When a review you took part in closes, you'll see your self-review next to your peers' ratings, with the evidence behind them."
+        />
+      }
       focusReviewId={props.focusReviewId}
       onView={props.onOpenResult}
     />

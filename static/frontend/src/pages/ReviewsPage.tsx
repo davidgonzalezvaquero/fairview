@@ -1,6 +1,7 @@
 import Button from '@atlaskit/button/default/button';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
+import { AppEmptyState } from '../components/AppEmptyState';
 import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
@@ -75,19 +76,27 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
     );
   }
 
+  const hasNoReviews = !isLoading && !error && reviews.length === 0;
+  const newReviewButton = (
+    <Button appearance="primary" onClick={() => setWizard('new')}>
+      New performance review
+    </Button>
+  );
+
   return (
     <Stack space="space.300">
-      <PageHeader
-        title="Performance reviews"
-        actions={
-          <Button appearance="primary" onClick={() => setWizard('new')}>
-            New performance review
-          </Button>
-        }
-      />
+      {/* Without reviews the button moves to the empty state: one primary action on screen. */}
+      <PageHeader title="Performance reviews" actions={!hasNoReviews && newReviewButton} />
       {isLoading && <PageLoading label="Loading reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-      {!isLoading && !error && (
+      {hasNoReviews && (
+        <AppEmptyState
+          title="Run your first fair review"
+          description="Choose the teams and dates. Fairview suggests peers and evidence from the Teamwork Graph, and you can check everything before launching."
+          primaryAction={newReviewButton}
+        />
+      )}
+      {!isLoading && !error && reviews.length > 0 && (
         <ReviewsTable
           reviews={reviews}
           list={list}

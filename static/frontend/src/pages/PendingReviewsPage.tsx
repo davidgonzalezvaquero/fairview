@@ -1,6 +1,6 @@
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
+import { AppEmptyState } from '../components/AppEmptyState';
 import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { ReviewCard } from '../features/myReviews/components/ReviewCard';
@@ -27,7 +27,12 @@ export const PendingReviewsPage = (props: PendingReviewsPageProps): ReactElement
       ))}
       {isLoading && <PageLoading label="Loading your reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
-      {!isLoading && !error && reviews.length === 0 && <Text>No pending reviews</Text>}
+      {!isLoading && !error && reviews.length === 0 && (
+        <AppEmptyState
+          title="You're all caught up"
+          description="When a review opens, the self-review and peer reviews you need to complete will appear here."
+        />
+      )}
       {reviews.map((review) => (
         <ReviewCard
           key={review.reviewId}

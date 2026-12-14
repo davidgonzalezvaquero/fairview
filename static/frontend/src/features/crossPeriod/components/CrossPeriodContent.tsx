@@ -1,11 +1,11 @@
+import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { CrossPeriodInsightsView, CrossPeriodThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { Card } from '../../../components/Card';
+import { AppEmptyState } from '../../../components/AppEmptyState';
 import type { RemoteResult } from '../../insights/hooks/useRemoteResult';
 import { CompetencyTrend } from './CompetencyTrend';
 import { CrossPeriodKpis } from './CrossPeriodKpis';
@@ -28,15 +28,22 @@ const styles = cssMap({
 export interface CrossPeriodContentProps {
   readonly view: CrossPeriodInsightsView;
   readonly themes: RemoteResult<CrossPeriodThemesView>;
+  /** Only for who has `Performance reviews` in the menu. */
+  readonly onViewReviews?: () => void;
 }
 
-export const CrossPeriodContent = ({ view, themes }: CrossPeriodContentProps): ReactElement => {
+export const CrossPeriodContent = (props: CrossPeriodContentProps): ReactElement => {
+  const { view, themes, onViewReviews } = props;
   const { reviews } = view;
   if (view.notEnoughReviews || reviews.length === 0) {
     return (
-      <Card>
-        <Text>Insights across reviews appear after your second closed review.</Text>
-      </Card>
+      <AppEmptyState
+        title="Trends need more than one review"
+        description="Insights across reviews appear after your second closed review. Until then, you can see each review's results in its Insights tab."
+        secondaryAction={
+          onViewReviews && <Button onClick={onViewReviews}>View performance reviews</Button>
+        }
+      />
     );
   }
 

@@ -58,7 +58,7 @@
 | S5 | 06 Tooltip de compañeros vacío (investigar) | S–M, backend | [x] |
 | S6 | 03 Lista de reviews: orden y filtros | M | [x] |
 | S7 | P-1 Rovo con estilo IA en Insights | S | [x] |
-| S8 | 01 Empty states | S–M | [ ] |
+| S8 | 01 Empty states | S–M | [x] |
 | S9 | Cierre: revisión, docs y comprobación del flujo | S | [ ] |
 
 S2 y S3 tocan la misma carpeta (`reviewWizard`): van una detrás de otra. S6 depende de la decisión de tabla de S4. El resto es independiente.

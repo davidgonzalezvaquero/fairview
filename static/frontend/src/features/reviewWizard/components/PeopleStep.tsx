@@ -11,6 +11,7 @@ import { token } from '@atlaskit/tokens';
 import type { TeamView } from '@shared/types';
 import { useState, type ReactElement } from 'react';
 import { atlaskitIcon } from './atlaskitIcon';
+import { AppEmptyState } from '../../../components/AppEmptyState';
 import { TeamCard } from '../../../components/TeamCard';
 
 const SearchIcon = atlaskitIcon(SearchModule);
@@ -76,7 +77,13 @@ export const PeopleStep = (props: PeopleStepProps): ReactElement | null => {
           </Button>
         )}
       </Inline>
-      {visible.length === 0 && <Text>No teams match your search</Text>}
+      {visible.length === 0 && (
+        <AppEmptyState
+          variant="search"
+          title="No teams matched"
+          description="Check the spelling or try another team name."
+        />
+      )}
       <Box xcss={styles.grid}>
         {visible.map((team) => (
           <TeamCard

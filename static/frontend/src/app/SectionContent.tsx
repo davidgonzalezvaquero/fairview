@@ -73,6 +73,7 @@ export const SectionContent = ({
         api={crossPeriodApi}
         insightsApi={insightsApi}
         onOpenTeamReview={onOpenTeamReview}
+        onViewReviews={isHrAdmin ? onOpenReviewList : undefined}
       />
     ) : (
       <TeamReviewInsightsPage

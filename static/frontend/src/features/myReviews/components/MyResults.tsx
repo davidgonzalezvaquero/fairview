@@ -2,7 +2,7 @@ import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResults } from '../hooks/useMyResults';
@@ -14,8 +14,8 @@ export interface MyResultsProps {
   readonly focusReviewId?: string;
   /** The page title when this is the whole page; a section title otherwise. */
   readonly asPageTitle?: boolean;
-  /** Painted when there are no closed reviews. Nothing is painted if omitted. */
-  readonly emptyMessage?: string;
+  /** Painted under the page title when there are no closed reviews. */
+  readonly emptyState?: ReactNode;
   readonly onView: (reviewId: string) => void;
 }
 
@@ -32,7 +32,7 @@ export const MyResults = (props: MyResultsProps): ReactElement | null => {
     return (
       <Stack space="space.150">
         <PageHeader title="My results" />
-        {props.emptyMessage && <Text>{props.emptyMessage}</Text>}
+        {props.emptyState}
       </Stack>
     );
   }
