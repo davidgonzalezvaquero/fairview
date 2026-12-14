@@ -4,9 +4,9 @@ import SectionMessage from '@atlaskit/section-message/message';
 import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
-import { Card } from '../components/Card';
 import { ReviewDetail } from '../features/reviewDetail/ReviewDetail';
 import { ReviewsTable } from '../features/reviews/components/ReviewsTable';
+import { useReviewList } from '../features/reviews/hooks/useReviewList';
 import { useReviews } from '../features/reviews/hooks/useReviews';
 import { useAppHref } from '../hooks/useAppHref';
 import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
@@ -42,6 +42,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
   const [wizard, setWizard] = useState<Wizard | undefined>();
   const { reviews, error, isLoading, reload } = useReviews(api);
   const appHref = useAppHref(props.navigationPort);
+  const list = useReviewList();
 
   if (wizard) {
     return (
@@ -87,20 +88,18 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
       {isLoading && <PageLoading label="Loading reviews" />}
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {!isLoading && !error && (
-        <Card>
-          <ReviewsTable
-            reviews={reviews}
-            api={api}
-            launchApi={launchApi}
-            deleteApi={deleteApi}
-            insightsApi={insightsApi}
-            onOpenReview={onOpenReview}
-            appHref={appHref}
-            onChanged={reload}
-          />
-        </Card>
+        <ReviewsTable
+          reviews={reviews}
+          list={list}
+          api={api}
+          launchApi={launchApi}
+          deleteApi={deleteApi}
+          insightsApi={insightsApi}
+          onOpenReview={onOpenReview}
+          appHref={appHref}
+          onChanged={reload}
+        />
       )}
-
     </Stack>
   );
 };

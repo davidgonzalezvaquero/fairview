@@ -86,7 +86,7 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | 🟡 | 07 | Hecho (S1), salvo lo que el DTO no trae: estado, fecha y duración en la etiqueta de cada evidencia (`Done Nov 28`, `6 min · Nov 14`); el tipo `Jira comment` y su icono (un comentario llega como `Jira work item`). `Loom video` se reconoce solo por el dominio del enlace pegado. Si el backend rechaza un enlace, se mantiene su mensaje en lugar de `Check your connection…`. |
 | 🟡 | 04 | Hecho: wizard (S2) y Rovo en `Modal` grande que descarta al cerrar (S3). Falta aprobar el texto del error de Rovo dentro del modal (`…edit the questions below yourself`). |
 | ✅ | 06 | Tooltip de compañeros: no es un defecto de lectura; faltaban datos en el periodo (ver §5, «Comprobado: tooltip de compañeros»). |
-| 🔴 | 03 | Lista de reviews: orden por cabecera (por defecto, periodo más reciente; recordar el último), `Search reviews`, filtro `Status` múltiple, `Clear filters` y empty state sin resultados. |
+| ✅ | 03 | Lista de reviews (S6): orden por cabecera, filtros y empty state sin resultados. El orden por `Status` es `Draft` → `Open` → `Closed`; se recuerda el orden, no los filtros (al volver de una review salen vacíos). |
 | 🟡 | 01 | Empty states con los textos de la tabla de v2 §01. Faltan las ilustraciones (las hace Elena). |
 | 🟡 | P-1 | Temas y resúmenes de Rovo en Insights vuelven al estilo de IA de ADS. |
 

@@ -1,32 +1,68 @@
+import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
+import DynamicTable from '@atlaskit/dynamic-table';
+import EmptyState from '@atlaskit/empty-state';
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { Inline } from '@atlaskit/primitives/compiled/inline';
-import { Text } from '@atlaskit/primitives/compiled/text';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
 import type { ReviewSummaryView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { DataTable, TableRow } from '../../../components/DataTable';
-import { SampleLabel } from '../../../components/SampleLabel';
-import { StatusLozenge } from '../../../components/StatusLozenge';
-import { TextLink } from '../../../components/TextLink';
+import { Card } from '../../../components/Card';
+import { ScrollArea } from '../../../components/ScrollArea';
 import type { AppHref } from '../../../hooks/useAppHref';
 import type { FairviewApi } from '../../../ports/FairviewApi';
 import type { InsightsApi } from '../../../ports/InsightsApi';
 import type { ReviewDeleteApi } from '../../../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../../../ports/ReviewLaunchApi';
-import { toReviewPath } from '../../../types/reviewRoute';
-import { formatPeriod } from '../utils/format';
-import { CompletionBar } from './CompletionBar';
+import type { ReviewListState } from '../hooks/useReviewList';
+import { arrangeReviews, type ReviewSortKey } from '../utils/reviewList';
 import { ReviewActionsMenu } from './ReviewActionsMenu';
-
-const HEADERS = ['Name', 'Status', 'Period under review', 'People', 'Completed', 'Actions'] as const;
-const HIDDEN_HEADERS: ReadonlySet<number> = new Set([HEADERS.length - 1]);
+import { ReviewFilters } from './ReviewFilters';
+import { reviewRow } from './reviewRow';
 
 const styles = cssMap({
-  noWrap: { whiteSpace: 'nowrap' },
+  // Read by screen readers, not shown: the column of icon menus needs no visible header.
+  hidden: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+  },
 });
+
+const column = (
+  key: ReviewSortKey,
+  content: string,
+): { key: ReviewSortKey; content: string; isSortable: boolean } => ({
+  key,
+  content,
+  isSortable: true,
+});
+
+/** The column keys are the sort keys; the last column holds the row actions. */
+const HEAD = {
+  cells: [
+    column('name', 'Name'),
+    column('status', 'Status'),
+    column('period', 'Period under review'),
+    column('people', 'People'),
+    column('completed', 'Completed'),
+    {
+      key: 'actions',
+      content: (
+        <Box as="span" xcss={styles.hidden}>
+          Actions
+        </Box>
+      ),
+    },
+  ],
+};
 
 export interface ReviewsTableProps {
   readonly reviews: readonly ReviewSummaryView[];
+  /** Filters and order, held by the page so they survive a reload of the list. */
+  readonly list: ReviewListState;
   readonly api: FairviewApi;
   readonly launchApi: ReviewLaunchApi;
   readonly deleteApi: ReviewDeleteApi;
@@ -37,51 +73,59 @@ export interface ReviewsTableProps {
   readonly onChanged: () => void;
 }
 
-export const ReviewsTable = ({
-  reviews,
-  api,
-  launchApi,
-  deleteApi,
-  insightsApi,
-  onOpenReview,
-  appHref,
-  onChanged,
-}: ReviewsTableProps): ReactElement => (
-  <DataTable label="Performance reviews" headers={HEADERS} hiddenHeaders={HIDDEN_HEADERS}>
-    {reviews.map((review) => (
-      <TableRow
-        key={review.id}
-        cells={[
-          <Inline key="name" space="space.100" alignBlock="center">
-            <TextLink
-              href={appHref?.(toReviewPath(review.id))}
-              onClick={() => onOpenReview(review.id)}
-            >
-              {review.name}
-            </TextLink>
-            {review.isSample && <SampleLabel />}
-          </Inline>,
-          <StatusLozenge key="status" status={review.status} />,
-          <Box key="period" xcss={styles.noWrap}>
-            <Text>{formatPeriod(review.periodFrom, review.periodTo)}</Text>
-          </Box>,
-          <Text key="people">{review.peopleCount}</Text>,
-          <CompletionBar
-            key="completed"
-            reviewName={review.name}
-            percentage={review.completion.percentage}
-          />,
-          <ReviewActionsMenu
-            key="actions"
-            review={review}
-            api={api}
-            launchApi={launchApi}
-            deleteApi={deleteApi}
-            insightsApi={insightsApi}
-            onChanged={onChanged}
-          />,
-        ]}
-      />
-    ))}
-  </DataTable>
-);
+export const ReviewsTable = (props: ReviewsTableProps): ReactElement => {
+  const { list, reviews } = props;
+  const visible = arrangeReviews(reviews, list);
+  const rows = visible.map((review, position) =>
+    reviewRow({
+      review,
+      position,
+      sortOrder: list.sort.order,
+      onOpenReview: props.onOpenReview,
+      appHref: props.appHref,
+      actions: (
+        <ReviewActionsMenu
+          key="actions"
+          review={review}
+          api={props.api}
+          launchApi={props.launchApi}
+          deleteApi={props.deleteApi}
+          insightsApi={props.insightsApi}
+          onChanged={props.onChanged}
+        />
+      ),
+    }),
+  );
+
+  return (
+    <Stack space="space.150">
+      <ReviewFilters list={list} />
+      <Card>
+        {list.isFiltered && visible.length === 0 ? (
+          <EmptyState
+            header="No reviews match your filters"
+            headingLevel={2}
+            description="Try another name or status."
+            primaryAction={<Button onClick={list.clearFilters}>Clear filters</Button>}
+          />
+        ) : (
+          <ScrollArea>
+            <DynamicTable
+              label="Performance reviews"
+              head={HEAD}
+              rows={rows}
+              // The first render only reads the `default*` pair; later ones follow `sortKey`/`sortOrder`.
+              defaultSortKey={list.sort.key}
+              defaultSortOrder={list.sort.order}
+              sortKey={list.sort.key}
+              sortOrder={list.sort.order}
+              onSort={({ key, sortOrder }) =>
+                list.setSort({ key: key as ReviewSortKey, order: sortOrder })
+              }
+            />
+          </ScrollArea>
+        )}
+      </Card>
+    </Stack>
+  );
+};
