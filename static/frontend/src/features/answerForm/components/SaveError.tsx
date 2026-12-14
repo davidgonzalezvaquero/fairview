@@ -18,7 +18,7 @@ export const SaveError = ({ saveState }: { readonly saveState: SaveState }): Rea
     <Box role="alert" xcss={error ? styles.shown : undefined}>
       {error && (
         <SectionMessage appearance="error">
-          {error.isRefusal ? error.message : SAVE_FAILED}
+          {error.fromBackend ?error.message : SAVE_FAILED}
         </SectionMessage>
       )}
     </Box>

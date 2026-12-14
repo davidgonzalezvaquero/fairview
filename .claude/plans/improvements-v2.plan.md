@@ -59,7 +59,7 @@
 | S6 | 03 Lista de reviews: orden y filtros | M | [x] |
 | S7 | P-1 Rovo con estilo IA en Insights | S | [x] |
 | S8 | 01 Empty states | S–M | [x] |
-| S9 | Cierre: revisión, docs y comprobación del flujo | S | [ ] |
+| S9 | Cierre: revisión, docs y comprobación del flujo | S | [x] |
 
 S2 y S3 tocan la misma carpeta (`reviewWizard`): van una detrás de otra. S6 depende de la decisión de tabla de S4. El resto es independiente.
 
@@ -216,7 +216,7 @@ forge lint
 
 ## Aceptación
 
-- [ ] S1–S9 marcadas
+- [x] S1–S9 marcadas
 - [ ] `npm run validate` y `forge lint` pasan en cada commit
 - [ ] Cada pantalla, revisada en el navegador contra `docs/wireframes/v3/`
 - [ ] `PENDIENTE.md` §4 («Improvements v2 sin hacer») cerrado o con lo que queda explicado

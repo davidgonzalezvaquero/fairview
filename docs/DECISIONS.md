@@ -381,6 +381,7 @@ La página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FV
   - Evidencias con una etiqueta más rica (`Jira work item · LPLT-11 · Done Nov 28`).
   - Settings no cambia.
 - **Formulario (v2 §07):** sin botón `Save`, porque el formulario guarda solo; la captura de Figma aún lo muestra y manda el texto.
+  - **Error de autosave (cierre S9, 2026-12-14):** `Couldn't save your changes. Check your connection and try again.` sale solo cuando la llamada no llega a responder. Si el backend rechaza el guardado (comentario de más de 4000 caracteres, review cerrada, evaluación ya enviada, enlace no válido) se muestra su motivo, como antes de v2: con el texto de conexión no había forma de saber por qué no se avanzaba.
 
 ### Fechas por defecto del wizard (2026-12-13, decisión del usuario)
 

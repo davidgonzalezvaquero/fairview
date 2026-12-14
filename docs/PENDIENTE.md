@@ -83,12 +83,20 @@ Página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/p
 | | Bloque | Falta |
 | --- | --- | --- |
 | ⚪ | 02 | Fondo gris y contenedores sin borde: **no se hace** (decisión del usuario: fondo blanco, tarjetas con borde). Comentar con Elena. |
-| 🟡 | 07 | Hecho (S1), salvo lo que el DTO no trae: estado, fecha y duración en la etiqueta de cada evidencia (`Done Nov 28`, `6 min · Nov 14`); el tipo `Jira comment` y su icono (un comentario llega como `Jira work item`). `Loom video` se reconoce solo por el dominio del enlace pegado. Si el backend rechaza un enlace, se mantiene su mensaje en lugar de `Check your connection…`. |
+| 🟡 | 07 | Hecho (S1), salvo lo que el DTO no trae: estado, fecha y duración en la etiqueta de cada evidencia (`Done Nov 28`, `6 min · Nov 14`); el tipo `Jira comment` y su icono (un comentario llega como `Jira work item`). `Loom video` se reconoce solo por el dominio del enlace pegado. Si el backend rechaza el guardado, se muestra su motivo en lugar de `Check your connection…`. Los logos de tipo van en `xxsmall` (el plan pedía `xsmall`). |
 | 🟡 | 04 | Hecho: wizard (S2) y Rovo en `Modal` grande que descarta al cerrar (S3). Falta aprobar el texto del error de Rovo dentro del modal (`…edit the questions below yourself`). |
 | ✅ | 06 | Tooltip de compañeros: no es un defecto de lectura; faltaban datos en el periodo (ver §5, «Comprobado: tooltip de compañeros»). |
 | ✅ | 03 | Lista de reviews (S6): orden por cabecera, filtros y empty state sin resultados. El orden por `Status` es `Draft` → `Open` → `Closed`; se recuerda el orden, no los filtros (al volver de una review salen vacíos). |
 | 🟡 | 01 | Hecho (S8): empty states con los textos de la tabla de v2 §01, en `AppEmptyState`. Faltan las ilustraciones (las hace Elena): todas usan `fairview-empty-review.svg`. Sin reviews, `New performance review` sale solo en el empty state; `View performance reviews` solo lo ve HR admin. Las vistas sin datos se comprobaron forzando la condición en local, no con una base vacía. |
 | ✅ | P-1 | Temas y resúmenes de Rovo en Insights con el estilo de IA de ADS (S7): bloque en discovery y una tarjeta en surface por tema o sección. |
+| 🟡 | Migas | La regla de v2 es «solo la página padre». Falta decidir dos pantallas: respuestas de una persona (`Performance reviews` o `Insights` > review > `Answers`, con D-19) y review de mi equipo vista por el manager (`Insights` > review, texto aprobado en D-04). |
+| 🟡 | 01 y 04 | De la revisión de cierre: `Trends need more than one review` sale también cuando el filtro deja menos de 2 reviews cerradas; el aviso `N questions added` del wizard no se actualiza si después se añaden o borran preguntas. |
+
+**Cierre (S9, 2026-12-14):** flujo recorrido en `david-dev` con la review `S9 closing check` (tres equipos `Fairview Demo Team`, 7 personas): crear, lanzar, responder (una autoevaluación y una de compañero), cerrar, Insights, `View answers` y `My results`. Con 1 de 3 respuestas de compañeros, las medias quedan ocultas. `Save review` tardó 21,9 s con el tunnel (límite 25 s). La review queda en `david-dev` hasta la reinstalación.
+
+Borrador de comentario para Elena sobre v2 §02 (**sin publicar**):
+
+> Elena, en §02 hemos mantenido el fondo blanco de Jira en lugar de `elevation.surface.sunken`, y los contenedores conservan el borde para que se distingan sobre blanco. El resto de v2 se aplica sobre esa base. ¿Te parece bien así?
 
 ### Aparcado: evidencias desde todo el Teamwork Graph (2026-12-12)
 

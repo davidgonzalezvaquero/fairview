@@ -40,7 +40,7 @@ export const PersonAnswers = (props: PersonAnswersProps): ReactElement => {
         crumbs={[
           route.base === 'insights'
             ? { text: 'Insights', path: INSIGHTS_PATH, onClick: props.onBackToReviews }
-            : { text: 'Reviews', path: REVIEWS_PATH, onClick: props.onBackToReviews },
+            : { text: 'Performance reviews', path: REVIEWS_PATH, onClick: props.onBackToReviews },
           ...(reviewName
             ? [
                 {

@@ -12,8 +12,8 @@ export type SaveState =
   | {
       readonly kind: 'error';
       readonly message: string;
-      /** The save went through but the backend refused links: `message` says why. */
-      readonly isRefusal?: boolean;
+      /** The backend answered: `message` says why. Otherwise the call itself failed. */
+      readonly fromBackend: boolean;
     };
 
 export interface AnswerSaver {
@@ -55,9 +55,9 @@ export const createAnswerSaver = (options: AnswerSaverOptions): AnswerSaver => {
     pending.get(sent.questionId) ?? sent;
 
   /** Keeps the answer queued for the next attempt. */
-  const fail = (request: SaveAnswerRequest, message: string): string => {
+  const fail = (request: SaveAnswerRequest, message: string, fromBackend: boolean): string => {
     pending.set(request.questionId, latest(request));
-    onState({ kind: 'error', message });
+    onState({ kind: 'error', message, fromBackend });
     return message;
   };
 
@@ -72,7 +72,7 @@ export const createAnswerSaver = (options: AnswerSaverOptions): AnswerSaver => {
     const { questionId } = request;
     const outcome = await sendAnswer(save, request, saved.get(questionId) ?? [], maxNewPerSave);
     if (outcome.kind === 'failed') {
-      return fail(request, [...new Set([...refusals, outcome.message])].join(' '));
+      return fail(request, [...new Set([...refusals, outcome.message])].join(' '), true);
     }
     if (outcome.kind === 'rejected') {
       refusals.add(outcome.message);
@@ -100,12 +100,12 @@ export const createAnswerSaver = (options: AnswerSaverOptions): AnswerSaver => {
         const failure = await send(request, refusals);
         if (failure !== undefined) return failure;
       } catch {
-        return fail(request, SAVE_ERROR);
+        return fail(request, SAVE_ERROR, false);
       }
     }
     const message = refusals.size > 0 ? [...refusals].join(' ') : undefined;
     onState(
-      message === undefined ? { kind: 'saved' } : { kind: 'error', message, isRefusal: true },
+      message === undefined ? { kind: 'saved' } : { kind: 'error', message, fromBackend: true },
     );
     return message;
   };
