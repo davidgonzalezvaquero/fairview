@@ -76,7 +76,8 @@ describe('aggregateAcrossReviews thresholds', () => {
   it('hides every figure of a review with 2 people selected', () => {
     const result = aggregate(period('r1', '2026-06-30', peopleOf([1, 2])));
     expect(result.kpis).toEqual({
-      peerAverage: { value: null, change: null, history: [null] },
+      teamAverage: { value: null, change: null, history: [null] },
+      companyAverage: { value: null, change: null, history: [null] },
       ratingsWithEvidence: { value: null, change: null, history: [null] },
       completion: { value: null, change: null, history: [null] },
       selfPeersGap: { value: null, change: null, history: [null], direction: null },
@@ -84,21 +85,19 @@ describe('aggregateAcrossReviews thresholds', () => {
     expect(result.competencies.map((row) => row.values)).toEqual([[null], [null]]);
     expect(result.competencies.map((row) => row.selfValues)).toEqual([[null], [null]]);
     expect(result.teams[0]?.cells).toEqual([null]);
-    expect(result.evidenceByReview).toEqual([null]);
   });
 
   it('hides peer figures with 2 eligible people but keeps completion', () => {
     const people: readonly PersonSeed[] = [...peopleOf([1, 2]), { n: 3, submittedPeers: 2 }];
     const result = aggregate(period('r1', '2026-06-30', people));
-    expect(result.kpis?.peerAverage.value).toBeNull();
+    expect(result.kpis?.teamAverage?.value).toBeNull();
     expect(result.kpis?.selfPeersGap.value).toBeNull();
     expect(result.kpis?.completion.value).toBe(92);
     expect(result.competencies[0]?.values).toEqual([null]);
     expect(result.competencies[0]?.selfValues).toEqual([null]);
     expect(result.kpis?.completion.history).toEqual([92]);
-    expect(result.kpis?.peerAverage.history).toEqual([null]);
+    expect(result.kpis?.teamAverage?.history).toEqual([null]);
     expect(result.teams[0]?.cells).toEqual([null]);
-    expect(result.evidenceByReview).toEqual([null]);
   });
 
   it('shows figures with 3 eligible and leaves the others out of every peer number', () => {
@@ -108,13 +107,12 @@ describe('aggregateAcrossReviews thresholds', () => {
     ];
     const result = aggregate(period('r1', '2026-06-30', people));
     expect(result.kpis).toMatchObject({
-      peerAverage: { value: 4 },
+      teamAverage: { value: 4 },
       ratingsWithEvidence: { value: 100 },
       selfPeersGap: { value: 1, direction: 'SELF_HIGHER' },
     });
     expect(result.competencies.map((row) => row.values)).toEqual([[4], [4]]);
     expect(result.competencies.map((row) => row.selfValues)).toEqual([[5], [5]]);
-    expect(result.evidenceByReview).toEqual([100]);
     expect(result.teams[0]?.cells).toEqual([{ value: 4, delta: 0, band: 'SIMILAR_OR_HIGHER' }]);
   });
 
@@ -136,7 +134,7 @@ describe('aggregateAcrossReviews thresholds', () => {
   it('needs 3 gaps among the eligible people', () => {
     const people: readonly PersonSeed[] = [...peopleOf([1, 2]), { n: 3, self: null }];
     const result = aggregate(period('r1', '2026-06-30', people));
-    expect(result.kpis?.peerAverage.value).toBe(4);
+    expect(result.kpis?.teamAverage?.value).toBe(4);
     expect(result.kpis?.selfPeersGap).toEqual({
       value: null,
       change: null,
@@ -163,7 +161,7 @@ describe('aggregateAcrossReviews comparison', () => {
   const recent = period('r2', '2026-06-30', peopleOf([1, 2, 3], { peers: [4, 4, 3] }));
 
   it('has no change with one review', () => {
-    expect(aggregate(recent).kpis?.peerAverage).toEqual({
+    expect(aggregate(recent).kpis?.teamAverage).toEqual({
       value: 3.7,
       change: null,
       history: [3.7],
@@ -172,7 +170,7 @@ describe('aggregateAcrossReviews comparison', () => {
 
   it('subtracts the rounded values of the previous review, never pooling them', () => {
     const result = aggregate(old, recent);
-    expect(result.kpis?.peerAverage).toEqual({
+    expect(result.kpis?.teamAverage).toEqual({
       value: 3.7,
       change: 0.7,
       history: [3, 3.7],
@@ -185,7 +183,7 @@ describe('aggregateAcrossReviews comparison', () => {
     const result = aggregate(old, period('r3', '2026-09-30', peopleOf([1, 2])), recent);
     const kpis = result.kpis;
     for (const kpi of [
-      kpis?.peerAverage,
+      kpis?.teamAverage,
       kpis?.ratingsWithEvidence,
       kpis?.completion,
       kpis?.selfPeersGap,
@@ -193,7 +191,7 @@ describe('aggregateAcrossReviews comparison', () => {
       expect(kpi?.history).toHaveLength(result.reviews.length);
       expect(kpi?.history[kpi.history.length - 1]).toBe(kpi?.value);
     }
-    expect(kpis?.peerAverage.history).toEqual([3, null, 3.7]);
+    expect(kpis?.teamAverage?.history).toEqual([3, null, 3.7]);
     for (const row of result.competencies) {
       expect(row.values).toHaveLength(3);
       expect(row.selfValues).toHaveLength(3);
@@ -202,13 +200,13 @@ describe('aggregateAcrossReviews comparison', () => {
 
   it('has no change when either side has no value', () => {
     const empty = period('r3', '2026-09-30', peopleOf([1, 2]));
-    expect(aggregate(old, empty).kpis?.peerAverage).toEqual({
+    expect(aggregate(old, empty).kpis?.teamAverage).toEqual({
       value: null,
       change: null,
       history: [3, null],
     });
     const first = period('r0', '2025-01-31', peopleOf([1, 2]));
-    expect(aggregate(first, recent).kpis?.peerAverage).toEqual({
+    expect(aggregate(first, recent).kpis?.teamAverage).toEqual({
       value: 3.7,
       change: null,
       history: [null, 3.7],
@@ -281,7 +279,7 @@ describe('getCrossPeriodInsights', () => {
     const result = await view(seeds);
     expect(result.filters.teams).toEqual([]);
     expect(result.teams).toEqual([]);
-    expect(result.kpis?.peerAverage.value).toBe(4);
+    expect(result.kpis?.companyAverage.value).toBe(4);
     await expect(run(seeds, { teamId: 't9' })).resolves.toMatchObject(
       failedWith('VALIDATION_ERROR'),
     );
@@ -312,7 +310,7 @@ describe('getCrossPeriodInsights', () => {
       { viewer: manager },
     );
     expect(ids(result.reviews)).toEqual(['r2', 'r3']);
-    expect(result.kpis?.peerAverage).toEqual({ value: 5, change: 0, history: [5, 5] });
+    expect(result.kpis?.teamAverage).toEqual({ value: 5, change: 0, history: [5, 5] });
     expect(result.filters.teams).toEqual([{ id: 't1', name: 'Atlas' }]);
   });
 
@@ -362,7 +360,7 @@ describe('team cells relative to the average of each review (R7)', () => {
     ]);
   });
 
-  it('keeps the reference of the whole scope when a team filter is applied', async () => {
+  it('keeps the reference of the whole company when a team filter is applied', async () => {
     const seeds = [
       period('r1', '2025-06-30', [...high, ...low]),
       period('r2', '2026-06-30', [...high, ...low]),
@@ -392,6 +390,100 @@ describe('team cells relative to the average of each review (R7)', () => {
   it('gives no cell when the scope has fewer than 3 eligible people', () => {
     const result = aggregate(period('r1', '2026-06-30', peopleOf([1, 2])));
     expect(result.teams[0]?.cells).toEqual([null]);
+  });
+});
+
+describe('company reference for a viewer with a partial scope', () => {
+  const mine = peopleOf([1, 2, 3], { manager: manager.actorAccountId, peers: [5, 5, 5] });
+  const outside = (numbers: readonly number[]) =>
+    peopleOf(numbers, { teamId: 't2', self: 1, peers: [3, 3, 3], peerEvidence: false });
+  const seeds = (others: readonly PersonSeed[]) => [
+    period('r1', '2025-06-30', [...mine, ...others]),
+    period('r2', '2026-06-30', [...mine, ...others]),
+  ];
+  const cellsOf = async (others: readonly PersonSeed[], input = {}) =>
+    (await view(seeds(others), { viewer: manager, ...input })).teams.map((row) => row.cells);
+  const twice = <T>(cell: T) => [cell, cell];
+
+  it('compares with its own people when nobody is outside the scope', async () => {
+    expect(await cellsOf([])).toEqual([twice({ value: 5, delta: 0, band: 'SIMILAR_OR_HIGHER' })]);
+  });
+
+  it.each([{ numbers: [4] }, { numbers: [4, 5] }])(
+    'gives no cell with eligible people $numbers outside the scope',
+    async ({ numbers }) => {
+      expect(await cellsOf(outside(numbers))).toEqual([twice(null)]);
+    },
+  );
+
+  it('compares with the whole company with 3 eligible people outside the scope', async () => {
+    expect(await cellsOf(outside([4, 5, 6]))).toEqual([
+      twice({ value: 5, delta: 1, band: 'SIMILAR_OR_HIGHER' }),
+    ]);
+  });
+
+  it('does not count the viewer, who knows their own average, as one of the outsiders', async () => {
+    const viewer = { actorAccountId: idOf(7), isHrAdmin: false };
+    const reports = peopleOf([1, 2, 3], { manager: viewer.actorAccountId, peers: [5, 5, 5] });
+    const people = [...reports, ...outside([4, 5, 7])];
+    const result = await view(
+      [period('r1', '2025-06-30', people), period('r2', '2026-06-30', people)],
+      { viewer },
+    );
+    expect(result.teams.map((row) => row.cells)).toEqual([twice(null)]);
+  });
+
+  it('counts only eligible people outside the scope', async () => {
+    const notEligible: readonly PersonSeed[] = [{ n: 6, teamId: 't2', submittedPeers: 2 }];
+    expect(await cellsOf([...outside([4, 5]), ...notEligible])).toEqual([twice(null)]);
+    expect(await cellsOf(notEligible)).toEqual([
+      twice({ value: 5, delta: 0, band: 'SIMILAR_OR_HIGHER' }),
+    ]);
+  });
+
+  it('keeps the guard when a team filter is applied', async () => {
+    expect(await cellsOf(outside([4, 5]), { teamId: 't1' })).toEqual([twice(null)]);
+  });
+
+  it('uses the people outside the scope for the reference number only', async () => {
+    const alone = await view(seeds([]), { viewer: manager });
+    const company = await view(seeds(outside([4, 5, 6])), { viewer: manager });
+    // Only the company average and the team cells see the people outside the scope.
+    const rest = (result: typeof alone) => ({
+      ...result,
+      teams: [],
+      kpis: { ...result.kpis, companyAverage: undefined },
+    });
+    expect(rest(company)).toEqual(rest(alone));
+    expect(company.teams.map((row) => row.teamId)).toEqual(['t1']);
+  });
+
+  it('gives a manager their team next to the company average', async () => {
+    const result = await view(seeds(outside([4, 5, 6])), { viewer: manager });
+    expect(result.kpis?.teamAverage?.history).toEqual([5, 5]);
+    expect(result.kpis?.companyAverage.history).toEqual([4, 4]);
+  });
+
+  it('gives no company average while the guard applies', async () => {
+    const result = await view(seeds(outside([4, 5])), { viewer: manager });
+    expect(result.kpis?.companyAverage.history).toEqual([null, null]);
+  });
+
+  it('compares no team for an HR admin until one is filtered', async () => {
+    const all = await view(seeds(outside([4, 5, 6])));
+    expect(all.kpis?.teamAverage).toBeUndefined();
+    expect(all.kpis?.companyAverage.value).toBe(4);
+    const team = await view(seeds(outside([4, 5, 6])), { teamId: 't2' });
+    expect(team.kpis?.teamAverage?.value).toBe(3);
+    expect(team.kpis?.companyAverage.value).toBe(4);
+  });
+
+  it('leaves the reference of an HR admin with everyone in scope', () => {
+    const result = aggregate(period('r1', '2026-06-30', [...mine, ...outside([4, 5])]));
+    expect(result.teams.map((row) => row.cells)).toEqual([
+      [{ value: 5, delta: 0.8, band: 'SIMILAR_OR_HIGHER' }],
+      [null],
+    ]);
   });
 });
 
@@ -430,7 +522,6 @@ describe('reviews without answers and notEnoughReviews (R11, R12)', () => {
     expect(result).toMatchObject({
       reviews: [],
       competencies: [],
-      evidenceByReview: [],
       teams: [],
     });
     expect(result.kpis).toBeUndefined();
@@ -478,9 +569,9 @@ describe('period labels and context line (D-07 point 15)', () => {
       period('c', '2026-12-31'),
     ]);
     expect(result.reviews.map((r) => [r.periodLabel, r.periodShortLabel])).toEqual([
-      ['Q2 2026', 'Q2'],
-      ['Q3 2026', 'Q3'],
-      ['Q4 2026', 'Q4'],
+      ['Q2 2026', "Q2 '26"],
+      ['Q3 2026', "Q3 '26"],
+      ['Q4 2026', "Q4 '26"],
     ]);
     expect(result.periodsText).toBe('Q2, Q3 and Q4 2026');
     expect(result.reviews[0]?.reviewName).toBe('Review a');

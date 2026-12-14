@@ -70,7 +70,7 @@ export const QuestionsStep = ({
         <Text color="color.text.subtle">Scale 1–5</Text>
         <Inline space="space.100" shouldWrap>
           <Button iconBefore={RovoSparkle} onClick={openRovo}>
-            Draft questions with Rovo
+            Suggest questions with Rovo
           </Button>
           <Button iconBefore={AddIcon} onClick={onAdd}>
             Add question

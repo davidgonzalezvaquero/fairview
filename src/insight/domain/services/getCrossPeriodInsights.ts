@@ -20,6 +20,12 @@ export const getCrossPeriodInsights = async (
   return ok({
     filters: { selected: { range, teamId }, teams },
     notEnoughReviews,
-    ...aggregateAcrossReviews({ slices, teamNames, teamId }),
+    ...aggregateAcrossReviews({
+      slices,
+      teamNames,
+      teamId,
+      viewerId: input.viewer.actorAccountId,
+      compareTeam: !input.viewer.isHrAdmin || teamId !== undefined,
+    }),
   });
 };

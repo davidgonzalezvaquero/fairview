@@ -15,7 +15,9 @@ export interface SamplePeerSet {
 }
 
 /** Identifies a set of participants regardless of the review: the sorted `accountId` list. */
-export const participantSetKey = (participants: readonly { readonly accountId: string }[]): string =>
+export const participantSetKey = (
+  participants: readonly { readonly accountId: string }[],
+): string =>
   participants
     .map((participant) => participant.accountId)
     .sort((left, right) => left.localeCompare(right))
@@ -32,7 +34,7 @@ export const countPeopleWithoutThreePeers = (assignments: readonly Assignment[])
 };
 
 /**
- * Runs `assignPeers` (and tops up whoever is short, `repairShortPeers`) once per DISTINCT set of participants (at most 3 with new joiners: all, without
+ * Runs `assignPeers` (and tops up whoever is short, `repairShortPeers`) once per DISTINCT set of participants (with new joiners and the annual and other-team reviews: all, without
  * the later ones, without any), so that whoever is absent from an old review is not anybody's peer
  * there and every person present keeps 3 peers. Signals are read once per person for all the sets
  * (`createSignalsSnapshot`). Result: the assignments of each set by its key, with ids of their own.

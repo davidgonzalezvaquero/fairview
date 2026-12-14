@@ -81,38 +81,54 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('uses up to 3 teams, each person in ONE team, the total capped at 12 plus the loader outside', async () => {
+  it('uses several teams, each person in ONE team, with the loader outside in the first one', async () => {
     const { result, set } = await run(TEAMS, ['t1', 't2', 't3']);
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 13 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 9, peopleCount: 16 } });
     const open = set!.reviews.find((r) => r.status === 'OPEN')!;
     const inOpen = participantsOf(set!, open.id);
-    expect(inOpen).toHaveLength(13);
-    expect(new Set(inOpen.map((p) => p.accountId)).size).toBe(13);
+    expect(inOpen).toHaveLength(16);
+    expect(new Set(inOpen.map((p) => p.accountId)).size).toBe(16);
     expect(new Set(inOpen.map((p) => p.teamId))).toEqual(new Set(['t1', 't2', 't3']));
     expect(inOpen.find((p) => p.accountId === LOADER)?.teamId).toBe('t1');
+    expect(open.teamIds).toEqual(['t1', 't2', 't3']);
     for (const review of set!.reviews) {
-      expect(review.teamIds).toEqual(['t1', 't2', 't3']);
-      expect(review.name === 'Sample – In progress' || review.name.startsWith('Sample – ')).toBe(
-        true,
-      );
+      expect(review.name.startsWith('Sample – ')).toBe(true);
     }
   });
 
-  it('does not exceed the cap of 12 when the loader belongs to a chosen team', async () => {
-    const { result } = await run(TEAMS, ['t1', 't2', 't3'], 1, {}, 'a02');
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 12 } });
+  it('gives the annual review to another team when the first one has under 4 people', async () => {
+    const teams = { t1: names('a', 3), t2: names('b', 9) };
+    const { set } = await run(teams, ['t1', 't2'], 1, {}, 'b00');
+    const annual = set!.reviews.filter(
+      (review) => review.periodTo.endsWith('-12-31') && review.periodFrom.endsWith('-01-01'),
+    );
+    expect(annual).toHaveLength(1);
+    expect(annual[0]!.teamIds).toEqual(['t2']);
+    // Never the same team in the year and in the older quarters (the 4 newest have every team).
+    const older = set!.reviews.filter(
+      (review) => review !== annual[0] && review.periodTo < '2026-05-01',
+    );
+    expect(older.flatMap((review) => review.teamIds)).not.toContain('t2');
+  });
+
+  it('does not exceed the cap of 20, loader included', async () => {
+    const big = { t1: names('a', 9), t2: names('b', 9), t3: names('c', 9) };
+    for (const actor of [LOADER, 'a02']) {
+      const { result } = await run(big, ['t1', 't2', 't3'], 1, {}, actor);
+      expect(result.ok && result.value.peopleCount).toBe(20);
+    }
   });
 
   it('ignores a repeated team', async () => {
     const { result, set } = await run(TEAMS, ['t1', 't1', 't2']);
     expect(result.ok).toBe(true);
-    expect(set!.reviews.every((review) => review.teamIds.join() === 't1,t2')).toBe(true);
+    expect(set!.reviews.find((r) => r.status === 'OPEN')!.teamIds).toEqual(['t1', 't2']);
   });
 
-  it('rejects a fourth team, none and a bad payload, writing nothing', async () => {
-    const four = { ...TEAMS, t4: names('d', 4) };
-    for (const payload of [['t1', 't2', 't3', 't4'], [], 'x', undefined, [5]]) {
-      const { result, samples } = await run(four, payload);
+  it('rejects a sixth team, none and a bad payload, writing nothing', async () => {
+    const six = { ...TEAMS, t4: names('d', 4), t5: names('e', 4), t6: names('f', 4) };
+    for (const payload of [['t1', 't2', 't3', 't4', 't5', 't6'], [], 'x', undefined, [5]]) {
+      const { result, samples } = await run(six, payload);
       expect(result).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
       expect(samples.sets).toHaveLength(0);
     }
@@ -137,7 +153,6 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       const { result, set } = await run({ t1: same, t2: same, t3: same }, ['t1', 't2', 't3'], seed);
       expect(result.ok).toBe(true);
       for (const review of set!.reviews) {
-        expect(review.teamIds).toEqual(['t1', 't2', 't3']);
         const people = participantsOf(set!, review.id);
         const present = new Set(people.map((p) => p.accountId));
         const assignments = set!.assignments.filter((a) => a.reviewId === review.id);
@@ -175,7 +190,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
           expect(result.ok).toBe(true);
           const data = set!;
           const closed = data.reviews.filter((r) => r.status === 'CLOSED');
-          expect(closed).toHaveLength(4);
+          expect(closed).toHaveLength(teamIds.length === 1 ? 5 : 8);
           for (const review of data.reviews) {
             const people = participantsOf(data, review.id);
             const present = new Set(people.map((p) => p.accountId));
@@ -264,11 +279,14 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     const many = Array.from({ length: 150 }, (_, i) => candidate(`NEW-${i}`, ACTIVITY_DAYS[0]));
     const reader = fakeReader(
       Object.fromEntries(
-        [...TEAMS.t1, LOADER].map((id) => [id, [...many, candidate('OLD-1', ACTIVITY_DAYS[3])]]),
+        [...TEAMS.t1, LOADER].map((id) => [
+          id,
+          [...many, candidate('OLD-1', '2026-02-15T00:00:00.000Z')],
+        ]),
       ),
     );
     const { set } = await run({ t1: TEAMS.t1 }, ['t1'], 1, { reader });
-    const oldest = set!.reviews.filter((r) => r.status === 'CLOSED')[3]!;
+    const oldest = set!.reviews.find((r) => r.periodFrom === '2026-01-01')!;
     const assignmentIds = new Set(
       set!.assignments.filter((a) => a.reviewId === oldest.id).map((a) => a.id),
     );
@@ -280,7 +298,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     expect(keys.every((key) => key === 'OLD-1')).toBe(true);
   });
 
-  it('removes the 5 reviews and keeps the error message when writing fails', async () => {
+  it('removes the reviews and keeps the error message when writing fails', async () => {
     const { samples, dependencies } = setup(TEAMS, 1);
     samples.insertSet = async () => {
       throw new Error('write acc-secret');
@@ -290,7 +308,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       dependencies,
     );
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
-    expect(samples.removed[0]).toHaveLength(5);
+    expect(samples.removed[0]).toHaveLength(9);
     expect(JSON.stringify(result)).not.toContain('acc-secret');
   });
 });

@@ -6,31 +6,47 @@ export interface PeriodToLabel {
 }
 
 export interface PeriodLabels {
-  /** `Q4 2026`; the month range if another period of the list ends in the same quarter. Unique in the list. */
+  /** `Q4 2026`, `Year 2025` or, for a repeated quarter, the month range. Unique in the list. */
   readonly label: string;
-  /** `label` without the year when every period of the list ends in the same year. Unique in the list. */
+  /** `Q4 '26`, `2025` or `Jul–Oct '26`: always with the year. Unique in the list. */
   readonly shortLabel: string;
 }
 
+/** A period this long, both ends included, is a year and not a quarter. */
+const ANNUAL_DAYS = 330;
+const DAY_MS = 86_400_000;
+
 interface Core {
   readonly text: string;
-  /** Year of `periodTo`. */
-  readonly year: number;
-  /** The text already carries a year at each end: it is never shortened. */
-  readonly crossesYear: boolean;
+  readonly short: string;
 }
 
-const yearOf = (day: string): number => new Date(`${day.slice(0, 10)}T00:00:00.000Z`).getUTCFullYear();
+const utcDay = (day: string): Date => new Date(`${day.slice(0, 10)}T00:00:00.000Z`);
 
-const quarterOf = (period: PeriodToLabel): Core => {
-  const month = new Date(`${period.periodTo.slice(0, 10)}T00:00:00.000Z`).getUTCMonth();
+const yearOf = (day: string): number => utcDay(day).getUTCFullYear();
+
+const isAnnual = ({ periodFrom, periodTo }: PeriodToLabel): boolean =>
+  (utcDay(periodTo).getTime() - utcDay(periodFrom).getTime()) / DAY_MS + 1 >= ANNUAL_DAYS;
+
+/** `Q4 2026` to `Q4 '26`. */
+const shortenYear = (text: string): string => text.replace(/ \d{2}(\d{2})$/, " '$1");
+
+const annualOf = (period: PeriodToLabel): Core => {
   const year = yearOf(period.periodTo);
-  return { text: `Q${Math.floor(month / 3) + 1} ${year}`, year, crossesYear: false };
+  return { text: `Year ${year}`, short: String(year) };
 };
 
+const quarterOf = (period: PeriodToLabel): Core => {
+  const month = utcDay(period.periodTo).getUTCMonth();
+  const text = `Q${Math.floor(month / 3) + 1} ${yearOf(period.periodTo)}`;
+  return { text, short: shortenYear(text) };
+};
+
+/** A range across two years carries both and is never shortened. */
 const rangeOf = (period: PeriodToLabel): Core => {
   const text = formatPeriodRange(period.periodFrom, period.periodTo);
-  return { text, year: yearOf(period.periodTo), crossesYear: yearOf(period.periodFrom) !== yearOf(period.periodTo) };
+  const crossesYear = yearOf(period.periodFrom) !== yearOf(period.periodTo);
+  return { text, short: crossesYear ? text : shortenYear(text) };
 };
 
 const countBy = (values: readonly string[]): ReadonlyMap<string, number> => {
@@ -42,16 +58,19 @@ const countBy = (values: readonly string[]): ReadonlyMap<string, number> => {
 /**
  * Label of each period, in the order received. Used by the sample review names and by
  * `Insights across reviews`, so both always agree (D-07 point 15):
- * 1. The calendar quarter of `periodTo` (UTC): `Q4 2026`.
- * 2. Only periods that would repeat a label use the month range instead (`Jul–Oct 2026`).
- * 3. Whatever still repeats gets ` (1)`, ` (2)`... in the order received.
+ * 1. A period of 330 days or more is a year: `Year 2025`, the year of `periodTo` (UTC).
+ * 2. Otherwise the calendar quarter of `periodTo`: `Q4 2026`.
+ * 3. Only periods that would repeat a quarter use the month range instead (`Jul–Oct 2026`).
+ * 4. Whatever still repeats gets ` (1)`, ` (2)`... in the order received.
  */
 export const labelReviewPeriods = (periods: readonly PeriodToLabel[]): readonly PeriodLabels[] => {
-  const quarters = periods.map(quarterOf);
-  const quarterCounts = countBy(quarters.map((core) => core.text));
+  const firstChoices = periods.map((period) =>
+    isAnnual(period) ? annualOf(period) : quarterOf(period),
+  );
+  const firstCounts = countBy(firstChoices.map((core) => core.text));
   const cores = periods.map((period, index) => {
-    const quarter = quarters[index] as Core;
-    return (quarterCounts.get(quarter.text) ?? 0) > 1 ? rangeOf(period) : quarter;
+    const first = firstChoices[index] as Core;
+    return !isAnnual(period) && (firstCounts.get(first.text) ?? 0) > 1 ? rangeOf(period) : first;
   });
 
   const coreCounts = countBy(cores.map((core) => core.text));
@@ -63,12 +82,9 @@ export const labelReviewPeriods = (periods: readonly PeriodToLabel[]): readonly 
     return ` (${ordinal})`;
   });
 
-  const sameYear = cores.every((core) => core.year === cores[0]?.year);
   return cores.map((core, index): PeriodLabels => {
     const suffix = suffixes[index] ?? '';
-    const shortened =
-      sameYear && !core.crossesYear ? core.text.replace(/ \d{4}$/, '') : core.text;
-    return { label: `${core.text}${suffix}`, shortLabel: `${shortened}${suffix}` };
+    return { label: `${core.text}${suffix}`, shortLabel: `${core.short}${suffix}` };
   });
 };
 

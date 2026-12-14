@@ -2,22 +2,18 @@ import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import { token } from '@atlaskit/tokens';
 import type { ReviewInsightsView, ReviewThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import type { RemoteResult } from '../hooks/useRemoteResult';
 import { InsightKpis } from './InsightKpis';
 import { ProjectHeatmap } from './ProjectHeatmap';
-import { RatingDistribution } from './RatingDistribution';
 import { RatingsByUser } from './RatingsByUser';
 import { CompetencyPairsChart } from './CompetencyPairsChart';
 import { RecurringThemes } from './RecurringThemes';
 import { ReviewerCalibration } from './ReviewerCalibration';
 
-const styles = cssMap({
-  // Distribution and themes share a row; either one takes it all when alone.
-  pair: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: token('space.200') },
-});
+// The themes card sizes itself as a row item: without a row its basis would become a height.
+const styles = cssMap({ row: { display: 'flex' } });
 
 export interface InsightsContentProps {
   readonly view: ReviewInsightsView;
@@ -28,30 +24,29 @@ export interface InsightsContentProps {
 
 export const InsightsContent = (props: InsightsContentProps): ReactElement => {
   const { view } = props;
+  // The backend sends `hiddenPeople` only when aggregates are visible.
+  const notice = view.aggregatesHidden
+    ? 'Groups under 3 people are hidden.'
+    : view.hiddenPeople?.text;
   return (
     <Stack space="space.200">
-      {view.aggregatesHidden && (
-        <SectionMessage appearance="information">Groups under 3 people are hidden.</SectionMessage>
-      )}
+      {notice && <SectionMessage appearance="information">{notice}</SectionMessage>}
       {view.kpis && <InsightKpis kpis={view.kpis} />}
-      <RatingsByUser
-        people={view.people}
-        focusPersonKey={props.focusPersonKey}
-        onViewAnswers={props.onViewAnswers}
-      />
       {view.competencies && view.competencies.length > 0 && (
         <CompetencyPairsChart competencies={view.competencies} />
       )}
-      <Box xcss={styles.pair}>
-        {(view.distribution || view.hiddenPeople) && (
-          <RatingDistribution distribution={view.distribution} hiddenPeople={view.hiddenPeople} />
-        )}
+      <Box xcss={styles.row}>
         <RecurringThemes themes={props.themes} />
       </Box>
       {view.projects && view.projects.rows.length > 0 && <ProjectHeatmap heatmap={view.projects} />}
       {view.calibration && view.calibration.groups.length > 0 && (
         <ReviewerCalibration calibration={view.calibration} />
       )}
+      <RatingsByUser
+        people={view.people}
+        focusPersonKey={props.focusPersonKey}
+        onViewAnswers={props.onViewAnswers}
+      />
     </Stack>
   );
 };

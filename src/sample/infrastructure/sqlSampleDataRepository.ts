@@ -2,7 +2,7 @@ import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { SampleDataRepository, SampleDataSet } from '../domain/ports';
 
 /** Rows per multi-row INSERT. */
-export const INSERT_BATCH_SIZE = 100;
+export const INSERT_BATCH_SIZE = 200;
 
 type SqlValue = string | number | null;
 

@@ -4,6 +4,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
+import { GeneratingBorder } from '../../../components/GeneratingBorder';
 import type { EvidenceSuggestionsState } from './useEvidenceSuggestions';
 
 const styles = cssMap({
@@ -47,12 +48,14 @@ export const SuggestionsNotice = ({
   return (
     <Box role="status">
       {isLoading && (
-        <Stack space="space.100">
-          <Text color="color.text.subtle">
-            {`Rovo is finding ${owner} work related to ${competency}…`}
-          </Text>
-          <SkeletonRows />
-        </Stack>
+        <GeneratingBorder>
+          <Stack space="space.100">
+            <Text color="color.text.subtle">
+              {`Rovo is finding ${owner} work related to ${competency}…`}
+            </Text>
+            <SkeletonRows />
+          </Stack>
+        </GeneratingBorder>
       )}
       {message && <Text color="color.text.subtle">{message}</Text>}
     </Box>

@@ -31,7 +31,7 @@ const PointTooltip = ({
   if (!active || !point) return null;
   return (
     <ChartTooltipContent
-      title={point.name}
+      title={point.title}
       lines={[`Self ${formatValue(point.self)}`, `Peers avg ${formatValue(point.peers)}`]}
     />
   );
@@ -56,61 +56,69 @@ export interface CompetencyMiniChartProps {
 }
 
 /** One competency: Self dashed amber, Peers solid teal with dots. Decorative; the table has the values. */
-export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps): ReactElement => (
-  <Box xcss={styles.card}>
-    <Stack space="space.100">
-      <Inline space="space.100" spread="space-between" alignBlock="center">
-        <Text weight="bold">{row.competency}</Text>
-        <Inline space="space.075" alignBlock="center">
-          <Box as="span" xcss={styles.value}>
-            {formatValue(lastValue(row.values))}
-          </Box>
-          {changeText(row.change) && (
-            <Text size="small" color="color.text.subtle">
-              {changeText(row.change)}
-            </Text>
-          )}
+export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps): ReactElement => {
+  // More than three `Q2 '26` labels do not fit side by side in a small chart: tilt them.
+  const tilted = reviews.length > 3;
+  return (
+    <Box xcss={styles.card}>
+      <Stack space="space.100">
+        <Inline space="space.100" spread="space-between" alignBlock="center" shouldWrap>
+          <Text weight="bold">{row.competency}</Text>
+          <Inline space="space.075" alignBlock="center">
+            <Box as="span" xcss={styles.value}>
+              {formatValue(lastValue(row.values))}
+            </Box>
+            {changeText(row.change) && (
+              <Text size="small" color="color.text.subtle">
+                {changeText(row.change)}
+              </Text>
+            )}
+          </Inline>
         </Inline>
-      </Inline>
-      <ResponsiveContainer width="100%" height={110}>
-        <LineChart
-          accessibilityLayer={false}
-          data={[...competencyPoints(reviews, row)]}
-          margin={{ top: 8, right: 16, bottom: 0, left: 16 }}
-        >
-          <CartesianGrid stroke={chartColors.grid} vertical={false} />
-          <XAxis
-            dataKey="review"
-            tickLine={false}
-            axisLine={false}
-            padding={{ left: 8, right: 8 }}
-            tick={{ fill: token('color.text.subtle'), fontSize: 12 }}
-          />
-          <YAxis domain={[1, 5]} hide />
-          <Tooltip content={PointTooltip} cursor={{ stroke: chartColors.grid }} />
-          <Line
-            type="monotone"
-            dataKey="self"
-            name="Self"
-            stroke={chartColors.self}
-            strokeDasharray="5 4"
-            strokeWidth={2}
-            dot={false}
-            activeDot={{ r: 4, fill: chartColors.self, stroke: chartColors.self }}
-            isAnimationActive={false}
-          />
-          <Line
-            type="monotone"
-            dataKey="peers"
-            name="Peers avg"
-            stroke={chartColors.peers}
-            strokeWidth={2}
-            dot={{ r: 3, fill: chartColors.peers, stroke: chartColors.peers }}
-            activeDot={{ r: 5, fill: chartColors.peers, stroke: chartColors.peers }}
-            isAnimationActive={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-    </Stack>
-  </Box>
-);
+        <ResponsiveContainer width="100%" height={200}>
+          <LineChart
+            accessibilityLayer={false}
+            data={[...competencyPoints(reviews, row)]}
+            margin={{ top: 8, right: 8, bottom: 0, left: tilted ? 16 : 8 }}
+          >
+            <CartesianGrid stroke={chartColors.grid} vertical={false} />
+            <XAxis
+              dataKey="review"
+              tickLine={false}
+              axisLine={false}
+              padding={{ left: 12, right: 12 }}
+              interval={tilted ? 0 : 'preserveStartEnd'}
+              angle={tilted ? -45 : 0}
+              textAnchor={tilted ? 'end' : 'middle'}
+              height={tilted ? 48 : 24}
+              tick={{ fill: token('color.text.subtle'), fontSize: 12 }}
+            />
+            <YAxis domain={[1, 5]} hide />
+            <Tooltip content={PointTooltip} cursor={{ stroke: chartColors.grid }} />
+            <Line
+              type="monotone"
+              dataKey="self"
+              name="Self"
+              stroke={chartColors.self}
+              strokeDasharray="5 4"
+              strokeWidth={2}
+              dot={false}
+              activeDot={{ r: 4, fill: chartColors.self, stroke: chartColors.self }}
+              isAnimationActive={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="peers"
+              name="Peers avg"
+              stroke={chartColors.peers}
+              strokeWidth={2}
+              dot={{ r: 3, fill: chartColors.peers, stroke: chartColors.peers }}
+              activeDot={{ r: 5, fill: chartColors.peers, stroke: chartColors.peers }}
+              isAnimationActive={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </Stack>
+    </Box>
+  );
+};

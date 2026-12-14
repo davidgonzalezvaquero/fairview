@@ -45,7 +45,7 @@ Presentación elegida por el usuario (2026-12-01): acordeón cerrado por defecto
 | El manager nunca evalúa como compañero | La elección del manager (D-04) o `assignPeers` |
 | Resultados de compañeros solo con 3 de 3; con menos de 3 asignados no hay | El umbral (`listPeerEligibleReviewees`) |
 | Los managers ven los resultados de sus reportes, con las mismas reglas | El alcance del rol `MANAGER` en insights (D-04) |
-| Equipos y proyectos con 3 personas o más | El umbral de agregados (D-15, D-18) |
+| Equipos y spaces con 3 personas o más | El umbral de agregados (D-15, D-18) |
 | Evidencia obligatoria en 1 y 5 de compañeros; opcional en Self | La validación de evidencias |
 | Rovo sugiere y resume; no puntúa ni ordena | El agente o los prompts (D-08) |
 | Draft → Open → Closed; nada editable tras lanzar | Los estados |
@@ -386,6 +386,25 @@ La página [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FV
 ### Fechas por defecto del wizard (2026-12-13, decisión del usuario)
 
 La Definición no fija ninguna. `Period under review` propone el **último trimestre natural completo** y `Review window`, **desde hoy y 14 días** (la duración que ya tenía la plantilla). Antes eran fijas (enero–marzo de 2027): un periodo futuro deja la asignación sin señales y todos los compañeros salen como `Same team`. Cálculo en `src/shared/defaultReviewDates.ts`; es solo el valor inicial del formulario, y al editar una Draft se respetan sus fechas.
+
+### Improvements v3 y reunión (2026-12-14, decisión del usuario)
+
+La página [Improvements v3](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/22085636/Improvements+v3) (Leo Díaz, 2026-12-14; capturas en [`wireframes/v4/`](wireframes/v4/README.md)) y la reunión del mismo día **tienen prioridad** sobre v3 (Improvements v2) en lo que cubren. Plan: [`improvements-v3.plan.md`](../.claude/plans/improvements-v3.plan.md).
+
+- **00** (respuestas de Leo en los comentarios de la página): `Average peer rating` se sustituye por `Team vs company average` y `Ratings with evidence` pasa a la izquierda. «Tu media» es la de tu equipo (el alcance del manager, o el equipo filtrado); HR admin sin filtro no tiene equipo propio y ve solo `Company average` (decisión del usuario, 2026-12-14). Una barra por review y serie, con la escala 1–5; la captura de −100 a 100 se toma como inspiración (se le enseñará a Leo).
+- **02:** se quita la gráfica `Ratings with evidence by review`; queda la tarjeta KPI (Leo: «La pequeña»).
+- **04:** `Ratings by user` al final, ordenada por gap de mayor a menor, con `Rates themselves well above peers` cuando el gap es mayor de +1 (Leo: solo cuando la persona se valora por encima). Se quita «No rankings.» de la cabecera de Insights de una review. El paginador de `View answers` sigue en orden alfabético. **Texto del aviso y cambio de cabecera: propuestos, sin confirmar.**
+  - El orden por gap sustituye al alfabético por defecto (decisión anterior del 2026-12-04). **Pendiente de confirmar:** la [Definición](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n), «02 MVP scope», deja fuera «Named rankings of people», y una lista de personas ordenada por gap puede leerse como un ranking.
+- **05:** `AVG` junto al valor en los KPI de gap; en la página de una persona no, porque no es una media.
+- **01:** `Themes over time` pasa a `Recommended focus areas`; solo cambia el título.
+- **03:** `Teams over time` pasa a `Teams vs. Company Average`. La referencia es la media de compañeros de **toda la empresa** en cada review, para todos los roles (sustituye el alcance de R7). Guarda: si fuera del alcance de quien mira hay 1 o 2 personas elegibles, no hay referencia, porque su media se podría deducir (D-15).
+- **06:** Jira llama «Space» a lo que llamaba «Project»: cambian todos los textos de la UI (`Spaces and clients`, por petición de Leo, aunque D-13 diga que no existe «cliente»). Los nombres internos no cambian.
+- `Review rules` (D-11): «Team and project figures…» pasa a «Team and space figures…». La media de empresa que ve un manager en `Teams vs. Company Average` no tiene frase en el acordeón (añadirla sería un texto nuevo, sin aprobar).
+- **07:** se quita `Peer rating distribution`. El aviso de usuarios ocultos, que vivía en esa tarjeta, pasa al mensaje de la cabecera.
+- **Rovo:** el modal y su botón se llaman `Suggest questions with Rovo` y `Ask for changes` va encima de las sugerencias. El icono de Rovo es `ai-sparkle` de ADS. El borde de 4 colores (`color.rovo.border.*`) se usa **solo mientras Rovo genera** ([guía Rovo UI](https://atlassian.design/rovo-ui/generative-border)).
+- **Periodos:** `Q2 '26` en ejes y cabeceras, `Q2 2026` en tooltips y textos; una review de un año, `2025` y `Year 2025`. El rango de las tarjetas KPI dice `Last 3 reviews · Q2 '26 → Q4 '26` (se revisa al verlo).
+- **Datos de ejemplo (sustituye en D-07 el calendario y los límites):** 7 trimestres móviles y 1 review anual del año anterior; hasta 5 equipos y 20 personas. El primer equipo tiene la anual y las 4 de este año; el resto, 3 trimestres del año anterior y las 4 de este. Si el primero no llega a 4 personas, la anual la toma el equipo más pequeño que sí llega (o, si ninguno llega, los más grandes juntos) y ese equipo no entra en los trimestres del año anterior; si los demás no suman 4, esos trimestres no se crean. En cada review, cada pregunta tiene al menos una respuesta con evidencia, en rampa del 40–50 % (la más antigua) al 80–90 % (la última).
+- **Excepción a la regla 8 de `AGENTS.md`, solo en datos de ejemplo:** como el site no tiene incidencias antiguas, una review de ejemplo puede llevar como evidencia incidencias de fuera de su periodo. Las reviews reales no cambian.
 
 ## Contexto adicional
 

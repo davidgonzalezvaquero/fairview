@@ -27,7 +27,7 @@ export const RovoQuestionsBody = ({
         you choose which ones to use. Don&apos;t include people&apos;s names.
       </Text>
       {rovo.hasGenerated ? (
-        // The brief stays as plain text: no chat bubbles (P-2). Changes go through the form below.
+        // The brief stays as plain text: no chat bubbles (P-2). Changes go through the form under it.
         <Stack space="space.050">
           <Text size="small" color="color.text.subtle">
             What should this review measure?
@@ -46,15 +46,6 @@ export const RovoQuestionsBody = ({
           onGenerate={rovo.generate}
         />
       )}
-      <RovoStatus status={rovo.status} onRetry={rovo.retry} />
-      {/* The skeleton takes the place of the list while Rovo works. */}
-      {!isBusy && rovo.suggestions.length > 0 && (
-        <SuggestionResults
-          suggestions={rovo.suggestions}
-          selectedTitles={rovo.selectedTitles}
-          onToggle={rovo.toggle}
-        />
-      )}
       {rovo.hasGenerated && (
         <RovoRefineForm
           used={rovo.changes.length}
@@ -62,6 +53,15 @@ export const RovoQuestionsBody = ({
           isBusy={isBusy}
           onDraftChange={rovo.setDraftChange}
           onSend={rovo.sendChange}
+        />
+      )}
+      <RovoStatus status={rovo.status} onRetry={rovo.retry} />
+      {/* The skeleton takes the place of the list while Rovo works. */}
+      {!isBusy && rovo.suggestions.length > 0 && (
+        <SuggestionResults
+          suggestions={rovo.suggestions}
+          selectedTitles={rovo.selectedTitles}
+          onToggle={rovo.toggle}
         />
       )}
     </Stack>

@@ -106,7 +106,7 @@ Criterios del jurado (20 % cada uno) y dónde se ven: implementación técnica (
 **Datos mínimos en B**
 
 - Una persona solo muestra datos peer, y solo genera resumen, con sus **3 evaluaciones de compañero enviadas de 3** (sin quitar ningún peer en Draft).
-- KPIs `Ratings with evidence` y `Self vs peers gap`, y `Peer rating distribution`: al menos 3 personas con 3 de 3 (9 evaluaciones peer como mínimo, más sus autoevaluaciones para el gap).
+- KPIs `Ratings with evidence` y `Self vs peers gap`: al menos 3 personas con 3 de 3 (9 evaluaciones peer como mínimo, más sus autoevaluaciones para el gap).
 - `Recurring themes in comments`: comentarios de compañeros sobre al menos 3 personas, con algún tema común. Cada evaluador los escribe sobre trabajo real.
 - `Projects and clients`: un proyecto Jira con incidencias del periodo de al menos 3 participantes, 3 de ellos con 3 de 3.
 - `Reviewer calibration`: solo con la review en `Closed`; cada equipo de evaluadores necesita al menos 3.
@@ -199,7 +199,7 @@ El cierre por fecha está implementado pero **sin ver en el site**: comprobarlo 
 | | |
 | --- | --- |
 | Pantalla | B cerrada, pestaña `Insights` |
-| Acciones | Enseñar `Aggregated data only. Groups under 3 people are hidden. No rankings.` y los KPIs `Reviews completed`, `Ratings with evidence`, `Self vs peers gap`, `Peer reviews submitted`. En `Ratings by person` (`Person`, `Self`, `Peers avg`, `Gap`, `Evidence`) → `View answers`: chips `Self`, `Peer A`, `Peer B`, `Peer C` y bloque `Summary by Rovo` (`Strengths`, `Where to grow`, `Context`). `Back to insights`. Recorrer `Peer rating distribution`, `Recurring themes in comments` (`by Rovo`), `Projects and clients` y `Reviewer calibration` (`Visible to HR only`) |
+| Acciones | Enseñar `Aggregated data only. Groups under 3 people are hidden.` y los KPIs `Reviews completed`, `Ratings with evidence`, `Self vs peers gap`, `Peer reviews submitted`. Al final de la pantalla, en `Ratings by user` (`User`, `Self`, `Peers avg`, `Gap`, `Evidence`, ordenada por gap) → `View answers`: chips `Self`, `Peer A`, `Peer B`, `Peer C` y bloque `Summary by Rovo` (`Strengths`, `Where to grow`, `Context`). `Back to insights`. Recorrer `Recurring themes in comments` (`by Rovo`), `Spaces and clients` y `Reviewer calibration` (`Visible to HR only`) |
 | Condiciones | Datos mínimos de B. Los temas tardan en cargar: cortar la espera. `Context` solo aparece si hay señal de proyecto. Solo hay proyectos, no clientes (D-13): decir «projects» aunque el título en pantalla incluya `clients`. Abrir las respuestas de una persona que haya dado permiso |
 
 Narración:

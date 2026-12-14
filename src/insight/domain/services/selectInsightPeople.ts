@@ -46,7 +46,7 @@ export const selectInsightPeople = async (
     // Insights stay usable without heatmap and project filter.
     logError('Project membership read failed', error);
     // Never show unfiltered data to someone who asked for one project.
-    if (input.projectKey !== undefined) return err('INTERNAL_ERROR', 'Unable to load projects');
+    if (input.projectKey !== undefined) return err('INTERNAL_ERROR', 'Unable to load spaces');
   }
   const projects = found
     ?.map((project) => ({
@@ -60,7 +60,7 @@ export const selectInsightPeople = async (
     return err('VALIDATION_ERROR', 'Unknown team');
   }
   const project = projects?.find((item) => item.projectKey === projectKey);
-  if (projectKey !== undefined && !project) return err('VALIDATION_ERROR', 'Unknown project');
+  if (projectKey !== undefined && !project) return err('VALIDATION_ERROR', 'Unknown space');
 
   return ok({
     personIds: participants

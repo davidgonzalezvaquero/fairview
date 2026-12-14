@@ -11,7 +11,13 @@ import { SectionCard } from './SectionCard';
 import { ThemeRow } from './ThemeRow';
 
 const styles = cssMap({
-  column: { display: 'flex', flexDirection: 'column', flexGrow: 3, flexBasis: '360px', minWidth: '0px' },
+  column: {
+    display: 'flex',
+    flexDirection: 'column',
+    flexGrow: 3,
+    flexBasis: '360px',
+    minWidth: '0px',
+  },
 });
 
 export interface RecurringThemesProps {
@@ -28,7 +34,7 @@ export const RecurringThemes = ({ themes }: RecurringThemesProps): ReactElement 
       <SectionCard
         title="Recurring themes in comments"
         collapseKey="review.themes"
-        tone="rovo"
+        tone={themes.isLoading ? 'generating' : 'rovo'}
         aside={<RovoLabel />}
       >
         {themes.isLoading ? (

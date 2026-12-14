@@ -12,7 +12,7 @@ export interface SamplePerson {
  * the room is shared out one person per team in turn, by `accountId`, so the same teams always
  * give the same people. The loader of a team stays in it; a loader who is in none of the teams
  * joins the FIRST chosen team on top of the minimum and takes one place of the cap, unless the
- * minimums alone fill it (3 teams of 4 plus the loader are 13). Nothing is shown to anyone: the
+ * minimums alone fill it (5 teams of 4 plus the loader are 21). Nothing is shown to anyone: the
  * set is only smaller than the teams.
  */
 export const selectSamplePeople = (

@@ -2,17 +2,16 @@ import type { IdProvider } from '../../../assignment/domain/ports';
 import { QUESTION_TEMPLATE } from '../../../review/domain/entities';
 import type { IsoDateTime, Question, Review, ReviewQuestionInput } from '../../../shared/types';
 import {
-  SAMPLE_CLOSED_REVIEWS,
   SAMPLE_CLOSED_WINDOW_CLOSES_DAYS_BEFORE_END,
   SAMPLE_CLOSED_WINDOW_OPENS_DAYS_BEFORE_END,
   SAMPLE_OPEN_WINDOW_DAYS,
   SAMPLE_PERIOD_DAYS,
-  SAMPLE_PERIOD_STRIDE_DAYS,
 } from '../sampleConstants';
 import { formatClosedSampleNames, OPEN_SAMPLE_NAME } from './formatSampleReviewName';
+import { dayOffset, type SampleSlot } from './planSampleCalendar';
 
 export interface SampleReviews {
-  /** The Closed reviews, index `k` = period `k`: 0 is the most recent. */
+  /** The Closed reviews, in the order of the slots given: 0 is the most recent. */
   readonly closed: readonly Review[];
   readonly open: Review;
   /** Questions of every review. */
@@ -31,16 +30,10 @@ const SAMPLE_QUESTIONS: readonly ReviewQuestionInput[] = [
   EXTRA_SAMPLE_QUESTION,
 ];
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** `YYYY-MM-DD` of a day `days` after `from` (a `YYYY-MM-DD` day or an ISO date time), in UTC. */
-const dayOffset = (from: string, days: number): string =>
-  new Date(Date.parse(from) + days * DAY_MS).toISOString().slice(0, 10);
-
 /**
- * The reviews of one set: four Closed ones, one per consecutive period of 90 days going back
- * from today (`periodTo(k) = today - 91 k`, so no day is shared), and the Open one of today.
- * Manager and answers are not part of them.
+ * The reviews of one set: one Closed review per slot given (`planSampleCalendar`, each with the
+ * teams of its slot) and the Open one of today with every team. Manager and answers are not part
+ * of them.
  *
  * A Closed review is told apart from the Open one by its window, which opens before the period
  * ends; the Open one opens the day it ends. See `isBornClosedSample` in `insight`.
@@ -50,25 +43,24 @@ export const buildSampleReviews = (
     readonly actorAccountId: string;
     /** Every chosen team, in the order of choice. */
     readonly teamIds: readonly string[];
+    readonly slots: readonly SampleSlot[];
     readonly now: IsoDateTime;
   },
   ids: IdProvider,
 ): SampleReviews => {
-  const { actorAccountId, teamIds, now } = input;
+  const { actorAccountId, teamIds, slots, now } = input;
   const today = dayOffset(now, 0);
-  const base = { teamIds: [...teamIds], createdBy: actorAccountId, isSample: true };
+  const base = { createdBy: actorAccountId, isSample: true };
 
-  const periods = Array.from({ length: SAMPLE_CLOSED_REVIEWS }, (_, k) => {
-    const periodTo = dayOffset(today, -SAMPLE_PERIOD_STRIDE_DAYS * k);
-    return { periodFrom: dayOffset(periodTo, -SAMPLE_PERIOD_DAYS), periodTo };
-  });
-  const names = formatClosedSampleNames(periods);
-  const closed = periods.map(({ periodFrom, periodTo }, k): Review => {
+  const names = formatClosedSampleNames(slots);
+  const closed = slots.map((slot, index): Review => {
+    const { periodFrom, periodTo } = slot;
     const windowOpens = dayOffset(periodTo, -SAMPLE_CLOSED_WINDOW_OPENS_DAYS_BEFORE_END);
     return {
       ...base,
+      teamIds: [...slot.teamIds],
       id: ids.newId(),
-      name: names[k] as string,
+      name: names[index] as string,
       status: 'CLOSED',
       periodFrom,
       periodTo,
@@ -82,6 +74,7 @@ export const buildSampleReviews = (
 
   const open: Review = {
     ...base,
+    teamIds: [...teamIds],
     id: ids.newId(),
     name: OPEN_SAMPLE_NAME,
     status: 'OPEN',

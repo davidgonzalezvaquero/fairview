@@ -12,7 +12,11 @@ import { logError } from '../../../shared/logError';
 import { err, ok } from '../../../shared/result';
 import type { AddSampleDataResponse, Assignment, Participant, Result } from '../../../shared/types';
 import type { SampleDataRepository } from '../ports';
-import { SAMPLE_ENQUEUE_DEADLINE_MS } from '../sampleConstants';
+import {
+  SAMPLE_ENQUEUE_DEADLINE_MS,
+  SAMPLE_MIN_TEAM_SIZE,
+  SAMPLE_PERIOD_PROFILES,
+} from '../sampleConstants';
 import type { SamplePersonPlan } from '../sampleStories';
 import { applyProjectDecline } from './applyProjectDecline';
 import {
@@ -24,10 +28,12 @@ import { assignSampleStories } from './assignSampleStories';
 import { buildSampleAnswers } from './buildSampleAnswers';
 import { buildSampleReviews } from './buildSampleReviews';
 import { cloneSampleAssignments } from './cloneSampleAssignments';
+import { fillPeriodsWithoutEvidence } from './fillPeriodsWithoutEvidence';
 import {
   gatherSampleEvidence,
   type GatherSampleEvidenceDependencies,
 } from './gatherSampleEvidence';
+import { pickAnnualTeams, planSampleCalendar } from './planSampleCalendar';
 import { resolveSampleTeams } from './resolveSampleTeams';
 import { selectSamplePeople } from './selectSamplePeople';
 import { splitEvidenceByPeriod } from './splitEvidenceByPeriod';
@@ -60,10 +66,11 @@ const timed = async <T>(phase: string, work: () => Promise<T>): Promise<T> => {
 };
 
 /**
- * Loads one set of sample data from one to three real teams (D-07 point 15): four Closed reviews,
- * one per period of 90 days going back from today, with made-up answers that follow random
- * stories of people, teams and projects and the person's real Jira evidence of each period, and
- * an Open one with real tasks for the person who loads it. Signals are read once per person
+ * Loads one set of sample data from one to five real teams (D-07, 2026-12-14): up to eight Closed
+ * reviews (7 quarters and the previous year, `planSampleCalendar`; those whose teams have fewer
+ * than 4 people are left out), with made-up answers that follow random stories of people, teams
+ * and projects and the person's real Jira evidence, and an Open one with real tasks for the
+ * person who loads it. Signals are read once per person
  * (`assignPeers` runs once per distinct set of participants) and evidence once per person. Never
  * one query per row; if writing fails, what was written is removed.
  */
@@ -90,30 +97,61 @@ export const addSampleData = async (
   const now = dependencies.clock.now();
   // Counted from the start of Add, teams read included, so the 25 s limit holds.
   const startedAt = Date.parse(now) - (Date.now() - totalStartedAt);
+  const chosenTeams = teams.map((team) => team.id);
+  // The loader joins the first team when they are in none (D-07); no manager (D-04).
+  const people = selectSamplePeople(teams, actorAccountId);
+  const plans: readonly SamplePersonPlan[] = assignSampleStories(people, actorAccountId, random);
+  // The position of the year depends on the dates alone, so its teams are picked first.
+  const annualSlot = planSampleCalendar(now, chosenTeams).findIndex((slot) => slot.annual);
+  const peopleOf = (teamId: string): number =>
+    plans.filter((plan) => plan.teamId === teamId && plan.periods[annualSlot]?.present === true)
+      .length;
+  const calendar = planSampleCalendar(
+    now,
+    chosenTeams,
+    pickAnnualTeams(chosenTeams, peopleOf, SAMPLE_MIN_TEAM_SIZE),
+  );
+  const presentIn = (slot: number): readonly SamplePersonPlan[] =>
+    plans.filter(
+      (plan) =>
+        calendar[slot]?.teamIds.includes(plan.teamId) && plan.periods[slot]?.present === true,
+    );
+  // A review needs 4 people, so that each one can have 3 peers.
+  const slots = calendar
+    .map((_, slot) => slot)
+    .filter((slot) => presentIn(slot).length >= SAMPLE_MIN_TEAM_SIZE);
   const { closed, open, questions } = buildSampleReviews(
-    { actorAccountId, teamIds: teams.map((team) => team.id), now },
+    {
+      actorAccountId,
+      teamIds: chosenTeams,
+      slots: slots.map((slot) => calendar[slot]!),
+      now,
+    },
     ids,
   );
   const latest = closed[0];
-  const oldest = closed[closed.length - 1];
-  if (!latest || !oldest) return err('INTERNAL_ERROR', FAILED_MESSAGE);
+  if (!latest) return err('INTERNAL_ERROR', FAILED_MESSAGE);
 
-  // The loader joins every review when they are in none of the teams (D-07); no manager (D-04).
-  const people = selectSamplePeople(teams, actorAccountId);
-  const plans: readonly SamplePersonPlan[] = assignSampleStories(people, actorAccountId, random);
-  const presentIn = (k: number | 'open'): readonly SamplePersonPlan[] =>
-    k === 'open' ? plans : plans.filter((plan) => plan.periods[k]?.present === true);
-  const participantsOf = (reviewId: string, k: number | 'open'): readonly Participant[] =>
-    presentIn(k).map((plan) => ({ reviewId, accountId: plan.accountId, teamId: plan.teamId }));
-
-  // The distinct sets of participants (at most 3): everyone, without the later joiners, without any.
-  const reviewSets = [
-    ...closed.map((review, k) => participantsOf(review.id, k)),
-    participantsOf(open.id, 'open'),
-  ];
-  const distinct = new Map(
-    reviewSets.map((participants) => [participantSetKey(participants), participants] as const),
+  const toParticipants = (
+    reviewId: string,
+    present: readonly SamplePersonPlan[],
+  ): readonly Participant[] =>
+    present.map((plan) => ({ reviewId, accountId: plan.accountId, teamId: plan.teamId }));
+  const closedParticipants = closed.map((review, index) =>
+    toParticipants(review.id, presentIn(slots[index]!)),
   );
+  const openParticipants = toParticipants(open.id, plans);
+
+  // The distinct sets of participants: `assignPeers` runs once for each.
+  const distinct = new Map(
+    [...closedParticipants, openParticipants].map(
+      (participants) => [participantSetKey(participants), participants] as const,
+    ),
+  );
+  const span = {
+    from: closed.map((review) => review.periodFrom).sort()[0]!,
+    to: latest.periodTo,
+  };
 
   let assignedBySet;
   let evidenceBySpan;
@@ -130,7 +168,7 @@ export const addSampleData = async (
       timed('evidence', () =>
         gatherSampleEvidence(
           people.map((person) => person.accountId),
-          { from: oldest.periodFrom, to: latest.periodTo },
+          span,
           dependencies,
         ),
       ),
@@ -143,10 +181,7 @@ export const addSampleData = async (
   const setOf = (participants: readonly Participant[]): readonly Assignment[] =>
     assignedBySet.get(participantSetKey(participants)) ?? [];
   const assignments = cloneSampleAssignments(
-    {
-      closed: closed.map((review, k) => setOf(participantsOf(review.id, k))),
-      open: setOf(participantsOf(open.id, 'open')),
-    },
+    { closed: closedParticipants.map(setOf), open: setOf(openParticipants) },
     { closed: closed.map((review) => review.id), open: open.id },
     ids,
     random,
@@ -157,19 +192,30 @@ export const addSampleData = async (
   );
   if (short > 0) console.warn(`addSampleData: ${short} people with fewer than 3 peers`);
 
+  // Both indexed by slot, like the stories.
   const evidenceByPeriod = splitEvidenceByPeriod(
     evidenceBySpan,
-    closed,
+    calendar,
     dependencies.filterByPeriod,
   );
   const storied = applyProjectDecline(plans, evidenceByPeriod, random);
   const planOf = new Map(storied.map((plan) => [plan.accountId, plan]));
-  const built = closed.map((review, periodIndex) =>
+  const attachable = fillPeriodsWithoutEvidence(evidenceByPeriod, evidenceBySpan);
+  // The newest review takes the first profile and the oldest the last, however many there are.
+  const profileStep = (SAMPLE_PERIOD_PROFILES.length - 1) / Math.max(closed.length - 1, 1);
+  const built = closed.map((review, index) =>
     buildSampleAnswers(
-      assignments.closed[periodIndex] ?? [],
+      assignments.closed[index] ?? [],
       questions.filter((question) => question.reviewId === review.id),
-      evidenceByPeriod[periodIndex] ?? new Map(),
-      { ids, random, updatedAt: answeredAt(review.windowCloses), periodIndex, plans: planOf },
+      attachable[slots[index]!] ?? new Map(),
+      {
+        ids,
+        random,
+        updatedAt: answeredAt(review.windowCloses),
+        periodIndex: slots[index]!,
+        profileIndex: Math.round(index * profileStep),
+        plans: planOf,
+      },
     ),
   );
 
@@ -179,10 +225,7 @@ export const addSampleData = async (
       samples.insertSet({
         reviews,
         questions,
-        participants: [
-          ...closed.flatMap((review, k) => participantsOf(review.id, k)),
-          ...participantsOf(open.id, 'open'),
-        ],
+        participants: [...closedParticipants.flat(), ...openParticipants],
         assignments: [...assignments.closed.flat(), ...assignments.open],
         answers: built.flatMap((part) => part.answers),
         evidence: built.flatMap((part) => part.evidence),

@@ -3,7 +3,10 @@ import { selectSamplePeople } from '../selectSamplePeople';
 
 const team = (id: string, count: number) => ({
   id,
-  accountIds: Array.from({ length: count }, (_, index) => `${id}-${String(index).padStart(2, '0')}`),
+  accountIds: Array.from(
+    { length: count },
+    (_, index) => `${id}-${String(index).padStart(2, '0')}`,
+  ),
 });
 
 const idsOf = (people: readonly { accountId: string }[]): string[] =>
@@ -41,12 +44,12 @@ describe('selectSamplePeople', () => {
   });
 
   it('shares the room one person per team in turn and keeps 4 in each team', () => {
-    const people = selectSamplePeople([team('a', 10), team('b', 4)], 'loader');
+    const people = selectSamplePeople([team('a', 20), team('b', 4)], 'loader');
     const count = (teamId: string): number => people.filter((p) => p.teamId === teamId).length;
     expect(people.length).toBe(SAMPLE_MAX_PEOPLE);
     expect(count('b')).toBe(4);
-    // 7 of team a (the other team has only 4 people) plus the loader, who joins the first team.
-    expect(count('a')).toBe(8);
+    // 15 of team a (the other team has only 4 people) plus the loader, who joins the first team.
+    expect(count('a')).toBe(16);
   });
 
   it('each person has ONE team', () => {

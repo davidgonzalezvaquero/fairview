@@ -30,12 +30,12 @@ export interface CrossPeriodReviewView {
   readonly periodFrom: IsoDateTime;
   readonly periodTo: IsoDateTime;
   /**
-   * `Q4 2026`: the calendar quarter of `periodTo`. A review that shares its quarter with another
-   * shown review uses the month range (`Jul–Oct 2026`) instead. Unique among `reviews`. Calculated
-   * in the backend (D-07 point 15).
+   * Long form for tooltips and texts: `Q4 2026`; `Year 2025` for a review that covers a year
+   * (330 days or more). A review that shares its quarter with another shown review uses the month
+   * range (`Jul–Oct 2026`). Unique among `reviews`. Calculated in the backend.
    */
   readonly periodLabel: string;
-  /** `periodLabel` without the year when every shown review ends in the same year (`Q4`). Unique among `reviews`. */
+  /** Short form for axes and column headers: `Q4 '26`, `2025`. Always carries the year. */
   readonly periodShortLabel: string;
 }
 
@@ -56,8 +56,13 @@ export interface PeriodGapKpiView extends PeriodKpiView {
 }
 
 export interface CrossPeriodKpisView {
-  /** Average peer rating, one decimal. */
-  readonly peerAverage: PeriodKpiView;
+  /**
+   * Average peer rating of the viewer's team (their scope, or the filtered team), one decimal.
+   * Absent for an HR admin without a team filter, who has no team of their own to compare.
+   */
+  readonly teamAverage?: PeriodKpiView;
+  /** Average peer rating of the whole company, review by review; same guard as the team cells. */
+  readonly companyAverage: PeriodKpiView;
   /** Percentage of peer answers with evidence; `change` in percentage points. */
   readonly ratingsWithEvidence: PeriodKpiView;
   /** Submitted over expected assignments, percentage; `change` in percentage points. */
@@ -83,7 +88,11 @@ export interface CompetencyTrendRowView {
 export interface TeamTrendRowView {
   readonly teamId: string;
   readonly teamName: string;
-  /** Average peer rating relative to the mean of the same review. Same order and length as `reviews`. */
+  /**
+   * Average peer rating relative to the company mean of the same review (every eligible person of
+   * the review, not only the viewer's scope). Null if 1 or 2 eligible people are outside the scope.
+   * Same order and length as `reviews`.
+   */
   readonly cells: readonly (RelativeHeatCellView | null)[];
 }
 
@@ -95,7 +104,7 @@ export interface CrossPeriodInsightsView {
   };
   /**
    * True with fewer than 2 CLOSED reviews with answers in the viewer's scope, counted before the
-   * range: then `reviews`, `competencies`, `evidenceByReview` and `teams` are empty and no `kpis`.
+   * range: then `reviews`, `competencies` and `teams` are empty and no `kpis`.
    */
   readonly notEnoughReviews: boolean;
   /** Oldest first. Only CLOSED reviews with answers. Empty when none matches. */
@@ -112,8 +121,6 @@ export interface CrossPeriodInsightsView {
   readonly kpis?: CrossPeriodKpisView;
   /** Sorted by name. */
   readonly competencies: readonly CompetencyTrendRowView[];
-  /** Percentage of peer answers with evidence. Same order and length as `reviews`. */
-  readonly evidenceByReview: readonly (number | null)[];
   /** Sorted by team name. Never by value. */
   readonly teams: readonly TeamTrendRowView[];
 }

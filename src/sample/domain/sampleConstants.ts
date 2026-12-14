@@ -4,16 +4,25 @@ import type { Rating } from '../../shared/types';
 export const SAMPLE_MIN_TEAM_SIZE = 4;
 
 /** D-07 point 15: one Add uses at most this many real teams. */
-export const SAMPLE_MAX_TEAMS = 3;
+export const SAMPLE_MAX_TEAMS = 5;
 
 /**
  * Provisional until measured in `david-dev` (D-07): most people of the chosen teams in one set,
  * shared by all of them (more people are cut, see `selectSamplePeople`).
  */
-export const SAMPLE_MAX_PEOPLE = 12;
+export const SAMPLE_MAX_PEOPLE = 20;
 
-/** Closed sample reviews of one set: one per period, index 0 the most recent (D-07 point 14). */
-export const SAMPLE_CLOSED_REVIEWS = 4;
+/** Quarterly periods of one set, `k` = 0 (the one ending today) to 6. */
+export const SAMPLE_QUARTERLY_PERIODS = 7;
+/** The first quarters (`k` 0 to 3) have every team; the older ones every team but the first. */
+export const SAMPLE_ALL_TEAMS_QUARTERS = 4;
+
+/**
+ * Slots of the Closed sample reviews: the quarters and the previous calendar year, sorted by
+ * period end, slot 0 the most recent (`planSampleCalendar`). Stories and evidence are indexed
+ * by slot; a slot whose teams are too small gets no review.
+ */
+export const SAMPLE_CLOSED_REVIEWS = SAMPLE_QUARTERLY_PERIODS + 1;
 
 /** `periodFrom = periodTo - 90 days`. */
 export const SAMPLE_PERIOD_DAYS = 90;
@@ -70,38 +79,65 @@ export interface SamplePeriodProfile {
   readonly peerWithoutEvidence: readonly RatingWeight[];
   /** Chance (percent) that the Self rating is one point above the drawn one. */
   readonly selfLiftPercent: number;
-  /** Chance (percent) that a non-extreme answer of a person with evidence carries 1 to 2 items. */
-  readonly evidenceAttachPercent: number;
+  /**
+   * Percent of the peer answers of a review that carry evidence (every 1 or 5 does); also the
+   * chance of a non-extreme Self answer.
+   */
+  readonly evidenceSharePercent: number;
 }
 
 const ratings = (first: Rating, values: readonly number[]): readonly RatingWeight[] =>
   values.map((weight, index) => ({ rating: (first + index) as Rating, weight }));
 
-/** Index = period index `k` (0 = most recent): the average rises and the Self-Peers gap closes. */
+/** Index 0 = the newest review, 7 = the oldest: the average rises and the Self-Peers gap closes. */
 export const SAMPLE_PERIOD_PROFILES: readonly SamplePeriodProfile[] = [
   {
     peerWithEvidence: ratings(1, [2, 8, 25, 40, 25]),
     peerWithoutEvidence: ratings(2, [10, 40, 50]),
     selfLiftPercent: 10,
-    evidenceAttachPercent: 70,
+    evidenceSharePercent: 86,
+  },
+  {
+    peerWithEvidence: ratings(1, [2, 10, 28, 39, 21]),
+    peerWithoutEvidence: ratings(2, [13, 42, 45]),
+    selfLiftPercent: 16,
+    evidenceSharePercent: 80,
+  },
+  {
+    peerWithEvidence: ratings(1, [3, 12, 31, 37, 17]),
+    peerWithoutEvidence: ratings(2, [14, 44, 42]),
+    selfLiftPercent: 22,
+    evidenceSharePercent: 74,
   },
   {
     peerWithEvidence: ratings(1, [3, 14, 34, 36, 13]),
     peerWithoutEvidence: ratings(2, [15, 45, 40]),
-    selfLiftPercent: 25,
-    evidenceAttachPercent: 55,
+    selfLiftPercent: 28,
+    evidenceSharePercent: 68,
+  },
+  {
+    peerWithEvidence: ratings(1, [4, 15, 36, 33, 12]),
+    peerWithoutEvidence: ratings(2, [18, 45, 37]),
+    selfLiftPercent: 34,
+    evidenceSharePercent: 62,
   },
   {
     peerWithEvidence: ratings(1, [4, 17, 37, 31, 11]),
     peerWithoutEvidence: ratings(2, [20, 45, 35]),
     selfLiftPercent: 40,
-    evidenceAttachPercent: 40,
+    evidenceSharePercent: 56,
+  },
+  {
+    peerWithEvidence: ratings(1, [5, 18, 39, 28, 10]),
+    peerWithoutEvidence: ratings(2, [22, 48, 30]),
+    selfLiftPercent: 48,
+    evidenceSharePercent: 50,
   },
   {
     peerWithEvidence: ratings(1, [5, 20, 40, 25, 10]),
     peerWithoutEvidence: ratings(2, [25, 50, 25]),
     selfLiftPercent: 55,
-    evidenceAttachPercent: 30,
+    evidenceSharePercent: 45,
   },
 ];
 

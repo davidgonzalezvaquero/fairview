@@ -75,8 +75,8 @@ export const RatingsByUser = (props: RatingsByUserProps): ReactElement => {
               }),
             )}
             // The first render only reads the `default*` pair; later ones follow `sortKey`/`sortOrder`.
-            defaultSortKey="name"
-            defaultSortOrder="ASC"
+            defaultSortKey="gap"
+            defaultSortOrder="DESC"
             sortKey={table.sortKey}
             sortOrder={table.sortOrder}
             onSort={({ key, sortOrder }) => table.sortBy(key, sortOrder)}

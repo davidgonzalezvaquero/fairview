@@ -1,13 +1,7 @@
-import { cssMap } from '@atlaskit/css';
-import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReactElement } from 'react';
 import { KpiTile } from '../../../components/KpiTile';
 import { MiniBars } from './MiniBars';
-
-const styles = cssMap({
-  range: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-});
 
 export interface KpiTrendCardProps {
   readonly label: string;
@@ -15,10 +9,12 @@ export interface KpiTrendCardProps {
   /** Change against the previous review, already formatted. */
   readonly delta: string | null;
   readonly history: readonly (number | null)[];
-  /** Review names for the bar tooltips, same order as `history`. */
+  /** Company figure of each review, drawn next to `history`. */
+  readonly compare?: readonly (number | null)[];
+  /** Period and review names for the bar tooltips, same order as `history`. */
   readonly reviewLabels: readonly string[];
   readonly format: (value: number | null) => string;
-  /** `Q2 → Q4`, only when the review names are available. */
+  /** `Last 3 reviews · Q2 '26 → Q4 '26`, only with two or more reviews. */
   readonly range: string | null;
   readonly description?: string;
 }
@@ -29,19 +25,18 @@ export const KpiTrendCard = ({
   value,
   delta,
   history,
+  compare,
   reviewLabels,
   format,
   range,
   description,
 }: KpiTrendCardProps): ReactElement => (
   <KpiTile label={label} value={value} delta={delta} detail={description}>
-    <MiniBars values={history} labels={reviewLabels} format={format} />
+    <MiniBars values={history} compare={compare} labels={reviewLabels} format={format} />
     {range && (
-      <Box xcss={styles.range}>
-        <Text size="small" color="color.text.subtle">
-          {range}
-        </Text>
-      </Box>
+      <Text size="small" color="color.text.subtle">
+        {range}
+      </Text>
     )}
   </KpiTile>
 );

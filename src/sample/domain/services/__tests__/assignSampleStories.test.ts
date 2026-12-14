@@ -54,7 +54,7 @@ describe('assignSampleStories', () => {
     for (const seed of SEEDS) {
       const plans = assignSampleStories(peopleOf({ a: 6, b: 6 }), 'a-0', lcg(seed));
       expect(plans.filter((p) => p.story === 'NEW_JOINER').length).toBeLessThanOrEqual(3);
-      for (let k = 0; k < 4; k += 1) {
+      for (let k = 0; k < 8; k += 1) {
         for (const teamId of ['a', 'b']) {
           const present = plans.filter((p) => p.teamId === teamId && p.periods[k]?.present).length;
           expect(present).toBeGreaterThanOrEqual(4);
@@ -71,8 +71,8 @@ describe('assignSampleStories', () => {
         seen += 1;
         const present = plan.periods.map((p) => p.present);
         expect([
-          [true, false, false, false],
-          [true, true, false, false],
+          [true, ...Array<boolean>(7).fill(false)],
+          [true, true, ...Array<boolean>(6).fill(false)],
         ]).toContainEqual(present);
       }
       for (const plan of plans.filter((p) => p.story !== 'NEW_JOINER')) {
@@ -116,8 +116,14 @@ describe('assignSampleStories', () => {
     for (const seed of SEEDS) {
       for (const plan of storiesOf(assignSampleStories(peopleOf({ a: 12 }), 'a-0', lcg(seed)))) {
         seen.add(plan.story);
-        const [k0, k1, k2, k3] = plan.periods.map((p) => p.peerShift) as [number, number, number, number];
-        const gap = (k: number) => (plan.periods[k]?.selfShift ?? 0) - (plan.periods[k]?.peerShift ?? 0);
+        const [k0, k1, k2, k3] = plan.periods.map((p) => p.peerShift) as [
+          number,
+          number,
+          number,
+          number,
+        ];
+        const gap = (k: number) =>
+          (plan.periods[k]?.selfShift ?? 0) - (plan.periods[k]?.peerShift ?? 0);
         if (plan.story === 'RECOVERS_AFTER_DIP') {
           expect(Math.min(k1, k2)).toBeLessThanOrEqual(-1.4);
           expect(k0).toBeGreaterThan(Math.min(k1, k2));
@@ -130,7 +136,8 @@ describe('assignSampleStories', () => {
           expect(gap(0)).toBeLessThan(0);
           expect(gap(3)).toBeLessThan(gap(0));
         }
-        if (plan.story === 'STEADY_STRONG') expect([k0, k1, k2, k3].every((s) => s >= 0.7)).toBe(true);
+        if (plan.story === 'STEADY_STRONG')
+          expect([k0, k1, k2, k3].every((s) => s >= 0.7)).toBe(true);
         if (plan.story === 'PEERS_DISAGREE') expect(plan.periods.every((p) => p.wide)).toBe(true);
       }
     }
@@ -141,7 +148,9 @@ describe('assignSampleStories', () => {
     const people = peopleOf({ a: 8 });
     const first = assignSampleStories(people, 'a-0', lcg(5));
     expect(assignSampleStories(people, 'a-0', lcg(5))).toEqual(first);
-    const others = SEEDS.map((seed) => JSON.stringify(assignSampleStories(people, 'a-0', lcg(seed))));
+    const others = SEEDS.map((seed) =>
+      JSON.stringify(assignSampleStories(people, 'a-0', lcg(seed))),
+    );
     expect(new Set(others).size).toBeGreaterThan(10);
   });
 

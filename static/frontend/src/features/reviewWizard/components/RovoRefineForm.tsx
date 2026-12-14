@@ -21,7 +21,7 @@ export interface RovoRefineFormProps {
   readonly onSend: () => void;
 }
 
-/** Below the suggestions, as in the D-21 mock-up: ask Rovo to change the set. */
+/** Above the suggestions (Improvements v3 meeting): ask Rovo to change the set. */
 export const RovoRefineForm = ({
   used,
   draft,

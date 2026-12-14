@@ -1,4 +1,4 @@
-import { cssMap } from '@atlaskit/css';
+import { cssMap, cx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -21,6 +21,8 @@ const styles = cssMap({
     gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
     gap: token('space.150'),
   },
+  // Many tilted period labels need wider charts, or they overlap on a narrow screen.
+  gridManyPeriods: { gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' },
 });
 
 export interface CompetencyTrendProps {
@@ -77,7 +79,7 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
             </DataTable>
           }
         >
-          <Box xcss={styles.grid}>
+          <Box xcss={cx(styles.grid, reviews.length > 5 && styles.gridManyPeriods)}>
             {rows.map((row) => (
               <CompetencyMiniChart key={row.competency} row={row} reviews={reviews} />
             ))}

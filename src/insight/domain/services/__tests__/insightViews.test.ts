@@ -61,8 +61,6 @@ describe('eligibility', () => {
       gap: null,
       evidencePercentage: null,
     });
-    expect(view.distribution?.peopleCount).toBe(3);
-    expect(view.distribution?.buckets[0]).toEqual({ rating: 1, count: 0 });
     expect(view.projects?.rows[0]?.overall).toEqual({
       value: 4,
       delta: 0,
@@ -86,7 +84,7 @@ describe('eligibility', () => {
     expect(JSON.stringify(detect.mock.calls)).not.toContain('Peer comment 1 ');
   });
 
-  it('hides peer KPIs and distribution with only 2 eligible people', async () => {
+  it('hides peer KPIs with only 2 eligible people', async () => {
     const data = dataset({ n: 1 }, { n: 2 }, { n: 3, submittedPeers: 2 });
     const view = unwrap(await getInsights(request, makeDependencies(data)));
     expect(view.aggregatesHidden).toBe(false);
@@ -98,7 +96,6 @@ describe('eligibility', () => {
     });
     expect(view.kpis?.ratingsWithEvidence).toBeUndefined();
     expect(view.kpis?.selfPeersGap).toBeUndefined();
-    expect(view.distribution).toBeUndefined();
   });
 });
 
@@ -113,12 +110,12 @@ describe('getInsights', () => {
     );
     expect(view.aggregatesHidden).toBe(true);
     expect(view.people).toHaveLength(2);
-    for (const key of ['kpis', 'distribution', 'projects', 'calibration'] as const) {
+    for (const key of ['kpis', 'projects', 'calibration'] as const) {
       expect(view[key]).toBeUndefined();
     }
   });
 
-  it('calculates averages, gaps, evidence and distribution rounding halves up', async () => {
+  it('calculates averages, gaps and evidence rounding halves up', async () => {
     const data = dataset(
       { n: 1, self: 5, peers: [2, 3, 3], peerEvidence: false },
       { n: 2, self: 3, peers: [4, 4, 5] },
@@ -136,7 +133,6 @@ describe('getInsights', () => {
       reading: 'Peers rate 0.5 points lower than self-reviews',
     });
     expect(view.kpis?.ratingsWithEvidence).toEqual({ percentage: 67, extremePercentage: 100 });
-    expect(view.distribution?.buckets.map((bucket) => bucket.count)).toEqual([0, 0, 1, 2, 0]);
     expectNoIdentifiers(view);
   });
 
@@ -221,6 +217,20 @@ describe('getInsights', () => {
     expectNoIdentifiers(view);
   });
 
+  it('warns only when someone rates themselves more than 1 point above their peers', async () => {
+    const data = dataset(
+      { n: 1, self: 5, peers: [3, 3, 3] },
+      { n: 2, self: 4, peers: [3, 3, 3] },
+      { n: 3, self: 1, peers: [4, 4, 4] },
+    );
+    const view = unwrap(await getInsights(request, makeDependencies(data)));
+    expect(view.people.map((row) => [row.gap, row.gapWarning])).toEqual([
+      [2, true],
+      [1, false],
+      [-3, false],
+    ]);
+  });
+
   it('pools two questions of the same competency into one pair', async () => {
     const base = dataset(
       { n: 1, self: 5, peers: [4, 4, 4] },
@@ -252,7 +262,7 @@ describe('getInsights', () => {
     expect(view.competencies?.map((pair) => pair.selfAverage)).toEqual([4, 4]);
   });
 
-  it('buckets people by the one-decimal average of the Peers avg column', async () => {
+  it('shows the Peers avg column with one decimal', async () => {
     const base = dataset({ n: 1, peers: [3, 3, 3] }, { n: 2 }, { n: 3 });
     const sample = base.answers.find((answer) => answer.assignmentId === 'asg-1-A');
     if (!sample) throw new Error('Missing peer answer');
@@ -263,7 +273,6 @@ describe('getInsights', () => {
     const view = unwrap(await getInsights(request, makeDependencies(data)));
 
     expect(view.people[0]?.peersAverage).toBe(3.5);
-    expect(view.distribution?.buckets.map((bucket) => bucket.count)).toEqual([0, 0, 0, 3, 0]);
   });
 
   it('orders by name only, never by rating or team, so a missing team name cannot reorder it', async () => {

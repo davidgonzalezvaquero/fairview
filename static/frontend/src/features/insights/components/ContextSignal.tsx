@@ -6,7 +6,7 @@ import type { ReactElement } from 'react';
 import { formatPercent } from '../utils/format';
 
 const CONTEXT_HINT =
-  'Everyone on this project scored lower. It may be a project problem, not a people problem.';
+  'Everyone in this space scored lower. It may be a space problem, not a people problem.';
 
 export const ContextSignal = ({
   signal,

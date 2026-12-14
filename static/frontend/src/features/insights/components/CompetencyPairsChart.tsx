@@ -43,7 +43,7 @@ const PairBar = ({
   readonly tip: string;
 }): ReactElement => (
   <Tooltip content={tip}>
-    <svg width="100%" height="10" viewBox="0 0 5 10" preserveAspectRatio="none" aria-hidden="true">
+    <svg width="100%" height="16" viewBox="0 0 5 10" preserveAspectRatio="none" aria-hidden="true">
       <rect width={SCALE} height="10" fill={chartColors.track} />
       <rect width={value ?? 0} height="10" fill={fill} />
     </svg>

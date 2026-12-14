@@ -50,7 +50,7 @@ export const RovoQuestionsDialog = ({
           ) : (
             <Inline space="space.100" alignBlock="center">
               <RovoSparkle />
-              Draft questions with Rovo
+              Suggest questions with Rovo
             </Inline>
           )}
         </ModalTitle>

@@ -50,11 +50,11 @@ export const SampleDataSection = ({ api, isHrAdmin }: SampleDataSectionProps): R
             Sample data
           </Heading>
           <Text color="color.text.subtle">
-            Load five example reviews built from up to three real teams and their Jira work: four
-            closed reviews, one for each of the last four quarters, and one open review you can
-            answer. Ratings and comments are made up and marked as Sample. Sample reviews also count
-            in Insights across reviews, together with real ones, until you remove them. Nothing is
-            sent to anyone.
+            Load example reviews built from up to five real teams and their Jira work: closed
+            reviews for this year and last year (quarterly ones and one annual review) and one open
+            review you can answer. Ratings and comments are made up and marked as Sample. Sample
+            reviews also count in Insights across reviews, together with real ones, until you remove
+            them. Nothing is sent to anyone.
           </Text>
           {messageFor('add')}
           {noTeams && (

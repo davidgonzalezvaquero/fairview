@@ -28,14 +28,14 @@ export interface RatingsTable {
 }
 
 /**
- * View-only filtering and ordering of rows the backend already authorised. The default order is
- * the backend's alphabetical one; rows without a value stay at the end.
+ * View-only filtering and ordering of rows the backend already authorised. The default order is by
+ * gap, highest self-rating first (Improvements v3, 04); rows without a value stay at the end.
  */
 export const useRatingsTable = (people: readonly PersonRatingRowView[]): RatingsTable => {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: RatingsSortKey; order: SortOrder }>({
-    key: 'name',
-    order: 'ASC',
+    key: 'gap',
+    order: 'DESC',
   });
 
   const rows = useMemo(() => {

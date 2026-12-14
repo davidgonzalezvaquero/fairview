@@ -22,7 +22,7 @@ export const InsightsOverview = (props: InsightsOverviewProps): ReactElement => 
     <Stack space="space.200">
       <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
         <Text size="small" color="color.text.subtle">
-          Aggregated data only. Groups under 3 people are hidden. No rankings.
+          Aggregated data only. Groups under 3 people are hidden.
         </Text>
         {view && <InsightsFilters options={view.filters} value={filter} onChange={setFilter} />}
       </Inline>

@@ -9,7 +9,7 @@ import type {
   Review,
 } from '../../shared/types';
 
-/** Everything of one loaded set: five reviews (four Closed, one Open). */
+/** Everything of one loaded set: up to eight Closed reviews and one Open. */
 export interface SampleDataSet {
   /** `isSample` true, `createdBy` = the loader. */
   readonly reviews: readonly Review[];

@@ -7,17 +7,10 @@ import SectionMessageAction from '@atlaskit/section-message/section-message-acti
 import Skeleton from '@atlaskit/skeleton';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
+import { GeneratingBorder } from '../../../components/GeneratingBorder';
 
 const styles = cssMap({
-  // ADS AI style (P-1): discovery container, inner cards on the surface.
-  generating: {
-    borderWidth: token('border.width'),
-    borderStyle: 'solid',
-    borderColor: token('color.border.discovery'),
-    borderRadius: token('radius.large'),
-    backgroundColor: token('color.background.discovery'),
-    padding: token('space.150'),
-  },
+  // Skeleton cards sit on the surface, inside the AI-styled container (P-1).
   row: {
     borderRadius: token('radius.medium'),
     backgroundColor: token('elevation.surface'),
@@ -36,8 +29,8 @@ export interface RovoStatusProps {
 export const RovoStatus = ({ status, onRetry }: RovoStatusProps): ReactElement => (
   <div aria-live="polite">
     {status === 'loading' && (
-      <Box xcss={styles.generating}>
-        <Stack space="space.100">
+      <GeneratingBorder>
+        <Stack space="space.150">
           <Text>Rovo is drafting questions…</Text>
           {ROWS.map((row) => (
             <Box key={row} xcss={styles.row}>
@@ -49,7 +42,7 @@ export const RovoStatus = ({ status, onRetry }: RovoStatusProps): ReactElement =
             </Box>
           ))}
         </Stack>
-      </Box>
+      </GeneratingBorder>
     )}
     {status === 'error' && (
       <SectionMessage

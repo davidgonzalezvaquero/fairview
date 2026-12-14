@@ -51,9 +51,11 @@ describe('resolveSampleTeams', () => {
   });
 
   it(`rejects more than ${SAMPLE_MAX_TEAMS} teams`, async () => {
-    const teams = Object.fromEntries(['a', 'b', 'c', 'd'].map((id) => [id, people(id, 4)]));
+    const teams = Object.fromEntries(
+      ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => [id, people(id, 4)]),
+    );
     const { directory } = directoryOf(teams);
-    expect(await resolveSampleTeams(['a', 'b', 'c', 'd'], directory)).toMatchObject({
+    expect(await resolveSampleTeams(['a', 'b', 'c', 'd', 'e', 'f'], directory)).toMatchObject({
       ok: false,
       error: { code: 'VALIDATION_ERROR' },
     });

@@ -24,12 +24,15 @@ describe('labelReviewPeriods', () => {
       period('2026-10-01', '2026-12-31'),
     ]);
     expect(labels.map((l) => l.label)).toEqual(['Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026']);
-    expect(labels.map((l) => l.shortLabel)).toEqual(['Q1', 'Q2', 'Q3', 'Q4']);
+    expect(labels.map((l) => l.shortLabel)).toEqual(["Q1 '26", "Q2 '26", "Q3 '26", "Q4 '26"]);
   });
 
-  it('keeps the year in the short label when the periods end in different years', () => {
-    const labels = labelReviewPeriods([period('2025-10-01', '2025-12-31'), period('2026-01-01', '2026-03-31')]);
-    expect(labels.map((l) => l.shortLabel)).toEqual(['Q4 2025', 'Q1 2026']);
+  it('writes each short label with its own year', () => {
+    const labels = labelReviewPeriods([
+      period('2025-10-01', '2025-12-31'),
+      period('2026-01-01', '2026-03-31'),
+    ]);
+    expect(labels.map((l) => l.shortLabel)).toEqual(["Q4 '25", "Q1 '26"]);
   });
 
   it('uses the month range only for the reviews that end in the same quarter', () => {
@@ -66,15 +69,58 @@ describe('labelReviewPeriods', () => {
       period('2026-01-01', '2026-03-31'),
     ]);
     expect(labels.map((l) => l.label)).toEqual(['Jul–Sep 2026 (1)', 'Jul–Sep 2026 (2)', 'Q1 2026']);
-    expect(labels.map((l) => l.shortLabel)).toEqual(['Jul–Sep (1)', 'Jul–Sep (2)', 'Q1']);
+    expect(labels.map((l) => l.shortLabel)).toEqual([
+      "Jul–Sep '26 (1)",
+      "Jul–Sep '26 (2)",
+      "Q1 '26",
+    ]);
   });
 
   it('always returns unique labels, also for two periods 91 days apart in a quarter of 92 days', () => {
     // 2026-10-01 and 2026-12-31 are both in Q4.
-    const labels = labelReviewPeriods([period('2026-07-03', '2026-10-01'), period('2026-10-02', '2026-12-31')]);
+    const labels = labelReviewPeriods([
+      period('2026-07-03', '2026-10-01'),
+      period('2026-10-02', '2026-12-31'),
+    ]);
     expect(new Set(labels.map((l) => l.label)).size).toBe(2);
     expect(new Set(labels.map((l) => l.shortLabel)).size).toBe(2);
     expect(labels.map((l) => l.label)).toEqual(['Jul–Oct 2026', 'Oct–Dec 2026']);
+  });
+
+  it('labels a period of 330 days or more as the year of periodTo', () => {
+    const labels = labelReviewPeriods([
+      period('2025-01-01', '2025-12-31'),
+      // 330 days, both ends included, across two years.
+      period('2025-04-06', '2026-03-01'),
+    ]);
+    expect(labels).toEqual([
+      { label: 'Year 2025', shortLabel: '2025' },
+      { label: 'Year 2026', shortLabel: '2026' },
+    ]);
+  });
+
+  it('does not treat 329 days as a year', () => {
+    const labels = labelReviewPeriods([period('2025-01-01', '2025-11-25')]);
+    expect(labels).toEqual([{ label: 'Q4 2025', shortLabel: "Q4 '25" }]);
+  });
+
+  it('keeps a quarter label next to the annual review that ends in that quarter', () => {
+    const labels = labelReviewPeriods([
+      period('2025-01-01', '2025-12-31'),
+      period('2025-10-01', '2025-12-31'),
+    ]);
+    expect(labels.map((l) => l.label)).toEqual(['Year 2025', 'Q4 2025']);
+  });
+
+  it('adds (1), (2) to annual reviews of the same year', () => {
+    const labels = labelReviewPeriods([
+      period('2025-01-01', '2025-12-31'),
+      period('2025-01-01', '2025-12-15'),
+    ]);
+    expect(labels).toEqual([
+      { label: 'Year 2025 (1)', shortLabel: '2025 (1)' },
+      { label: 'Year 2025 (2)', shortLabel: '2025 (2)' },
+    ]);
   });
 
   it('returns nothing for no periods', () => {
@@ -89,8 +135,18 @@ describe('describeReviewPeriods', () => {
   });
 
   it('uses the full labels when the year changes or a label is a range', () => {
-    expect(describeReviewPeriods(['Q4 2025', 'Q1 2026', 'Q2 2026'])).toBe('Q4 2025, Q1 2026 and Q2 2026');
-    expect(describeReviewPeriods(['Jul–Oct 2026', 'Oct–Dec 2026'])).toBe('Jul–Oct 2026 and Oct–Dec 2026');
+    expect(describeReviewPeriods(['Q4 2025', 'Q1 2026', 'Q2 2026'])).toBe(
+      'Q4 2025, Q1 2026 and Q2 2026',
+    );
+    expect(describeReviewPeriods(['Jul–Oct 2026', 'Oct–Dec 2026'])).toBe(
+      'Jul–Oct 2026 and Oct–Dec 2026',
+    );
+  });
+
+  it('keeps annual labels whole', () => {
+    expect(describeReviewPeriods(['Year 2025', 'Q1 2026', 'Q2 2026'])).toBe(
+      'Year 2025, Q1 2026 and Q2 2026',
+    );
   });
 
   it('handles one review and none', () => {

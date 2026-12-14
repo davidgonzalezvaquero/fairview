@@ -27,7 +27,6 @@ export type {
   PersonSummaryView,
   ProjectHeatmapView,
   Question,
-  RatingDistributionView,
   RelativeHeatBand,
   RelativeHeatCellView,
   Review,
@@ -79,6 +78,6 @@ export interface PeriodSlice {
   readonly data: ReviewInsightData;
   /** accountIds of this review after scope and team filter. */
   readonly personIds: readonly string[];
-  /** accountIds in the viewer's scope BEFORE the team filter: reference of relative cells. */
+  /** accountIds in the viewer's scope BEFORE the team filter: guards the company reference. */
   readonly scopePersonIds: readonly string[];
 }

@@ -1,6 +1,7 @@
 import Select from '@atlaskit/select/default';
 import type { CrossPeriodRange } from '@shared/types';
 import type { ReactElement } from 'react';
+import { RANGE_LABEL } from '../utils/format';
 
 interface Option {
   readonly label: string;
@@ -8,8 +9,8 @@ interface Option {
 }
 
 const OPTIONS: readonly Option[] = [
-  { label: 'Last 3 reviews', value: 'LAST_3_REVIEWS' },
-  { label: 'Last 2 years', value: 'LAST_2_YEARS' },
+  { label: RANGE_LABEL.LAST_3_REVIEWS, value: 'LAST_3_REVIEWS' },
+  { label: RANGE_LABEL.LAST_2_YEARS, value: 'LAST_2_YEARS' },
 ];
 
 export interface RangeSelectProps {

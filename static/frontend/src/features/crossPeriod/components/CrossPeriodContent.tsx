@@ -2,28 +2,17 @@ import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { token } from '@atlaskit/tokens';
 import type { CrossPeriodInsightsView, CrossPeriodThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { AppEmptyState } from '../../../components/AppEmptyState';
 import type { RemoteResult } from '../../insights/hooks/useRemoteResult';
 import { CompetencyTrend } from './CompetencyTrend';
 import { CrossPeriodKpis } from './CrossPeriodKpis';
-import { EvidenceTrend } from './EvidenceTrend';
 import { TeamTrend } from './TeamTrend';
 import { ThemesOverTime } from './ThemesOverTime';
 
-const styles = cssMap({
-  // Evidence and teams share a row; either one takes it all when alone.
-  pair: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: token('space.200') },
-  evidence: {
-    display: 'flex',
-    flexDirection: 'column',
-    flexGrow: 3,
-    flexBasis: '360px',
-    minWidth: '0px',
-  },
-});
+// The themes card sizes itself as a row item: without a row its basis would become a height.
+const styles = cssMap({ row: { display: 'flex' } });
 
 export interface CrossPeriodContentProps {
   readonly view: CrossPeriodInsightsView;
@@ -49,14 +38,13 @@ export const CrossPeriodContent = (props: CrossPeriodContentProps): ReactElement
 
   return (
     <Stack space="space.200">
-      {view.kpis && <CrossPeriodKpis kpis={view.kpis} reviews={view.reviews} />}
+      {view.kpis && (
+        <CrossPeriodKpis kpis={view.kpis} reviews={reviews} range={view.filters.selected.range} />
+      )}
       {view.competencies.length > 0 && (
         <CompetencyTrend reviews={reviews} rows={view.competencies} />
       )}
-      <Box xcss={styles.pair}>
-        <Box xcss={styles.evidence}>
-          <EvidenceTrend reviews={reviews} values={view.evidenceByReview} />
-        </Box>
+      <Box xcss={styles.row}>
         <ThemesOverTime themes={themes} />
       </Box>
       {view.teams.length > 0 && <TeamTrend reviews={reviews} rows={view.teams} />}

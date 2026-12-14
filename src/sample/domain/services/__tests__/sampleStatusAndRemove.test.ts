@@ -16,7 +16,11 @@ const directory = (): TeamDirectoryGateway => ({
     { id: 'small', name: 'Alpha' },
     { id: 'four', name: 'Beta' },
   ],
-  listTeamMembers: async () => [...members('big', 6), ...members('small', 3), ...members('four', 4)],
+  listTeamMembers: async () => [
+    ...members('big', 6),
+    ...members('small', 3),
+    ...members('four', 4),
+  ],
   listManagers: async () => [],
 });
 
@@ -31,8 +35,8 @@ describe('getSampleDataStatus', () => {
           { id: 'big', name: 'Zeta', memberCount: 6 },
         ],
         minTeamSize: 4,
-        maxTeams: 3,
-        maxPeople: 12,
+        maxTeams: 5,
+        maxPeople: 20,
         sampleReviewCount: 0,
       },
     });

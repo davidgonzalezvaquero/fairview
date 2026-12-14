@@ -4,6 +4,7 @@ import type {
 } from '../../../../assignment/domain/ports';
 import { filterEvidenceByPeriod } from '../../../../evidence/domain/services/filterEvidenceByPeriod';
 import { assertNoPeerAuthorLeak } from '../../../../shared/anonymity';
+import { labelReviewPeriods } from '../../../../shared/labelReviewPeriods';
 import { SAMPLE_ENQUEUE_DEADLINE_MS, SAMPLE_MAX_PEOPLE } from '../../sampleConstants';
 import type { SampleDataSet } from '../../ports';
 import { addSampleData, type AddSampleDataDependencies } from '../addSampleData';
@@ -86,16 +87,13 @@ describe('addSampleData', () => {
   beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
   afterEach(() => jest.restoreAllMocks());
 
-  it('builds 4 Closed reviews and 1 Open one owned by the loader and marked as sample', async () => {
+  it('builds 5 Closed reviews (one team) and 1 Open one owned by the loader and marked as sample', async () => {
     const { result, set } = await run();
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 6 } });
-    expect(set.reviews).toHaveLength(5);
-    expect(closedOf(set).map((review) => review.name)).toEqual([
-      'Sample – Q2 2027',
-      'Sample – Oct–Dec 2026',
-      'Sample – Jul–Oct 2026',
-      'Sample – Q3 2026',
-    ]);
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 6, peopleCount: 6 } });
+    expect(set.reviews).toHaveLength(6);
+    expect(closedOf(set).map((review) => review.name)).toEqual(
+      labelReviewPeriods(closedOf(set)).map(({ label }) => `Sample – ${label}`),
+    );
     for (const review of closedOf(set)) {
       expect(review).toMatchObject({ createdBy: LOADER, isSample: true, closedAt: NOW });
       expect(
@@ -111,7 +109,7 @@ describe('addSampleData', () => {
     });
   });
 
-  it('adds the loader as participant of the 5 reviews when not in the team, with the chosen team and no manager', async () => {
+  it('adds the loader as participant of every review when not in the team, with the chosen team and no manager', async () => {
     const { set } = await run();
     for (const review of set.reviews) {
       const forReview = set.participants.filter((p) => p.reviewId === review.id);
@@ -124,18 +122,18 @@ describe('addSampleData', () => {
 
   it('does not duplicate the loader when they belong to the team', async () => {
     const { result } = await run({}, 'acc-a');
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 5 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 6, peopleCount: 5 } });
   });
 
   it('takes the first people in a stable order when the team is over the cap, keeping the loader', async () => {
-    const members = Array.from({ length: 20 }, (_, i) => `acc-${String(i).padStart(2, '0')}`);
+    const members = Array.from({ length: 30 }, (_, i) => `acc-${String(i).padStart(2, '0')}`);
     const { result, set } = await run({
       directory: directory(members),
       reader: allPeriods([...members, LOADER]),
     });
     expect(result).toEqual({
       ok: true,
-      value: { reviewsCreated: 5, peopleCount: SAMPLE_MAX_PEOPLE },
+      value: { reviewsCreated: 6, peopleCount: SAMPLE_MAX_PEOPLE },
     });
     const ids = set.participants
       .filter((p) => p.reviewId === openOf(set).id)
@@ -144,7 +142,7 @@ describe('addSampleData', () => {
     expect(ids.filter((id) => id !== LOADER)).toEqual(members.slice(0, SAMPLE_MAX_PEOPLE - 1));
   });
 
-  it('reads signals once, keeps the limit of 3 and the Same team fallback in the 5 reviews', async () => {
+  it('reads signals once, keeps the limit of 3 and the Same team fallback in every review', async () => {
     const { set, findCollaborators } = await run();
     expect(findCollaborators).toHaveBeenCalledTimes(6);
     for (const review of set.reviews) {
@@ -190,7 +188,7 @@ describe('addSampleData', () => {
     const { reader } = await run();
     expect(reader.readActivity).toHaveBeenCalledTimes(1);
     const [first] = reader.readActivity.mock.calls;
-    expect(first![0]).toMatchObject({ from: '2026-04-03', to: '2027-04-01' });
+    expect(first![0]).toMatchObject({ from: '2026-01-01', to: '2027-04-01' });
     expect(first![0].subjectAccountIds).toHaveLength(6);
   });
 
@@ -207,7 +205,7 @@ describe('addSampleData', () => {
       expect(answersOf(set, review.id)).toHaveLength(assignments.length * 6);
     }
     expect(set.questions.filter((q) => q.reviewId === open.id)).toHaveLength(6);
-    expect(set.questions).toHaveLength(30);
+    expect(set.questions).toHaveLength(36);
   });
 
   it('stamps the answers of each Closed review at noon of the day its window closed', async () => {
@@ -218,7 +216,7 @@ describe('addSampleData', () => {
     }
   });
 
-  it('queues summaries for the 4 Closed reviews, in order, and not for the Open one', async () => {
+  it('queues summaries for the Closed reviews, in order, and not for the Open one', async () => {
     const { set, enqueueSummaries } = await run();
     expect(enqueueSummaries.mock.calls.map(([id]) => id)).toEqual(closedOf(set).map((r) => r.id));
   });
@@ -256,7 +254,7 @@ describe('addSampleData', () => {
     expect(result.ok).toBe(true);
   });
 
-  it('removes the 5 reviews it wrote and returns INTERNAL_ERROR when writing fails', async () => {
+  it('removes the reviews it wrote and returns INTERNAL_ERROR when writing fails', async () => {
     const { samples, dependencies } = setup();
     samples.insertSet = async () => {
       throw new Error('write acc-secret');
@@ -267,7 +265,7 @@ describe('addSampleData', () => {
     );
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
     expect(samples.removed).toHaveLength(1);
-    expect(samples.removed[0]).toHaveLength(5);
+    expect(samples.removed[0]).toHaveLength(6);
     expect(JSON.stringify(result)).not.toContain('acc-secret');
   });
 
@@ -339,29 +337,23 @@ describe('addSampleData', () => {
     expect(extremes).toBeGreaterThan(0);
   });
 
-  it('attaches to each review only the evidence with activity in its period', async () => {
+  it('attaches to a review only the evidence of its period when the person has some', async () => {
     const { set } = await run();
-    const keyOf = (url: string): number => Number(url.slice(-1));
-    for (const [k, review] of closedOf(set).entries()) {
-      const answerIds = new Set(answersOf(set, review.id).map((a) => a.id));
-      const items = set.evidence.filter((e) => answerIds.has(e.answerId));
-      expect(items.length).toBeGreaterThan(0);
-      expect(items.every((e) => keyOf(e.url) === k)).toBe(true);
-    }
+    const [newest] = closedOf(set);
+    const answerIds = new Set(answersOf(set, newest!.id).map((a) => a.id));
+    const items = set.evidence.filter((e) => answerIds.has(e.answerId));
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((e) => e.url.endsWith('0'))).toBe(true);
   });
 
-  it('a period without evidence gets ratings 2 to 4 and none, while recent ones keep 1 to 5', async () => {
+  it('a period without evidence of a person reuses their other issues (sample data only)', async () => {
     const onlyRecent = fakeReader(
       Object.fromEntries([...MEMBERS, LOADER].map((id) => [id, [candidate(`MC-${id.slice(-1)}`)]])),
     );
     const { set } = await run({ reader: onlyRecent });
-    const [recent, ...older] = closedOf(set);
-    expect(answersOf(set, recent!.id).some((a) => a.rating === 1 || a.rating === 5)).toBe(true);
-    for (const review of older) {
-      const answers = answersOf(set, review.id);
-      expect(answers.every((a) => a.rating >= 2 && a.rating <= 4)).toBe(true);
-      const ids = new Set(answers.map((a) => a.id));
-      expect(set.evidence.some((e) => ids.has(e.answerId))).toBe(false);
+    for (const review of closedOf(set)) {
+      const ids = new Set(answersOf(set, review.id).map((a) => a.id));
+      expect(set.evidence.some((e) => ids.has(e.answerId))).toBe(true);
     }
   });
 
@@ -376,8 +368,8 @@ describe('addSampleData', () => {
       const answers = answersOf(set, reviewId);
       return answers.reduce((sum, a) => sum + a.rating, 0) / answers.length;
     };
-    const [k0, , , k3] = closedOf(set).map((review) => average(review.id));
-    expect(k0).toBeGreaterThan(k3!);
+    const averages = closedOf(set).map((review) => average(review.id));
+    expect(averages[0]).toBeGreaterThan(averages[averages.length - 1]!);
   });
 
   describe('anonymity (D-03)', () => {

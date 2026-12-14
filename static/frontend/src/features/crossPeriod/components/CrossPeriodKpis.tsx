@@ -1,34 +1,39 @@
-import type { CrossPeriodKpisView, CrossPeriodReviewView } from '@shared/types';
+import type { CrossPeriodKpisView, CrossPeriodRange, CrossPeriodReviewView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { KpiStrip } from '../../../components/KpiStrip';
-import { formatPercent, formatSigned, formatValue, GAP_DETAIL } from '../../insights/utils/format';
-import { deltaText, shortLabels } from '../utils/format';
+import {
+  formatGapAverage,
+  formatPercent,
+  formatSigned,
+  formatValue,
+  GAP_DETAIL,
+} from '../../insights/utils/format';
+import { deltaText, RANGE_LABEL, shortLabels, tooltipTitle } from '../utils/format';
 import { KpiTrendCard } from './KpiTrendCard';
 
 export interface CrossPeriodKpisProps {
   readonly kpis: CrossPeriodKpisView;
   readonly reviews: readonly CrossPeriodReviewView[];
+  /** Range selected in the filter. */
+  readonly range: CrossPeriodRange;
 }
 
-export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactElement => {
-  const { peerAverage, ratingsWithEvidence, completion, selfPeersGap } = kpis;
+export const CrossPeriodKpis = (props: CrossPeriodKpisProps): ReactElement => {
+  const { kpis, reviews } = props;
+  const { teamAverage, companyAverage, ratingsWithEvidence, completion, selfPeersGap } = kpis;
+  // Without a team of their own (HR admin, no team filter) the card shows the company alone.
+  const shown = teamAverage ?? companyAverage;
   const headers = shortLabels(reviews);
-  const names = reviews.map((review) => review.reviewName);
+  const names = reviews.map(tooltipTitle);
   const first = headers[0];
   const last = headers[headers.length - 1];
-  const previous = headers.length >= 2 ? (headers[headers.length - 2] ?? null) : null;
-  const range = headers.length >= 2 && first && last ? `${first} → ${last}` : null;
+  const previous = reviews[reviews.length - 2]?.periodLabel ?? null;
+  const range =
+    headers.length >= 2 && first && last
+      ? `${RANGE_LABEL[props.range]} · ${first} → ${last}`
+      : null;
   return (
     <KpiStrip>
-      <KpiTrendCard
-        label="Average peer rating"
-        value={formatValue(peerAverage.value)}
-        delta={deltaText(peerAverage.change, previous, 'rating')}
-        history={peerAverage.history}
-        reviewLabels={names}
-        format={formatValue}
-        range={range}
-      />
       <KpiTrendCard
         label="Ratings with evidence"
         value={formatPercent(ratingsWithEvidence.value)}
@@ -37,6 +42,19 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
         reviewLabels={names}
         format={formatPercent}
         range={range}
+      />
+      <KpiTrendCard
+        label={teamAverage ? 'Team vs company average' : 'Company average'}
+        value={formatValue(shown.value)}
+        delta={deltaText(shown.change, previous, 'rating')}
+        history={shown.history}
+        compare={teamAverage ? companyAverage.history : undefined}
+        reviewLabels={names}
+        format={formatValue}
+        range={range}
+        description={
+          teamAverage ? `Company average ${formatValue(companyAverage.value)}` : undefined
+        }
       />
       <KpiTrendCard
         label="Completion"
@@ -49,7 +67,7 @@ export const CrossPeriodKpis = ({ kpis, reviews }: CrossPeriodKpisProps): ReactE
       />
       <KpiTrendCard
         label="Self vs peers gap"
-        value={formatSigned(selfPeersGap.value)}
+        value={formatGapAverage(selfPeersGap.value)}
         delta={deltaText(selfPeersGap.change, previous, 'rating')}
         history={selfPeersGap.history}
         reviewLabels={names}

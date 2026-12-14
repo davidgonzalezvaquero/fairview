@@ -19,3 +19,7 @@ export const formatSigned = (value: number | null): string => {
 
 export const formatPercent = (value: number | null): string =>
   value === null ? EMPTY : `${value}%`;
+
+/** A gap that is the mean of several people says so (Improvements v3, 05). */
+export const formatGapAverage = (value: number | null): string =>
+  value === null ? formatSigned(value) : `${formatSigned(value)} AVG`;

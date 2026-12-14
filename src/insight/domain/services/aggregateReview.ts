@@ -2,8 +2,6 @@ import type {
   GapDirection,
   InsightKpisView,
   PersonRatingRowView,
-  Rating,
-  RatingDistributionView,
   Result,
 } from '../../../shared/types';
 import { err, ok } from '../../../shared/result';
@@ -19,7 +17,8 @@ import {
 import { groupAnswersByPerson, type PersonAnswerGroup } from './groupAnswersByPerson';
 
 const MIN_PEOPLE = 3;
-const RATINGS: readonly Rating[] = [1, 2, 3, 4, 5];
+/** Self minus peers above this warns (Improvements v3, 04). Rating itself below never does. */
+const GAP_WARNING_OVER = 1;
 
 export interface AggregateReviewInput {
   readonly data: ReviewInsightData;
@@ -50,6 +49,7 @@ const buildRow = (
   const teamId = input.data.participants.find((p) => p.accountId === accountId)?.teamId;
   const selfAverage = averageOf(ratingsOf(group.selfAnswers));
   const peersAverage = averageOf(ratingsOf(group.peerAnswers));
+  const gap = differenceOf(selfAverage, peersAverage);
   return {
     personKey,
     displayName,
@@ -57,7 +57,8 @@ const buildRow = (
     selfAverage,
     peersHidden: !group.peerEligible,
     peersAverage,
-    gap: differenceOf(selfAverage, peersAverage),
+    gap,
+    gapWarning: gap !== null && gap > GAP_WARNING_OVER,
     evidencePercentage: evidencePercentageOf(group.peerAnswers),
   };
 };
@@ -110,28 +111,13 @@ const buildKpis = (
   };
 };
 
-const buildDistribution = (people: readonly PersonScores[]): RatingDistributionView | undefined => {
-  // Rounds the one-decimal value of the `Peers avg` column, so equal cells share a bucket.
-  const rounded = people.flatMap(({ row }) =>
-    row.peersAverage === null ? [] : [Math.round(row.peersAverage)],
-  );
-  if (rounded.length < MIN_PEOPLE) return undefined;
-  return {
-    peopleCount: rounded.length,
-    buckets: RATINGS.map((rating) => ({
-      rating,
-      count: rounded.filter((value) => value === rating).length,
-    })),
-  };
-};
-
 export type ReviewAggregates = Pick<
   ReviewInsightsView,
-  'aggregatesHidden' | 'kpis' | 'people' | 'distribution' | 'hiddenPeople'
+  'aggregatesHidden' | 'kpis' | 'people' | 'hiddenPeople'
 >;
 
 /**
- * Rows, KPIs and distribution of the selection. Pure; every threshold is decided here.
+ * Rows and KPIs of the selection. Pure; every threshold is decided here.
  * Fails when a selected person has no name or key, rather than showing an accountId.
  */
 export const aggregateReview = (input: AggregateReviewInput): Result<ReviewAggregates> => {
@@ -161,7 +147,6 @@ export const aggregateReview = (input: AggregateReviewInput): Result<ReviewAggre
       input.data.assignments.filter((assignment) => selected.has(assignment.revieweeId)),
       scores,
     ),
-    distribution: buildDistribution(scores),
     hiddenPeople: buildHiddenPeople(people.filter((row) => row.peersHidden).length),
   });
 };

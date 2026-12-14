@@ -82,13 +82,8 @@ export interface PersonRatingRowView {
   readonly peersAverage: number | null;
   readonly gap: number | null;
   readonly evidencePercentage: number | null;
-}
-
-export interface RatingDistributionView {
-  /** People with visible peer data. Never fewer than 3. */
-  readonly peopleCount: number;
-  /** Always the five ratings: people by rounded average peer rating. */
-  readonly buckets: readonly { readonly rating: Rating; readonly count: number }[];
+  /** The person rates themselves more than 1 point above their peers. */
+  readonly gapWarning: boolean;
 }
 
 /** Below 3.0, below 3.5, below 4.0 and the rest (D-15). */
@@ -205,7 +200,6 @@ export interface ReviewInsightsView {
   readonly kpis?: InsightKpisView;
   /** Sorted by person name, so `View answers` pages in the same order. Never by rating. */
   readonly people: readonly PersonRatingRowView[];
-  readonly distribution?: RatingDistributionView;
   /** Present when `!aggregatesHidden` and at least one selected user has hidden peer data. */
   readonly hiddenPeople?: HiddenPeopleView;
   /** Self vs peers by competency. Present when `!aggregatesHidden`; question order. */

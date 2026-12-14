@@ -12,7 +12,7 @@ export const brand = {
   amber700: '#9A5A00',
   /** Peers average and peer data. */
   fairTeal: '#109A90',
-  /** Peer values written as text; extremes of the distribution. */
+  /** Peer values written as text. */
   teal700: '#0B7A74',
   /** Light fills, previous periods, heatmap `Clearly lower`. */
   teal300: '#7FD1C9',

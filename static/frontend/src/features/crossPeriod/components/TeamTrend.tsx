@@ -8,7 +8,7 @@ import { DataTable, TableRow } from '../../../components/DataTable';
 import { HeatLegend } from '../../../components/HeatLegend';
 import { RelativeHeatCell } from '../../../components/RelativeHeatCell';
 import { ScrollArea } from '../../../components/ScrollArea';
-import { shortLabels } from '../utils/format';
+import { shortLabels, tooltipTitle } from '../utils/format';
 
 export interface TeamTrendProps {
   readonly reviews: readonly CrossPeriodReviewView[];
@@ -20,16 +20,17 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
   // Every column after Team is a heat cell.
   const heatColumns = new Set(reviews.map((_, index) => index + 1));
   return (
-    <CollapsibleCard title="Teams over time" storageKey="crossPeriod.teams">
+    <CollapsibleCard title="Teams vs. Company Average" storageKey="crossPeriod.teams">
       <Stack space="space.100">
         <Inline space="space.200" spread="space-between" alignBlock="center" shouldWrap>
           <Text color="color.text.subtle">
-            Each cell compares the team’s average peer rating with the average of the same review.
+            Each cell compares the team’s average peer rating with the company average of the same
+            review.
           </Text>
           <HeatLegend />
         </Inline>
         <ScrollArea>
-          <DataTable label="Teams over time" headers={['Team', ...shortLabels(reviews)]}>
+          <DataTable label="Teams vs. Company Average" headers={['Team', ...shortLabels(reviews)]}>
             {rows.map((row) => (
               <TableRow
                 key={row.teamId}
@@ -42,7 +43,8 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
                     <RelativeHeatCell
                       key={review.reviewId}
                       cell={row.cells[index] ?? null}
-                      label={`${row.teamName} · ${review.reviewName}`}
+                      label={`${row.teamName} · ${tooltipTitle(review)}`}
+                      reference="company average"
                     />
                   )),
                 ]}

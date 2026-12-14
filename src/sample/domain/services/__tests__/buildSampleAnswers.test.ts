@@ -2,7 +2,7 @@ import type { RandomSource } from '../../../../assignment/domain/ports';
 import type { Assignment, Question } from '../../../../shared/types';
 import { SAMPLE_PERIOD_PROFILES } from '../../sampleConstants';
 import { buildSampleAnswers } from '../buildSampleAnswers';
-import { candidate, cyclingRandom, sequentialIds } from '../__fixtures__/sampleFakes';
+import { candidate, cyclingRandom, lcg, sequentialIds } from '../__fixtures__/sampleFakes';
 
 const UPDATED_AT = '2027-03-25T12:00:00.000Z';
 
@@ -97,16 +97,17 @@ describe('buildSampleAnswers', () => {
     expect(old!.evidence).toEqual([]);
   });
 
-  it('attaches evidence to a non-extreme answer with the chance of the period', () => {
-    // Every draw out of 100 is 60: a 4 or a 3 (never extreme) that attaches only if the chance is above 60.
-    const random: RandomSource = { nextInt: (max) => (max === 100 ? 60 : 0) };
-    const attached = (periodIndex: number): number =>
-      run([assignment('x', 'rich', 'PEER')], withEvidence, { periodIndex, random }).evidence.length;
-
-    expect(SAMPLE_PERIOD_PROFILES[0]!.evidenceAttachPercent).toBeGreaterThan(60);
-    expect(SAMPLE_PERIOD_PROFILES[3]!.evidenceAttachPercent).toBeLessThanOrEqual(60);
-    expect(attached(0)).toBe(5);
-    expect(attached(3)).toBe(0);
+  it.each([0, 7])('gives the share of its profile to the peer answers (profile %i)', (profile) => {
+    const peers = Array.from({ length: 30 }, (_, i) => assignment(`p-${i}`, 'rich', 'PEER'));
+    const { answers, evidence } = run(peers, withEvidence, {
+      periodIndex: profile,
+      random: lcg(3),
+    });
+    const carrying = new Set(evidence.map((item) => item.answerId));
+    expect(carrying.size / answers.length).toBeCloseTo(
+      SAMPLE_PERIOD_PROFILES[profile]!.evidenceSharePercent / 100,
+      1,
+    );
   });
 
   it('writes one answer per submitted assignment and question, none for the others', () => {

@@ -22,22 +22,29 @@ const average = (counts: Record<number, number>): number =>
   Object.entries(counts).reduce((sum, [rating, times]) => sum + Number(rating) * times, 0) / 100;
 
 describe('pickSampleRating', () => {
-  it.each([0, 1, 2, 3])('without evidence never gives 1 or 5 in period %i', (periodIndex) => {
-    for (const isSelf of [false, true]) {
-      const ratings = Object.keys(sweep(false, { periodIndex, competencyOrder: 1, isSelf })).map(
-        Number,
-      );
-      expect(ratings.every((rating) => rating >= 2 && rating <= 4)).toBe(true);
-      // The same draw feeds the lift, so only a peer is guaranteed to show all three.
-      if (!isSelf) expect(ratings.sort()).toEqual([2, 3, 4]);
-    }
-  });
+  it.each([0, 1, 2, 3, 4, 5, 6, 7])(
+    'without evidence never gives 1 or 5 in period %i',
+    (periodIndex) => {
+      for (const isSelf of [false, true]) {
+        const ratings = Object.keys(sweep(false, { periodIndex, competencyOrder: 1, isSelf })).map(
+          Number,
+        );
+        expect(ratings.every((rating) => rating >= 2 && rating <= 4)).toBe(true);
+        // The same draw feeds the lift, so only a peer is guaranteed to show all three.
+        if (!isSelf) expect(ratings.sort()).toEqual([2, 3, 4]);
+      }
+    },
+  );
 
-  it.each([0, 1, 2, 3])('with evidence follows the weights of period %i', (periodIndex) => {
-    const profile = SAMPLE_PERIOD_PROFILES[periodIndex]!;
-    const counts = sweep(true, peer(periodIndex));
-    for (const { rating, weight } of profile.peerWithEvidence) expect(counts[rating]).toBe(weight);
-  });
+  it.each([0, 1, 2, 3, 4, 5, 6, 7])(
+    'with evidence follows the weights of period %i',
+    (periodIndex) => {
+      const profile = SAMPLE_PERIOD_PROFILES[periodIndex]!;
+      const counts = sweep(true, peer(periodIndex));
+      for (const { rating, weight } of profile.peerWithEvidence)
+        expect(counts[rating]).toBe(weight);
+    },
+  );
 
   it('weights add up to 100 in every profile', () => {
     for (const profile of SAMPLE_PERIOD_PROFILES) {
@@ -48,16 +55,16 @@ describe('pickSampleRating', () => {
   });
 
   it('the average rises from the oldest period to the most recent', () => {
-    const averages = [3, 2, 1, 0].map((k) => average(sweep(true, peer(k))));
+    const averages = [7, 6, 5, 4, 3, 2, 1, 0].map((k) => average(sweep(true, peer(k))));
     expect(averages).toEqual([...averages].sort((left, right) => left - right));
-    expect(averages[3]! - averages[0]!).toBeGreaterThan(0.5);
+    expect(averages[7]! - averages[0]!).toBeGreaterThan(0.5);
   });
 
   it('shifts the profile by competency and clamps it to the available periods', () => {
     expect(profileFor(1, 3)).toBe(SAMPLE_PERIOD_PROFILES[2]); // Collaboration: later
     expect(profileFor(1, 4)).toBe(SAMPLE_PERIOD_PROFILES[0]); // Communication: ahead
     expect(profileFor(0, 4)).toBe(SAMPLE_PERIOD_PROFILES[0]); // clamped at the first
-    expect(profileFor(3, 3)).toBe(SAMPLE_PERIOD_PROFILES[3]); // clamped at the last
+    expect(profileFor(7, 3)).toBe(SAMPLE_PERIOD_PROFILES[7]); // clamped at the last
     expect(profileFor(2)).toBe(SAMPLE_PERIOD_PROFILES[2]); // no competency: no shift
   });
 
@@ -92,7 +99,10 @@ describe('pickSampleRating', () => {
 });
 
 describe('pickSampleRating with a story shift (D-07 point 15)', () => {
-  const range = (hasEvidence: boolean, options: Parameters<typeof pickSampleRating>[2]): number[] => {
+  const range = (
+    hasEvidence: boolean,
+    options: Parameters<typeof pickSampleRating>[2],
+  ): number[] => {
     const seen = new Set<number>();
     for (let draw = 0; draw < 100; draw += 1) {
       for (const fraction of [0, 250, 500, 999]) {
@@ -105,12 +115,15 @@ describe('pickSampleRating with a story shift (D-07 point 15)', () => {
     return [...seen].sort();
   };
 
-  it.each([-2, -1.4, 0, 0.7, 1.5])('without evidence never gives 1 or 5, whatever the shift (%s)', (shift) => {
-    for (const isSelf of [false, true]) {
-      const seen = range(false, { periodIndex: 3, competencyOrder: 1, isSelf, shift });
-      expect(seen.every((rating) => rating >= 2 && rating <= 4)).toBe(true);
-    }
-  });
+  it.each([-2, -1.4, 0, 0.7, 1.5])(
+    'without evidence never gives 1 or 5, whatever the shift (%s)',
+    (shift) => {
+      for (const isSelf of [false, true]) {
+        const seen = range(false, { periodIndex: 3, competencyOrder: 1, isSelf, shift });
+        expect(seen.every((rating) => rating >= 2 && rating <= 4)).toBe(true);
+      }
+    },
+  );
 
   it('with evidence stays inside 1 to 5 at the extremes of the shift', () => {
     for (const shift of [-2, 1.5]) {
@@ -130,7 +143,12 @@ describe('pickSampleRating with a story shift (D-07 point 15)', () => {
       };
       let total = 0;
       for (let i = 0; i < 4000; i += 1) {
-        total += pickSampleRating(true, random, { periodIndex: 1, competencyOrder: 1, isSelf: false, shift });
+        total += pickSampleRating(true, random, {
+          periodIndex: 1,
+          competencyOrder: 1,
+          isSelf: false,
+          shift,
+        });
       }
       return total / 4000;
     };

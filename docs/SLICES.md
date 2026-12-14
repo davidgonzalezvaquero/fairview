@@ -178,6 +178,14 @@ No se empiezan hasta que FV-0…FV-7 estén cerrados y el tiempo lo permita, sal
 - Revisión conjunta de flujo, permisos, HR admins y origen de equipos y usuarios.
 - Reinstalación desde cero, datos semilla y ensayo (FV-7).
 
+## Improvements v3 y reunión (2026-12-14)
+
+Plan: [`improvements-v3.plan.md`](../.claude/plans/improvements-v3.plan.md). Decisiones en [`DECISIONS.md`](DECISIONS.md).
+
+- [x] 01, 03, 06, 07 y los cambios de la reunión (Rovo, etiquetas con año, gráficos, datos de ejemplo): hechos; vistos en `david-dev` (13.4.0, 2026-12-15) como HR admin.
+- [x] 00, 02, 04 y 05: hechos tras las respuestas de Leo; vistos en `david-dev` como HR admin. Sin ver en el site: la vista de un manager.
+- [x] `Add` de datos de ejemplo cabe en 25 s: 8–9 s en `david-dev` (2026-12-14).
+
 ## FV-10 — Preguntas sugeridas por Rovo (D-21)
 
 **Incluye:** lista compacta de preguntas en el paso Questions, panel «Draft questions with Rovo» con sugerencias seleccionables y refinado tipo chat; resolver `suggestQuestions` con Forge LLM.

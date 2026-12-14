@@ -25,6 +25,7 @@ const MIN_PEOPLE = 3;
 /** The figures of ONE review. Nothing here is pooled with another review (D-18). */
 interface PeriodFigures {
   readonly peerAverage: number | null;
+  readonly companyAverage: number | null;
   readonly evidence: number | null;
   readonly completion: number | null;
   readonly gap: number | null;
@@ -38,6 +39,7 @@ interface PeriodFigures {
 
 const EMPTY_FIGURES: PeriodFigures = {
   peerAverage: null,
+  companyAverage: null,
   evidence: null,
   completion: null,
   gap: null,
@@ -74,7 +76,27 @@ const gapOf = (groups: readonly PersonAnswerGroup[]): number | null => {
   return gaps.length < MIN_PEOPLE ? null : meanGapOf(gaps);
 };
 
-const figuresOf = (slice: PeriodSlice): PeriodFigures => {
+/**
+ * Company reference of the team cells: every eligible person of the review, whoever looks. Null
+ * if only 1 or 2 eligible people are outside the viewer's scope, as their average could be
+ * worked out from it (D-15). The viewer does not count: they know their own average. Only this
+ * number leaves the people outside the scope.
+ */
+const companyAverageOf = (
+  slice: PeriodSlice,
+  groupOf: (accountId: string) => PersonAnswerGroup,
+  viewerId: string | undefined,
+): number | null => {
+  const inScope = new Set(slice.scopePersonIds);
+  const everyone = [...new Set(slice.data.participants.map((p) => p.accountId))];
+  const outside = everyone.filter(
+    (id) => id !== viewerId && !inScope.has(id) && groupOf(id).peerEligible,
+  ).length;
+  if (outside > 0 && outside < MIN_PEOPLE) return null;
+  return referenceAverageOf(visiblePeerAnswers(everyone.map(groupOf)));
+};
+
+const figuresOf = (slice: PeriodSlice, viewerId: string | undefined): PeriodFigures => {
   const selected = new Set(slice.personIds);
   if (selected.size < MIN_PEOPLE) return EMPTY_FIGURES;
   const groupOf = groupAnswersByPerson(slice.data);
@@ -103,8 +125,8 @@ const figuresOf = (slice: PeriodSlice): PeriodFigures => {
     if (!selected.has(accountId)) continue;
     members.set(teamId, (members.get(teamId) ?? new Set<string>()).add(accountId));
   }
-  // Reference of THIS review: every eligible person in the viewer's scope, no team filter (R7).
-  const reference = referenceAverageOf(visiblePeerAnswers(slice.scopePersonIds.map(groupOf)));
+  // Reference of THIS review only, never narrowed by scope or team filter (R7).
+  const reference = companyAverageOf(slice, groupOf, viewerId);
   const teams = new Map(
     [...members].map(([teamId, ids]) => [
       teamId,
@@ -114,6 +136,7 @@ const figuresOf = (slice: PeriodSlice): PeriodFigures => {
 
   return {
     peerAverage: averageOf(ratingsOf(answers)),
+    companyAverage: reference,
     evidence: evidencePercentageOf(answers),
     completion: percentageOf(active.filter((a) => a.status === 'SUBMITTED').length, active.length),
     gap: gapOf(groups),
@@ -138,11 +161,15 @@ const kpiOf = (
   };
 };
 
-const kpisOf = (figures: readonly PeriodFigures[]): CrossPeriodKpisView | undefined => {
+const kpisOf = (
+  figures: readonly PeriodFigures[],
+  compareTeam: boolean,
+): CrossPeriodKpisView | undefined => {
   const latest = figures[figures.length - 1];
   if (!latest) return undefined;
   return {
-    peerAverage: kpiOf(figures, (f) => f.peerAverage),
+    teamAverage: compareTeam ? kpiOf(figures, (f) => f.peerAverage) : undefined,
+    companyAverage: kpiOf(figures, (f) => f.companyAverage),
     ratingsWithEvidence: kpiOf(figures, (f) => f.evidence),
     completion: kpiOf(figures, (f) => f.completion),
     selfPeersGap: {
@@ -208,18 +235,16 @@ export const aggregateAcrossReviews = (input: {
   readonly slices: readonly PeriodSlice[];
   readonly teamNames: ReadonlyMap<string, string>;
   readonly teamId?: string;
+  /** accountId of who looks, for the anonymity guard of the company reference. */
+  readonly viewerId?: string;
+  /** False for an HR admin looking at everybody: there is no team to set against the company. */
+  readonly compareTeam?: boolean;
 }): Pick<
   CrossPeriodInsightsView,
-  | 'reviews'
-  | 'periodsText'
-  | 'includesSampleData'
-  | 'kpis'
-  | 'competencies'
-  | 'evidenceByReview'
-  | 'teams'
+  'reviews' | 'periodsText' | 'includesSampleData' | 'kpis' | 'competencies' | 'teams'
 > => {
-  const { slices, teamNames, teamId } = input;
-  const figures = slices.map(figuresOf);
+  const { slices, teamNames, teamId, viewerId, compareTeam = true } = input;
+  const figures = slices.map((slice) => figuresOf(slice, viewerId));
   // Labels depend only on the reviews shown (after the range and team filters).
   const labels = labelReviewPeriods(slices.map(({ review }) => review));
   return {
@@ -233,9 +258,8 @@ export const aggregateAcrossReviews = (input: {
     })),
     periodsText: describeReviewPeriods(labels.map((item) => item.label)),
     includesSampleData: slices.some(({ review }) => review.isSample === true),
-    kpis: kpisOf(figures),
+    kpis: kpisOf(figures, compareTeam),
     competencies: competencyRows(slices, figures),
-    evidenceByReview: figures.map((f) => f.evidence),
     teams: teamRows(slices, figures, teamNames, teamId),
   };
 };

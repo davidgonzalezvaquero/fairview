@@ -1,22 +1,36 @@
 /** Display formatting only: every value and change arrives already calculated by the backend. */
-import type { CompetencyTrendRowView, CrossPeriodReviewView } from '@shared/types';
+import type {
+  CompetencyTrendRowView,
+  CrossPeriodRange,
+  CrossPeriodReviewView,
+} from '@shared/types';
 
-/** Short period labels (`Q4`), unique among the shown reviews: the backend calculates them. */
+/** Names of the ranges: the options of the filter and the line under each KPI card. */
+export const RANGE_LABEL: Readonly<Record<CrossPeriodRange, string>> = {
+  LAST_3_REVIEWS: 'Last 3 reviews',
+  LAST_2_YEARS: 'Last 2 years',
+};
+
+/** Short period labels (`Q4 '26`, `2025`), unique among the shown reviews: the backend calculates them. */
 export const shortLabels = (reviews: readonly CrossPeriodReviewView[]): readonly string[] =>
   reviews.map((review) => review.periodShortLabel);
 
-/** Full period labels (`Q4 2026`), unique among the shown reviews. */
+/** Full period labels (`Q4 2026`), for text that is read rather than drawn. */
 export const periodLabels = (reviews: readonly CrossPeriodReviewView[]): readonly string[] =>
   reviews.map((review) => review.periodLabel);
 
 export interface CompetencyPoint {
   /** Short period label, shown on the x axis. */
   readonly review: string;
-  /** Full review name, for the tooltip. */
-  readonly name: string;
+  /** Full period and review name, for the tooltip. */
+  readonly title: string;
   readonly peers: number | null;
   readonly self: number | null;
 }
+
+/** `Q4 2026 · Review name`: the heading of every chart tooltip. */
+export const tooltipTitle = (review: CrossPeriodReviewView): string =>
+  `${review.periodLabel} · ${review.reviewName}`;
 
 /** One chart point per review for ONE competency (small multiples). */
 export const competencyPoints = (
@@ -25,7 +39,7 @@ export const competencyPoints = (
 ): readonly CompetencyPoint[] =>
   reviews.map((item, index) => ({
     review: item.periodShortLabel,
-    name: item.reviewName,
+    title: tooltipTitle(item),
     peers: row.values[index] ?? null,
     self: row.selfValues[index] ?? null,
   }));
@@ -46,7 +60,7 @@ export const changeText = (change: number | null): string | null => {
   return `${arrow}${Math.abs(change).toFixed(1)}`;
 };
 
-/** `↑ 0.1 vs Q3`: sign and size come from the backend; zero has no arrow. */
+/** `↑ 0.1 vs Q3 2026`: sign and size come from the backend; zero has no arrow. */
 export const deltaText = (
   change: number | null,
   previousName: string | null,
@@ -57,21 +71,3 @@ export const deltaText = (
   const size = unit === 'points' ? `${Math.abs(change)} pts` : Math.abs(change).toFixed(1);
   return `${arrow}${size} vs ${previousName}`;
 };
-
-export interface EvidencePoint {
-  /** Period label under the bar (`Q2 2026`). */
-  readonly review: string;
-  /** Full review name, for the tooltip. */
-  readonly name: string;
-  readonly percent: number | null;
-}
-
-export const evidenceChartData = (
-  reviews: readonly CrossPeriodReviewView[],
-  values: readonly (number | null)[],
-): readonly EvidencePoint[] =>
-  reviews.map((review, index) => ({
-    review: review.periodLabel,
-    name: review.reviewName,
-    percent: values[index] ?? null,
-  }));

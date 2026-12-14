@@ -1,31 +1,37 @@
 import { isBornClosedSample } from '../../../../insight/domain/services/countsInGeneralInsights';
+import { labelReviewPeriods } from '../../../../shared/labelReviewPeriods';
 import { buildSampleReviews } from '../buildSampleReviews';
+import { planSampleCalendar } from '../planSampleCalendar';
 import { NOW, sequentialIds } from '../__fixtures__/sampleFakes';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const daysBetween = (from: string, to: string): number =>
   (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
+const TEAMS = ['team-1', 'team-2'];
+
 const build = () =>
   buildSampleReviews(
-    { actorAccountId: 'loader', teamIds: ['team-1', 'team-2'], now: NOW },
+    {
+      actorAccountId: 'loader',
+      teamIds: TEAMS,
+      slots: planSampleCalendar(NOW, TEAMS),
+      now: NOW,
+    },
     sequentialIds(),
   );
 
 describe('buildSampleReviews', () => {
-  it('builds 4 Closed reviews and 1 Open one, all samples owned by the loader', () => {
+  it('builds one Closed review per slot, with its teams, and 1 Open one with all of them', () => {
     const { closed, open } = build();
-    expect(closed).toHaveLength(4);
+    expect(closed).toHaveLength(8);
     expect(closed.every((review) => review.status === 'CLOSED')).toBe(true);
-    expect(open.status).toBe('OPEN');
+    expect(open).toMatchObject({ status: 'OPEN', teamIds: TEAMS });
     for (const review of [...closed, open]) {
-      expect(review).toMatchObject({
-        isSample: true,
-        createdBy: 'loader',
-        teamIds: ['team-1', 'team-2'],
-      });
+      expect(review).toMatchObject({ isSample: true, createdBy: 'loader' });
     }
-    expect(new Set([...closed, open].map((review) => review.id)).size).toBe(5);
+    expect(closed.map((review) => review.teamIds.length)).toEqual([2, 2, 1, 2, 2, 1, 1, 1]);
+    expect(new Set([...closed, open].map((review) => review.id)).size).toBe(9);
   });
 
   it('only the Closed ones count as born Closed for Insights across reviews, even once the Open one closes', () => {
@@ -35,19 +41,16 @@ describe('buildSampleReviews', () => {
     expect(isBornClosedSample({ ...open, status: 'CLOSED', closedAt: NOW })).toBe(false);
   });
 
-  it('periods go back 90 days from today, contiguous, with no shared day', () => {
+  it('takes the period of each slot, in order', () => {
     const { closed } = build();
-    expect(closed.map((review) => [review.periodFrom, review.periodTo])).toEqual([
-      ['2027-01-01', '2027-04-01'],
-      ['2026-10-02', '2026-12-31'],
-      ['2026-07-03', '2026-10-01'],
-      ['2026-04-03', '2026-07-02'],
-    ]);
-    closed.forEach((review, k) => {
+    expect(closed.map((review) => [review.periodFrom, review.periodTo])).toEqual(
+      planSampleCalendar(NOW, TEAMS).map((slot) => [slot.periodFrom, slot.periodTo]),
+    );
+    for (const review of closed.filter(
+      (r) => !r.periodFrom.endsWith('-01-01') || r.periodTo !== '2026-12-31',
+    )) {
       expect(daysBetween(review.periodFrom, review.periodTo)).toBe(90);
-      const older = closed[k + 1];
-      if (older) expect(daysBetween(older.periodTo, review.periodFrom)).toBe(1);
-    });
+    }
   });
 
   it('each window is inside its period and already over; closedAt is now', () => {
@@ -61,14 +64,12 @@ describe('buildSampleReviews', () => {
     }
   });
 
-  it('names the Closed reviews with the label of Insights across reviews (month range on a collision), whatever the teams', () => {
+  it('names the Closed reviews with the label of Insights across reviews', () => {
     const { closed, open } = build();
-    expect(closed.map((review) => review.name)).toEqual([
-      'Sample – Q2 2027',
-      'Sample – Oct–Dec 2026',
-      'Sample – Jul–Oct 2026',
-      'Sample – Q3 2026',
-    ]);
+    expect(closed.map((review) => review.name)).toEqual(
+      labelReviewPeriods(closed).map(({ label }) => `Sample – ${label}`),
+    );
+    expect(closed.map((review) => review.name)).toContain('Sample – Year 2026');
     expect(open.name).toBe('Sample – In progress');
   });
 
@@ -84,7 +85,7 @@ describe('buildSampleReviews', () => {
     expect(open.closedAt).toBeUndefined();
   });
 
-  it('gives each of the 5 reviews the template and one extra question in Collaboration', () => {
+  it('gives each review the template and one extra question in Collaboration', () => {
     const { closed, open, questions } = build();
     for (const review of [...closed, open]) {
       expect(questions.filter((question) => question.reviewId === review.id)).toHaveLength(6);

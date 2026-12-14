@@ -29,8 +29,8 @@ export const InsightsFilters = (props: InsightsFiltersProps): ReactElement => {
       {options.projects && (
         <Box xcss={styles.select}>
           <FilterSelect
-            label="Project"
-            allLabel="All projects"
+            label="Space"
+            allLabel="All spaces"
             options={options.projects}
             value={value.projectKey}
             onChange={(projectKey) => onChange({ ...value, projectKey })}

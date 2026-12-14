@@ -32,13 +32,13 @@ export const ThemesOverTime = ({ themes }: ThemesOverTimeProps): ReactElement | 
   return (
     <Box xcss={styles.column}>
       <CollapsibleCard
-        title="Themes over time"
+        title="Recommended focus areas"
         storageKey="crossPeriod.themes"
-        tone="rovo"
+        tone={themes.isLoading ? 'generating' : 'rovo'}
         aside={<RovoLabel />}
       >
         {themes.isLoading ? (
-          <Spinner label="Loading themes" />
+          <Spinner label="Loading recommended focus areas" />
         ) : (
           <Stack space="space.100">
             {list.map((theme, index) => (

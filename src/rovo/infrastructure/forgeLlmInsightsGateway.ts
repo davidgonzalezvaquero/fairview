@@ -27,7 +27,8 @@ const SUMMARY_PROMPT = [
 ].join(' ');
 
 const CONTEXT_PROMPT = [
-  'You describe the project context of one performance review from the signals given.',
+  'You describe the work context of one performance review from the signals given.',
+  'Jira calls them spaces: say "space", never "project".',
   ...COMMON_RULES,
   'Reply exactly {"context":""}, at most 400 characters. Use only what the data says.',
 ].join(' ');

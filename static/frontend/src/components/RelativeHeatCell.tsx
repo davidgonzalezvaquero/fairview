@@ -42,13 +42,19 @@ export interface RelativeHeatCellProps {
   readonly cell: RelativeHeatCellView | null;
   /** Row and column names for the tooltip, e.g. `Legal Team · Execution`. */
   readonly label?: string;
+  /** What the delta is measured against. */
+  readonly reference?: string;
 }
 
 /**
  * Render inside a flush `TableRow` cell so neighbours touch. Everything shown comes from the
  * backend: value, delta and band. The band is also written in the tooltip and accessible name.
  */
-export const RelativeHeatCell = ({ cell, label }: RelativeHeatCellProps): ReactElement => {
+export const RelativeHeatCell = ({
+  cell,
+  label,
+  reference = 'review average',
+}: RelativeHeatCellProps): ReactElement => {
   if (!cell) {
     return (
       <Box xcss={styles.empty}>
@@ -58,13 +64,13 @@ export const RelativeHeatCell = ({ cell, label }: RelativeHeatCellProps): ReactE
   }
   const band = RELATIVE_BAND_LABEL[cell.band];
   const delta = formatSigned(cell.delta);
-  const tip = `${label ? `${label}: ` : ''}${formatValue(cell.value)} (${delta} vs review average) · ${band}`;
+  const tip = `${label ? `${label}: ` : ''}${formatValue(cell.value)} (${delta} vs ${reference}) · ${band}`;
   return (
     <Tooltip content={tip}>
       <Box
         xcss={styles.cell}
         role="img"
-        aria-label={`${formatValue(cell.value)}, ${band}, ${delta} against the average`}
+        aria-label={`${formatValue(cell.value)}, ${band}, ${delta} against the ${reference}`}
       >
         <Box xcss={styles.fill}>
           <svg width="100%" height="100%" aria-hidden="true">

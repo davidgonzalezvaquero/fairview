@@ -150,7 +150,7 @@ describe('sqlSampleDataRepository', () => {
     expect(mockBound[0]?.filter((v) => v === 1)).toHaveLength(2);
   });
 
-  it('insertSet groups rows in batches of at most 100, sequentially', async () => {
+  it('insertSet groups rows in batches of INSERT_BATCH_SIZE, sequentially', async () => {
     const answers = Array.from({ length: INSERT_BATCH_SIZE * 2 + 5 }, (_, i) => ({
       id: `a${i}`,
       assignmentId: 'as',

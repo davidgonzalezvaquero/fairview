@@ -21,13 +21,20 @@ const invoke = async (
   functionKey: keyof typeof handlers,
   payload: Record<string, unknown> = {},
 ): Promise<{ ok: boolean; error?: { code: string; message: string }; value?: unknown }> =>
-  (await handlers[functionKey]({ call: { functionKey, payload }, context: {} } as Parameters<Handler>[0])) as {
+  (await handlers[functionKey]({
+    call: { functionKey, payload },
+    context: {},
+  } as Parameters<Handler>[0])) as {
     ok: boolean;
     error?: { code: string; message: string };
     value?: unknown;
   };
 
-const signInAs = (identity: { accountId: string; isJiraAdmin: boolean; isHrAdmin?: boolean }): void => {
+const signInAs = (identity: {
+  accountId: string;
+  isJiraAdmin: boolean;
+  isHrAdmin?: boolean;
+}): void => {
   jest
     .mocked(jiraIdentityProvider.getCurrentIdentity)
     .mockResolvedValue(
@@ -50,33 +57,40 @@ beforeEach(() => {
   errorLog = jest.spyOn(console, 'error').mockImplementation(() => undefined);
   jest
     .mocked(createSampleDataDependencies)
-    .mockReturnValue({ samples, directory } as unknown as ReturnType<typeof createSampleDataDependencies>);
+    .mockReturnValue({ samples, directory } as unknown as ReturnType<
+      typeof createSampleDataDependencies
+    >);
 });
 
 afterEach(() => errorLog.mockRestore());
 
-describe.each(['getSampleDataStatus', 'addSampleData', 'removeSampleData'] as const)('%s', (name) => {
-  it('rejects an HR admin who is not a Jira administrator', async () => {
-    signInAs({ accountId: 'hr', isJiraAdmin: false, isHrAdmin: true });
-    const result = await invoke(name, { teamIds: ['team-1'] });
-    expect(result.error?.code).toBe('FORBIDDEN');
-    expect(samples.removeAll).not.toHaveBeenCalled();
-    expect(samples.insertSet).not.toHaveBeenCalled();
-  });
+describe.each(['getSampleDataStatus', 'addSampleData', 'removeSampleData'] as const)(
+  '%s',
+  (name) => {
+    it('rejects an HR admin who is not a Jira administrator', async () => {
+      signInAs({ accountId: 'hr', isJiraAdmin: false, isHrAdmin: true });
+      const result = await invoke(name, { teamIds: ['team-1'] });
+      expect(result.error?.code).toBe('FORBIDDEN');
+      expect(samples.removeAll).not.toHaveBeenCalled();
+      expect(samples.insertSet).not.toHaveBeenCalled();
+    });
 
-  it('rejects a participant', async () => {
-    signInAs({ accountId: 'p1', isJiraAdmin: false });
-    expect((await invoke(name, { teamIds: ['team-1'] })).error?.code).toBe('FORBIDDEN');
-  });
+    it('rejects a participant', async () => {
+      signInAs({ accountId: 'p1', isJiraAdmin: false });
+      expect((await invoke(name, { teamIds: ['team-1'] })).error?.code).toBe('FORBIDDEN');
+    });
 
-  it('returns an error and logs it when the identity check throws', async () => {
-    jest.mocked(jiraIdentityProvider.getCurrentIdentity).mockRejectedValue(new Error('boom acc-1'));
-    const result = await invoke(name, { teamIds: ['team-1'] });
-    expect(result.error?.code).toBe('INTERNAL_ERROR');
-    expect(errorLog).toHaveBeenCalled();
-    expect(JSON.stringify(errorLog.mock.calls)).not.toContain('acc-1');
-  });
-});
+    it('returns an error and logs it when the identity check throws', async () => {
+      jest
+        .mocked(jiraIdentityProvider.getCurrentIdentity)
+        .mockRejectedValue(new Error('boom acc-1'));
+      const result = await invoke(name, { teamIds: ['team-1'] });
+      expect(result.error?.code).toBe('INTERNAL_ERROR');
+      expect(errorLog).toHaveBeenCalled();
+      expect(JSON.stringify(errorLog.mock.calls)).not.toContain('acc-1');
+    });
+  },
+);
 
 describe('getSampleDataStatus', () => {
   it('lists teams with 4 or more people for a Jira administrator', async () => {
@@ -89,7 +103,13 @@ describe('getSampleDataStatus', () => {
     const result = await invoke('getSampleDataStatus');
     expect(result).toEqual({
       ok: true,
-      value: { teams: [{ id: 't1', name: 'Alpha', memberCount: 4 }], minTeamSize: 4, maxTeams: 3, maxPeople: 12, sampleReviewCount: 2 },
+      value: {
+        teams: [{ id: 't1', name: 'Alpha', memberCount: 4 }],
+        minTeamSize: 4,
+        maxTeams: 5,
+        maxPeople: 20,
+        sampleReviewCount: 2,
+      },
     });
   });
 
@@ -103,16 +123,21 @@ describe('getSampleDataStatus', () => {
 });
 
 describe('addSampleData', () => {
-  it.each([{}, { teamIds: 5 }, { teamIds: [] }, { teamIds: ['  '] }, { teamIds: [1] }, { teamIds: null }, { teamId: 'team-1' }])(
-    'rejects an invalid payload %j',
-    async (payload) => {
-      signInAs({ accountId: 'admin', isJiraAdmin: true });
-      const result = await invoke('addSampleData', payload);
-      expect(result.error?.code).toBe('VALIDATION_ERROR');
-      expect(directory.listTeams).not.toHaveBeenCalled();
-      expect(errorLog).toHaveBeenCalled();
-    },
-  );
+  it.each([
+    {},
+    { teamIds: 5 },
+    { teamIds: [] },
+    { teamIds: ['  '] },
+    { teamIds: [1] },
+    { teamIds: null },
+    { teamId: 'team-1' },
+  ])('rejects an invalid payload %j', async (payload) => {
+    signInAs({ accountId: 'admin', isJiraAdmin: true });
+    const result = await invoke('addSampleData', payload);
+    expect(result.error?.code).toBe('VALIDATION_ERROR');
+    expect(directory.listTeams).not.toHaveBeenCalled();
+    expect(errorLog).toHaveBeenCalled();
+  });
 
   it('returns VALIDATION_ERROR for an unknown team', async () => {
     signInAs({ accountId: 'admin', isJiraAdmin: true });

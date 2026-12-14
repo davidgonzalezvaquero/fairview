@@ -1,6 +1,6 @@
 import type { InsightKpisView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatPercent, formatSigned, GAP_DETAIL } from '../utils/format';
+import { formatGapAverage, formatPercent, GAP_DETAIL } from '../utils/format';
 import { KpiTile } from '../../../components/KpiTile';
 import { KpiStrip } from '../../../components/KpiStrip';
 
@@ -30,7 +30,7 @@ export const InsightKpis = ({ kpis }: InsightKpisProps): ReactElement => {
       {selfPeersGap && (
         <KpiTile
           label="Self vs peers gap"
-          value={formatSigned(selfPeersGap.value)}
+          value={formatGapAverage(selfPeersGap.value)}
           detail={selfPeersGap.reading ?? (direction ? GAP_DETAIL[direction] : undefined)}
         />
       )}
