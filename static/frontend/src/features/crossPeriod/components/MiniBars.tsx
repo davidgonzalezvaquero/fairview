@@ -5,7 +5,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
-import { brand } from '../../../components/chartTokens';
+import { brand, chartColors } from '../../../components/chartTokens';
 
 const HEIGHT = 72;
 /** Room above and below the bars so the company dot is never cut off at the top or the bottom. */
@@ -67,7 +67,7 @@ export const MiniBars = ({
                       width="100%"
                       height={heightOf(value)}
                       rx={2}
-                      fill={index === values.length - 1 ? brand.fairTeal : brand.teal300}
+                      fill={index === values.length - 1 ? chartColors.peers : chartColors.previous}
                     />
                     {company !== null && (
                       <circle

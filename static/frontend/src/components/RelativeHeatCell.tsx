@@ -35,7 +35,8 @@ const styles = cssMap({
     width: '100%',
     height: '100%',
   },
-  text: { position: 'relative', color: token('color.text') },
+  // Its colour comes from the chart palette (`data-fv-heat`), to contrast with the fill.
+  text: { position: 'relative' },
 });
 
 export interface RelativeHeatCellProps {
@@ -77,7 +78,7 @@ export const RelativeHeatCell = ({
             <rect width="100%" height="100%" fill={HEAT_FILL[cell.band]} />
           </svg>
         </Box>
-        <Box xcss={styles.text}>
+        <Box xcss={styles.text} data-fv-heat={cell.band}>
           <Stack alignInline="center">
             <Text weight="medium" color="inherit">
               {formatValue(cell.value)}
