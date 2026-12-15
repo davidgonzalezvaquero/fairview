@@ -5,7 +5,6 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
-import { ChartLegend } from '../../../components/ChartLegend';
 import { brand } from '../../../components/chartTokens';
 
 const HEIGHT = 72;
@@ -50,7 +49,6 @@ export const MiniBars = ({
   const peak = Math.max(0, ...[...values, ...(compare ?? [])].map((v) => Math.abs(v ?? 0)));
   const heightOf = (value: number | null): number =>
     value === null || peak === 0 ? 0 : Math.max(MIN_BAR_HEIGHT, (Math.abs(value) / peak) * HEIGHT);
-  const hasCompany = (compare ?? []).some((value) => value !== null);
   return (
     <Stack space="space.100">
       <Box xcss={styles.row}>
@@ -76,9 +74,9 @@ export const MiniBars = ({
                         cx="50%"
                         cy={PAD + HEIGHT - heightOf(company)}
                         r={DOT_RADIUS}
-                        fill={brand.ink}
-                        stroke="#FFFFFF"
-                        strokeWidth={1.5}
+                        fill={brand.white}
+                        stroke={brand.teal700}
+                        strokeWidth={2}
                       />
                     )}
                   </svg>
@@ -93,9 +91,6 @@ export const MiniBars = ({
           );
         })}
       </Box>
-      {hasCompany && (
-        <ChartLegend items={[{ label: 'Company average', color: brand.ink, shape: 'dot' }]} />
-      )}
     </Stack>
   );
 };

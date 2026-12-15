@@ -24,6 +24,8 @@ export const brand = {
   rovoViolet: '#6B5BD2',
   /** Text inside charts. */
   ink: '#172038',
+  /** Fill of hollow markers, such as the company dot on the KPI bars. */
+  white: '#FFFFFF',
 } as const;
 
 /** Semantic aliases used by the charts. */

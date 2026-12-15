@@ -3,6 +3,7 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
+import { brand } from './chartTokens';
 
 const styles = cssMap({
   list: { margin: token('space.0'), padding: token('space.0'), listStyleType: 'none' },
@@ -26,7 +27,7 @@ export interface ChartLegendProps {
 const Swatch = ({ color, shape = 'square', dashed }: ChartLegendItem): ReactElement =>
   shape === 'dot' ? (
     <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-      <circle cx="6" cy="6" r="4" fill={color} stroke="#FFFFFF" strokeWidth="1.5" />
+      <circle cx="6" cy="6" r="3.5" fill={brand.white} stroke={color} strokeWidth="2" />
     </svg>
   ) : shape === 'line' ? (
     <svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true">
