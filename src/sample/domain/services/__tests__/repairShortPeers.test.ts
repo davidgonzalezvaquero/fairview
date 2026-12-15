@@ -133,4 +133,71 @@ describe('repairShortPeers (every person keeps 3 peers, D-07 / D-03)', () => {
     );
     expect(repairShortPeers(full, set, ids)).toEqual(full);
   });
+
+  it('relays through a free reviewer who already reviews the short person, when no swap fits', () => {
+    // a has 2 peers and reviews 3; the only free reviewer, b, already reviews a.
+    const set = ['a', 'b', 'c', 'd', 'e'].map((accountId): Participant => ({
+      reviewId: 'r',
+      accountId,
+      teamId: 't',
+    }));
+    const pairs = [
+      'ab',
+      'ac',
+      'ad',
+      'ba',
+      'be',
+      'ca',
+      'cd',
+      'ce',
+      'db',
+      'dc',
+      'de',
+      'eb',
+      'ec',
+      'ed',
+    ];
+    const ids = sequentialIds();
+    const start = pairs.map(([reviewerId, revieweeId]) => ({
+      id: ids.newId(),
+      reviewId: 'r',
+      reviewerId: reviewerId as string,
+      revieweeId: revieweeId as string,
+      type: 'PEER' as const,
+      peerLabel: 'A',
+      collaborationScore: 0,
+      reason: 'Same team',
+      status: 'NOT_STARTED' as const,
+    }));
+    const peers = repairShortPeers(start, set, ids).filter((a) => a.type === 'PEER');
+    for (const { accountId } of set) {
+      expect(peers.filter((a) => a.revieweeId === accountId)).toHaveLength(3);
+      expect(peers.filter((a) => a.reviewerId === accountId).length).toBeLessThanOrEqual(3);
+    }
+    expect(new Set(peers.map((a) => `${a.reviewerId}>${a.revieweeId}`)).size).toBe(peers.length);
+    expect(peers.every((a) => a.reviewerId !== a.revieweeId)).toBe(true);
+  });
+
+  it('leaves nobody short for 4 to 20 people in 1 to 5 teams over many seeds', async () => {
+    for (let size = 4; size <= 20; size += 1) {
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const teamCount = 1 + (seed % 5);
+        const set = Array.from({ length: size }, (_, i): Participant => ({
+          reviewId: 'r',
+          accountId: `p${String(i).padStart(2, '0')}`,
+          teamId: `t${i % teamCount}`,
+        }));
+        const result = await assignSamplePeers(
+          [{ key: 'k', participants: set }],
+          { periodFrom: '2027-01-01', periodTo: '2027-04-01' },
+          {
+            collaborators: { findCollaborators: async () => [] },
+            ids: sequentialIds(),
+            random: lcg(seed),
+          },
+        );
+        expect(countPeopleWithoutThreePeers(result.get('k') ?? [])).toBe(0);
+      }
+    }
+  });
 });

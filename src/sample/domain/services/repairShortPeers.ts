@@ -13,7 +13,9 @@ const SAME_REVIEW = 'Same review';
  * (never themselves nor their manager, no repeated pair, load limit 3):
  * 1. a reviewer with free capacity who does not review them yet; or else
  * 2. a swap: a reviewer `Y` of `T` starts reviewing the short person `S`, and `S`
- *    takes over `T` (the loads of `Y` and `S` stay within the limit and nobody loses a peer).
+ *    takes over `T` (the loads of `Y` and `S` stay within the limit and nobody loses a peer); or else
+ * 3. a relay: a reviewer `H` with free capacity who already reviews `S` takes over a pair
+ *    `Y` → `T`, and `Y` reviews `S` (needed when `S` already reviews 3 people).
  * Pairs and reasons that are not touched stay as they were. A person who cannot be topped up
  * stays short (the caller counts them). Never one lookup per row in SQL: it is all in memory.
  */
@@ -42,6 +44,31 @@ export const repairShortPeers = (
     peers.filter((a) => a[key] === accountId).length;
 
   const managerOf = new Map(participants.map((p) => [p.accountId, p.managerAccountId]));
+
+  // A reviewer H with free capacity who already reviews S takes over a pair Y→T, and Y then
+  // reviews S: S gains a peer, T keeps 3, and every load stays within the limit.
+  const relayOf = (
+    mine: string,
+    managerOfMine: string | undefined,
+    candidates: readonly Participant[],
+  ): readonly [Participant, Assignment] | undefined => {
+    for (const helper of candidates) {
+      if (count('reviewerId', helper.accountId) >= PEER_LIMIT) continue;
+      const pair = peers.find(
+        (a) =>
+          a.reviewerId !== helper.accountId &&
+          a.revieweeId !== helper.accountId &&
+          a.reviewerId !== mine &&
+          a.revieweeId !== mine &&
+          a.reviewerId !== managerOfMine &&
+          managerOf.get(a.revieweeId) !== helper.accountId &&
+          !reviewOf(helper.accountId, a.revieweeId) &&
+          !reviewOf(a.reviewerId, mine),
+      );
+      if (pair) return [helper, pair];
+    }
+    return undefined;
+  };
 
   for (let guard = 0; guard < participants.length * PEER_LIMIT; guard += 1) {
     const short = participants.find((p) => count('revieweeId', p.accountId) < PEER_LIMIT);
@@ -77,7 +104,17 @@ export const repairShortPeers = (
       peers = [...peers, add(free.accountId, mine, free.teamId === short.teamId)];
       continue;
     }
-    if (!swap) break;
+    if (!swap) {
+      const relay = relayOf(mine, short.managerAccountId, candidates);
+      if (!relay) break;
+      const [helper, pair] = relay;
+      peers = [
+        ...peers.filter((a) => a !== pair),
+        add(helper.accountId, pair.revieweeId, helper.teamId === teamOf.get(pair.revieweeId)),
+        add(pair.reviewerId, mine, teamOf.get(pair.reviewerId) === short.teamId),
+      ];
+      continue;
+    }
     peers = [
       ...peers.filter((a) => a !== swap),
       add(swap.reviewerId, mine, teamOf.get(swap.reviewerId) === short.teamId),

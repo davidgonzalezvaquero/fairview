@@ -48,10 +48,7 @@ export const balanceSampleTeams = (
 
   const { kept, teamOf } = best;
   return new Map(
-    kept.map((teamId) => [
-      teamId,
-      people.filter((accountId) => teamOf.get(accountId) === teamId),
-    ]),
+    kept.map((teamId) => [teamId, people.filter((accountId) => teamOf.get(accountId) === teamId)]),
   );
 };
 
@@ -91,7 +88,9 @@ const seat = (
     if (!assign(slot, new Set())) return undefined;
   }
 
-  const teamOf = new Map([...slotOf].map(([accountId, slot]) => [accountId, slots[slot] as string]));
+  const teamOf = new Map(
+    [...slotOf].map(([accountId, slot]) => [accountId, slots[slot] as string]),
+  );
   const sizes = new Map(kept.map((teamId) => [teamId, MIN_PEOPLE]));
   for (const accountId of people) {
     if (teamOf.has(accountId)) continue;
