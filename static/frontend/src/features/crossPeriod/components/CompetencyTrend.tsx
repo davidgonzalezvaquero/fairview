@@ -12,7 +12,7 @@ import { formatValue } from '../../../utils/metricFormat';
 import { periodLabels } from '../utils/format';
 import { AccessibleChart } from './AccessibleChart';
 import { CompetencyMiniChart } from './CompetencyMiniChart';
-import { LineLegend } from './LineLegend';
+import { ChartLegend } from '../../../components/ChartLegend';
 
 /** Above this many reviews the tilted labels need wider charts. */
 const MANY_PERIODS = 5;
@@ -40,10 +40,10 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
       title="Ratings by competency over time"
       storageKey="crossPeriod.competencies"
       aside={
-        <LineLegend
+        <ChartLegend
           items={[
-            { label: 'Self', color: chartColors.self, dashed: true },
-            { label: 'Peers avg', color: chartColors.peers },
+            { label: 'Self', color: chartColors.self, shape: 'line', dashed: true },
+            { label: 'Peers avg', color: chartColors.peers, shape: 'line' },
           ]}
         />
       }
