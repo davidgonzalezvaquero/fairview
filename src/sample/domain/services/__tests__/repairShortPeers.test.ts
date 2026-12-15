@@ -1,4 +1,4 @@
-import type { Participant } from '../../../../shared/types';
+import type { Assignment, Participant } from '../../../../shared/types';
 import { assignSamplePeers } from '../assignSamplePeers';
 import { countPeopleWithoutThreePeers } from '../assignSamplePeers';
 import { repairShortPeers } from '../repairShortPeers';
@@ -158,16 +158,16 @@ describe('repairShortPeers (every person keeps 3 peers, D-07 / D-03)', () => {
       'ed',
     ];
     const ids = sequentialIds();
-    const start = pairs.map(([reviewerId, revieweeId]) => ({
+    const start = pairs.map(([reviewerId, revieweeId]): Assignment => ({
       id: ids.newId(),
       reviewId: 'r',
       reviewerId: reviewerId as string,
       revieweeId: revieweeId as string,
-      type: 'PEER' as const,
+      type: 'PEER',
       peerLabel: 'A',
       collaborationScore: 0,
       reason: 'Same team',
-      status: 'NOT_STARTED' as const,
+      status: 'NOT_STARTED',
     }));
     const peers = repairShortPeers(start, set, ids).filter((a) => a.type === 'PEER');
     for (const { accountId } of set) {
