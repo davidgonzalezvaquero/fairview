@@ -1,39 +1,39 @@
-# Backend: una carpeta por entidad de negocio
+# Backend: one folder per business entity
 
-El backend ya no se organiza por capas globales (`src/backend/...`). La primera carpeta dentro de `src/` es siempre una **entidad de negocio**:
+The backend is no longer organized in global layers (`src/backend/...`). The first folder inside `src/` is always a **business entity**:
 
 ```text
 src/
-├── shared/                 # transversal: tipos, Result, migración SQL, resolver health
-├── identity/               # usuario actual y roles
+├── shared/                 # cross-cutting: types, Result, SQL migration, health resolver
+├── identity/               # current user and roles
 ├── review/                 # Review + Question
-├── participant/            # Participant, manager y equipo
-├── assignment/             # asignaciones SELF/PEER y señales de colaboración
-├── answer/                 # Answer y escala 1–5
-├── evidence/               # Evidence y validación de evidencia en 1/5
-├── insight/                # agregados, umbrales 3/3 y ≥3, PersonSummary
-└── rovo/                   # RovoGateway, prompts y acciones
+├── participant/            # Participant, manager and team
+├── assignment/             # SELF/PEER assignments and collaboration signals
+├── answer/                 # Answer and the 1–5 scale
+├── evidence/               # Evidence and evidence validation on 1/5
+├── insight/                # aggregates, 3/3 and ≥3 thresholds, PersonSummary
+└── rovo/                   # RovoGateway, prompts and actions
 ```
 
-## Estructura dentro de cada entidad
+## Structure inside each entity
 
 ```text
 src/<entity>/
 ├── domain/
-│   ├── entities.ts         # re-export de tipos puros o tipos propios de la entidad
-│   ├── ports.ts            # contratos que la entidad necesita
+│   ├── entities.ts         # re-export of pure types or the entity's own types
+│   ├── ports.ts            # contracts the entity needs
 │   └── services/
-│       └── <useCase>.ts    # UN caso de uso por fichero (assignPeers.ts, validateEvidence.ts, ...)
-├── infrastructure/         # adapters: SQL, Teamwork Graph, Rovo, identidad
-└── resolvers/              # resolvers delgados: payload -> service -> Result
+│       └── <useCase>.ts    # ONE use case per file (assignPeers.ts, validateEvidence.ts, ...)
+├── infrastructure/         # adapters: SQL, Teamwork Graph, Rovo, identity
+└── resolvers/              # thin resolvers: payload -> service -> Result
 ```
 
-## Reglas
+## Rules
 
-- `domain` no importa Forge, SQL, React ni adapters.
-- Cada caso de uso vive en su propio fichero y recibe los puertos por parámetros o inyección.
-- Un resolver por caso de uso; nunca calcula reglas de negocio dentro.
-- Los tipos compartidos están en `src/shared/types`. Las entidades los re-exportan para que el dominio tenga nombres propios.
-- Las migraciones SQL son transversales y viven en `src/shared/infrastructure/sql`.
+- `domain` does not import Forge, SQL, React or adapters.
+- Each use case lives in its own file and receives its ports as parameters or through injection.
+- One resolver per use case; it never computes business rules itself.
+- Shared types live in `src/shared/types`. Entities re-export them so the domain has names of its own.
+- SQL migrations are cross-cutting and live in `src/shared/infrastructure/sql`.
 
-Los directorios vacíos con `.gitkeep` son los puntos de entrada previstos para FV-1…FV-7. No se inventan casos de uso hasta que el slice correspondiente esté activo.
+Empty directories with `.gitkeep` are the planned entry points for FV-1…FV-7. No use cases are invented until the corresponding slice is active.

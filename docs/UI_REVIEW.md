@@ -1,191 +1,191 @@
-# Revisión de UI y propuesta de sistema visual — 2026-12-10
+# UI review and visual system proposal — 2026-12-10
 
-Revisión de todas las pantallas de Fairview en `david-dev` (Jira `one-atlas-aklz`), comparadas con los wireframes v1 ([`wireframes/`](wireframes/README.md)) y v2 ([`wireframes/v2/`](wireframes/v2/README.md)) y contrastadas con la [Definición](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n), `DECISIONS.md` y `PENDING.md`.
+A review of every Fairview screen on `david-dev` (Jira `one-atlas-aklz`), compared with the v1 ([`wireframes/`](wireframes/README.md)) and v2 ([`wireframes/v2/`](wireframes/v2/README.md)) wireframes and checked against the [Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n), `DECISIONS.md` and `PENDING.md`.
 
-- **Cómo:** Playwright a 1440 px y 800 px, en solo lectura. No se guardó, lanzó ni respondió nada. En el wizard se llegó hasta Questions y se generaron sugerencias de Rovo una vez; se salió con `Cancel`.
-- **Versión:** primera pasada sobre lo desplegado (sin tunnel); la verificación de los arreglos, con `forge tunnel` y el código del commit `4158986`.
-- **Capturas:** [`images/revision-ui-2026-12-10/`](images/revision-ui-2026-12-10/).
-- **Lo que dice la Definición sobre el diseño:** cada imagen de referencia es *«for inspiration only. The final design doesn't need to match it exactly: follow the rules and acceptance criteria on this page and the Atlassian Design System»*. El diseño puntúa un 20 % en el concurso (*Judging criteria*). Hay margen para mejorar el aspecto sin salirse de la Definición.
+- **How:** Playwright at 1440 px and 800 px, read-only. Nothing was saved, launched or answered. In the wizard we went as far as Questions and generated Rovo suggestions once; we left with `Cancel`.
+- **Version:** first pass on what was deployed (no tunnel); the verification of the fixes was done with `forge tunnel` and the code of commit `4158986`.
+- **Captures:** [`images/revision-ui-2026-12-10/`](images/revision-ui-2026-12-10/).
+- **What the Definition says about design:** each reference image is *"for inspiration only. The final design doesn't need to match it exactly: follow the rules and acceptance criteria on this page and the Atlassian Design System"*. Design counts for 20% in the contest (*Judging criteria*). There is room to improve the look without leaving the Definition.
 
 ---
 
-## 1. Corregido en el commit `4158986`
+## 1. Fixed in commit `4158986`
 
-| # | Problema | Arreglo | Comprobado |
+| # | Problem | Fix | Checked |
 | --- | --- | --- | --- |
-| 1 | Al abrir la app o cambiar de sección, de 10 a 30 s en blanco con un spinner de 16 px arriba a la izquierda que parecía un píxel suelto ([captura](images/revision-ui-2026-12-10/13-carga-en-blanco.png)). | `components/PageLoading.tsx`: spinner `large` centrado en un área de 240 px. Se usa en las 12 esperas de página completa. | Sí, en el tunnel |
-| 2 | Barra de scroll vertical dentro de tablas que caben enteras (`Teams over time`, `Projects and clients`); la leyenda quedaba cortada ([antes](images/revision-ui-2026-12-10/02-teams-antes.png) · [después](images/revision-ui-2026-12-10/03-teams-despues.png)). | `ScrollArea`: `overflowX: auto` hacía `overflowY: auto` por regla CSS; ahora `overflowY: hidden`. | Sí |
-| 3 | El formulario de respuesta y el detalle de `My results` no cambiaban la URL: Atrás del navegador salía de la sección y no se podían enlazar. | Rutas `/pending-reviews/<assignmentId>` y `/my-results/<reviewId>`. Al volver a My results se enfoca la fila de la que se venía. El backend ya solo abre un formulario a su evaluador (`loadOpenAssignment.ts`), así que el enlace no sirve a nadie más (D-03). El borrador se guarda al desmontar, así que Atrás no pierde respuestas. | Sí, ida y Atrás en las dos |
-| 4 | Tarjetas plegables: botón sin nombre accesible en algunas y un carácter `▾` de 8 px como icono. | El botón va dentro del `h2` (patrón *disclosure*), con los chevrons de ADS y área de 32 px. | Sí: los cuatro botones de Insights tienen nombre |
+| 1 | When opening the app or changing section, 10 to 30 s of blank screen with a 16 px spinner at the top left that looked like a stray pixel ([capture](images/revision-ui-2026-12-10/13-carga-en-blanco.png)). | `components/PageLoading.tsx`: a centered `large` spinner in a 240 px area. Used in all 12 full-page waits. | Yes, on the tunnel |
+| 2 | A vertical scrollbar inside tables that fit entirely (`Teams over time`, `Projects and clients`); the legend was cut off ([before](images/revision-ui-2026-12-10/02-teams-antes.png) · [after](images/revision-ui-2026-12-10/03-teams-despues.png)). | `ScrollArea`: `overflowX: auto` made `overflowY: auto` by CSS rule; it is now `overflowY: hidden`. | Yes |
+| 3 | The answer form and the `My results` detail did not change the URL: the browser's Back left the section and they could not be linked. | Routes `/pending-reviews/<assignmentId>` and `/my-results/<reviewId>`. When returning to My results, the row you came from is focused. The backend now opens a form only for its reviewer (`loadOpenAssignment.ts`), so the link is of no use to anyone else (D-03). The draft is saved on unmount, so Back does not lose answers. | Yes, forward and Back on both |
+| 4 | Collapsible cards: a button without an accessible name on some, and an 8 px `▾` character as the icon. | The button goes inside the `h2` (*disclosure* pattern), with ADS chevrons and a 32 px area. | Yes: the four Insights buttons have a name |
 
-Pendiente: la seguridad del punto 3 no ha pasado por el subagente `security`. El razonamiento está arriba; conviene confirmarlo antes de desplegar.
+Pending: the security of point 3 has not been through the `security` subagent. The reasoning is above; it should be confirmed before deploying.
 
 ---
 
-## 2. Pantalla por pantalla
+## 2. Screen by screen
 
-Leyenda: 🔴 fallo · 🟡 diferencia con wireframe o Definición · ⚪ detalle · ✅ bien.
+Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ detail · ✅ fine.
 
-### 2.1 Insights (general) — [captura](images/revision-ui-2026-12-10/01-insights-general.png) · wireframe v2 `06-insights-across-reviews.png`
+### 2.1 Insights (general) — [capture](images/revision-ui-2026-12-10/01-insights-general.png) · v2 wireframe `06-insights-across-reviews.png`
 
-- 🟡 Los números de los KPI usan `Text size="large"` (16 px); en v2 son unos 32 px y son lo que más pesa en la pantalla. `KpiTrendCard.tsx:44`, `KpiCard.tsx:18`.
-- 🟡 Los filtros están debajo del título; en v2, a la derecha del título.
-- 🟡 Las 5 competencias se reparten 4+1 a 1440 px: la rejilla usa `minmax(200px, 1fr)` (`CompetencyTrend.tsx:20`). En v2 van en una sola fila.
-- 🟡 `Ratings with evidence`: Q2 y Q3 al 0 % no tienen barra ni etiqueta, y la tarjeta queda más baja que la de Themes, con un hueco debajo.
-- ✅ Frases bajo los KPI: no es un fallo. Se probaron y se quitaron a propósito (DECISIONS, 2026-12-10, «frases de resumen de Rovo en Insights»).
+- 🟡 The KPI numbers use `Text size="large"` (16 px); in v2 they are about 32 px and carry the most weight on the screen. `KpiTrendCard.tsx:44`, `KpiCard.tsx:18`.
+- 🟡 The filters are below the title; in v2, to the right of the title.
+- 🟡 The 5 competencies split 4+1 at 1440 px: the grid uses `minmax(200px, 1fr)` (`CompetencyTrend.tsx:20`). In v2 they sit in a single row.
+- 🟡 `Ratings with evidence`: Q2 and Q3 at 0% have no bar or label, and the card ends up shorter than the Themes one, leaving a gap underneath.
+- ✅ Sentences under the KPIs: not a defect. They were tried and removed on purpose (DECISIONS, 2026-12-10, "Rovo summary sentences in Insights").
 
-### 2.2 Performance reviews (lista) — [captura](images/revision-ui-2026-12-10/04-reviews-list.png) · wireframe `01-reviews-list.png`
+### 2.2 Performance reviews (list) — [capture](images/revision-ui-2026-12-10/04-reviews-list.png) · wireframe `01-reviews-list.png`
 
-- 🟡 La barra de progreso ocupa toda la columna, con el % debajo y en verde oliva; en v1 es una barra corta, en azul, con el % al lado.
-- 🟡 La etiqueta `Sample` va debajo del nombre y hace las filas más altas; las fechas largas se parten en dos líneas.
-- ⚪ Los nombres de review y las migas de pan son `button`, no enlaces: no se pueden abrir en otra pestaña. La miga de la página actual se puede pulsar.
-- ⚪ La cabecera de la columna de acciones (`…`) no tiene nombre accesible.
-- ✅ Orden Draft → Open → Closed, como pide la Definición.
+- 🟡 The progress bar fills the whole column, with the % below and in olive green; in v1 it is a short bar, in blue, with the % beside it.
+- 🟡 The `Sample` label goes under the name and makes the rows taller; long dates split onto two lines.
+- ⚪ Review names and breadcrumbs are `button`s, not links: they cannot be opened in another tab. The current page's breadcrumb can be clicked.
+- ⚪ The header of the actions column (`…`) has no accessible name.
+- ✅ Order Draft → Open → Closed, as the Definition asks.
 
-### 2.3 Detalle Draft · People — [captura](images/revision-ui-2026-12-10/05-draft-people.png) · wireframe `03-review-detail-draft.png`
+### 2.3 Draft detail · People — [capture](images/revision-ui-2026-12-10/05-draft-people.png) · wireframe `03-review-detail-draft.png`
 
-- 🟡 **Faltan los 4 KPI a cero.** La Definición dice: *«People: 4 KPIs at zero (Reviews completed, Self-reviews 0/N, Peer reviews 0/M, Ratings with evidence)»*. También lo pide `SPECIFICATION.md` FV1-08. No encuentro ninguna decisión que los quite.
-- 🟡 **Aviso en cada fila** (`Only 2 peers. Peer results will stay hidden.`). La Definición dice *«No alerts»* en People de Draft. Con equipos pequeños el aviso es útil, pero contradice la fuente → decisión del usuario (§6).
-- ⚪ Las etiquetas de los compañeros son cuadradas y la × para quitarlos mide unos 10 px; en v1 son *chips* redondeados.
-- ✅ Sin `Share` y con `Delete` en Draft: decisión de Propuestas 03 (`PENDING.md` §3).
+- 🟡 **The 4 KPIs at zero are missing.** The Definition says: *"People: 4 KPIs at zero (Reviews completed, Self-reviews 0/N, Peer reviews 0/M, Ratings with evidence)"*. `SPECIFICATION.md` FV1-08 asks for it too. I find no decision that removes them.
+- 🟡 **A warning on each row** (`Only 2 peers. Peer results will stay hidden.`). The Definition says *"No alerts"* in People of a Draft. With small teams the warning is useful, but it contradicts the source → user decision (§6).
+- ⚪ The peers' tags are square and the × to remove them is about 10 px; in v1 they are rounded *chips*.
+- ✅ No `Share` and with `Delete` in Draft: decision of Propuestas de mejora 03 (`PENDING.md` §3).
 
-### 2.4 Detalle Closed · Insights — [captura](images/revision-ui-2026-12-10/06-closed-insights.png), [gráficos](images/revision-ui-2026-12-10/07-closed-charts.png) · wireframe v2 `06-review-insights-closed.png`
+### 2.4 Closed detail · Insights — [capture](images/revision-ui-2026-12-10/06-closed-insights.png), [charts](images/revision-ui-2026-12-10/07-closed-charts.png) · v2 wireframe `06-review-insights-closed.png`
 
-- 🟡 `Ratings by user` va antes de los gráficos; en v2, después.
-- 🟡 La ordenación se hace con un `Select` y un botón `Ascending`; en v2 son cabeceras de columna ordenables (`Gap ↓`).
-- 🟡 La distribución deja etiquetas `0` sueltas sobre barras de altura cero.
-- 🟡 Temas de Rovo: tarjeta morada dentro de otra tarjeta, con doble borde.
-- ⚪ En `Projects and clients`, la columna Signal dice `None`; v2 usa `—`.
+- 🟡 `Ratings by user` comes before the charts; in v2, after.
+- 🟡 Sorting is done with a `Select` and an `Ascending` button; in v2 they are sortable column headers (`Gap ↓`).
+- 🟡 The distribution leaves stray `0` labels over zero-height bars.
+- 🟡 Rovo themes: a purple card inside another card, with a double border.
+- ⚪ In `Projects and clients`, the Signal column says `None`; v2 uses `—`.
 
-### 2.5 Pending reviews y formulario — [captura](images/revision-ui-2026-12-10/08-answer-form.png) · wireframes `06-my-reviews.png`, `07-peer-answer-form.png`
+### 2.5 Pending reviews and form — [capture](images/revision-ui-2026-12-10/08-answer-form.png) · wireframes `06-my-reviews.png`, `07-peer-answer-form.png`
 
-- ✅ Coinciden con los wireframes y aguantan bien a 800 px.
-- ⚪ Las etiquetas de contexto (`Anonymous to Kevin`, `Due Jan 9`) usan tags cuadrados de texto pequeño; v1 usa píldoras.
+- ✅ They match the wireframes and hold up well at 800 px.
+- ⚪ The context labels (`Anonymous to Kevin`, `Due Jan 9`) use square tags with small text; v1 uses pills.
 
-### 2.6 My results — [captura](images/revision-ui-2026-12-10/09-my-result.png)
+### 2.6 My results — [capture](images/revision-ui-2026-12-10/09-my-result.png)
 
-- ✅ Cumple la Definición (KPIs, barras Self vs Peers por pregunta).
-- ⚪ Las barras no muestran la escala 0–5, y el botón `View` de la tabla flota en medio de la columna.
+- ✅ Meets the Definition (KPIs, Self vs Peers bars per question).
+- ⚪ The bars do not show the 0–5 scale, and the table's `View` button floats in the middle of the column.
 
 ### 2.7 Settings
 
-- ✅ Bien. ⚪ El botón de vaciar el selector de grupos permite dejar la app sin HR admins hasta que se guarda; no lo he probado.
+- ✅ Fine. ⚪ The clear button on the group selector allows leaving the app without HR admins until it is saved; I have not tested it.
 
 ### 2.8 Wizard — [Details](images/revision-ui-2026-12-10/10-wizard-details.png) · [Questions](images/revision-ui-2026-12-10/11-wizard-questions.png) · [Rovo](images/revision-ui-2026-12-10/12-wizard-rovo.png) · wireframe `02-new-review-wizard.png`
 
-- 🟡 Usa los campos de fecha nativos del navegador: muestran `01/01/2027` según el idioma del sistema. La convención ADS es `DatePicker`, con `Jan 1, 2027` como en el wireframe.
-- 🟡 Falta la línea que une los pasos del *stepper*.
-- 🟡 En Review window falta `Invitations are emailed when you launch` del wireframe. Correcto según D-01 (no se envían correos): el wireframe es el que está desfasado.
-- ⚪ People: la rejilla de equipos hace scroll dentro de su caja y corta tarjetas a media altura; los iconos de equipo usan colores aleatorios.
+- 🟡 It uses the browser's native date fields: they show `01/01/2027` depending on the system language. The ADS convention is `DatePicker`, with `Jan 1, 2027` as in the wireframe.
+- 🟡 The line joining the *stepper* steps is missing.
+- 🟡 In Review window, the wireframe's `Invitations are emailed when you launch` is missing. Correct according to D-01 (no emails are sent): it is the wireframe that is out of date.
+- ⚪ People: the team grid scrolls inside its box and cuts cards halfway; the team icons use random colors.
 
 ---
 
-## 3. Paso Questions y el chat de Rovo (D-21)
+## 3. The Questions step and the Rovo chat (D-21)
 
-**Sí, llegué hasta Questions** con el equipo `Fairview Demo Team` y generé 8 sugerencias.
+**Yes, I got as far as Questions** with the `Fairview Demo Team` team and generated 8 suggestions.
 
-### Lo que funciona
+### What works
 
-- La lógica: el brief, la elección de cuántas sugerencias, marcar las que quieres, añadir o reemplazar con confirmación y el límite de 5 cambios.
-- Rovo nunca puntúa, y el panel lo deja claro.
+- The logic: the brief, choosing how many suggestions, ticking the ones you want, adding or replacing with confirmation, and the limit of 5 changes.
+- Rovo never scores, and the panel makes that clear.
 
-### Lo que no me convence del diseño de chat
+### What I am not convinced by in the chat design
 
-1. **Es un chat a medias.** Solo hay burbujas del usuario (el brief y los cambios). Rovo no "contesta" en el hilo: su respuesta es una rejilla de tarjetas que sustituye a la anterior. Se mezclan dos metáforas, conversación y formulario de resultados, y ninguna está completa.
-2. **Tapa lo importante.** Con 8 sugerencias, el bloque rosa mide más de 1.000 px y empuja la lista real de preguntas, que es lo que se guarda, fuera de la pantalla. Hay dos listas de preguntas con dos estilos distintos: tarjetas en rejilla y filas.
-3. **Es lo que más "huele a IA" de la app.** Fondo `discovery` rosa-violeta en todo el bloque, borde violeta, lozenge `by Rovo`, burbujas de chat y spinner con «Rovo is drafting questions…». Encima, la espera fue de unos 45 s solo con un spinner: la guía de UX desaconseja spinners de más de 10 s sin progreso.
-4. **Acciones de fila ruidosas.** `Move up · Move down · Edit · Remove` como cuatro botones de texto en cada fila compiten con el texto de la pregunta.
+1. **It is a half-chat.** There are only user bubbles (the brief and the changes). Rovo does not "answer" in the thread: its answer is a grid of cards that replaces the previous one. Two metaphors are mixed, conversation and results form, and neither is complete.
+2. **It covers what matters.** With 8 suggestions, the pink block is over 1,000 px tall and pushes the real list of questions, which is what gets saved, off the screen. There are two lists of questions with two different styles: grid cards and rows.
+3. **It is the part of the app that most "smells of AI".** A `discovery` pink-violet background on the whole block, a violet border, a `by Rovo` lozenge, chat bubbles and a spinner with "Rovo is drafting questions…". On top of that, the wait was about 45 s with only a spinner: the UX guidance advises against spinners longer than 10 s without progress.
+4. **Noisy row actions.** `Move up · Move down · Edit · Remove` as four text buttons on every row compete with the question text.
 
-### Propuesta (misma funcionalidad, sin cambiar D-21)
+### Proposal (same functionality, without changing D-21)
 
-- **La lista de preguntas manda.** Va primero y ocupa el panel. Las filas son compactas: asa para arrastrar, número, texto, competencia en gris, y a la derecha un botón `Edit` y un menú `…` (Move up, Move down, Remove).
-- **Rovo como ayuda lateral, no como bloque encima.** Un botón secundario `Suggest questions` (icono de Rovo + texto) abre una columna a la derecha. Es el mismo patrón que el panel de evidencias del formulario de respuesta, así que la app repite un solo patrón para «Rovo sugiere, tú eliges».
-- **Sin hilo de chat.** El brief queda arriba como texto editable, y los cambios como *chips* rápidos (`More about collaboration`, `Shorter`, `Fewer about delivery`) más un campo libre `Ask for changes`. El contador `2 of 5 changes used` va debajo, en gris.
-- **Sugerencias con el mismo componente de fila** que la lista, con un `Add` por fila y `Add all selected` abajo. Al añadir, la fila aparece en la lista con un resaltado de 1 s.
-- **Espera con estructura.** Esqueletos de 3 filas en lugar del spinner y, si se puede, mostrar las preguntas según llegan.
-- **El violeta, solo en el icono de Rovo y en la etiqueta `Suggested by Rovo`.** Fondo blanco y borde neutro. Esto **choca con la decisión del 2026-12-05** («los contenedores de Rovo usan los tokens de IA de ADS») → decisión del usuario (§6).
+- **The question list leads.** It goes first and takes up the panel. Rows are compact: drag handle, number, text, competency in gray, and on the right an `Edit` button and a `…` menu (Move up, Move down, Remove).
+- **Rovo as a side aid, not a block on top.** A secondary `Suggest questions` button (Rovo icon + text) opens a column on the right. It is the same pattern as the evidence panel of the answer form, so the app repeats a single pattern for "Rovo suggests, you choose".
+- **No chat thread.** The brief stays at the top as editable text, and the changes as quick *chips* (`More about collaboration`, `Shorter`, `Fewer about delivery`) plus a free field `Ask for changes`. The `2 of 5 changes used` counter goes below, in gray.
+- **Suggestions with the same row component** as the list, with an `Add` per row and `Add all selected` at the bottom. When added, the row appears in the list with a 1 s highlight.
+- **A wait with structure.** 3-row skeletons instead of the spinner and, if possible, show the questions as they arrive.
+- **Violet only on the Rovo icon and the `Suggested by Rovo` label.** White background and neutral border. This **clashes with the decision of 2026-12-05** ("Rovo containers use the ADS AI tokens") → user decision (§6).
 
 ---
 
-## 4. Propuesta de sistema visual: moderno, sobrio y el mismo en toda la app
+## 4. Visual system proposal: modern, sober and the same across the whole app
 
-### 4.1 Dirección
+### 4.1 Direction
 
-Estilo **«Swiss / minimal» de herramienta interna**, el que recomienda la base de la skill `ui-ux-pro-max` para «B2B SaaS HR internal tool»: superficies neutras, bordes de 1 px, jerarquía tipográfica clara, densidad media y color solo cuando significa algo. De esa recomendación se usa el patrón (*app shell* + franja de KPIs + tabla + panel de detalle) y se descartan su paleta y su fuente: en Forge mandan los tokens de ADS y la paleta de marca de `DECISIONS.md`.
+An internal-tool **"Swiss / minimal"** style, the one the `ui-ux-pro-max` skill base recommends for "B2B SaaS HR internal tool": neutral surfaces, 1 px borders, a clear typographic hierarchy, medium density and color only where it means something. From that recommendation we use the pattern (*app shell* + KPI strip + table + detail panel) and discard its palette and font: in Forge, the ADS tokens and the brand palette in `DECISIONS.md` rule.
 
-**Qué hace que una app parezca "hecha con IA"**, y qué propongo en su lugar:
+**What makes an app look "made with AI"**, and what I propose instead:
 
-| Señal | Dónde está hoy | Propuesta |
+| Signal | Where it is today | Proposal |
 | --- | --- | --- |
-| Bloques con fondo degradado o violeta | Panel de preguntas, temas de Rovo (doble caja) | Fondo blanco; violeta solo en el icono y en la etiqueta |
-| Destellos (✦) en cada título | Themes over time, Recurring themes | Solo en la etiqueta `Suggested by Rovo` |
-| Burbujas de chat | Wizard Questions | Brief + chips de cambio |
-| Lozenge `by Rovo` en cada bloque | Varias tarjetas | Pie único: `Generated by Rovo · may contain mistakes` (ya existe) |
-| Spinners largos sin estructura | Carga de página, Rovo | Esqueletos con la forma del contenido |
-| Muchas cajas dentro de cajas | Temas, gráficos de competencia | Un nivel de tarjeta; dentro, separadores |
+| Blocks with a gradient or violet background | Questions panel, Rovo themes (double box) | White background; violet only on the icon and the label |
+| Sparkles (✦) on every title | Themes over time, Recurring themes | Only on the `Suggested by Rovo` label |
+| Chat bubbles | Wizard Questions | Brief + change chips |
+| `by Rovo` lozenge on every block | Several cards | A single footer: `Generated by Rovo · may contain mistakes` (already exists) |
+| Long spinners without structure | Page load, Rovo | Skeletons shaped like the content |
+| Many boxes inside boxes | Themes, competency charts | One card level; separators inside |
 
-### 4.2 Inconsistencias medidas en el código
+### 4.2 Inconsistencies measured in the code
 
-| Qué | Hoy | Debería ser |
+| What | Today | It should be |
 | --- | --- | --- |
-| Títulos de sección (`h2`) | 4 tamaños: `large`, `medium` ×6, `small`, `xsmall` ×4 | Uno: `h2 small` dentro de `SectionCard` |
-| Texto pequeño | 71 usos de `Text size="small"`: casi toda la app se lee a 12 px | Cuerpo a 14 px (`medium`); `small` solo para metadatos |
-| Tarjetas KPI | 2 componentes (`KpiCard`, `KpiTrendCard`) y 4 envoltorios con tamaños distintos | Un `KpiTile` |
-| Tags | Etiquetas cuadradas para estado de tarea, `Sample`, chips de compañeros y contexto del formulario | `Lozenge` solo para estado; `Tag` redondeado para personas; texto gris para metadatos |
-| Cabecera de página | Lista: título y acción a la derecha · Insights: filtros debajo · Detalle: migas, lozenge y acciones | Un `PageHeader` común |
-| Navegación | Nombres y migas como `button` | Enlaces reales (`href` + `push`) |
+| Section titles (`h2`) | 4 sizes: `large`, `medium` ×6, `small`, `xsmall` ×4 | One: `h2 small` inside `SectionCard` |
+| Small text | 71 uses of `Text size="small"`: almost the whole app reads at 12 px | Body at 14 px (`medium`); `small` only for metadata |
+| KPI cards | 2 components (`KpiCard`, `KpiTrendCard`) and 4 wrappers with different sizes | One `KpiTile` |
+| Tags | Square labels for task status, `Sample`, peer chips and form context | `Lozenge` only for status; rounded `Tag` for people; gray text for metadata |
+| Page header | List: title and action on the right · Insights: filters below · Detail: breadcrumbs, lozenge and actions | One shared `PageHeader` |
+| Navigation | Names and breadcrumbs as `button` | Real links (`href` + `push`) |
 
-### 4.3 Reglas del sistema (todo con tokens ADS)
+### 4.3 System rules (everything with ADS tokens)
 
-- **Tipografía.** `h1` page `large` · `h2` sección `small` · `h3` subsección `xsmall`. Cuerpo `Text` medium (14 px). Metadatos `small` + `color.text.subtle`. Las cifras de KPI van con `font.heading.large` y `font-variant-numeric: tabular-nums`, como todos los números de tablas y gráficos.
-- **Espaciado.** Página `space.400` (32 px) · entre secciones `space.300` (24) · dentro de una tarjeta `space.200` (16) · entre filas `space.150` (12). Una sola rejilla de 12 columnas para el ancho de contenido.
-- **Superficies.** Página blanca (decisión del 2026-12-08) · tarjetas con `color.border` de 1 px, `radius.large` y sin sombra · un solo nivel de tarjeta.
-- **Color.** Neutros para todo; azul Jira solo para acciones y enlaces; paleta de marca solo en gráficos (Self ámbar, Peers teal, Rovo violeta en el icono); lozenges con sus apariencias ADS (`default`, `inprogress`, `success`).
-- **Tablas.** Todas con `DataTable`: filas de 48 px, cabecera en `small` subtle, números alineados a la derecha, nombre como enlace, estado como lozenge en una columna fija, acciones en `…` a la derecha y orden por cabecera cuando haya orden.
-- **Estados.** Carga: esqueleto con la forma del contenido (KPIs, filas de tabla); `PageLoading` solo si no se conoce la forma. Vacío: un `EmptyState` común (ilustración de marca, título y acción). Error: `SectionMessage` dentro de la sección que falla, no de toda la página.
-- **Movimiento.** Hover y focus de 150 ms; un resaltado breve al añadir o mover una fila; sin animaciones decorativas; respetar `prefers-reduced-motion`.
+- **Typography.** `h1` page `large` · `h2` section `small` · `h3` subsection `xsmall`. Body `Text` medium (14 px). Metadata `small` + `color.text.subtle`. KPI figures use `font.heading.large` and `font-variant-numeric: tabular-nums`, like all numbers in tables and charts.
+- **Spacing.** Page `space.400` (32 px) · between sections `space.300` (24) · inside a card `space.200` (16) · between rows `space.150` (12). A single 12-column grid for the content width.
+- **Surfaces.** White page (decision of 2026-12-08) · cards with a 1 px `color.border`, `radius.large` and no shadow · a single card level.
+- **Color.** Neutrals for everything; Jira blue only for actions and links; brand palette only in charts (Self amber, Peers teal, Rovo violet on the icon); lozenges with their ADS appearances (`default`, `inprogress`, `success`).
+- **Tables.** All with `DataTable`: 48 px rows, header in `small` subtle, numbers right-aligned, name as a link, status as a lozenge in a fixed column, actions in `…` on the right and sorting by header wherever there is sorting.
+- **States.** Loading: a skeleton shaped like the content (KPIs, table rows); `PageLoading` only when the shape is unknown. Empty: a shared `EmptyState` (brand illustration, title and action). Error: `SectionMessage` inside the section that fails, not the whole page.
+- **Motion.** 150 ms hover and focus; a brief highlight when adding or moving a row; no decorative animations; respect `prefers-reduced-motion`.
 
-### 4.4 Componentes comunes que propongo crear o unificar
+### 4.4 Shared components I propose to create or unify
 
-`PageHeader` (migas, título, línea de metadatos, acciones y filtros a la derecha) · `SectionCard` (ya existe como `CollapsibleCard`; un solo tamaño de título) · `KpiTile` (etiqueta, valor grande, variación, mini barras opcionales) · `KpiStrip` (4 columnas que pasan a 2 en pantallas estrechas) · `DataTable` con orden por cabecera · `PersonCell` (avatar, nombre, equipo) · `StatusLozenge` (ya existe) · `EmptyState` · `Skeleton` para KPIs y filas · `RovoLabel` (icono + `Suggested by Rovo`) · `SuggestionPanel` (columna derecha que comparten las evidencias y las preguntas).
+`PageHeader` (breadcrumbs, title, metadata line, actions and filters on the right) · `SectionCard` (already exists as `CollapsibleCard`; a single title size) · `KpiTile` (label, large value, change, optional mini bars) · `KpiStrip` (4 columns that become 2 on narrow screens) · `DataTable` with sorting by header · `PersonCell` (avatar, name, team) · `StatusLozenge` (already exists) · `EmptyState` · `Skeleton` for KPIs and rows · `RovoLabel` (icon + `Suggested by Rovo`) · `SuggestionPanel` (a right-hand column shared by evidence and questions).
 
-### 4.5 Cómo quedaría cada pantalla
+### 4.5 How each screen would end up
 
-- **Insights general y de review:** `PageHeader` con filtros a la derecha · `KpiStrip` con cifras de 28–32 px · gráficos en `SectionCard` de un solo nivel · competencias en una fila de 5 (rejilla `repeat(5, 1fr)` desde 1200 px) · temas de Rovo como lista con separadores, sin caja violeta.
-- **Lista de reviews:** tabla compacta · barra de progreso corta (80 px) con el % al lado · `Sample` como lozenge en línea · nombre como enlace.
-- **Detalle Draft:** `KpiStrip` a cero (Definición) · peers como `Tag` redondeados con × de 24 px.
-- **Wizard:** `DatePicker` de ADS · *stepper* con línea de unión · Questions según §3.
-- **Formulario y My results:** ya están cerca; solo se unifican etiquetas y KPIs.
+- **General and per-review Insights:** `PageHeader` with filters on the right · `KpiStrip` with 28–32 px figures · charts in a single-level `SectionCard` · competencies in a row of 5 (`repeat(5, 1fr)` grid from 1200 px) · Rovo themes as a list with separators, without a violet box.
+- **Reviews list:** compact table · short progress bar (80 px) with the % beside it · `Sample` as an inline lozenge · name as a link.
+- **Draft detail:** `KpiStrip` at zero (Definition) · peers as rounded `Tag`s with a 24 px ×.
+- **Wizard:** ADS `DatePicker` · *stepper* with a joining line · Questions as in §3.
+- **Form and My results:** already close; only labels and KPIs are unified.
 
-### 4.6 Rendimiento percibido
+### 4.6 Perceived performance
 
-- El bundle pesa **1,6 MB (461 KB comprimido)**: dividirlo por sección con `React.lazy` reduce la primera carga.
-- Al volver a una lista se vuelve a pedir todo (unos 5 s): una caché en memoria de la última respuesta (*stale-while-revalidate*) haría la vuelta inmediata.
-- Lista de reviews: más de 20 s incluso con tunnel. Conviene medir el resolver; puede estar haciendo consultas de más.
-
----
-
-## 5. Plan propuesto por fases
-
-1. **Base común, sin cambio visible grande:** `PageHeader`, `KpiTile`/`KpiStrip`, escala de títulos y de texto, enlaces reales. Toca casi todas las pantallas, pero cada cambio es pequeño.
-2. **Insights:** cifras grandes, filtros a la derecha, 5 competencias en fila, barras a 0 %, temas sin doble caja, orden por cabecera.
-3. **Wizard:** `DatePicker`, *stepper* y rediseño de Questions (§3).
-4. **Draft People:** KPIs a cero y chips, según lo que se decida en §6.
-5. **Rendimiento:** esqueletos, `React.lazy` y caché de listas.
-
-Cada fase se valida con `npm run validate`, `forge lint` y una revisión en el navegador a 1440 y 800 px.
+- The bundle weighs **1.6 MB (461 KB compressed)**: splitting it by section with `React.lazy` reduces the first load.
+- Going back to a list requests everything again (about 5 s): an in-memory cache of the last response (*stale-while-revalidate*) would make the return immediate.
+- Reviews list: more than 20 s even with the tunnel. The resolver should be measured; it may be running extra queries.
 
 ---
 
-## 6. Decisiones (todas aceptadas por el usuario el 2026-12-10)
+## 5. Proposed plan in phases
 
-Maqueta: [Fairview — propuesta visual](https://claude.ai/artifact/VQ18LmFM9makXff2ARRZk4). Registro en `DECISIONS.md`, «Sistema visual común».
+1. **Shared base, no big visible change:** `PageHeader`, `KpiTile`/`KpiStrip`, title and text scale, real links. It touches almost every screen, but each change is small.
+2. **Insights:** large figures, filters on the right, 5 competencies in a row, bars at 0%, themes without a double box, sorting by header.
+3. **Wizard:** `DatePicker`, *stepper* and redesign of Questions (§3).
+4. **Draft People:** KPIs at zero and chips, according to what is decided in §6.
+5. **Performance:** skeletons, `React.lazy` and list caching.
 
-| # | Pregunta | Qué dice la fuente | Propuesta |
+Each phase is validated with `npm run validate`, `forge lint` and a browser review at 1440 and 800 px.
+
+---
+
+## 6. Decisions (all accepted by the user on 2026-12-10)
+
+Mockup: [Fairview — visual proposal](https://claude.ai/artifact/VQ18LmFM9makXff2ARRZk4). Recorded in `DECISIONS.md`, "Shared visual system".
+
+| # | Question | What the source says | Proposal |
 | --- | --- | --- | --- |
-| P-1 | ¿Se quitan los contenedores violetas de Rovo y se deja el violeta solo en el icono y la etiqueta? | DECISIONS 2026-12-05: «los contenedores de Rovo usan los tokens de IA de ADS». La Definición no dice nada del color. | Sí: es la mayor señal de "app hecha con IA" |
-| P-2 | ¿Rediseño del paso Questions según §3 (lista primero, Rovo en columna lateral, sin chat)? | D-21 describe el comportamiento, no la forma. | Sí; mismo comportamiento |
-| P-3 | ¿Se añaden los 4 KPI a cero en People de una Draft? | Definición, *Draft*: «4 KPIs at zero…». SPECIFICATION FV1-08. | Sí, con `KpiStrip` |
-| P-4 | ¿Se mantiene el aviso `Only N peers…` en Draft? | Definición, *Draft*: «No alerts». | Mantenerlo, más discreto (icono + tooltip), y anotar la desviación en `PENDING.md` §3 |
-| P-5 | ¿`DatePicker` de ADS en el wizard? | Definición: «follow … the Atlassian Design System». | Sí |
-| P-6 | ¿Se aplica el sistema visual de §4 a toda la app, por fases? | Definición: las imágenes son inspiración; manda ADS. | Sí, empezando por la fase 1 |
+| P-1 | Do we remove the violet Rovo containers and leave violet only on the icon and the label? | DECISIONS 2026-12-05: "Rovo containers use the ADS AI tokens". The Definition says nothing about color. | Yes: it is the biggest "app made with AI" signal |
+| P-2 | Redesign the Questions step as in §3 (list first, Rovo in a side column, no chat)? | D-21 describes the behavior, not the form. | Yes; same behavior |
+| P-3 | Add the 4 KPIs at zero to People of a Draft? | Definition, *Draft*: "4 KPIs at zero…". SPECIFICATION FV1-08. | Yes, with `KpiStrip` |
+| P-4 | Keep the `Only N peers…` warning in Draft? | Definition, *Draft*: "No alerts". | Keep it, more discreet (icon + tooltip), and record the deviation in `PENDING.md` §3 |
+| P-5 | ADS `DatePicker` in the wizard? | Definition: "follow … the Atlassian Design System". | Yes |
+| P-6 | Apply the visual system of §4 to the whole app, in phases? | Definition: the images are inspiration; ADS rules. | Yes, starting with phase 1 |

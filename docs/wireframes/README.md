@@ -1,27 +1,27 @@
-# Wireframes — copia local
+# Wireframes — local copy
 
-Copia de los **7 adjuntos PNG** de la página [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) de Confluence. Se guardan aquí para poder revisarlos sin depender del enlace externo a [Fairview — Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv), que se renderiza con JavaScript y no se puede abrir como texto plano.
+A copy of the **7 PNG attachments** on the Confluence [functional Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) page. They are stored here so they can be reviewed without depending on the external link to [Fairview — Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv), which is rendered with JavaScript and cannot be opened as plain text.
 
-> **Versión 2:** las imágenes de [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) están en [`v2/`](v2/README.md) y mandan sobre estos PNG en las pantallas que cubren (Insights, Insights generales, Pending reviews, logo).
+> **Version 2:** the images from [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals) are in [`v2/`](v2/README.md) and take precedence over these PNGs on the screens they cover (Insights, Insights across reviews, Pending reviews, logo).
 
-> **Versión 3:** las capturas de Figma de [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) están en [`v3/`](v3/README.md) y mandan sobre v1 y v2 en las pantallas que cubren (wizard, modal de lanzar, People de una Draft, formulario), salvo el fondo gris, que no se aplica.
+> **Version 3:** the Figma captures from [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) are in [`v3/`](v3/README.md) and take precedence over v1 and v2 on the screens they cover (wizard, launch modal, People of a Draft, form), except for the gray background, which is not applied.
 
-> **Fuente de verdad:** los PNG. Los ficheros `*.ocr.txt` son transcripciones automáticas (Tesseract) y pueden contener errores: sirven para buscar texto, **no para copiar textos de UI sin contrastar con la imagen**.
+> **Source of truth:** the PNGs. The `*.ocr.txt` files are automatic transcriptions (Tesseract) and may contain errors: use them to search for text, **not to copy UI text without checking it against the image**.
 
-| Fichero local                                              | Adjunto Confluence          | `attachmentId` | Pantalla                                                    |
+| Local file                                                 | Confluence attachment       | `attachmentId` | Screen                                                      |
 | ---------------------------------------------------------- | --------------------------- | -------------- | ----------------------------------------------------------- |
-| [`01-reviews-list.png`](01-reviews-list.png)               | `image-20261125-070407.png` | `att5406722`   | Lista `Reviews`                                             |
-| [`02-new-review-wizard.png`](02-new-review-wizard.png)     | `image-20261125-070528.png` | `att5341186`   | Wizard `New performance review`                             |
-| [`03-review-detail-draft.png`](03-review-detail-draft.png) | `image-20261125-070705.png` | `att5406728`   | Detalle de review en Draft (People con peers asignados)     |
-| [`04-insights-open.png`](04-insights-open.png)             | `image-20261125-070757.png` | `att5537796`   | Detalle Open/Closed: Insights, KPIs, tablas y mapa de calor |
-| [`05-person-answers.png`](05-person-answers.png)           | `image-20261125-070851.png` | `att5406735`   | Respuestas de una persona con `Summary by Rovo`             |
-| [`06-my-reviews.png`](06-my-reviews.png)                   | `image-20261125-070941.png` | `att5406741`   | `My reviews` y `My results`                                 |
-| [`07-peer-answer-form.png`](07-peer-answer-form.png)       | `image-20261125-071015.png` | `att5505027`   | Formulario de evaluación peer con evidencias sugeridas      |
+| [`01-reviews-list.png`](01-reviews-list.png)               | `image-20261125-070407.png` | `att5406722`   | `Reviews` list                                              |
+| [`02-new-review-wizard.png`](02-new-review-wizard.png)     | `image-20261125-070528.png` | `att5341186`   | `New performance review` wizard                             |
+| [`03-review-detail-draft.png`](03-review-detail-draft.png) | `image-20261125-070705.png` | `att5406728`   | Review detail in Draft (People with assigned peers)         |
+| [`04-insights-open.png`](04-insights-open.png)             | `image-20261125-070757.png` | `att5537796`   | Open/Closed detail: Insights, KPIs, tables and heatmap      |
+| [`05-person-answers.png`](05-person-answers.png)           | `image-20261125-070851.png` | `att5406735`   | A person's answers with `Summary by Rovo`                   |
+| [`06-my-reviews.png`](06-my-reviews.png)                   | `image-20261125-070941.png` | `att5406741`   | `My reviews` and `My results`                               |
+| [`07-peer-answer-form.png`](07-peer-answer-form.png)       | `image-20261125-071015.png` | `att5505027`   | Peer review form with suggested evidence                    |
 
-Cada PNG tiene al lado un `*.ocr.txt` con el texto extraído.
+Each PNG has a `*.ocr.txt` next to it with the extracted text.
 
-## Cómo actualizarlos
+## How to update them
 
-1. `listConfluenceAttachments` con `contentId: "3964929"` (MCP de Atlassian, `cloudId: one-atlas-aklz.atlassian.net`).
-2. `downloadConfluenceAttachment` para cada `attachmentId` y ejecutar el `downloadCommand` devuelto.
-3. Si cambia el contenido, regenerar los `*.ocr.txt` (OCR con Tesseract, escala ×3 y umbral PSM 11).
+1. `listConfluenceAttachments` with `contentId: "3964929"` (Atlassian MCP, `cloudId: one-atlas-aklz.atlassian.net`).
+2. `downloadConfluenceAttachment` for each `attachmentId`, then run the `downloadCommand` it returns.
+3. If the content changes, regenerate the `*.ocr.txt` files (Tesseract OCR, ×3 scale and PSM 11 threshold).

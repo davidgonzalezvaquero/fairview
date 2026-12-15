@@ -1,64 +1,64 @@
-# Datos semilla de la demo (D-07)
+# Demo seed data (D-07)
 
-> Plan acordado para verificar FV-1 en `one-atlas-aklz`. **Equipo ya creado y verificado en Teamwork Graph (2026-11-27); la consulta persistida de manager sigue pendiente.** Registrar consultas persistidas requiere un administrador del site (UI o REST autenticada). No se inventan usuarios, equipos ni relaciones.
+> Agreed plan to verify FV-1 on `one-atlas-aklz`. **Team already created and verified in Teamwork Graph (2026-11-27); the persisted manager query is still pending.** Registering persisted queries requires a site administrator (UI or authenticated REST). No users, teams or relationships are invented.
 
-## Usuarios
+## Users
 
-Extraídos del grafo y del directorio del site (2026-11-27):
+Extracted from the graph and the site directory (2026-11-27):
 
-| Nombre | `accountId` | Rol en la demo |
+| Name | `accountId` | Role in the demo |
 | --- | --- | --- |
-| David González Vaquero | `557058:f2b6ac2a-6b14-446d-b882-b27f35d2262e` | HR admin (grupo `administrators`) y participante |
-| Alvaro Aranda Jiménez | `557058:f65c0e7e-29b8-4353-a08c-9bdc81cc0f17` | Development Manager / participante |
-| Elena Bastida Alcain | `712020:9b3652b0-3000-43e5-b171-77e4e642b708` | Participante |
-| Cassi Owens | `60ad32ec411c2200684cd355` | Participante |
-| Alana Grant | `60ad2d2a06bf0c006a42fa84` | Participante |
-| Max Taylor | `60ad3708411c2200684d57fd` | Participante |
+| David González Vaquero | `557058:f2b6ac2a-6b14-446d-b882-b27f35d2262e` | HR admin (`administrators` group) and participant |
+| Alvaro Aranda Jiménez | `557058:f65c0e7e-29b8-4353-a08c-9bdc81cc0f17` | Development Manager / participant |
+| Elena Bastida Alcain | `712020:9b3652b0-3000-43e5-b171-77e4e642b708` | Participant |
+| Cassi Owens | `60ad32ec411c2200684cd355` | Participant |
+| Alana Grant | `60ad2d2a06bf0c006a42fa84` | Participant |
+| Max Taylor | `60ad3708411c2200684d57fd` | Participant |
 
-## Equipo creado (D-06)
+## Team created (D-06)
 
-- **Nombre:** `Fairview Demo Team`
+- **Name:** `Fairview Demo Team`
 - **ARI:** `ari:cloud:identity::team/a8a6cda8-7ac3-40ce-9336-9afdae188daa`
-- **Tipo:** Jira Team (`AtlassianTeam` en Teamwork Graph), no un grupo de Jira.
-- **Miembros:** los seis usuarios de la tabla anterior.
-- **Por qué seis:** con 6 miembros cada persona tiene 5 candidatos; excluyendo a sí misma y a su manager quedan suficientes para asignar 3 peers sin superar el límite de 3 evaluaciones por evaluador.
-- **Verificado (2026-11-27):** `getGraphContext` del equipo devuelve 6 relaciones `atlassian_user_is_in_atlassian_team` con los seis `accountId` anteriores; el usuario actual también tiene `atlassian_user_is_in_atlassian_team` hacia este equipo. Por tanto `listTeamsForUser` y `listTeamMembers` deberían devolverlo en la full page.
+- **Type:** Jira Team (`AtlassianTeam` in Teamwork Graph), not a Jira group.
+- **Members:** the six users in the table above.
+- **Why six:** with 6 members each person has 5 candidates; excluding themselves and their manager leaves enough to assign 3 peers without exceeding the limit of 3 reviews per reviewer.
+- **Verified (2026-11-27):** the team's `getGraphContext` returns 6 `atlassian_user_is_in_atlassian_team` relationships with the six `accountId`s above; the current user also has `atlassian_user_is_in_atlassian_team` towards this team. Therefore `listTeamsForUser` and `listTeamMembers` should return it on the full page.
 
-### Cómo comprobarlo en la app
+### How to check it in the app
 
-La app usa el módulo `global:ui` (`manifest.yml`, D-20). Se abre desde el selector de apps de Atlassian (**Fairview**) o por URL:
+The app uses the `global:ui` module (`manifest.yml`, D-20). It opens from the Atlassian app switcher (**Fairview**) or by URL:
 
 ```text
 https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 ```
 
-FV-0 es solo el esqueleto (título, eslogan y menú por rol). Para ver el equipo en FV-1: **Reviews → + Create review → Details → Next → People**. Debe aparecer `Fairview Demo Team` con 6 miembros.
+FV-0 is only the skeleton (title, tagline and role-based menu). To see the team in FV-1: **Reviews → + Create review → Details → Next → People**. `Fairview Demo Team` should appear with 6 members.
 
 ## Manager (D-04)
 
-`getPeopleInfo({ manager: true })` devuelve `null` para todos los usuarios anteriores: el site no tiene relaciones de mando cargadas en el grafo. Hasta que se carguen, la columna `Manager` quedará vacía **incluso después de registrar la consulta persistida**. Eso es coherente con D-04: no se inventa un manager.
+`getPeopleInfo({ manager: true })` returns `null` for all the users above: the site has no reporting relationships loaded in the graph. Until they are loaded, the `Manager` column will stay empty **even after the persisted query is registered**. That is consistent with D-04: no manager is invented.
 
-## Periodo de la review de demo
+## Demo review period
 
-> Pendiente de cambiar (2026-11-28): ene–mar 2027 es posterior a la entrega y daría señales a 0. Usar un periodo con contenido real (propuesta: `2026-10-01`..`2026-12-31`) tras comprobar sus fechas, y ajustar la ventana. La tabla siguiente queda obsoleta.
+> Pending change (2026-11-28): Jan–Mar 2027 is after the delivery date and would give signals at 0. Use a period with real content (proposal: `2026-10-01`..`2026-12-31`) after checking its dates, and adjust the window. The table below is obsolete.
 
-| Campo | Valor |
+| Field | Value |
 | --- | --- |
 | `periodFrom` | `2027-01-01` |
 | `periodTo` | `2027-03-31` |
 | `windowOpens` | `2027-04-01` |
 | `windowCloses` | `2027-04-15` |
 
-## Consulta persistida de manager (D-04)
+## Persisted manager query (D-04)
 
-> Obsoleta (2026-11-28): no registrar esta consulta; ver D-04 en [`DECISIONS.md`](DECISIONS.md).
+> Obsolete (2026-11-28): do not register this query; see D-04 in [`DECISIONS.md`](DECISIONS.md).
 
-Registrarla como contribuidor del app `ari:cloud:ecosystem::app/1f268f39-6016-4638-980c-43199e10b367` en TWG Labs → *Saved queries*, o mediante:
+Register it as a contributor of the app `ari:cloud:ecosystem::app/1f268f39-6016-4638-980c-43199e10b367` in TWG Labs → *Saved queries*, or via:
 
 ```http
 POST https://one-atlas-aklz.atlassian.net/gateway/api/twg/cypher-queries
 Content-Type: application/json
-Authorization: Bearer <token de administrador>
+Authorization: Bearer <administrator token>
 ```
 
 ```json
@@ -72,10 +72,10 @@ Authorization: Bearer <token de administrador>
 }
 ```
 
-**Importante:** el nombre exacto de la relación `reports-to` no aparece en la documentación de Teamwork Graph (solo relaciones canónicas como `atlassian_user_is_in_atlassian_team`). Confirmar el nombre real en TWG Labs antes de sustituir `REPORTS_TO_RELATIONSHIP`; no adivinarlo. Tras registrar, esperar ~1 minuto a que propague y actualizar `MANAGER_QUERY_KEY` en `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` si el `queryKey` devuelto difiere del literal actual.
+**Important:** the exact name of the `reports-to` relationship does not appear in the Teamwork Graph documentation (only canonical relationships such as `atlassian_user_is_in_atlassian_team`). Confirm the real name in TWG Labs before replacing `REPORTS_TO_RELATIONSHIP`; do not guess it. After registering, wait about 1 minute for it to propagate and update `MANAGER_QUERY_KEY` in `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` if the returned `queryKey` differs from the current literal.
 
-El resolver usa `customQuery(queryKey: $queryKey, queryParams: { userAri: <ARI> })` y lee `columns[0].value.data` como `AtlassianUser`, por lo que `RETURN manager` encaja con el contrato actual.
+The resolver uses `customQuery(queryKey: $queryKey, queryParams: { userAri: <ARI> })` and reads `columns[0].value.data` as an `AtlassianUser`, so `RETURN manager` fits the current contract.
 
-## Evidencias para slices posteriores
+## Evidence for later slices
 
-Los proyectos `EDD`, `MC`, `LEO`, `SALES` y `CID` ya están indexados en el grafo con work items, páginas y objetivos, así que no hace falta crear contenido nuevo para FV-1. D-07 seguirá abierta hasta FV-7, donde se decidirán las fechas y combinaciones concretas de evidencias.
+The `EDD`, `MC`, `LEO`, `SALES` and `CID` projects are already indexed in the graph with work items, pages and goals, so no new content needs to be created for FV-1. D-07 stays open until FV-7, where the concrete dates and evidence combinations will be decided.

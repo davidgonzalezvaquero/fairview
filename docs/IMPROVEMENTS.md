@@ -1,142 +1,142 @@
-# Mejoras propuestas — revisión del 2026-12-02
+# Proposed improvements — review of 2026-12-02
 
-Complementa a [PENDING.md](PENDING.md). Aquí no hay nada decidido: son **propuestas** para contrastar con producto (Elena y Leo) antes de tocar código, como exige `CLAUDE.md`. Cada una dice qué dice hoy la fuente, qué falta y qué se propone.
+Complements [PENDING.md](PENDING.md). Nothing here is decided: these are **proposals** to check with product (Elena and Leo) before touching code, as `CLAUDE.md` requires. Each one says what the source says today, what is missing and what is proposed.
 
-Prioridad: **A** antes de la demo · **B** si hay tiempo · **C** después del concurso.
+Priority: **A** before the demo · **B** if there is time · **C** after the contest.
 
 ---
 
-## 1. Mejoras a la Definición (Confluence 3964929)
+## 1. Improvements to the Definition (Confluence 3964929)
 
-### 1.1 Huecos y contradicciones que conviene cerrar por escrito
+### 1.1 Gaps and contradictions worth closing in writing
 
-| # | Sección | Qué dice hoy | Problema | Propuesta | Prio |
+| # | Section | What it says today | Problem | Proposal | Prio |
 | --- | --- | --- | --- | --- | --- |
-| D1 | 04 Asignación y Anonimato | Candidatos: personas de la review menos uno mismo y su manager. Resultados peer solo con 3 de 3. | **Con menos de 5 personas (o 4 sin manager) nadie puede tener 3 compañeros**, así que nadie ve nunca resultados peer. Tampoco quien pierde un compañero en Draft al quitarlo (regla 7). Hoy pasa en `Draft check (simulated)`: una persona tiene 2 compañeros y no hay ningún aviso. | Añadir una regla: «Una persona con menos de 3 compañeros asignados no tendrá resultados de compañeros». En Draft, mostrar un aviso por fila. Esto contradice «Sin alertas» de la sección 06; hay que cambiar esa frase. | A |
-| D2 | 04 Fechas, 06 Draft | «Al lanzar se envían las invitaciones». El wireframe 02 dice «Invitations are emailed when you launch» y el 03 «Launch emails each person…». | D-01 decidió no enviar correos. Sin recordatorios (fuera de alcance), **nadie se entera de que tiene tareas** salvo que abra la app. | Escribir el recorte en la Definición. Valorar un mínimo: notificación de Jira o un mensaje del agente Rovo («You have 3 pending reviews»). | A |
-| D3 | 04 Anonimato · comentario abierto en la imagen 03 | El wireframe 03 muestra los nombres de los evaluadores en Draft. | Comentario sin resolver (Elena, 2-dic: «Investigo»). D-12 los muestra en Draft y no después. | Cerrar el comentario con D-12 tal como está implementado, o cambiarlo. Si cambia, hay que revisar `Review rules` (D-11). | A |
-| D4 | 04 Anonimato | «…salvo a la propia persona en My reviews». | Es ambiguo: ¿quién es «la propia persona», el autor o el evaluado? La implementación entiende que el evaluador ve a quién evalúa y nunca al revés. | Reescribir: «Quien evalúa ve a quién evalúa; la persona evaluada nunca ve quién la evaluó». | B |
-| D5 | 03 Roles | HR admin = «grupo de Jira configurado en la app (por defecto: administradores del sitio)». | No describe la pantalla `Settings` ni quién la ve (D-06: administradores de Jira con `ADMINISTER`). En sites nuevos el grupo «administradores del sitio» no existe con ese nombre. | Añadir `Settings` a 03 y a 05 (Navegación), con su texto. | A |
-| D6 | 03 Roles, 07 Modelo | Manager = «campo manager de cada persona en la review». | No dice de dónde sale. D-04 lo resolvió con elección manual en Draft. | Añadir «HR lo elige en People (Draft); se puede quitar; nunca es compañero de esa persona». | A |
-| D7 | 06 Respuestas de una persona | «Comentarios con evidencias clicables». | Contradice D-03 tal como se implementó: las evidencias de compañeros solo se muestran como recuento («2 of 3 peer answers include evidence»), porque un enlace concreto puede identificar al autor. | Anotar la desviación o decidir mostrarlas sin vincular a la etiqueta `Peer`. | A |
-| D8 | 04 Evidencias | Rovo busca lo «creado, actualizado o resuelto» en el periodo. | Teamwork Graph no expone la fecha de actualización de Jira (D-08). Los enlaces de Confluence pegados se aceptan sin comprobar el periodo. | Anotar ambas limitaciones. | B |
-| D9 | 06 Insights | «Mapa de calor por proyecto o cliente». | No existe el concepto «cliente» (D-13). La pantalla se titula `Projects and clients`. | Quitar «cliente» de la Definición y de la UI («Projects»), o definir de dónde sale el cliente (p. ej. categoría de proyecto). | B |
-| D10 | 06 Insights, señal de contexto | «Señal de posible problema de contexto». | La regla (D-13: más de la mitad con media < 3) **marca todos los proyectos** en `Q4 2026 results (simulated)`, y el resumen dice «Possible context issues were flagged for the Legal Team, Marketing Content and Sales». Si todo es señal, no informa. | Definir la señal en relativo: la misma gente puntúa claramente mejor en otros proyectos, como sugiere el texto del wireframe 04 («Same people score 3.6 on other work»). | B |
-| D11 | 06 Wizard, Questions | «Plantilla de 5 competencias». | No da los textos. D-09 usa los nombres (`Execution`…) como título y sin `helpText`. El wireframe 07 tiene un título descriptivo («Delivers quality work on time») y una ayuda. El formulario queda pobre. | Que producto escriba las 5 preguntas con título y ayuda; el modelo ya tiene `helpText`. | A |
-| D12 | 06 Reviews | No hay forma de borrar o archivar. | Una Draft de prueba se queda para siempre. Hoy hay 17 reviews y nombres repetidos. | Añadir «Delete draft» (solo Draft, con confirmación) y nombre único o aviso de duplicado. | B |
-| D13 | 04 Fechas | `windowOpens` define cuándo se puede responder. | Se acepta responder con la review Open aunque no se haya llegado a `windowOpens` (decisión de FV-3). La Definición no lo dice. | Escribir la regla: «Se puede responder desde el lanzamiento hasta el cierre» o validar la ventana. | B |
-| D14 | 04 Asignación | Puntuación sobre el Teamwork Graph del periodo. | Límite técnico de 30 personas por cálculo (D-10), con un corte arbitrario. En equipos grandes, alguien puede quedar sin señales. | Escribir el límite y el comportamiento (aviso al guardar), o elegir el corte por equipo de la persona evaluada. | A |
-| D15 | 06 My results | Columna `Evidence`. | No define qué cuenta (D-19 lo resolvió). Hoy salen filas con todo `—` (`Test 2`, `Q4 check-in`) sin explicación. | Definir la fórmula y el texto cuando no hay datos. | B |
-| D16 | 08 Arquitectura | «App Forge de página completa». | D-20 cambió a `global:ui` con menú nativo y `Frame`. | Actualizar. | B |
-| D17 | 09 Guía, DoD | «Sin errores en consola…». | No pide accesibilidad, y el jurado puntúa Diseño al 20 %. | Añadir «WCAG 2.2 AA en formulario, wizard y tablas». | B |
-| D18 | 09 Guía | El texto acaba en «…se puede mostrar en la demo.**Eval**». | Hay un resto de texto suelto. | Borrar «Eval». | C |
-| D19 | 05 Navegación | La app abre en `Insights` para HR. | Con el rango por defecto (`Last 3 reviews`), la portada muestra `Average peer rating —`, `Completion 0%` y `−29% vs. previous review`, porque la última review cerrada (`Test 2`) no tiene respuestas. Es lo primero que vería el jurado. | Definir que solo cuentan reviews cerradas con datos, o que HR aterriza en `Reviews`. | A |
+| D1 | 04 Assignment and Anonymity | Candidates: the people in the review minus oneself and their manager. Peer results only with 3 of 3. | **With fewer than 5 people (or 4 without a manager) nobody can have 3 peers**, so nobody ever sees peer results. The same goes for anyone who loses a peer in Draft by removing one (rule 7). Today this happens in `Draft check (simulated)`: one person has 2 peers and there is no warning. | Add a rule: "A person with fewer than 3 assigned peers will have no peer results". In Draft, show a warning per row. This contradicts "No alerts" in section 06; that sentence has to change. | A |
+| D2 | 04 Dates, 06 Draft | "Invitations are sent on launch". Wireframe 02 says "Invitations are emailed when you launch" and 03 "Launch emails each person…". | D-01 decided not to send emails. With no reminders (out of scope), **nobody finds out they have tasks** unless they open the app. | Write the cut into the Definition. Consider a minimum: a Jira notification or a Rovo agent message ("You have 3 pending reviews"). | A |
+| D3 | 04 Anonymity · open comment on image 03 | Wireframe 03 shows the reviewers' names in Draft. | Unresolved comment (Elena, Dec 2: "I'll look into it"). D-12 shows them in Draft and not afterwards. | Close the comment with D-12 as implemented, or change it. If it changes, `Review rules` (D-11) must be reviewed. | A |
+| D4 | 04 Anonymity | "…except to the person themselves in My reviews". | It is ambiguous: who is "the person themselves", the author or the reviewee? The implementation understands that the reviewer sees whom they review and never the other way round. | Rewrite: "Whoever reviews sees whom they review; the reviewee never sees who reviewed them". | B |
+| D5 | 03 Roles | HR admin = "Jira group configured in the app (default: site administrators)". | It does not describe the `Settings` screen or who sees it (D-06: Jira administrators with `ADMINISTER`). On new sites the "site administrators" group does not exist under that name. | Add `Settings` to 03 and to 05 (Navigation), with its text. | A |
+| D6 | 03 Roles, 07 Model | Manager = "each person's manager field in the review". | It does not say where it comes from. D-04 solved it with manual selection in Draft. | Add "HR picks it in People (Draft); it can be removed; it is never a peer of that person". | A |
+| D7 | 06 A person's answers | "Comments with clickable evidence". | It contradicts D-03 as implemented: peers' evidence is shown only as a count ("2 of 3 peer answers include evidence"), because a specific link can identify the author. | Record the deviation or decide to show it without linking it to the `Peer` label. | A |
+| D8 | 04 Evidence | Rovo searches for what was "created, updated or resolved" in the period. | Teamwork Graph does not expose Jira's update date (D-08). Pasted Confluence links are accepted without checking the period. | Record both limitations. | B |
+| D9 | 06 Insights | "Heatmap by project or client". | The "client" concept does not exist (D-13). The screen is titled `Projects and clients`. | Remove "client" from the Definition and the UI ("Projects"), or define where the client comes from (e.g. project category). | B |
+| D10 | 06 Insights, context signal | "Signal of a possible context problem". | The rule (D-13: more than half with an average < 3) **flags every project** in `Q4 2026 results (simulated)`, and the summary says "Possible context issues were flagged for the Legal Team, Marketing Content and Sales". If everything is a signal, it informs nothing. | Define the signal in relative terms: the same people score clearly better on other projects, as the text of wireframe 04 suggests ("Same people score 3.6 on other work"). | B |
+| D11 | 06 Wizard, Questions | "Template of 5 competencies". | It does not give the texts. D-09 uses the names (`Execution`…) as the title and no `helpText`. Wireframe 07 has a descriptive title ("Delivers quality work on time") and a help text. The form ends up poor. | Have product write the 5 questions with title and help text; the model already has `helpText`. | A |
+| D12 | 06 Reviews | There is no way to delete or archive. | A test Draft stays forever. Today there are 17 reviews and repeated names. | Add "Delete draft" (Draft only, with confirmation) and a unique name or a duplicate warning. | B |
+| D13 | 04 Dates | `windowOpens` defines when answering is possible. | Answering is accepted with the review Open even if `windowOpens` has not been reached (FV-3 decision). The Definition does not say so. | Write the rule: "Answers can be given from launch until closing" or validate the window. | B |
+| D14 | 04 Assignment | Scoring over the period's Teamwork Graph. | Technical limit of 30 people per calculation (D-10), with an arbitrary cut. In large teams, someone may end up without signals. | Write the limit and the behavior (a warning on save), or choose the cut by the reviewee's team. | A |
+| D15 | 06 My results | `Evidence` column. | It does not define what counts (D-19 solved it). Today rows appear with everything `—` (`Test 2`, `Q4 check-in`) without explanation. | Define the formula and the text for when there is no data. | B |
+| D16 | 08 Architecture | "Full-page Forge app". | D-20 changed to `global:ui` with a native menu and `Frame`. | Update. | B |
+| D17 | 09 Guide, DoD | "No console errors…". | It does not ask for accessibility, and the judges score Design at 20%. | Add "WCAG 2.2 AA in the form, wizard and tables". | B |
+| D18 | 09 Guide | The text ends in "…can be shown in the demo.**Eval**". | There is a stray leftover piece of text. | Delete "Eval". | C |
+| D19 | 05 Navigation | The app opens on `Insights` for HR. | With the default range (`Last 3 reviews`), the home page shows `Average peer rating —`, `Completion 0%` and `−29% vs. previous review`, because the latest closed review (`Test 2`) has no answers. It is the first thing the judges would see. | Define that only closed reviews with data count, or that HR lands on `Reviews`. | A |
 
-### 1.2 Comentarios abiertos en la página
+### 1.2 Open comments on the page
 
-- **«01 Contexto»** (Elena → Leo: ¿simplificar o prescindir de algo?). Leo respondió «Reviso» el 30-nov. Propuesta para la respuesta: con la entrega el 22-dic, congelar alcance; las NICE TO HAVE ya están hechas. Quedaría pendiente producto: D1, D2, D11 y D19.
-- **Anonimato en la imagen 03:** ver D3.
+- **"01 Context"** (Elena → Leo: simplify or drop anything?). Leo answered "I'll review" on Nov 30. Proposal for the reply: with delivery on Dec 22, freeze the scope; the NICE TO HAVE items are already done. Product would still have D1, D2, D11 and D19 pending.
+- **Anonymity on image 03:** see D3.
 
-### 1.3 Desviaciones ya decididas que la Definición aún no recoge
+### 1.3 Decided deviations the Definition does not yet reflect
 
-Pendiente desde el 30-nov (`DECISIONS.md`, «Desviaciones conocidas»): D-01 (sin invitaciones), D-04 (manager a mano), D-06 (`Settings`, HR por defecto = `ADMINISTER`), D-12 (peers sin nombres en Open/Closed), D-13 (sin cliente), D-14 (calibración solo con participación), D-19 (`Context` fuera de My results) y D-20 (`global:ui`). Recomendación: un apartado «Decisiones de implementación» al final de la Definición, con una línea por cada una.
+Pending since Nov 30 (`DECISIONS.md`, "Known deviations"): D-01 (no invitations), D-04 (manager by hand), D-06 (`Settings`, default HR = `ADMINISTER`), D-12 (peers without names in Open/Closed), D-13 (no client), D-14 (calibration with participation only), D-19 (`Context` removed from My results) and D-20 (`global:ui`). Recommendation: an "Implementation decisions" section at the end of the Definition, with one line for each.
 
 ---
 
-## 2. Mejoras visuales (wireframe frente a lo que se ve en `david-dev`)
+## 2. Visual improvements (wireframe versus what is seen on `david-dev`)
 
-Capturas en `.playwright-mcp/audit-*.png`. El wireframe es «inspiración», así que solo se listan diferencias que **pierden información** o **se ven peor en vídeo**.
+Captures in `.playwright-mcp/audit-*.png`. The wireframe is "inspiration", so only differences that **lose information** or **look worse on video** are listed.
 
-### 2.1 Lista de Reviews (wireframe 01)
+### 2.1 Reviews list (wireframe 01)
 
-- `Completed`: el % va **debajo** de la barra y la barra es gris oscura. En el wireframe va al lado y en azul. Al lado, en una línea, la tabla respira mejor y las filas quedan del mismo alto. **B**
-- El nombre de la review es un `button` con aspecto de enlace: no se puede abrir en otra pestaña ni copiar el enlace. Hace poco se le dio una URL propia (`/reviews/<id>`): valorar un enlace real. **C**
-- Sin estado vacío: con 0 reviews se pinta una tabla solo con cabeceras. Mejor «No reviews yet» con `+ Create review` (`ReviewsPage.tsx:93-128`). **B**
+- `Completed`: the % goes **below** the bar and the bar is dark gray. In the wireframe it goes beside it and in blue. Beside it, on one line, the table breathes better and the rows end up the same height. **B**
+- The review name is a `button` that looks like a link: it cannot be opened in another tab or have its link copied. It was recently given its own URL (`/reviews/<id>`): consider a real link. **C**
+- No empty state: with 0 reviews a table with only headers is drawn. Better "No reviews yet" with `+ Create review` (`ReviewsPage.tsx:93-128`). **B**
 
 ### 2.2 Wizard (wireframe 02)
 
-- **Fechas con `<input type=date>` nativo:** el formato depende del navegador (`01/01/2027` en español), mientras el resto de la app usa `Jan 1, 2027`. Usar `DatePicker` de ADS. **A** (se ve en el vídeo).
-- El título `Period under review` está 2 px más a la derecha que los campos. El wireframe separa los bloques con una línea fina. **C**
-- Pasos: el paso visitado no indica «completado» (✓). **C**
+- **Dates with a native `<input type=date>`:** the format depends on the browser (`01/01/2027` in Spanish), while the rest of the app uses `Jan 1, 2027`. Use the ADS `DatePicker`. **A** (visible in the video).
+- The `Period under review` title sits 2 px further right than the fields. The wireframe separates the blocks with a thin line. **C**
+- Steps: a visited step does not show "completed" (✓). **C**
 
-### 2.3 Detalle Draft (wireframe 03)
+### 2.3 Draft detail (wireframe 03)
 
-- **Sin equipo bajo el nombre** de la persona; el wireframe lo pone («Delivery»). Daría contexto y explicaría el orden de las tablas. **B**
-- Chips de peers cuadrados (`Tag`), frente a los redondeados del wireframe. Es cuestión de gusto; el `Tag` de ADS está bien. —
-- El motivo de cada asignación («14 shared work items · 22 comments») solo sale con un tooltip al pasar el ratón sobre el chip. Es el argumento estrella de Teamwork Graph para el jurado y apenas se ve. Mostrarlo en una línea pequeña bajo cada chip o en un panel. **A**
-- Aviso por fila cuando alguien tiene menos de 3 compañeros (ver D1). **A**
+- **No team under the person's name**; the wireframe puts it ("Delivery"). It would give context and explain the order of the tables. **B**
+- Square peer chips (`Tag`), versus the rounded ones in the wireframe. A matter of taste; the ADS `Tag` is fine. —
+- The reason for each assignment ("14 shared work items · 22 comments") only appears in a tooltip when hovering over the chip. It is the star argument for Teamwork Graph with the judges and it is barely visible. Show it in a small line under each chip or in a panel. **A**
+- A per-row warning when someone has fewer than 3 peers (see D1). **A**
 
-### 2.4 Insights de una review (wireframe 04)
+### 2.4 Insights of a review (wireframe 04)
 
-- **Sin equipo bajo el nombre** en `Ratings by person` (como en 2.3).
-- **Temas:** todos con el mismo fondo ámbar. El wireframe distingue los positivos (verde) de los de mejora (ámbar). Con datos reales mezclados se lee mejor. Pide que el LLM clasifique cada tema, sin puntuar. **B**
-- **Heatmap:** la señal es solo un lozenge. El wireframe añade la frase que la explica («3 of 5 people below 3, all on this project…»). Sin ella, «Possible context issue» no se entiende. **A**
-- **Calibración:** no aparece y no dice por qué (ver PENDING §3). **B**
-- Spinner de más de 6 s sin texto: un skeleton de KPIs y tabla haría la espera más corta en el vídeo. **B**
+- **No team under the name** in `Ratings by person` (as in 2.3).
+- **Themes:** all with the same amber background. The wireframe distinguishes positive ones (green) from improvement ones (amber). With real mixed data it reads better. This asks the LLM to classify each theme, without scoring. **B**
+- **Heatmap:** the signal is just a lozenge. The wireframe adds the sentence that explains it ("3 of 5 people below 3, all on this project…"). Without it, "Possible context issue" is not understood. **A**
+- **Calibration:** it does not appear and does not say why (see PENDING §3). **B**
+- A spinner of more than 6 s with no text: a skeleton of KPIs and table would make the wait shorter in the video. **B**
 
-### 2.5 Respuestas de una persona (wireframe 05)
+### 2.5 A person's answers (wireframe 05)
 
-- Muy fiel. Falla el **paginador** (PENDING §3).
-- `Summary by Rovo` → `Strengths`: con comentarios solo negativos, el LLM escribe «The comments do not name specific strengths». Es honesto, pero en la demo queda raro. Hay dos opciones: que el resumen use también las evidencias y las notas altas para fortalezas, o que no muestre el apartado si no hay nada. Cambiar el prompt requiere aprobación (D-08). **B**
+- Very faithful. The **pager** is what fails (PENDING §3).
+- `Summary by Rovo` → `Strengths`: with only negative comments, the LLM writes "The comments do not name specific strengths". It is honest, but in the demo it looks odd. There are two options: have the summary also use evidence and high ratings for strengths, or not show the section if there is nothing. Changing the prompt requires approval (D-08). **B**
 
 ### 2.6 My reviews (wireframe 06)
 
-- Las cards no siguen un orden visible. Propuesta: por fecha límite más próxima. **B**
-- `My results` muestra reviews con `— — —`, sin explicar si faltan datos o se ocultan por anonimato. **B**
+- The cards follow no visible order. Proposal: by nearest deadline. **B**
+- `My results` shows reviews with `— — —`, without explaining whether data is missing or hidden because of anonymity. **B**
 
-### 2.7 Formulario (wireframe 07)
+### 2.7 Form (wireframe 07)
 
-- **Pregunta sin texto descriptivo ni ayuda** (ver D11): solo «Execution». Es la pantalla que más se verá en el vídeo. **A**
-- **Panel vacío** («No suggestions found.», etiqueta `Recent activity`). Se resuelve con los datos semilla (D-07). Sin sugerencias, la propuesta de valor «Suggested by Rovo» no se ve. **A**
-- A 420 px se ve bien: la escala envuelve y los botones caben. «Far below» parte en dos líneas; es aceptable.
+- **Question without descriptive text or help** (see D11): just "Execution". It is the screen that will be seen the most in the video. **A**
+- **Empty panel** ("No suggestions found.", label `Recent activity`). It is solved by the seed data (D-07). Without suggestions, the "Suggested by Rovo" value proposition is not visible. **A**
+- At 420 px it looks fine: the scale wraps and the buttons fit. "Far below" splits onto two lines; that is acceptable.
 
-### 2.8 Insights entre periodos (sin wireframe)
+### 2.8 Insights across periods (no wireframe)
 
-- La portada de HR (ver D19): KPIs a `—` y `Completion 0%` con `−29%` en rojo implícito. Es mala primera impresión. **A**
-- Falta el bloque «temas a lo largo del tiempo» en la captura (D-18 lo limita a las dos últimas reviews; con `Test 2` vacía quizá no sale). Comprobarlo con datos semilla.
+- HR's home page (see D19): KPIs at `—` and `Completion 0%` with an implicit red `−29%`. It is a bad first impression. **A**
+- The "themes over time" block is missing from the capture (D-18 limits it to the last two reviews; with an empty `Test 2` it may not appear). Check it with seed data.
 
 ---
 
-## 3. Mejoras funcionales, UX y accesibilidad
+## 3. Functional, UX and accessibility improvements
 
-### 3.1 Funcionales
+### 3.1 Functional
 
-| # | Mejora | Por qué | Prio |
+| # | Improvement | Why | Prio |
 | --- | --- | --- | --- |
-| F1 | Validar cada paso del wizard al pulsar `Next` | Hoy se descubre el error al final (`Save review`). | B |
-| F2 | Avisar en Draft de las personas con < 3 compañeros (D1) | Sin aviso, HR lanza reviews que nunca darán resultados para esa persona. | A |
-| F3 | Avisar a los participantes al lanzar (D2) | Sin correo ni notificación, la tasa de respuesta depende de que entren solos. | B |
-| F4 | `Delete draft` (D12) | Limpieza y menos errores. | B |
-| F5 | Caché de `listTeams` (minutos) y `timeoutSeconds` en el manifest | Se llama en cada guardado y en Insights, hasta 40 páginas; riesgo de pasar de 25 s. | A |
-| F6 | Cachear o persistir los temas del LLM por review cerrada | Hoy se recalculan en cada visita, también desde managers: coste y latencia. En Closed no cambian. | B |
-| F7 | Trigger horario de migraciones: pasarlo a diario o quitarlo | Los resolvers ya ejecutan `runMigrations`; ahorra unas 24 invocaciones al día por instalación. | C |
-| F8 | Aviso al escribir un comentario peer: «Avoid details that identify you» | El texto libre puede autoidentificar al autor (D-03). | B |
-| F9 | Estados de error con `Try again` en todas las cargas | Solo el selector de equipos lo tiene (`ReviewsPage.tsx:92`, `MyReviewsPage:40`, detalle); `ReviewLoadError.tsx` ya existe. | B |
-| F10 | Que un fallo de temas no oculte el bloque en silencio | `RecurringThemes.tsx:20` y `ThemesOverTime.tsx:26`: no se distingue «sin datos» de «error». | C |
-| F11 | `React.lazy` en Insights | Bundle de 1,07 MB (309 kB gzip). | C |
-| F12 | Mostrar el motivo de asignación sin hover (2.3) | Es la prueba visible de que se usa Teamwork Graph, que puntúa en el premio de TWG. | A |
+| F1 | Validate each wizard step on `Next` | Today the error is found at the end (`Save review`). | B |
+| F2 | Warn in Draft about people with < 3 peers (D1) | Without a warning, HR launches reviews that will never give results for that person. | A |
+| F3 | Notify participants on launch (D2) | With no email or notification, the response rate depends on people coming in by themselves. | B |
+| F4 | `Delete draft` (D12) | Cleanup and fewer mistakes. | B |
+| F5 | Cache `listTeams` (minutes) and `timeoutSeconds` in the manifest | It is called on every save and in Insights, up to 40 pages; risk of exceeding 25 s. | A |
+| F6 | Cache or persist the LLM themes per closed review | Today they are recomputed on every visit, also from managers: cost and latency. In Closed they do not change. | B |
+| F7 | Hourly migrations trigger: make it daily or remove it | Resolvers already run `runMigrations`; saves about 24 invocations a day per installation. | C |
+| F8 | Warning when writing a peer comment: "Avoid details that identify you" | Free text can self-identify the author (D-03). | B |
+| F9 | Error states with `Try again` on all loads | Only the team selector has it (`ReviewsPage.tsx:92`, `MyReviewsPage:40`, detail); `ReviewLoadError.tsx` already exists. | B |
+| F10 | A themes failure should not silently hide the block | `RecurringThemes.tsx:20` and `ThemesOverTime.tsx:26`: "no data" is not told apart from "error". | C |
+| F11 | `React.lazy` in Insights | Bundle of 1.07 MB (309 kB gzip). | C |
+| F12 | Show the assignment reason without hover (2.3) | It is the visible proof that Teamwork Graph is used, which scores in the TWG prize. | A |
 
-### 3.2 Accesibilidad, impacto medio y bajo
+### 3.2 Accessibility, medium and low impact
 
-Los altos están en [PENDING.md §4](PENDING.md#4-accesibilidad-wcag-22-aa-con-impacto-alto).
+The high-impact ones are in [PENDING.md §4](PENDING.md#4-unfinished-improvement-proposals).
 
-- `WizardSteps.tsx:61-66`: dentro del `nav`, usar `<ol>`. Añadir texto oculto «Completed» o «Not available yet» en cada paso.
-- `AssessmentForm.tsx:44-52`: al cambiar de pregunta, el foco cae a `body`. Llevarlo al título de la pregunta. `QuestionProgress.tsx:49-55` usa `progressbar` para una posición: añadir `aria-valuetext`.
-- `HeatCell.tsx:11-21`: la banda solo se ve por color (1.4.1). Añadir texto oculto («2.1, low») y una leyenda visible.
-- `DataTable.tsx:61`: la primera celda debería ser `th scope="row"`. `ScrollArea.tsx:6-8` necesita `tabIndex=0`, `role="region"` y `aria-label`.
-- `DistributionBar.tsx:32`: el lector lee «4 3». Debería leer «Rating 3: 4 people».
-- `TeamCard.tsx` y `PeopleStep.tsx:84`: agrupar con `role="group"` y comprobar el foco visible de `Pressable`.
-- `PeerChip.tsx:19-21`: el motivo solo está en un tooltip sobre el chip y no llega por teclado.
-- Spinners con texto genérico «Loading» (`App.tsx:49`, `MyResultDetail.tsx:33`, `SettingsPage.tsx:23`).
-- Modales: el error no está en una región `alert` siempre montada (`CloseReviewModal.tsx:28`).
-- `ContextSignal.tsx:12` y los `—`: añadir texto oculto «No data».
-- `FormActions.tsx:8`: falta «Couldn't save» en el estado de guardado.
+- `WizardSteps.tsx:61-66`: inside the `nav`, use `<ol>`. Add hidden text "Completed" or "Not available yet" on each step.
+- `AssessmentForm.tsx:44-52`: when changing question, focus falls to `body`. Move it to the question title. `QuestionProgress.tsx:49-55` uses `progressbar` for a position: add `aria-valuetext`.
+- `HeatCell.tsx:11-21`: the band is only visible through color (1.4.1). Add hidden text ("2.1, low") and a visible legend.
+- `DataTable.tsx:61`: the first cell should be `th scope="row"`. `ScrollArea.tsx:6-8` needs `tabIndex=0`, `role="region"` and `aria-label`.
+- `DistributionBar.tsx:32`: the screen reader reads "4 3". It should read "Rating 3: 4 people".
+- `TeamCard.tsx` and `PeopleStep.tsx:84`: group with `role="group"` and check the visible focus of `Pressable`.
+- `PeerChip.tsx:19-21`: the reason is only in a tooltip over the chip and does not reach keyboard users.
+- Spinners with the generic text "Loading" (`App.tsx:49`, `MyResultDetail.tsx:33`, `SettingsPage.tsx:23`).
+- Modals: the error is not in an always-mounted `alert` region (`CloseReviewModal.tsx:28`).
+- `ContextSignal.tsx:12` and the `—`: add hidden text "No data".
+- `FormActions.tsx:8`: "Couldn't save" is missing from the saving state.
 
-### 3.3 Ideas para puntuar en el jurado
+### 3.3 Ideas to score with the judges
 
-Criterios: técnica, diseño, impacto, innovación y presentación, al 20 % cada uno.
+Criteria: technique, design, impact, innovation and presentation, 20% each.
 
-- **Teamwork Graph visible** (premio TWG): motivo de asignación a la vista (F12) y, en el panel de evidencias, el tipo de fuente con su icono (Jira, Confluence, PR, Goal), como en el wireframe 07.
-- **Agente Rovo** (premio Agents): mostrar en el vídeo las 4 preguntas de CID-26, sobre todo «¿Hay algún proyecto donde se concentren las notas bajas?», que conecta con el heatmap. Comprobar que el agente responde bien como participante, no solo como HR.
-- **Impacto:** en Insights entre periodos, una frase resumen arriba («Ratings with evidence rose from 40 % to 67 %») cuenta la historia de «decisiones con pruebas» mejor que la tabla.
-- **Diseño:** icono propio de app y agente (tarea I; hecho el 2026-12-05, ver `SLICES.md`), fechas ADS (2.2) y textos de pregunta reales (D11).
+- **Visible Teamwork Graph** (TWG prize): the assignment reason in view (F12) and, in the evidence panel, the source type with its icon (Jira, Confluence, PR, Goal), as in wireframe 07.
+- **Rovo agent** (Agents prize): show in the video the 4 questions of CID-26, above all "Is there any project where low ratings are concentrated?", which connects to the heatmap. Check that the agent answers well as a participant, not only as HR.
+- **Impact:** in Insights across periods, a summary sentence at the top ("Ratings with evidence rose from 40% to 67%") tells the "decisions backed by evidence" story better than the table.
+- **Design:** own icon for the app and the agent (task I; done on 2026-12-05, see `SLICES.md`), ADS dates (2.2) and real question texts (D11).
