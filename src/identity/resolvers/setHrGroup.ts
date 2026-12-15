@@ -1,30 +1,24 @@
 import Resolver from '@forge/resolver';
-import { err, ok } from '../../shared/result';
-import { runMigrations } from '../../shared/infrastructure/sql/migration';
+import { logError } from '../../shared/logError';
+import { err } from '../../shared/result';
 import type { AppConfigResponse, Result, SetHrGroupRequest } from '../../shared/types';
-import { isSiteAdmin } from '../domain/services/requireSiteAdmin';
-import { jiraIdentityProvider } from '../infrastructure/jiraIdentityProvider';
+import { saveHrGroup } from '../domain/services/saveHrGroup';
+import { jiraGroupDirectory } from '../infrastructure/jiraGroupDirectory';
 import { sqlAppConfigStore } from '../infrastructure/sqlAppConfigStore';
+import { guardJiraAdmin } from './guardJiraAdmin';
 
 const resolver = new Resolver();
 
 resolver.define<SetHrGroupRequest, Result<AppConfigResponse>>('setHrGroup', async ({ payload }) => {
+  const guard = await guardJiraAdmin();
+  if (!guard.ok) return guard;
   try {
-    await runMigrations();
-    const identity = await jiraIdentityProvider.getCurrentIdentity();
-    if (!isSiteAdmin(identity)) {
-      return err('FORBIDDEN', 'Only Jira administrators can change the HR group');
-    }
-
-    const group = payload.group?.trim();
-    if (!group) {
-      return err('VALIDATION_ERROR', 'Group is required');
-    }
-
-    await sqlAppConfigStore.setHrGroup(group);
-    return ok({ hrGroup: group });
+    return await saveHrGroup(guard.value, payload, {
+      config: sqlAppConfigStore,
+      groups: jiraGroupDirectory,
+    });
   } catch (error) {
-    console.error('setHrGroup failed', error);
+    logError('setHrGroup failed', error);
     return err('INTERNAL_ERROR', 'Unable to save the HR group');
   }
 });

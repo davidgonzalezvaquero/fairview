@@ -1,0 +1,15 @@
+{
+  "name": "fairview-shell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UI Kit shell of the global:ui module; the app itself runs inside a Frame",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@forge/bridge": "^7.4.0",
+    "@forge/react": "^12.6.0",
+    "react": "^18.3.1"
+  }
+}

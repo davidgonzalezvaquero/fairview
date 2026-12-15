@@ -79,8 +79,67 @@ export const CREATE_PERSON_SUMMARIES_TABLE = `CREATE TABLE IF NOT EXISTS person_
   PRIMARY KEY (review_id, account_id)
 )`;
 
+/** Themes of a closed review as JSON: drafts and the reviewed person of each ref (D-16). */
+export const CREATE_REVIEW_THEMES_TABLE = `CREATE TABLE IF NOT EXISTS review_themes (
+  review_id VARCHAR(36) NOT NULL PRIMARY KEY,
+  themes MEDIUMTEXT NOT NULL,
+  generated_at VARCHAR(40) NOT NULL
+)`;
+
+/** Comparison themes as JSON, keyed by a hash of the reviews and people sent (D-18). */
+export const CREATE_CROSS_PERIOD_THEMES_TABLE = `CREATE TABLE IF NOT EXISTS cross_period_themes (
+  cache_key VARCHAR(64) NOT NULL PRIMARY KEY,
+  themes MEDIUMTEXT NOT NULL,
+  generated_at VARCHAR(40) NOT NULL
+)`;
+
 /** App settings written by Jira admins (D-06). Not a business entity. */
 export const CREATE_APP_CONFIG_TABLE = `CREATE TABLE IF NOT EXISTS app_config (
   config_key VARCHAR(64) NOT NULL PRIMARY KEY,
   config_value VARCHAR(255) NOT NULL
+)`;
+
+/**
+ * Concurrent autosaves could insert the same answer twice. Keeps the latest row of each
+ * (assignment, question) pair so the unique index below can be created.
+ */
+export const DELETE_DUPLICATE_ANSWERS = `DELETE older FROM answers older
+  JOIN answers newer
+    ON older.assignment_id = newer.assignment_id
+   AND older.question_id = newer.question_id
+   AND (older.updated_at < newer.updated_at
+     OR (older.updated_at = newer.updated_at AND older.id < newer.id))`;
+
+/** Evidence of the answers removed above. */
+export const DELETE_ORPHAN_EVIDENCE = `DELETE FROM evidence
+  WHERE answer_id NOT IN (SELECT id FROM answers)`;
+
+/** One answer per question and assignment: makes the answer upsert atomic. */
+export const CREATE_ANSWERS_UNIQUE_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS
+  answers_assignment_question ON answers (assignment_id, question_id)`;
+
+/** D-07: reviews loaded as sample data. Not a business state. 0 for every existing row. */
+export const ADD_REVIEWS_IS_SAMPLE_COLUMN = `ALTER TABLE reviews ADD COLUMN is_sample BOOLEAN NOT NULL DEFAULT 0`;
+
+/**
+ * Short-lived copy (15 minutes) of the evidence read from the Teamwork Graph for one reviewer
+ * and reviewee. `fetched_at` is an ISO timestamp, like `seen_at`. Backend only.
+ */
+export const CREATE_EVIDENCE_COLLECTION_TABLE = `CREATE TABLE IF NOT EXISTS evidence_collection (
+  reviewer_id VARCHAR(255) NOT NULL,
+  reviewee_id VARCHAR(255) NOT NULL,
+  period_from VARCHAR(32) NOT NULL,
+  period_to VARCHAR(32) NOT NULL,
+  payload MEDIUMTEXT NOT NULL,
+  fetched_at VARCHAR(40) NOT NULL,
+  fresh_for_ms INT NOT NULL DEFAULT 900000,
+  PRIMARY KEY (reviewer_id, reviewee_id, period_from, period_to)
+)`;
+
+/** Which closed-review notices a person has dismissed. Holds no evaluation data. */
+export const CREATE_CLOSED_NOTICES_TABLE = `CREATE TABLE IF NOT EXISTS closed_review_notices (
+  account_id VARCHAR(255) NOT NULL,
+  review_id VARCHAR(36) NOT NULL,
+  seen_at VARCHAR(40) NOT NULL,
+  PRIMARY KEY (account_id, review_id)
 )`;

@@ -1,6 +1,5 @@
-import { invoke } from '@forge/bridge';
+import { invoke } from './prefetchedInvoke';
 import type {
-  AppConfigResponse,
   CurrentUserView,
   GetReviewRequest,
   GetReviewResponse,
@@ -8,34 +7,30 @@ import type {
   HealthResponse,
   ListReviewsRequest,
   ListReviewsResponse,
+  ListCompetenciesResponse,
   ListTeamsResponse,
   RemovePeerRequest,
   RemovePeerResponse,
   Result,
   SaveDraftReviewRequest,
   SaveDraftReviewResponse,
-  SetHrGroupRequest,
+  SearchUsersRequest,
+  SearchUsersResponse,
+  SetManagerRequest,
+  SetManagerResponse,
+  SuggestQuestionsRequest,
+  SuggestQuestionsResponse,
 } from '@shared/types';
 import type { FairviewApi } from '../ports/FairviewApi';
-
-/** @forge/bridge may wrap the resolver result in `{ body, metadata }`. */
-const unwrapResponse = <T>(response: T | { body: T }): T => {
-  if (response && typeof response === 'object' && 'body' in response) {
-    return (response as { body: T }).body;
-  }
-  return response;
-};
+import { unwrapResponse } from './unwrapResponse';
 
 export const forgeBridgeFairviewApi: FairviewApi = {
   health: async (request?: HealthRequest): Promise<Result<HealthResponse>> =>
     unwrapResponse(await invoke<HealthRequest, Result<HealthResponse>>('health', request ?? {})),
 
   getCurrentUser: async (): Promise<Result<CurrentUserView>> =>
-    unwrapResponse(await invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {})),
-
-  setHrGroup: async (request: SetHrGroupRequest): Promise<Result<AppConfigResponse>> =>
     unwrapResponse(
-      await invoke<SetHrGroupRequest, Result<AppConfigResponse>>('setHrGroup', request),
+      await invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {}),
     ),
 
   listReviews: async (request?: ListReviewsRequest): Promise<Result<ListReviewsResponse>> =>
@@ -59,8 +54,33 @@ export const forgeBridgeFairviewApi: FairviewApi = {
   listTeams: async (): Promise<Result<ListTeamsResponse>> =>
     unwrapResponse(await invoke<Record<string, never>, Result<ListTeamsResponse>>('listTeams', {})),
 
+  listCompetencies: async (): Promise<Result<ListCompetenciesResponse>> =>
+    unwrapResponse(
+      await invoke<Record<string, never>, Result<ListCompetenciesResponse>>('listCompetencies', {}),
+    ),
+
   removePeer: async (request: RemovePeerRequest): Promise<Result<RemovePeerResponse>> =>
     unwrapResponse(
       await invoke<RemovePeerRequest, Result<RemovePeerResponse>>('removePeer', request),
+    ),
+
+  searchUsers: async (request: SearchUsersRequest): Promise<Result<SearchUsersResponse>> =>
+    unwrapResponse(
+      await invoke<SearchUsersRequest, Result<SearchUsersResponse>>('searchUsers', request),
+    ),
+
+  setManager: async (request: SetManagerRequest): Promise<Result<SetManagerResponse>> =>
+    unwrapResponse(
+      await invoke<SetManagerRequest, Result<SetManagerResponse>>('setManager', request),
+    ),
+
+  suggestQuestions: async (
+    request: SuggestQuestionsRequest,
+  ): Promise<Result<SuggestQuestionsResponse>> =>
+    unwrapResponse(
+      await invoke<SuggestQuestionsRequest, Result<SuggestQuestionsResponse>>(
+        'suggestQuestions',
+        request,
+      ),
     ),
 };

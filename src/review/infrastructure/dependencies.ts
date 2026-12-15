@@ -1,10 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { sqlAssignmentRepository } from '../../assignment/infrastructure/sqlAssignmentRepository';
-import { teamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
+import { cryptoRandomSource } from '../../assignment/infrastructure/cryptoRandomSource';
+import { createTeamworkGraphCollaboratorsGateway } from '../../assignment/infrastructure/collaboratorsGateway';
+import { sha256PersonKeyProvider } from '../../insight/infrastructure/sha256PersonKeyProvider';
+import { jiraUserNameReader } from '../../participant/infrastructure/jiraUserNameReader';
+import { jiraUserProfileReader } from '../../participant/infrastructure/jiraUserProfileReader';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
-import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
+import { teamDirectoryFor } from '../../participant/infrastructure/viewerTeamCache';
 import type { SaveReviewDependencies } from '../domain/services/saveReviewWithPeople';
-import { sqlReviewCompletionRepository } from './sqlReviewCompletionRepository';
+import type { SetParticipantManagerDependencies } from '../domain/services/setParticipantManager';
+import { sqlReviewCountsRepository } from './sqlReviewCountsRepository';
 import { createReviewPeopleRepository } from './sqlReviewPeopleRepository';
 import { sqlReviewRepository } from './sqlReviewRepository';
 import { createReviewViewBuilder } from './reviewViewBuilder';
@@ -12,25 +17,42 @@ import { createReviewViewBuilder } from './reviewViewBuilder';
 const ids = { newId: () => randomUUID() };
 const participants = sqlParticipantRepository;
 const assignments = sqlAssignmentRepository;
-const directory = teamworkGraphTeamDirectory;
 
 export const reviewPeopleRepository = createReviewPeopleRepository({
   participants,
   assignments,
-  directory,
+  profiles: jiraUserProfileReader,
 });
 
 export const reviewViews = createReviewViewBuilder({
   reviews: sqlReviewRepository,
-  completion: sqlReviewCompletionRepository,
+  counts: sqlReviewCountsRepository,
   people: reviewPeopleRepository,
+  keys: sha256PersonKeyProvider,
 });
 
-export const saveReviewDependencies: SaveReviewDependencies = {
+/**
+ * Per request: the collaborators cache holds what the current user can see. The team list
+ * is cached for a few minutes per user (viewerTeamCache), so saving does not page it again.
+ */
+export const createSaveReviewDependencies = (actorAccountId: string): SaveReviewDependencies => ({
   reviews: sqlReviewRepository,
   ids,
   participants,
-  directory,
+  directory: teamDirectoryFor(actorAccountId),
   assignments,
-  collaborators: teamworkGraphCollaboratorsGateway,
-};
+  collaborators: createTeamworkGraphCollaboratorsGateway(),
+  random: cryptoRandomSource,
+});
+
+/** Per request, like the save: a recalculation reads collaboration signals. */
+export const createSetManagerDependencies = (): SetParticipantManagerDependencies => ({
+  reviews: sqlReviewRepository,
+  participants,
+  names: jiraUserNameReader,
+  assignments,
+  collaborators: createTeamworkGraphCollaboratorsGateway(),
+  ids,
+  random: cryptoRandomSource,
+  keys: sha256PersonKeyProvider,
+});

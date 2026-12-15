@@ -1,14 +1,17 @@
-import { Stack } from '@atlaskit/primitives/compiled/stack';
-import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReactElement } from 'react';
 
-/** Launch is owned by FV-2; FV-1 only paints the Draft empty state. */
-export const DraftInsights = (): ReactElement => (
-  <Stack space="space.100">
-    <Text weight="bold">No insights yet</Text>
-    <Text>
-      Launch email each person their self-review, plus one for every peer review they were assigned.
-    </Text>
-    {/* TODO(FV-2): add the Launch review button and its confirmation. */}
-  </Stack>
+import { AppEmptyState } from '../../../components/AppEmptyState';
+import { LaunchReviewButton } from './LaunchReviewButton';
+
+export interface DraftInsightsProps {
+  readonly onLaunch?: () => void;
+}
+
+/** Texts from the improvement proposals (block 06, Draft empty state). */
+export const DraftInsights = ({ onLaunch }: DraftInsightsProps): ReactElement => (
+  <AppEmptyState
+    title="Fair reviews start with real work"
+    description="Launch this review and Fairview turns self-reviews, peer reviews and evidence from the Teamwork Graph into insights you can trust. No rankings, no guesswork."
+    primaryAction={<LaunchReviewButton onLaunch={onLaunch} />}
+  />
 );

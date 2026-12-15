@@ -1,70 +1,70 @@
 import type { AssignmentRepository } from '../../assignment/domain/ports';
-import type { ParticipantRepository, TeamDirectoryGateway } from '../../participant/domain/ports';
+import type { Assignment } from '../../shared/types';
+import type {
+  ParticipantRepository,
+  UserProfile,
+  UserProfileReader,
+} from '../../participant/domain/ports';
 import type { AssignedPeerView, ReviewParticipantView } from '../domain/entities';
 import type { ReviewPeopleRepository } from '../domain/ports';
-import { peerDisplayName } from '../domain/services/peerDisplayName';
 
 export interface ReviewPeopleDependencies {
   readonly participants: ParticipantRepository;
   readonly assignments: AssignmentRepository;
-  readonly directory: TeamDirectoryGateway;
+  readonly profiles: UserProfileReader;
 }
+
+/** Never falls back to the accountId: a missing name is an error, not a label. */
+const requireName = (profiles: ReadonlyMap<string, UserProfile>, accountId: string): string => {
+  const name = profiles.get(accountId)?.displayName;
+  if (!name) throw new Error('A participant has no visible name');
+  return name;
+};
+
+const toPeerView = (
+  peer: Assignment,
+  names: ReadonlyMap<string, UserProfile>,
+): AssignedPeerView => ({
+  assignmentId: peer.id,
+  reviewerAccountId: peer.reviewerId,
+  displayName: requireName(names, peer.reviewerId),
+  reason: peer.reason,
+  status: peer.status,
+});
 
 export const createReviewPeopleRepository = (
   dependencies: ReviewPeopleDependencies,
 ): ReviewPeopleRepository => {
-  const loadNames = async (reviewId: string): Promise<Map<string, string>> => {
-    const participants = await dependencies.participants.listParticipants(reviewId);
-    const members = await dependencies.directory.listTeamMembers(
-      Array.from(new Set(participants.map((participant) => participant.teamId))),
-    );
-    return new Map(members.map((member) => [member.accountId, member.displayName]));
-  };
-
   return {
     async listPeople(reviewId: string): Promise<readonly ReviewParticipantView[]> {
-      const [participants, peers, names] = await Promise.all([
+      const [participants, peers, selfStatuses] = await Promise.all([
         dependencies.participants.listParticipants(reviewId),
         dependencies.assignments.listActivePeers(reviewId),
-        loadNames(reviewId),
+        dependencies.assignments.listSelfStatuses(reviewId),
       ]);
-      const managerEntries = await dependencies.directory.listManagers(
-        participants.flatMap((participant) =>
+      // One bulk lookup for participants, managers and, in Draft, the peers' names.
+      const profiles = await dependencies.profiles.listProfiles([
+        ...participants.map((participant) => participant.accountId),
+        ...participants.flatMap((participant) =>
           participant.managerAccountId ? [participant.managerAccountId] : [],
         ),
-      );
-      const managers = new Map(
-        managerEntries.flatMap((entry) =>
-          entry.managerDisplayName
-            ? [[entry.accountId, entry.managerDisplayName] as const]
-            : [],
-        ),
-      );
+        ...peers.map((peer) => peer.reviewerId),
+      ]);
 
       return participants.map((participant) => ({
         accountId: participant.accountId,
-        displayName: names.get(participant.accountId) ?? participant.accountId,
+        displayName: requireName(profiles, participant.accountId),
+        avatarUrl: profiles.get(participant.accountId)?.avatarUrl,
         teamId: participant.teamId,
         managerAccountId: participant.managerAccountId,
+        // A manager without a visible name is shown as none, not as an error.
         managerDisplayName: participant.managerAccountId
-          ? managers.get(participant.managerAccountId)
+          ? profiles.get(participant.managerAccountId)?.displayName
           : undefined,
         peers: peers
           .filter((peer) => peer.revieweeId === participant.accountId)
-          .map<AssignedPeerView>((peer) => ({
-            assignmentId: peer.id,
-            reviewerAccountId: peer.reviewerId,
-            displayName: peerDisplayName(peer),
-          })),
-      }));
-    },
-
-    async listPeerAssignments(reviewId: string): Promise<readonly AssignedPeerView[]> {
-      const peers = await dependencies.assignments.listActivePeers(reviewId);
-      return peers.map((peer) => ({
-        assignmentId: peer.id,
-        reviewerAccountId: peer.reviewerId,
-        displayName: peerDisplayName(peer),
+          .map((peer) => toPeerView(peer, profiles)),
+        selfReviewStatus: selfStatuses.get(participant.accountId) ?? 'NOT_STARTED',
       }));
     },
 

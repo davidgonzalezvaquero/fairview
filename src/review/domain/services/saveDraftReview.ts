@@ -1,4 +1,5 @@
 import type { Question, Result } from '../../../shared/types';
+import { collapseCompetency } from '../../../shared/competency';
 import { err, ok } from '../../../shared/result';
 import { requiresAssignmentRecalculation, type Review } from '../entities';
 import type { IdProvider, ReviewRepository, SaveDraftReviewInput } from '../ports';
@@ -26,7 +27,7 @@ const toQuestion = (
   order,
   title: input.title.trim(),
   helpText: input.helpText?.trim() || undefined,
-  competency: input.competency.trim() || input.title.trim(),
+  competency: collapseCompetency(input.competency),
   scaleMin: 1 as const,
   scaleMax: 5 as const,
 });
@@ -70,8 +71,6 @@ export const saveDraftReview = async (
 
   return ok({
     review,
-    recalculateAssignments: previous
-      ? requiresAssignmentRecalculation(previous, review)
-      : true,
+    recalculateAssignments: previous ? requiresAssignmentRecalculation(previous, review) : true,
   });
 };

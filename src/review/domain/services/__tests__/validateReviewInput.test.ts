@@ -55,6 +55,55 @@ describe('validateReviewInput', () => {
     expect(blank).toMatchObject({ ok: false, error: { code: 'VALIDATION_ERROR' } });
   });
 
+  it('rejects a kept question without a question text', () => {
+    const result = validateReviewInput({
+      ...validInput(),
+      questions: [{ title: '', helpText: 'Only help', competency: 'Execution' }],
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR', message: 'Each question needs a question text' },
+    });
+  });
+
+  it('rejects a kept question without a competency', () => {
+    const result = validateReviewInput({
+      ...validInput(),
+      questions: [{ title: 'Delivers on time', competency: '   ' }],
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR', message: 'Each question needs a competency' },
+    });
+  });
+
+  it('rejects a question text longer than its column', () => {
+    const result = validateReviewInput({
+      ...validInput(),
+      questions: [{ title: 'x'.repeat(501), competency: 'Delivery' }],
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR', message: "Question text can't exceed 500 characters" },
+    });
+  });
+
+  it('rejects a competency longer than its column, measured after collapsing spaces', () => {
+    const atLimit = validateReviewInput({
+      ...validInput(),
+      questions: [{ title: 'Delivers on time', competency: `${'y'.repeat(255)}   ` }],
+    });
+    const overLimit = validateReviewInput({
+      ...validInput(),
+      questions: [{ title: 'Delivers on time', competency: 'y'.repeat(256) }],
+    });
+    expect(atLimit.ok).toBe(true);
+    expect(overLimit).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR', message: "Competency can't exceed 255 characters" },
+    });
+  });
+
   it('ignores blank template rows when normalising questions', () => {
     expect(
       normalizeQuestions([

@@ -1,3 +1,4 @@
+import { defaultReviewDates } from '@shared/defaultReviewDates';
 import type { ReviewQuestionInput } from '@shared/types';
 
 export interface ReviewFormState {
@@ -11,19 +12,36 @@ export interface ReviewFormState {
   readonly questions: readonly ReviewQuestionInput[];
 }
 
-/** D-09: only wireframe texts; the three blank rows are filled in by HR. */
-export const NEW_REVIEW_TEMPLATE: ReviewFormState = {
+/** Same questions as the backend `QUESTION_TEMPLATE`; keep both in sync. */
+export const newReviewTemplate = (today: Date): ReviewFormState => ({
   name: '',
-  periodFrom: '2027-01-01',
-  periodTo: '2027-03-31',
-  windowOpens: '2027-04-01',
-  windowCloses: '2027-04-15',
+  ...defaultReviewDates(today),
   teamIds: [],
   questions: [
-    { title: 'Execution', competency: 'Execution' },
-    { title: 'Delivery', competency: 'Delivery' },
-    { title: '', competency: '' },
-    { title: '', competency: '' },
-    { title: '', competency: '' },
+    {
+      title: 'Plans and completes their work with the expected quality.',
+      helpText: 'Think about how work was broken down, estimated and finished in the period.',
+      competency: 'Execution',
+    },
+    {
+      title: 'Delivers what they commit to, on time.',
+      helpText: 'Think about commitments, deadlines and how scope changes were handled.',
+      competency: 'Delivery',
+    },
+    {
+      title: 'Works with others to reach shared goals.',
+      helpText: 'Think about shared work items, reviews and help given to the team.',
+      competency: 'Collaboration',
+    },
+    {
+      title: 'Shares information and context clearly and on time.',
+      helpText: 'Think about comments, pages and updates others relied on.',
+      competency: 'Communication',
+    },
+    {
+      title: 'Takes responsibility for outcomes and follows problems through.',
+      helpText: 'Think about issues they picked up, unblocked or saw to the end.',
+      competency: 'Ownership',
+    },
   ],
-};
+});

@@ -1,12 +1,15 @@
 import type { ReviewDetailView } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 import type { FairviewApi } from '../../../ports/FairviewApi';
+import { logClientError } from '../../../utils/logClientError';
 
 export interface ReviewDetailState {
   readonly review?: ReviewDetailView;
   readonly error?: string;
   readonly isLoading: boolean;
   readonly refresh: () => void;
+  /** Replaces the loaded review with a newer view returned by the backend. */
+  readonly applyReview: (review: ReviewDetailView) => void;
   readonly removePeer: (assignmentId: string) => Promise<void>;
 }
 
@@ -35,8 +38,9 @@ export const useReviewDetail = (api: FairviewApi, id: string): ReviewDetailState
         }
         setIsLoading(false);
       })
-      .catch(() => {
+      .catch((cause: unknown) => {
         if (!active) return;
+        logClientError('useReviewDetail failed', cause);
         setError('Unable to load the review');
         setIsLoading(false);
       });
@@ -55,12 +59,13 @@ export const useReviewDetail = (api: FairviewApi, id: string): ReviewDetailState
         } else {
           setError(result.error.message);
         }
-      } catch {
+      } catch (cause: unknown) {
+        logClientError('removePeer failed', cause);
         setError('Unable to remove the peer');
       }
     },
     [api],
   );
 
-  return { review, error, isLoading, refresh, removePeer };
+  return { review, error, isLoading, refresh, applyReview: setReview, removePeer };
 };

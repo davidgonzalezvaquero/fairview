@@ -1,25 +1,26 @@
 import type { Result } from '../../shared/types';
+import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
 import { runMigrations } from '../../shared/infrastructure/sql/migration';
-import { isHrAdmin } from '../domain/services/requireHrAdmin';
+import { isHrAdmin } from '../domain/services/isHrAdmin';
 import { jiraIdentityProvider } from '../infrastructure/jiraIdentityProvider';
 import { sqlAppConfigStore } from '../infrastructure/sqlAppConfigStore';
 import type { JiraIdentity } from '../../shared/types';
 
-/** Shared backend guard: every review use case calls this before doing work. */
+/** HR-admin guard shared by the resolvers of every entity: runs before any use case. */
 export const guardHrAdmin = async (): Promise<Result<JiraIdentity>> => {
   try {
     await runMigrations();
-    const [identity, hrGroup] = await Promise.all([
+    const [identity, hrAccess] = await Promise.all([
       jiraIdentityProvider.getCurrentIdentity(),
-      sqlAppConfigStore.getHrGroup(),
+      sqlAppConfigStore.getHrAccess(),
     ]);
-    if (!isHrAdmin(identity, hrGroup)) {
+    if (!isHrAdmin(identity, hrAccess)) {
       return err('FORBIDDEN', 'Only HR admins can manage reviews');
     }
     return ok(identity);
   } catch (error) {
-    console.error('HR permission check failed', error);
+    logError('HR permission check failed', error);
     return err('INTERNAL_ERROR', 'Unable to verify permissions');
   }
 };

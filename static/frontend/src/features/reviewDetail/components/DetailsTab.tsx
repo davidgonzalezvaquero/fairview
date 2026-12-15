@@ -2,7 +2,16 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewDetailView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatDate } from '../../reviews/utils/format';
+import { formatDate, formatPeriod } from '../../../utils/reviewFormat';
+
+/** `Opened on Dec 4, 2026 · Closed on Jan 20, 2027`: only the dates that already happened. */
+const actualDates = (review: ReviewDetailView): string =>
+  [
+    review.launchedAt && `Opened on ${formatDate(review.launchedAt)}`,
+    review.closedAt && `Closed on ${formatDate(review.closedAt)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
 export const DetailsTab = ({ review }: { readonly review: ReviewDetailView }): ReactElement => (
   <Stack space="space.200">
@@ -23,19 +32,23 @@ export const DetailsTab = ({ review }: { readonly review: ReviewDetailView }): R
     <Stack space="space.050">
       <Text weight="bold">Review window</Text>
       <Text>
-        {formatDate(review.windowOpens)} – {formatDate(review.windowCloses)}
+        {formatPeriod(review.windowOpens, review.windowCloses)}
+        {review.launchedAt && ' (planned)'}
       </Text>
-      <Text>
-        When people can answer. Invitations are sent when you launch; the review closes
-        automatically on the close date.
-      </Text>
+      {review.launchedAt && <Text>{actualDates(review)}</Text>}
+      <Text>When people can answer. The review closes automatically on the close date.</Text>
     </Stack>
     <Stack space="space.050">
       <Text weight="bold">Questions</Text>
       {review.questions.map((question, index) => (
-        <Text key={question.id}>
-          {index + 1}. {question.title}
-        </Text>
+        <Stack key={question.id} space="space.025">
+          <Text size="small" color="color.text.subtle">
+            {question.competency}
+          </Text>
+          <Text>
+            {index + 1}. {question.title}
+          </Text>
+        </Stack>
       ))}
     </Stack>
   </Stack>

@@ -13,3 +13,8 @@ static/**/build/
 # Editors
 .vscode/
 .idea/
+
+# Claude Code: personal settings stay local (the shared ones are in settings.json).
+.claude/settings.local.json
+.playwright/
+.playwright-mcp/

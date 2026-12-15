@@ -23,4 +23,10 @@ describe('D-03 absolute peer anonymity', () => {
       expect(() => assertNoPeerAuthorLeak(leaked)).toThrow(/D-03/);
     },
   );
+
+  it.each(['assignmentId', 'answerId'])('rejects %s only in peer-answer payloads', (field) => {
+    const payload = [{ ...safeAnswers[0], [field]: 'id-1' }];
+    expect(findPeerAuthorLeak(payload)).toBeUndefined();
+    expect(() => assertNoPeerAuthorLeak(payload)).toThrow(/D-03/);
+  });
 });

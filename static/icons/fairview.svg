@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="32" height="32" role="img" aria-label="Fairview">
+  <circle cx="180" cy="180" r="138" fill="none" stroke="#C8D1D9" stroke-width="4" stroke-dasharray="10 8"/>
+  <g fill="none" stroke-width="52" stroke-linecap="round">
+    <path d="M44.1 204A138 138 0 0 1 132.8 50.3" stroke="#0B7A74"/>
+    <path d="M227.2 50.3A138 138 0 0 1 315.9 204" stroke="#7FD1C9"/>
+    <path d="M268.7 285.7A138 138 0 0 1 91.3 285.7" stroke="#109A90"/>
+  </g>
+  <circle cx="180" cy="180" r="45" fill="#F4A62A"/>
+</svg>

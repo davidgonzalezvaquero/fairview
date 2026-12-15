@@ -1,0 +1,196 @@
+import { filterEvidenceByPeriod } from '../../../../evidence/domain/services/filterEvidenceByPeriod';
+import { labelReviewPeriods } from '../../../../shared/labelReviewPeriods';
+import type { SampleDataSet } from '../../ports';
+import { addSampleData } from '../addSampleData';
+import {
+  candidate,
+  fakeReader,
+  fakeRepository,
+  lcg,
+  sequentialIds,
+  teamsDirectory,
+} from '../__fixtures__/sampleFakes';
+
+const TODAY = '2026-12-14T10:00:00.000Z';
+/** Early in a year the previous year is slot 1, not slot 4. */
+const EARLY = '2027-01-05T10:00:00.000Z';
+const LOADER = 'acc-loader';
+const names = (prefix: string, count: number): string[] =>
+  Array.from({ length: count }, (_, i) => `${prefix}${String(i).padStart(2, '0')}`);
+const FIVE = {
+  t1: names('a', 5),
+  t2: names('b', 4),
+  t3: names('c', 4),
+  t4: names('d', 4),
+  t5: names('e', 4),
+};
+const SEEDS = Array.from({ length: 10 }, (_, i) => i + 1);
+
+/** Only recent Jira activity, as on a young site: the older periods have none of their own. */
+const recentOnly = (teams: Record<string, readonly string[]>) =>
+  fakeReader(
+    Object.fromEntries(
+      [...Object.values(teams).flat(), LOADER].map((id) => [
+        id,
+        [1, 2, 3].map((n) => candidate(`PRJ-${id}-${n}`, '2026-12-01T00:00:00.000Z')),
+      ]),
+    ),
+  );
+
+const run = async (
+  teams: Record<string, readonly string[]>,
+  seed = 1,
+  now = TODAY,
+  teamIds = Object.keys(teams),
+) => {
+  const samples = fakeRepository();
+  const result = await addSampleData(
+    { actorAccountId: LOADER, teamIds },
+    {
+      directory: teamsDirectory(teams),
+      collaborators: { findCollaborators: async () => [] },
+      ids: sequentialIds(),
+      random: lcg(seed),
+      clock: { now: () => now },
+      samples,
+      reader: recentOnly(teams),
+      filterByPeriod: filterEvidenceByPeriod,
+      enqueueSummaries: async () => 1,
+    },
+  );
+  return { result, set: samples.sets[0]! };
+};
+
+const closedOf = (set: SampleDataSet) => set.reviews.filter((r) => r.status === 'CLOSED');
+
+const statsOf = (set: SampleDataSet, reviewId: string) => {
+  const assignments = new Map(
+    set.assignments.filter((a) => a.reviewId === reviewId).map((a) => [a.id, a] as const),
+  );
+  const answers = set.answers.filter((a) => assignments.has(a.assignmentId));
+  const withEvidence = new Set(set.evidence.map((e) => e.answerId));
+  const isPeer = (assignmentId: string) => assignments.get(assignmentId)!.type === 'PEER';
+  const peers = answers.filter((a) => isPeer(a.assignmentId));
+  const selfs = answers.filter((a) => !isPeer(a.assignmentId));
+  const mean = (list: typeof answers) => list.reduce((s, a) => s + a.rating, 0) / list.length;
+  return {
+    share: peers.filter((a) => withEvidence.has(a.id)).length / peers.length,
+    average: mean(peers),
+    gap: mean(selfs) - mean(peers),
+    covered: new Set(answers.filter((a) => withEvidence.has(a.id)).map((a) => a.questionId)),
+  };
+};
+
+describe('addSampleData calendar (D-07, 2026-12-14)', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'log').mockImplementation(() => undefined);
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('with 5 teams: 7 Closed and 1 Open, each with the teams of its period', async () => {
+    const { result, set } = await run(FIVE);
+    // 21 distinct people: 20 of the cap, and the 4 per team minimum fills it, plus the loader.
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 21, teamsLeftOut: [] } });
+    const teamsOf = (reviewId: string) =>
+      [...new Set(set.participants.filter((p) => p.reviewId === reviewId).map((p) => p.teamId))]
+        .sort()
+        .join();
+    const closed = closedOf(set);
+    expect(closed.map((r) => r.teamIds.join())).toEqual(Array<string>(7).fill('t1,t2,t3,t4,t5'));
+    for (const review of closed) expect(teamsOf(review.id)).toBe(review.teamIds.join());
+    expect(set.reviews.find((r) => r.status === 'OPEN')!.teamIds).toHaveLength(5);
+  });
+
+  it('names every Closed review with the label of its period, with no annual one', async () => {
+    const { set } = await run(FIVE);
+    const closed = closedOf(set);
+    expect(closed.map((r) => r.name)).toEqual(
+      labelReviewPeriods(closed).map(({ label }) => `Sample – ${label}`),
+    );
+    expect(closed.some((review) => review.name.startsWith('Sample – Year'))).toBe(false);
+  });
+
+  it('keeps every window inside its period and over, also early in a year', async () => {
+    for (const today of [TODAY, '2027-01-01T08:00:00.000Z', '2027-04-02T08:00:00.000Z']) {
+      const { set } = await run(FIVE, 1, today);
+      expect(closedOf(set)).toHaveLength(7);
+      for (const review of closedOf(set)) {
+        expect(review.windowOpens >= review.periodFrom).toBe(true);
+        expect(review.windowCloses < review.periodTo).toBe(true);
+        expect(review.windowCloses < today.slice(0, 10)).toBe(true);
+      }
+    }
+  });
+
+  it('with one team: all 7 quarters', async () => {
+    const { result, set } = await run({ t1: names('a', 6) });
+    expect(result.ok && result.value.reviewsCreated).toBe(8);
+    expect(closedOf(set)).toHaveLength(7);
+  });
+
+  it('leaves out a team with fewer than 3 people, so no row of Insights is always hidden', async () => {
+    const enough = await run({ t1: names('a', 3), t2: names('b', 5) });
+    expect(enough.result.ok && enough.result.value.reviewsCreated).toBe(8);
+    expect(closedOf(enough.set).map((r) => r.teamIds.join())).toEqual(
+      Array<string>(7).fill('t1,t2'),
+    );
+    for (const [teams, kept] of [
+      [{ t1: names('a', 8), t2: names('b', 2) }, 't1'],
+      [{ t1: names('a', 2), t2: names('b', 6) }, 't2'],
+    ] as const) {
+      const { result, set } = await run(teams);
+      expect(result.ok && result.value.reviewsCreated).toBe(8);
+      expect(closedOf(set).map((r) => r.teamIds.join())).toEqual(Array<string>(7).fill(kept));
+      expect(result.ok && result.value.teamsLeftOut).toHaveLength(1);
+    }
+  });
+
+  it.each([TODAY, EARLY])(
+    'every question of every Closed review has an answer with evidence (%s)',
+    async (today) => {
+      for (const seed of SEEDS) {
+        const { set } = await run(FIVE, seed, today);
+        for (const review of closedOf(set)) {
+          const questions = set.questions.filter((q) => q.reviewId === review.id);
+          expect(statsOf(set, review.id).covered.size).toBe(questions.length);
+        }
+      }
+    },
+  );
+
+  it.each([TODAY, EARLY])(
+    'the share of peer answers with evidence ramps from 40-50% to 80-90% (%s)',
+    async (today) => {
+      for (const teams of [FIVE, { t1: names('a', 4) }]) {
+        for (const seed of SEEDS) {
+          const { set } = await run(teams, seed, today);
+          const shares = closedOf(set).map((r) => statsOf(set, r.id).share);
+          const oldestFirst = [...shares].reverse();
+          expect(oldestFirst[0]).toBeGreaterThanOrEqual(0.4);
+          expect(oldestFirst[0]).toBeLessThanOrEqual(0.5);
+          expect(shares[0]).toBeGreaterThanOrEqual(0.8);
+          expect(shares[0]).toBeLessThanOrEqual(0.9);
+          expect(oldestFirst).toEqual([...oldestFirst].sort((a, b) => a - b));
+        }
+      }
+    },
+  );
+
+  it.each([TODAY, EARLY])(
+    'over many loads the average rises and the Self-Peers gap closes (%s)',
+    async (today) => {
+      const totals = Array.from({ length: 7 }, () => ({ average: 0, gap: 0 }));
+      for (const seed of SEEDS) {
+        const { set } = await run(FIVE, seed, today);
+        closedOf(set).forEach((review, index) => {
+          const stats = statsOf(set, review.id);
+          totals[index]!.average += stats.average / SEEDS.length;
+          totals[index]!.gap += stats.gap / SEEDS.length;
+        });
+      }
+      expect(totals[0]!.average - totals[6]!.average).toBeGreaterThan(0.2);
+      expect(totals[6]!.gap).toBeGreaterThan(totals[0]!.gap);
+    },
+  );
+});

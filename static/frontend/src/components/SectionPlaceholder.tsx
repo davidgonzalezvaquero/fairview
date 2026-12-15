@@ -4,10 +4,13 @@ import type { ReactElement } from 'react';
 
 const LABELS: Readonly<Record<MenuKey, string>> = {
   insights: 'Insights',
-  reviews: 'Reviews',
-  myReviews: 'My reviews',
+  reviews: 'Performance reviews',
+  pendingReviews: 'Pending reviews',
+  myResults: 'My results',
+  settings: 'Settings',
 };
 
+/** Fallback title for a menu entry that has no page. */
 export const SectionPlaceholder = ({ section }: { readonly section: MenuKey }): ReactElement => (
   <Heading as="h2" size="large">
     {LABELS[section]}

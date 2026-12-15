@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 
 const sharedDir = fileURLToPath(new URL('../../src/shared', import.meta.url));
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
+const scrollLock = fileURLToPath(new URL('./src/app/shims/reactScrollLock.tsx', import.meta.url));
 
 export default defineConfig({
   base: './',
@@ -14,9 +15,7 @@ export default defineConfig({
     compiled({
       extract: true,
       importReact: false,
-      transformerBabelPlugins: [
-        ['@atlaskit/tokens/babel-plugin', { shouldUseAutoFallback: true }],
-      ],
+      transformerBabelPlugins: [['@atlaskit/tokens/babel-plugin', { shouldUseAutoFallback: true }]],
     }),
     react(),
     // Compiled emits an absolute URL for its extracted stylesheet; Forge serves
@@ -30,8 +29,13 @@ export default defineConfig({
     },
   ],
   resolve: {
+    // The aliased shim below must share React with the app: a second copy crashes every modal.
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@shared': sharedDir,
+      // Used by @atlaskit/modal-dialog. The original injects a <style> element that
+      // Forge's CSP blocks; ours locks the scroll through the CSSOM.
+      'react-scrolllock': scrollLock,
     },
   },
   server: {

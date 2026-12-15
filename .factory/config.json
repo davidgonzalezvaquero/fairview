@@ -1,0 +1,31 @@
+{
+  "_help": "Configuración de la fábrica para una app Forge Custom UI + Spring Boot. Solo 'app' es obligatorio; el resto sobrescribe los valores por defecto. ${forgeEnvironment} y ${siteUrl} se toman de .factory/local.json.",
+  "app": "mi-app",
+  "baseBranch": "master",
+  "paths": { "front": "front", "back": "back" },
+  "copyFiles": [],
+  "deps": [
+    { "cwd": "front", "lock": "package-lock.json", "install": "npm ci" }
+  ],
+  "checks": {
+    "fast": [
+      { "name": "front-unit", "cmd": "npm test", "cwd": "front" },
+      { "name": "front-lint", "cmd": "npm run lint", "cwd": "front" },
+      { "name": "front-build", "cmd": "npm run build", "cwd": "front" },
+      { "name": "back-unit", "cmd": "mvn -q test", "cwd": "back" },
+      { "name": "back-integracion", "cmd": "mvn -q verify -Pintegration", "cwd": "back" }
+    ],
+    "final": [
+      { "name": "sonar", "cmd": "mvn -q sonar:sonar", "cwd": "back" },
+      { "name": "snyk", "cmd": "snyk test --all-projects" }
+    ]
+  },
+  "env": {
+    "readyTimeoutSec": 180,
+    "processes": [
+      { "name": "back", "cmd": "mvn spring-boot:run", "cwd": "back", "ready": { "http": "http://localhost:8080/actuator/health" } },
+      { "name": "front", "cmd": "npm run watch", "cwd": "front", "ready": { "log": "Compiled successfully" } },
+      { "name": "tunnel", "cmd": "forge tunnel -e ${forgeEnvironment}", "ready": { "log": "Listening for requests" } }
+    ]
+  }
+}

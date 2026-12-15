@@ -1,6 +1,6 @@
 import type { AppRole, CurrentUserView, JiraIdentity } from '../../../shared/types';
 import type { AppConfigStore, ParticipantRoleRepository } from '../ports';
-import { DEFAULT_HR_GROUP } from '../entities';
+import { isHrAdmin } from './isHrAdmin';
 import { resolveMenuForUser } from './resolveMenuForUser';
 
 export interface ResolveCurrentUserDependencies {
@@ -13,14 +13,14 @@ export const resolveCurrentUser = async (
   identity: JiraIdentity,
   dependencies: ResolveCurrentUserDependencies,
 ): Promise<CurrentUserView> => {
-  const [configuredGroup, participantRoles] = await Promise.all([
-    dependencies.config.getHrGroup(),
+  const [hrAccess, participantRoles] = await Promise.all([
+    dependencies.config.getHrAccess(),
     dependencies.participants.findRoles(identity.accountId),
   ]);
-  const hrGroup = configuredGroup?.trim() || DEFAULT_HR_GROUP;
-  const roles: readonly AppRole[] = identity.groups.includes(hrGroup)
-    ? Array.from(new Set<AppRole>(['HR_ADMIN', ...participantRoles]))
-    : participantRoles;
+  const adminRoles: AppRole[] = [];
+  if (isHrAdmin(identity, hrAccess)) adminRoles.push('HR_ADMIN');
+  if (identity.isJiraAdmin) adminRoles.push('JIRA_ADMIN');
+  const roles = Array.from(new Set<AppRole>([...adminRoles, ...participantRoles]));
 
   return {
     accountId: identity.accountId,

@@ -1,578 +1,578 @@
-# Especificación técnica y desglose de tareas — Fairview
+# Technical specification and task breakdown — Fairview
 
-> **Estado:** `FV-0` implementado de punta a punta y desplegado/instalado en `david-dev`: app instalable, Custom UI con menú filtrado por rol, `health`, DDL idempotente y configuración HR para administradores del sitio. `FV-1` está implementado de punta a punta (lista, wizard, detalle Draft, resolvers, SQL y tests), desplegado en `david-dev` (v4.0.0) y con la instalación actualizada con los scopes de Teamwork Graph. La verificación visual final depende de datos semilla (D-07) y de registrar la consulta persistida de `reports-to` (D-04) para poblar la columna `Manager`. Quedan pendientes los slices `FV-2`…`FV-9` y verificar el menú para roles no-HR (sin datos semilla todavía, D-07).
+> **Status (2026-12-08):** `FV-0`…`FV-6`, `FV-8` and `FV-9` implemented and deployed in `david-dev`; `FV-7` (seed data, install link and video) in progress. The status of each slice is in [`SLICES.md`](SLICES.md) and what is missing is in [`PENDING.md`](PENDING.md). The sections below describe the original design and may not reflect later decisions; where they differ, [`DECISIONS.md`](DECISIONS.md) and the Definition prevail.
 >
-> **Fuentes de verdad:** [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) (alcance, reglas, pantallas, criterios, modelo de datos), [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26), [Imagen de marca y logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo), [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) y su [copia local en `docs/wireframes`](wireframes/README.md), [`SLICES.md`](SLICES.md), [`DECISIONS.md`](DECISIONS.md) y [`ARCHITECTURE.md`](ARCHITECTURE.md).
+> **Sources of truth:** [functional Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) (scope, rules, screens, criteria, data model), [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26), [Brand image and logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo), [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) and their [local copy in `docs/wireframes`](wireframes/README.md), [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals) and their images in [`docs/wireframes/v2`](wireframes/v2/README.md), [`SLICES.md`](SLICES.md), [`DECISIONS.md`](DECISIONS.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 >
-> **Regla de oro:** no inventar campos, estados, pantallas, textos de UI ni reglas. Si algo falta, se escribe `TODO(D-xx)` con enlace a `DECISIONS.md` y se pregunta. La UI va en inglés y los textos se copian de la Definición/wireframes.
+> **Golden rule:** do not invent fields, states, screens, UI texts or rules. If something is missing, write `TODO(D-xx)` with a link to `DECISIONS.md` and ask. The UI is in English and the texts are copied from the Definition/wireframes.
 
 ---
 
-## 0. Cómo usar este documento
+## 0. How to use this document
 
-1. Se trabaja **un slice vertical cada vez**, el que diga `SLICES.md` como activo. El paralelismo de este documento es **dentro del slice activo**, no entre slices distintos.
-2. Si se decide abrir varios slices a la vez (agentes paralelos entre slices), hace falta autorización explícita porque contradice la regla 1 de `AGENTS.md`. La sección 9 incluye el análisis de solapamiento para ese caso.
-3. Cada tarea tiene un **carril** y unos **ficheros de propiedad**. Un agente no edita ficheros de otro carril; los ficheros compartidos (`src/shared/types/**`, `manifest.yml`, este documento) los edita solo el carril `C` (contratos).
-4. Todas las tareas terminan con `npm run validate`. Las que tocan backend ejecutan además los tests del slice; las que tocan el manifest, `forge lint`.
-
----
-
-## 1. Entregable y estado
-
-| Pieza                                                                                                 | Estado                       |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Manifest Forge, `app.id` real, `global:fullPage`, `sql`, `rovo:agent`, `function`, `scheduledTrigger` | Hecho                        |
-| Backend por entidad (`src/<entidad>/...`), puertos y DTOs compartidos                                 | Hecho (FV-0; resto esqueleto) |
-| DDL idempotente de 8 tablas y `migrationRunner` único                                                 | Hecho                        |
-| Resolver `health` con `Result<T>`                                                                     | Hecho                        |
-| Frontend independiente en `static/frontend` con React + ADS + Vite                                    | Hecho (shell FV-0)           |
-| Resolver `getCurrentUser` + `setHrGroup`, menú calculado en backend y scope `read:jira-user`           | Hecho                        |
-| Deploy e install/upgrade en DEV `david-dev` (v3.5.0)                                                  | Hecho                        |
-| Reviews, asignación, formularios, Rovo, insights, datos semilla                                       | **Pendiente**                |
-| Verificación visual en Jira del menú para manager/participante                                        | **Pendiente** (D-07)         |
+1. Work on **one vertical slice at a time**, the one `SLICES.md` marks as active. The parallelism in this document is **within the active slice**, not between different slices.
+2. If it is decided to open several slices at once (parallel agents across slices), explicit authorization is required because it contradicts rule 1 of `AGENTS.md`. Section 9 includes the overlap analysis for that case.
+3. Each task has a **lane** and **owned files**. An agent does not edit files from another lane; the shared files (`src/shared/types/**`, `manifest.yml`, this document) are edited only by lane `C` (contracts).
+4. All tasks end with `npm run validate`. Those that touch the backend also run the slice's tests; those that touch the manifest run `forge lint`.
 
 ---
 
-## 2. Alcance
+## 1. Deliverable and status
 
-### Dentro del MVP
+| Piece | Status |
+| --- | --- |
+| Forge manifest, real `app.id`, `global:ui` (D-20), `sql`, `rovo:agent`, `function`, `scheduledTrigger` | Done |
+| Per-entity backend (`src/<entity>/...`), shared ports and DTOs | Done (FV-0; rest is skeleton) |
+| Idempotent DDL for 8 tables and a single `migrationRunner` | Done |
+| `health` resolver with `Result<T>` | Done |
+| Independent frontend in `static/frontend` with React + ADS + Vite | Done (FV-0 shell) |
+| `getCurrentUser` + `setHrGroup` resolvers, menu computed in the backend and `read:jira-user` scope | Done |
+| Deploy and install/upgrade in DEV `david-dev` (v3.5.0) | Done |
+| Reviews, assignment, forms, Rovo, insights, seed data | **Pending** |
+| Visual verification in Jira of the manager/participant menu | **Pending** (D-07) |
 
-- Crear, editar y lanzar reviews (RRHH).
-- Asignación automática de 3 compañeros desde Teamwork Graph; RRHH puede **quitar** compañeros antes de lanzar.
-- Invitaciones al lanzar: una autoevaluación + una por cada evaluación a compañero (mecanismo: D-01).
-- Formulario de evaluación con evidencias sugeridas por Rovo y clicables.
-- Insights por review, con notas y respuestas por persona.
-- `My reviews`: pendientes y resultados (resultados completos: D-05).
+---
 
-### Fuera (no construir)
+## 2. Scope
 
-Evaluación del manager y nota final; validación o calibración manual de RRHH; rankings nominales; recordatorios y escalados; plantillas múltiples (solo una editable); multi-idioma (la UI es inglés); exportaciones PDF/CSV.
+### Inside the MVP
 
-**Conflicto documentado:** la pantalla Open/Closed menciona «calibración de evaluadores (solo HR admin)» mientras que «calibración manual de RRHH» está fuera de alcance. **D-03 queda cerrado como anonimato absoluto**: cualquier calibración futura solo puede mostrar agregados y nunca autores de respuestas peer; su presentación concreta se decide en FV-5/FV-6.
+- Create, edit and launch reviews (HR).
+- Automatic assignment of 3 peers from Teamwork Graph; HR can **remove** peers before launching.
+- Invitations on launch: one self-review + one for each peer review (mechanism: D-01).
+- Review form with evidence suggested by Rovo and clickable.
+- Insights per review, with ratings and answers per person.
+- `My reviews`: pending items and results (full results: D-05).
+
+### Out (do not build)
+
+Manager evaluation and final rating; manual HR validation or calibration; named rankings; reminders and escalations; multiple templates (only one editable); multi-language (the UI is English); PDF/CSV exports.
+
+**Documented conflict:** the Open/Closed screen mentions "reviewer calibration (HR admin only)" while "manual HR calibration" is out of scope. **D-03 is closed as absolute anonymity**: any future calibration can only show aggregates and never the authors of peer answers; its concrete presentation is decided in FV-5/FV-6.
 
 ### Nice to have (FV-8 / FV-9)
 
-`My results` y página completa de respuestas por persona; insights entre periodos. No se empiezan hasta cerrar FV-0…FV-7.
+`My results` and a full page of answers per person; cross-period insights. They are not started until FV-0…FV-7 are closed.
 
 ---
 
-## 3. Roles y permisos
+## 3. Roles and permissions
 
-La comprobación se hace **siempre en los resolvers**, nunca solo en la UI. El frontend oculta elementos, pero el backend los rechaza.
+The check is done **always in the resolvers**, never only in the UI. The frontend hides elements, but the backend rejects them.
 
-| Rol           | Determinación                                                                                     | Puede ver/hacer                                                                                                                | No puede                               |
-| ------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| `HR_ADMIN`    | Grupo de Jira configurable por administradores del sitio; por defecto `administrators` (D-06 cerrado para FV-0) | Menú completo: Insights, Reviews, My reviews. Crea, edita, lanza, comparte, cierra reviews. Ve insights y respuestas de todas. | —                                      |
-| `MANAGER`     | Relación `reports-to` de `AtlassianUser` en Teamwork Graph (D-04)                                 | Insights y respuestas por persona **solo de su equipo**.                                                                       | Editar reviews; ver otros equipos.     |
-| `PARTICIPANT` | Cualquier usuario incluido en una review (`Participant`)                                          | Solo `My reviews`: pendientes y resultados de reviews cerradas.                                                                | Ver insights de otros; editar reviews. |
+| Role | How it is determined | Can see/do | Cannot |
+| --- | --- | --- | --- |
+| `HR_ADMIN` | Jira group configurable by site administrators; `administrators` by default (D-06 closed for FV-0) | Full menu: Insights, Reviews, My reviews. Creates, edits, launches, shares, closes reviews. Sees insights and answers for everyone. | — |
+| `MANAGER` | `reports-to` relationship of `AtlassianUser` in Teamwork Graph (D-04) | Insights and answers per person **only for their team**. | Edit reviews; see other teams. |
+| `PARTICIPANT` | Any user included in a review (`Participant`) | Only `My reviews`: pending items and results of closed reviews. | See others' insights; edit reviews. |
 
-Reglas de anonimato que afectan a permisos:
+Anonymity rules that affect permissions:
 
-- HR y manager ven respuestas de compañeros solo con etiquetas `Peer A/B/C`, nunca con `accountId`.
-- Un participante **sí** ve quién es él mismo en `My reviews`, pero nunca quién escribió una evaluación de compañero sobre otra persona.
-- Menos de 3 de 3 respuestas peer = datos de compañeros ocultos; agregados de equipo/proyecto solo con ≥3 personas.
-
----
-
-## 4. Modelo de datos y contratos
-
-### 4.1 Entidades (nombres y tipos exactos de la Definición)
-
-| Entidad         | Campos                                                                                                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Review`        | `id`, `name`, `status` (`DRAFT`｜`OPEN`｜`CLOSED`), `periodFrom`, `periodTo`, `windowOpens`, `windowCloses`, `teamIds[]`, `createdBy`, `launchedAt?`, `closedAt?`                                         |
-| `Question`      | `id`, `reviewId`, `order`, `title`, `helpText?`, `competency`, `scaleMin = 1`, `scaleMax = 5`                                                                                                             |
-| `Participant`   | `reviewId`, `accountId`, `teamId`, `managerAccountId`                                                                                                                                                     |
-| `Assignment`    | `id`, `reviewId`, `revieweeId`, `reviewerId`, `type` (`SELF`｜`PEER`), `peerLabel?` (`A`｜`B`｜`C`), `collaborationScore?`, `reason?`, `status` (`NOT_STARTED`｜`IN_PROGRESS`｜`SUBMITTED`), `removedAt?` |
-| `Answer`        | `id`, `assignmentId`, `questionId`, `rating` (1–5), `comment?`, `updatedAt`                                                                                                                               |
-| `Evidence`      | `id`, `answerId`, `type` (`JIRA`｜`CONFLUENCE`｜`BITBUCKET`｜`GOAL`｜`LINK`), `externalId?`, `title`, `url`, `suggestedByRovo`                                                                            |
-| `PersonSummary` | `reviewId`, `accountId`, `strengths`, `whereToGrow`, `context`, `generatedAt`                                                                                                                             |
-
-Tipos compartidos en `src/shared/types` (`domain.ts`, `api.ts`, `result.ts`). El frontend los importa con `@shared/types`; **no los duplica**. ID: UUID generado en backend; sin `AUTO_INCREMENT`.
-
-### 4.2 Mapeo SQL
-
-`src/shared/infrastructure/sql/schema.ts`. Una base por instalación, MySQL-compatible, sin foreign keys, una query por statement.
-
-| Tabla              | PK                          | Notas                                                                 |
-| ------------------ | --------------------------- | --------------------------------------------------------------------- |
-| `reviews`          | `id`                        | `team_ids` como JSON; fechas ISO-8601 en `VARCHAR(40)`                |
-| `questions`        | `id`                        | `order_index` en SQL = `order` en el modelo (ORDER es reservado)      |
-| `participants`     | (`review_id`, `account_id`) | `team_id`, `manager_account_id`                                       |
-| `assignments`      | `id`                        | `peer_label`, `collaboration_score`, `reason`, `status`, `removed_at` |
-| `answers`          | `id`                        | `rating`, `comment`, `updated_at`                                     |
-| `evidence`         | `id`                        | `suggested_by_rovo`, `url` obligatoria                                |
-| `person_summaries` | (`review_id`, `account_id`) | Se generan al cerrar la review                                        |
-| `app_config`       | `config_key`                | Configuración FV-0 (D-06); `hr-group` por defecto `administrators` |
-
-### 4.3 Puertos por entidad
-
-| Entidad                           | Puerto                                  | Operaciones                                                         |
-| --------------------------------- | --------------------------------------- | ------------------------------------------------------------------- |
-| `identity`                        | `IdentityProvider`                      | `getCurrentIdentity()` (Jira `/myself?expand=groups`)                |
-| `identity`                        | `ParticipantRoleRepository`             | `findRoles(accountId)` desde `participants`                         |
-| `identity`                        | `AppConfigStore`                        | `getHrGroup`, `setHrGroup` (D-06)                                    |
-| `review`                          | `ReviewRepository`                      | `listReviews`, `getReview`, `saveDraft`                             |
-| `assignment`                      | `TeamworkGraphGateway`                  | `findCollaborators(periodFrom, periodTo, revieweeId, candidateIds)` |
-| `rovo`                            | `RovoGateway`                           | `suggestEvidence`, `summarizePerson` (+ temas/heatmap en FV-6)      |
-| `answer` / `evidence` / `insight` | Puertos de persistencia por caso de uso | Se definen en `domain/ports.ts` cuando el slice esté activo         |
-
-`domain` nunca importa Forge, SQL, React ni adapters. Los adapters implementan puertos y se inyectan desde el resolver.
-
-### 4.4 Contratos de API propuestos
-
-Nombres de resolver internos; los payloads usan **solo** campos existentes en el modelo de datos. Cualquier campo nuevo → `TODO(D-xx)`.
-
-| Resolver           | Slice       | Payload (campos existentes)                                    | Resultado                                     | Permiso                               |
-| ------------------ | ----------- | -------------------------------------------------------------- | --------------------------------------------- | ------------------------------------- |
-| `health`           | FV-0        | `ping?`                                                        | `Result<HealthResponse>`                      | Público                               |
-| `getCurrentUser`   | FV-0        | —                                                              | `Result<CurrentUserView>`                     | Autenticado                           |
-| `setHrGroup`       | FV-0        | `group`                                                        | `Result<AppConfigResponse>`                   | Solo jira-admin (D-06)                |
-| `listReviews`      | FV-1        | `status?`                                                      | `Result<readonly Review[]>`                   | HR admin; manager filtrado por equipo |
-| `getReview`        | FV-1        | `id`                                                           | `Result<Review>`                              | Según estado y rol                    |
-| `saveDraftReview`  | FV-1        | Review + Questions                                             | `Result<Review>`                              | HR admin                              |
-| `assignPeers`      | FV-2        | `reviewId`                                                     | `Result<readonly Assignment[]>`               | HR admin                              |
-| `removePeer`       | FV-2        | `assignmentId`                                                 | `Result<Assignment>`                          | HR admin, solo Draft                  |
-| `launchReview`     | FV-2        | `reviewId`                                                     | `Result<Review>`                              | HR admin, solo Draft                  |
-| `getMyAssignments` | FV-3        | `reviewId?`                                                    | `Result<readonly Assignment[]>`               | Participante (propias)                |
-| `saveAnswer`       | FV-3 / FV-4 | `assignmentId`, `questionId`, `rating`, `comment?`, evidencias | `Result<Answer>`                              | Reviewer de la asignación             |
-| `submitAssignment` | FV-3 / FV-4 | `assignmentId`                                                 | `Result<Assignment>`                          | Reviewer de la asignación             |
-| `suggestEvidence`  | FV-4 / FV-6 | `reviewId`, `assignmentId`, `questionId`                       | `Result<readonly Evidence[]>`                 | Reviewer; solo periodo                |
-| `closeReview`      | FV-5        | `reviewId`                                                     | `Result<Review>`                              | HR admin                              |
-| `getInsights`      | FV-5        | `reviewId`, `teamId?`, `project?`                              | `Result<InsightsView>` (DTO derivado)         | HR admin / manager (equipo)           |
-| `getPersonAnswers` | FV-5 / FV-8 | `reviewId`, `accountId`                                        | `Result<PersonAnswersView>` (DTO anonimizado) | HR admin / manager; D-05              |
-| `summarizePerson`  | FV-6        | `reviewId`, `accountId`                                        | `Result<PersonSummary>`                       | HR admin / manager                    |
-
-Los resolvers reducen `context` a los campos needed al inicio, no lanzan excepciones, registran con `console.error` y devuelven `ok`/`err` (`src/shared/result.ts`). Ningún DTO de respuesta incluye `accountId` de autor peer; `src/shared/anonymity.ts` tiene la guarda `assertNoPeerAuthorLeak` para futuros DTOs peer.
-
-En Custom UI, `invoke` enruta al único resolver declarado en el módulo. `src/app/resolvers.ts` es el composition root que despacha por `functionKey` a los handlers de cada caso de uso, sin mover reglas de negocio al dispatcher.
+- HR and managers see peer answers only with `Peer A/B/C` labels, never with `accountId`.
+- A participant **does** see who they themselves are in `My reviews`, but never who wrote a peer review about another person.
+- Fewer than 3 of 3 peer answers = peer data hidden; team/project aggregates only with ≥3 people.
 
 ---
 
-## 5. Reglas de negocio
+## 4. Data model and contracts
 
-### 5.1 Fechas
+### 4.1 Entities (exact names and types from the Definition)
 
-| Concepto            | Campos                       | Uso                                                                         |
-| ------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| Period under review | `periodFrom`…`periodTo`      | Rango de las evidencias y de las señales de colaboración para asignar peers |
-| Review window       | `windowOpens`…`windowCloses` | Cuándo se puede responder; en `windowCloses` la review pasa a Closed        |
+| Entity | Fields |
+| --- | --- |
+| `Review` | `id`, `name`, `status` (`DRAFT`｜`OPEN`｜`CLOSED`), `periodFrom`, `periodTo`, `windowOpens`, `windowCloses`, `teamIds[]`, `createdBy`, `launchedAt?`, `closedAt?` |
+| `Question` | `id`, `reviewId`, `order`, `title`, `helpText?`, `competency`, `scaleMin = 1`, `scaleMax = 5` |
+| `Participant` | `reviewId`, `accountId`, `teamId`, `managerAccountId` |
+| `Assignment` | `id`, `reviewId`, `revieweeId`, `reviewerId`, `type` (`SELF`｜`PEER`), `peerLabel?` (`A`｜`B`｜`C`), `collaborationScore?`, `reason?`, `status` (`NOT_STARTED`｜`IN_PROGRESS`｜`SUBMITTED`), `removedAt?` |
+| `Answer` | `id`, `assignmentId`, `questionId`, `rating` (1–5), `comment?`, `updatedAt` |
+| `Evidence` | `id`, `answerId`, `type` (`JIRA`｜`CONFLUENCE`｜`BITBUCKET`｜`GOAL`｜`LINK`), `externalId?`, `title`, `url`, `suggestedByRovo` |
+| `PersonSummary` | `reviewId`, `accountId`, `strengths`, `whereToGrow`, `context`, `generatedAt` |
 
-Validación: `periodFrom < periodTo`, `windowOpens < windowCloses`. Toda comparación en backend.
+Shared types in `src/shared/types` (`domain.ts`, `api.ts`, `result.ts`). The frontend imports them with `@shared/types`; it **does not duplicate them**. IDs: UUID generated in the backend; no `AUTO_INCREMENT`.
 
-### 5.2 Estados
+### 4.2 SQL mapping
+
+`src/shared/infrastructure/sql/schema.ts`. One database per installation, MySQL-compatible, no foreign keys, one query per statement.
+
+| Table | PK | Notes |
+| --- | --- | --- |
+| `reviews` | `id` | `team_ids` as JSON; ISO-8601 dates in `VARCHAR(40)` |
+| `questions` | `id` | `order_index` in SQL = `order` in the model (ORDER is reserved) |
+| `participants` | (`review_id`, `account_id`) | `team_id`, `manager_account_id` |
+| `assignments` | `id` | `peer_label`, `collaboration_score`, `reason`, `status`, `removed_at` |
+| `answers` | `id` | `rating`, `comment`, `updated_at` |
+| `evidence` | `id` | `suggested_by_rovo`, `url` mandatory |
+| `person_summaries` | (`review_id`, `account_id`) | Generated when the review is closed |
+| `app_config` | `config_key` | FV-0 configuration (D-06); `hr-group` defaults to `administrators` |
+
+### 4.3 Ports per entity
+
+| Entity | Port | Operations |
+| --- | --- | --- |
+| `identity` | `IdentityProvider` | `getCurrentIdentity()` (Jira `/myself?expand=groups`) |
+| `identity` | `ParticipantRoleRepository` | `findRoles(accountId)` from `participants` |
+| `identity` | `AppConfigStore` | `getHrGroup`, `setHrGroup` (D-06) |
+| `review` | `ReviewRepository` | `listReviews`, `getReview`, `saveDraft` |
+| `assignment` | `TeamworkGraphGateway` | `findCollaborators(periodFrom, periodTo, revieweeId, candidateIds)` |
+| `rovo` | `RovoGateway` | `suggestEvidence`, `summarizePerson` (+ themes/heatmap in FV-6) |
+| `answer` / `evidence` / `insight` | Persistence ports per use case | Defined in `domain/ports.ts` when the slice is active |
+
+`domain` never imports Forge, SQL, React or adapters. Adapters implement ports and are injected from the resolver.
+
+### 4.4 Proposed API contracts
+
+Internal resolver names; the payloads use **only** fields that exist in the data model. Any new field → `TODO(D-xx)`.
+
+| Resolver | Slice | Payload (existing fields) | Result | Permission |
+| --- | --- | --- | --- | --- |
+| `health` | FV-0 | `ping?` | `Result<HealthResponse>` | Public |
+| `getCurrentUser` | FV-0 | — | `Result<CurrentUserView>` | Authenticated |
+| `setHrGroup` | FV-0 | `group` | `Result<AppConfigResponse>` | Jira admin only (D-06) |
+| `listReviews` | FV-1 | `status?` | `Result<readonly Review[]>` | HR admin; manager filtered by team |
+| `getReview` | FV-1 | `id` | `Result<Review>` | Depending on status and role |
+| `saveDraftReview` | FV-1 | Review + Questions | `Result<Review>` | HR admin |
+| `assignPeers` | FV-2 | `reviewId` | `Result<readonly Assignment[]>` | HR admin |
+| `removePeer` | FV-2 | `assignmentId` | `Result<Assignment>` | HR admin, Draft only |
+| `launchReview` | FV-2 | `reviewId` | `Result<Review>` | HR admin, Draft only |
+| `getMyAssignments` | FV-3 | `reviewId?` | `Result<readonly Assignment[]>` | Participant (own) |
+| `saveAnswer` | FV-3 / FV-4 | `assignmentId`, `questionId`, `rating`, `comment?`, evidence | `Result<Answer>` | Reviewer of the assignment |
+| `submitAssignment` | FV-3 / FV-4 | `assignmentId` | `Result<Assignment>` | Reviewer of the assignment |
+| `suggestEvidence` | FV-4 / FV-6 | `reviewId`, `assignmentId`, `questionId` | `Result<readonly Evidence[]>` | Reviewer; period only |
+| `closeReview` | FV-5 | `reviewId` | `Result<Review>` | HR admin |
+| `getInsights` | FV-5 | `reviewId`, `teamId?`, `project?` | `Result<InsightsView>` (derived DTO) | HR admin / manager (team) |
+| `getPersonAnswers` | FV-5 / FV-8 | `reviewId`, `accountId` | `Result<PersonAnswersView>` (anonymized DTO) | HR admin / manager; D-05 |
+| `summarizePerson` | FV-6 | `reviewId`, `accountId` | `Result<PersonSummary>` | HR admin / manager |
+
+Resolvers reduce `context` to the needed fields at the start, do not throw exceptions, log with `console.error` and return `ok`/`err` (`src/shared/result.ts`). No response DTO includes the `accountId` of a peer author; `src/shared/anonymity.ts` has the `assertNoPeerAuthorLeak` guard for future peer DTOs.
+
+In Custom UI, `invoke` routes to the single resolver declared in the module. `src/app/resolvers.ts` is the composition root that dispatches by `functionKey` to the handlers of each use case, without moving business rules into the dispatcher.
+
+---
+
+## 5. Business rules
+
+### 5.1 Dates
+
+| Concept | Fields | Use |
+| --- | --- | --- |
+| Period under review | `periodFrom`…`periodTo` | Range of the evidence and of the collaboration signals used to assign peers |
+| Review window | `windowOpens`…`windowCloses` | When answering is possible; at `windowCloses` the review moves to Closed |
+
+Validation: `periodFrom < periodTo`, `windowOpens < windowCloses`. All comparisons in the backend.
+
+### 5.2 States
 
 ```
 DRAFT --Launch--> OPEN --windowCloses / Close review--> CLOSED
 ```
 
-No hay vuelta atrás. Al abrir desde la lista: Draft → pestaña People (editable); Open/Closed → pestaña Insights (solo lectura).
+No way back. When opening from the list: Draft → People tab (editable); Open/Closed → Insights tab (read-only).
 
-### 5.3 Asignación de compañeros
+### 5.3 Peer assignment
 
-1. Candidatos: personas de la misma review, excluyendo a la propia persona y a su manager.
-2. `score = 3·workItemsCompartidos + 1·comentariosCruzados + 2·páginasCoeditadas + 2·objetivosCompartidos` en el periodo evaluado. Pesos configurables en código; estos son los iniciales.
-3. Se asignan los 3 candidatos con mayor score, en orden descendente de score total de la persona evaluada.
-4. Límite: un evaluador recibe como máximo **3** evaluaciones peer; si está en el límite, se toma el siguiente candidato.
-5. Si no hay 3 candidatos con score > 0, se completa con personas del mismo equipo con menos carga.
-6. Cada asignación guarda un motivo legible, p. ej. `"14 shared work items · 22 comments"`.
-7. En Draft, RRHH puede quitar un compañero; no puede añadir manualmente en el MVP.
-8. Editar una Draft recalcula la asignación **solo** si cambian el periodo o los equipos.
+1. Candidates: people in the same review, excluding the person themselves and their manager.
+2. `score = 3·sharedWorkItems + 1·crossComments + 2·coEditedPages + 2·sharedGoals` in the reviewed period. Weights configurable in code; these are the initial ones.
+3. The 3 candidates with the highest score are assigned, in descending order of the reviewee's total score.
+4. Limit: a reviewer receives at most **3** peer reviews; if they are at the limit, the next candidate is taken.
+5. If there are not 3 candidates with score > 0, it is filled with people from the same team with the lowest load.
+6. Each assignment stores a human-readable reason, e.g. `"14 shared work items · 22 comments"`.
+7. In Draft, HR can remove a peer; it cannot add manually in the MVP.
+8. Editing a Draft recomputes the assignment **only** if the period or the teams change.
 
-### 5.4 Evidencias
+### 5.4 Evidence
 
-- Self: opcionales. Peer: **obligatoria al menos una si `rating` es 1 o 5**; sin ella no se puede pasar a la siguiente pregunta ni enviar.
-- Tipos: `JIRA`, `CONFLUENCE`, `BITBUCKET`, `GOAL`, `LINK` (pegado manualmente).
-- Solo elementos creados, actualizados o resueltos en `periodFrom..periodTo`.
-- Toda evidencia se guarda con `url` y se abre en pestaña nueva. Con ≥1 evidencia en nota extrema: confirmación en verde.
+- Self: optional. Peer: **at least one is mandatory if `rating` is 1 or 5**; without it the user cannot go to the next question or submit.
+- Types: `JIRA`, `CONFLUENCE`, `BITBUCKET`, `GOAL`, `LINK` (pasted manually).
+- Only items created, updated or resolved within `periodFrom..periodTo`.
+- Every evidence item is saved with its `url` and opens in a new tab. With ≥1 evidence item on an extreme rating: green confirmation.
 
-### 5.5 Anonimato
+### 5.5 Anonymity
 
-- Etiquetas `Peer A`, `Peer B`, `Peer C` estables por persona, orden aleatorio por persona.
-- Notas y comentarios peer de una persona solo si ha respondido **3 de 3**; si no, mensaje de datos ocultos (texto exacto aún no legible en [`05-person-answers.png`](wireframes/05-person-answers.png): **no inventar**).
-- Agregados por equipo o proyecto solo con **≥3 personas**. El wireframe [`04-insights-open.png`](wireframes/04-insights-open.png) indica: `Aggregated data only. Groups under 3 people are hidden. No rankings.`
-- El `accountId` del autor de una respuesta peer **nunca** aparece en la API ni en la UI (salvo la propia persona en `My reviews`).
+- Labels `Peer A`, `Peer B`, `Peer C` stable per person, random order per person.
+- A person's peer ratings and comments only if **3 of 3** have answered; otherwise a hidden-data message (exact text not yet legible in [`05-person-answers.png`](wireframes/05-person-answers.png): **do not invent**).
+- Team or project aggregates only with **≥3 people**. The wireframe [`04-insights-open.png`](wireframes/04-insights-open.png) states: `Aggregated data only. Groups under 3 people are hidden. No rankings.`
+- The `accountId` of the author of a peer answer **never** appears in the API or the UI (except the person themselves in `My reviews`).
 
 ### 5.6 Rovo
 
-| Hace                                                                                                                                                                                    | No hace                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Sugerir evidencias del periodo para cada pregunta; resumir fortalezas, dónde crecer y contexto; detectar temas recurrentes; señalar posibles problemas de contexto por proyecto/cliente | Poner o sugerir notas; ordenar personas por rendimiento; mostrar evidencias fuera del periodo; revelar identidad de peers |
+| Does | Does not do |
+| --- | --- |
+| Suggest evidence from the period for each question; summarize strengths, where to grow and context; detect recurring themes; flag possible context problems by project/client | Give or suggest ratings; order people by performance; show evidence outside the period; reveal peers' identity |
 
-El prompt de guardrails ya está en `manifest.yml`. Las acciones se añaden en FV-6 y siempre pasan por `RovoGateway` con comprobación de permisos en backend. violet = IA, nunca botones ni datos de personas.
+The guardrails prompt is already in `manifest.yml`. The actions are added in FV-6 and always go through `RovoGateway` with permission checks in the backend. Violet = AI, never buttons or people's data.
 
-### 5.7 Completitud y KPIs (cálculo backend)
+### 5.7 Completeness and KPIs (backend computation)
 
-- `Completed = respuestas enviadas / respuestas esperadas` (autoevaluaciones + evaluaciones a compañeros). En Draft se muestra un guion.
-- KPIs Open/Closed: completion, ratings with evidence, self vs peers gap, peer reviews submitted.
-- La UI solo pinta los valores que recibe; no calcula medias, gaps ni umbrales.
+- `Completed = submitted answers / expected answers` (self-reviews + peer reviews). In Draft a dash is shown.
+- Open/Closed KPIs: completion, ratings with evidence, self vs peers gap, peer reviews submitted.
+- The UI only paints the values it receives; it does not compute averages, gaps or thresholds.
 
 ---
 
-## 6. Navegación y pantallas (textos en inglés)
+## 6. Navigation and screens (texts in English)
 
-### 6.0 Copia local de los wireframes
+### 6.0 Local copy of the wireframes
 
-Los 7 PNG están en [`docs/wireframes/`](wireframes/README.md) con transcripción OCR al lado. La tabla siguiente recoge los textos que ya se pueden leer en ellos; **el PNG manda** y el OCR puede tener errores.
+The 7 PNGs are in [`docs/wireframes/`](wireframes/README.md) with an OCR transcription next to them. The screens redesigned in [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (Insights of a review, general Insights, Pending reviews, logo and illustration) are in [`docs/wireframes/v2/`](wireframes/v2/README.md) and prevail over v1. The following table collects the texts that can already be read in them; **the PNG prevails** and the OCR may have errors.
 
-| Wireframe                                                         | Textos visibles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`02-new-review-wizard`](wireframes/02-new-review-wizard.png)     | `New performance review`, `Review name`, `Teams to review`, `Period under review`, `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`, `Review window`, `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.`, `From`, `To`, `Opens`, `Closes`, `Review rules`                                                                                                                                                           |
-| [`03-review-detail-draft`](wireframes/03-review-detail-draft.png) | `Launch email each person their self-review, plus one for every peer review they were assigned.`, `Reviews completed`, `Self-reviews`, `Peer reviews`, `Ratings with evidence`, `Person`, `Manager`, `Peers from Teamwork Graph`, `Showing 5 of 24 people`                                                                                                                                                                                                                                                                                        |
-| [`04-insights-open`](wireframes/04-insights-open.png)             | `Aggregated data only. Groups under 3 people are hidden. No rankings.`, `All teams`, `All projects`, `Ratings by person`, `Peer rating distribution`, `Recurring themes in comments`, `Projects and clients`, `Potential context issue`, `Reviewer calibration`, `Visible to HR only`, `Average given`, `vs. other reviews`, `With evidence`                                                                                                                                                                                                      |
-| [`05-person-answers`](wireframes/05-person-answers.png)           | `Review of Lucia Martin`, `You review as: Peer`, `Anonymous to Lucia`, `Back to insights`, `Self average`, `Peers average`, `Gap`, `Ratings with evidence`, chips `Self` / `Peer A` / `Peer B` / `Peer C`, `Summary by Rovo`, `Strengths`, `Where to grow`, `Context`                                                                                                                                                                                                                                                                             |
-| [`06-my-reviews`](wireframes/06-my-reviews.png)                   | `Your work from Jul 1 - Dec 31, 2026 - answer by Jan 15, 2027`, `Self-review`, `About you - evidence optional`, `Peer review - anonymous`, `Not started`, `2 of 5 answered`, `Continue`, `Start`, `My results`, `Review`, `Self`, `Peers avg`, `Evidence`, `View`                                                                                                                                                                                                                                                                                 |
-| [`07-peer-answer-form`](wireframes/07-peer-answer-form.png)       | `Question 1 of 5`, `Execution`, `Delivers quality work on time`, `Think about what Lucia delivered in this period: quality, deadlines and how reliable her work was for others.`, `Your rating`, `Far below`, `Far above`, `Comment`, `Suggested by Rovo from Teamwork Graph`, `Evidence for this question`, `Tick what supports your rating. Open items in a new tab to check.`, `+ Add evidence by link`, `Previous`, `Save & continue`. Confirmación verde (OCR parcial): `... needs evidence. 2 items attached — you can submit this answer.` |
+| Wireframe | Visible texts |
+| --- | --- |
+| [`02-new-review-wizard`](wireframes/02-new-review-wizard.png) | `New performance review`, `Review name`, `Teams to review`, `Period under review`, `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`, `Review window`, `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.`, `From`, `To`, `Opens`, `Closes`, `Review rules` |
+| [`03-review-detail-draft`](wireframes/03-review-detail-draft.png) | `Launch email each person their self-review, plus one for every peer review they were assigned.`, `Reviews completed`, `Self-reviews`, `Peer reviews`, `Ratings with evidence`, `Person`, `Manager`, `Peers from Teamwork Graph`, `Showing 5 of 24 people` |
+| [`04-insights-open`](wireframes/04-insights-open.png) | `Aggregated data only. Groups under 3 people are hidden. No rankings.`, `All teams`, `All projects`, `Ratings by person`, `Peer rating distribution`, `Recurring themes in comments`, `Projects and clients`, `Potential context issue`, `Reviewer calibration`, `Visible to HR only`, `Average given`, `vs. other reviews`, `With evidence` |
+| [`05-person-answers`](wireframes/05-person-answers.png) | `Review of Lucia Martin`, `You review as: Peer`, `Anonymous to Lucia`, `Back to insights`, `Self average`, `Peers average`, `Gap`, `Ratings with evidence`, chips `Self` / `Peer A` / `Peer B` / `Peer C`, `Summary by Rovo`, `Strengths`, `Where to grow`, `Context` |
+| [`06-my-reviews`](wireframes/06-my-reviews.png) | `Your work from Jul 1 - Dec 31, 2026 - answer by Jan 15, 2027`, `Self-review`, `About you - evidence optional`, `Peer review - anonymous`, `Not started`, `2 of 5 answered`, `Continue`, `Start`, `My results`, `Review`, `Self`, `Peers avg`, `Evidence`, `View` |
+| [`07-peer-answer-form`](wireframes/07-peer-answer-form.png) | `Question 1 of 5`, `Execution`, `Delivers quality work on time`, `Think about what Lucia delivered in this period: quality, deadlines and how reliable her work was for others.`, `Your rating`, `Far below`, `Far above`, `Comment`, `Suggested by Rovo from Teamwork Graph`, `Evidence for this question`, `Tick what supports your rating. Open items in a new tab to check.`, `+ Add evidence by link`, `Previous`, `Save & continue`. Green confirmation (partial OCR): `... needs evidence. 2 items attached — you can submit this answer.` |
 
-### 6.1 Navegación
+### 6.1 Navigation
 
-- `Insights` (HR admin; manager solo su equipo)
+- `Insights` (HR admin; manager only their team)
 - `Reviews` (HR admin)
-- Grupo `Me` → `My reviews` (todos)
+- `Me` group → `My reviews` (everyone)
 
-Los elementos no permitidos no se muestran en la UI **y** se rechazan en el backend.
+Items that are not allowed are not shown in the UI **and** are rejected in the backend.
 
-### 6.2 Reviews — lista
+### 6.2 Reviews — list
 
-Tabla: `Review` (enlace), `Period`, `People`, `Completed` (barra + %, guion en Draft), `Status`. Botón primario `+ Create review`. Orden: Draft, Open, Closed; cada grupo por fecha descendente.
+Table: `Review` (link), `Period`, `People`, `Completed` (bar + %, dash in Draft), `Status`. Primary button `+ Create review`. Order: Draft, Open, Closed; each group by date descending.
 
-### 6.3 Wizard nueva review / editar
+### 6.3 New review / edit wizard
 
-Wizard **vertical a la izquierda**: `Details`, `People`, `Questions`. Debajo, acordeón `Review rules` cerrado por defecto.
+**Vertical** wizard on the left: `Details`, `People`, `Questions`. Below, a `Review rules` accordion closed by default.
 
-- `Details`: `Review name`; `Period under review` (From/To) con `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`; `Review window` (Opens/Closes) con `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.` (`02-new-review-wizard`).
-- `People`: selección de equipos (Jira Teams o grupos) con número de personas.
-- `Questions`: plantilla de 5 competencias, escala 1–5; añadir, editar, reordenar, quitar.
-- `Save review`: guarda como Draft, calcula asignación y lleva al detalle.
+- `Details`: `Review name`; `Period under review` (From/To) with `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`; `Review window` (Opens/Closes) with `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.` (`02-new-review-wizard`).
+- `People`: team selection (Jira Teams or groups) with number of people.
+- `Questions`: template of 5 competencies, 1–5 scale; add, edit, reorder, remove.
+- `Save review`: saves as Draft, computes the assignment and goes to the detail.
 
-### 6.4 Detalle de review
+### 6.4 Review detail
 
-Pestañas siempre `Insights · People · Details`. Cabecera: nombre, estado y botón `Share` (copia enlace). En Draft, además `Launch review`.
+Tabs always `Insights · People · Details`. Header: name, status and a `Share` button (copies the link). In Draft, also `Launch review`.
 
 **Draft**
 
-- Insights: estado vacío `No insights yet` + botón Launch.
-- People: 4 KPIs a cero (`Reviews completed`, `Self-reviews 0/N`, `Peer reviews 0/M`, `Ratings with evidence`). Tabla `Person`, `Manager`, `Peers`; cada peer es un chip con × para quitar. Sin alertas.
-- Details: resumen + `Edit details` (abre el wizard).
-- `Launch review`: confirmación → Open + invitaciones (D-01). El wireframe `03-review-detail-draft` añade el texto `Launch email each person their self-review, plus one for every peer review they were assigned.`
+- Insights: empty state `No insights yet` + Launch button.
+- People: 4 KPIs at zero (`Reviews completed`, `Self-reviews 0/N`, `Peer reviews 0/M`, `Ratings with evidence`). Table `Person`, `Manager`, `Peers`; each peer is a chip with × to remove. No alerts.
+- Details: summary + `Edit details` (opens the wizard).
+- `Launch review`: confirmation → Open + invitations (D-01). The `03-review-detail-draft` wireframe adds the text `Launch email each person their self-review, plus one for every peer review they were assigned.`
 
 **Open / Closed**
 
-- Insights (por defecto): filtros de equipo y proyecto; KPIs completion, ratings with evidence, self vs peers gap, peer reviews submitted.
-- `Ratings by person`: `Person`, `Self`, `Peers avg`, `Gap`, `Evidence`, botón `View answers`.
-- Distribución de notas, temas recurrentes, mapa de calor por proyecto/cliente con señal de posible problema de contexto, calibración de evaluadores solo HR admin (D-03).
-- People (solo lectura): `Person`, `Manager`, `Peers`, `Self-review`, `Peer reviews (x of 3)`.
-- Details: solo lectura.
+- Insights (default): team and project filters; KPIs completion, ratings with evidence, self vs peers gap, peer reviews submitted.
+- `Ratings by person`: `Person`, `Self`, `Peers avg`, `Gap`, `Evidence`, `View answers` button.
+- Ratings distribution, recurring themes, heatmap by project/client with a possible context-problem signal, reviewer calibration for HR admin only (D-03).
+- People (read-only): `Person`, `Manager`, `Peers`, `Self-review`, `Peer reviews (x of 3)`.
+- Details: read-only.
 
 ### 6.5 My reviews
 
-- Una card por review Open con tareas pendientes: autoevaluación y evaluaciones peer pendientes, con estado `Not started` o `x of 5 answered`, y botón `Start` / `Continue`. **Lo ya enviado no aparece.** Cabecera del wireframe `06-my-reviews`: `Your work from Jul 1 - Dec 31, 2026 - answer by Jan 15, 2027`.
-- Tabla `My results`: reviews cerradas sobre mí, columnas `Self`, `Peers avg`, `Evidence` y `View`.
+- One card per Open review with pending tasks: pending self-review and peer reviews, with status `Not started` or `x of 5 answered`, and a `Start` / `Continue` button. **What has already been submitted does not appear.** Header of the `06-my-reviews` wireframe: `Your work from Jul 1 - Dec 31, 2026 - answer by Jan 15, 2027`.
+- `My results` table: closed reviews about me, columns `Self`, `Peers avg`, `Evidence` and `View`.
 
-### 6.6 Formulario de evaluación
+### 6.6 Review form
 
-- Una pregunta por pantalla + barra de progreso.
-- Etiquetas de contexto: rol (`Self` / `Peer`), `Anonymous to X` en peers y fecha límite.
-- Escala 1–5: `Far below`, `Below`, `Meets`, `Above`, `Far above`. Comentario opcional.
-- Panel `Suggested by Rovo from Teamwork Graph` (`Evidence for this question`): elementos del periodo con checkbox, título enlazado (nueva pestaña) y opción `+ Add evidence by link`. Texto del wireframe: `Tick what supports your rating. Open items in a new tab to check.`
-- Peer con nota 1 o 5 y 0 evidencias: mensaje de aviso y `Next` bloqueado. Con ≥1: confirmación en verde.
-- Guardado automático; `Continue` retoma en la primera pregunta sin responder.
+- One question per screen + progress bar.
+- Context labels: role (`Self` / `Peer`), `Anonymous to X` for peers and deadline.
+- 1–5 scale: `Far below`, `Below`, `Meets`, `Above`, `Far above`. Optional comment.
+- `Suggested by Rovo from Teamwork Graph` panel (`Evidence for this question`): items from the period with a checkbox, a linked title (new tab) and a `+ Add evidence by link` option. Wireframe text: `Tick what supports your rating. Open items in a new tab to check.`
+- Peer with rating 1 or 5 and 0 evidence: warning message and `Next` blocked. With ≥1: green confirmation.
+- Autosave; `Continue` resumes at the first unanswered question.
 
-### 6.7 Respuestas de una persona (NICE TO HAVE, FV-8)
+### 6.7 A person's answers (NICE TO HAVE, FV-8)
 
-Ruta propia desde `View answers`. Breadcrumb, nombre, `Back to insights`, flechas anterior/siguiente. KPIs: `Self average`, `Peers average`, `Gap`, `Ratings with evidence`. Por pregunta: chips `Self`, `Peer A`, `Peer B`, `Peer C`, media de compañeros y comentarios con evidencias clicables. Columna derecha: `Summary by Rovo` (`Strengths`, `Where to grow`, `Context`). Sin 3 de 3: ocultar peers y aviso.
+Own route from `View answers`. Breadcrumb, name, `Back to insights`, previous/next arrows. KPIs: `Self average`, `Peers average`, `Gap`, `Ratings with evidence`. Per question: chips `Self`, `Peer A`, `Peer B`, `Peer C`, peers' average and comments with clickable evidence. Right column: `Summary by Rovo` (`Strengths`, `Where to grow`, `Context`). Without 3 of 3: hide peers and show a notice.
 
-### 6.8 Insights generales (NICE TO HAVE, FV-9)
+### 6.8 General Insights (NICE TO HAVE, FV-9)
 
-Comparativa entre reviews cerradas; selector `últimas 3 reviews` / `últimos 2 años` y filtro de equipo. KPIs con variación: nota media peer, % con evidencias, completion, self vs peers gap. Nota por competencia y periodo, % con evidencias, heatmap de equipos, temas al alza/estable/a la baja.
+Comparison across closed reviews; selector `last 3 reviews` / `last 2 years` and a team filter. KPIs with variation: peer average rating, % with evidence, completion, self vs peers gap. Rating per competency and period, % with evidence, team heatmap, themes rising/stable/falling.
 
 ### 6.9 My results (NICE TO HAVE, FV-8)
 
-Solo con review `CLOSED`. KPIs: self-rating, peers average, evidence items. Barras Self vs Peers por pregunta y `Summary by Rovo`. **Nunca** respuestas individuales de compañeros.
+Only with a `CLOSED` review. KPIs: self-rating, peers average, evidence items. Self vs Peers bars per question and `Summary by Rovo`. **Never** individual peer answers.
 
 ---
 
-## 7. Diseño y tokens
+## 7. Design and tokens
 
-La identidad se traduce a ADS; los hex son referencia de marca, **no estilos inline**. Usar componentes ADS, `xcss` y `token()`; consultar la MCP `ads` antes de escribir UI y `ads_get_a11y_guidelines` para botones/forms/foco.
+The identity is translated into ADS; the hex values are a brand reference, **not inline styles**. Use ADS components, `xcss` and `token()`; consult the `ads` MCP before writing UI and `ads_get_a11y_guidelines` for buttons/forms/focus.
 
-| Color                           | Hex                               | Uso semántico                                 |
-| ------------------------------- | --------------------------------- | --------------------------------------------- |
-| Ink                             | `#172038`                         | Texto y wordmark                              |
-| Teal 300 / Fair Teal / Teal 700 | `#7FD1C9` / `#109A90` / `#0B7A74` | Peers: rellenos / gráficos / texto y acciones |
-| Self Amber / Amber 700          | `#F4A62A` / `#9A5A00`             | Self: gráficos / texto                        |
-| Rovo Violet                     | `#6B5BD2`                         | Solo IA (sugerencias y resúmenes)             |
-| Mist                            | `#F4F7F8`                         | Superficies                                   |
+| Color | Hex | Semantic use |
+| --- | --- | --- |
+| Ink | `#172038` | Text and wordmark |
+| Teal 300 / Fair Teal / Teal 700 | `#7FD1C9` / `#109A90` / `#0B7A74` | Peers: fills / charts / text and actions |
+| Self Amber / Amber 700 | `#F4A62A` / `#9A5A00` | Self: charts / text |
+| Rovo Violet | `#6B5BD2` | AI only (suggestions and summaries) |
+| Mist | `#F4F7F8` | Surfaces |
 
-Reglas especiales: ámbar nunca para warnings; violeta nunca para botones ni datos de personas; estados (success/warning/error) vienen de ADS; en gráficos ámbar = self, teal = media de peers. Logo: 3 arcos teal (peers) + centro ámbar (persona), sin contacto entre ellos.
-
----
-
-## 8. Estrategia de tests
-
-### Mínimos no negociables (`AGENTS.md` §7)
-
-| Prueba                                                        | Slice     | Descubrimiento                                                       |
-| ------------------------------------------------------------- | --------- | -------------------------------------------------------------------- |
-| Asignación: límite de 3, fallback y motivo legible            | FV-2      | `src/assignment/domain/services/__tests__/assignPeers.test.ts`       |
-| Evidencia obligatoria en notas 1 y 5                          | FV-4      | `src/evidence/domain/services/__tests__/validateEvidence.test.ts`    |
-| Anonimato: <3 respuestas peer oculto y sin `accountId` en API | FV-4/FV-5 | `src/insight/domain/services/__tests__/anonymizePeerAnswers.test.ts` |
-| `Result` helpers                                              | Bootstrap | `src/shared/__tests__/result.test.ts` (hecho)                        |
-
-Toda regla nueva añade su test unitario junto al servicio. Los servicios se prueban con puertos falsos (sin Forge). Los resolvers se comprueban por separado: permisos denegados devuelven `err`, nunca lanzan.
+Special rules: amber never for warnings; violet never for buttons or people's data; states (success/warning/error) come from ADS; in charts amber = self, teal = peer average. Logo: 3 teal arcs (peers) + amber center (person), with no contact between them.
 
 ---
 
-## 9. Plan de paralelización
+## 8. Test strategy
 
-### 9.1 Carriles
+### Non-negotiable minimums (`AGENTS.md` §7)
 
-| Carril              | Responsabilidad                                              | Ficheros que posee                                                                | Puede empezar cuando                                  |
-| ------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `C` Contratos       | DTOs, puertos, tipos de API, TODOs de decisiones             | `src/shared/types/**`, `<entity>/domain/ports.ts`, `static/frontend/src/types/**` | Al abrir el slice                                     |
-| `D` Dominio         | Casos de uso puros, un fichero por caso de uso               | `<entity>/domain/services/**` y sus `__tests__`                                   | Tras `C`                                              |
-| `I` Infraestructura | Adapters SQL / Teamwork Graph / Rovo / identidad             | `<entity>/infrastructure/**`, `src/shared/infrastructure/sql/**`                  | Tras `C`                                              |
-| `R` Resolvers       | Permisos, payload → caso de uso → `Result`                   | `<entity>/resolvers/**`, `manifest.yml` si añade función                          | Tras `D` e `I`                                        |
-| `U` UI              | Páginas, features, componentes, hooks, adapters frontend     | `static/frontend/src/**`                                                          | Tras `C` (trabaja contra la interfaz del puerto)      |
-| `T` Tests/datos     | Tests de integración, fixtures, datos semilla, guion de demo | `__tests__`, `docs/DEMO.md`, semilla                                              | En paralelo con `D` salvo los tests que requieren `I` |
+| Test | Slice | Location |
+| --- | --- | --- |
+| Assignment: limit of 3, fallback and human-readable reason | FV-2 | `src/assignment/domain/services/__tests__/assignPeers.test.ts` |
+| Evidence mandatory on ratings 1 and 5 | FV-4 | `src/evidence/domain/services/__tests__/validateEvidence.test.ts` |
+| Anonymity: <3 peer answers hidden and no `accountId` in the API | FV-4/FV-5 | `src/insight/domain/services/__tests__/anonymizePeerAnswers.test.ts` |
+| `Result` helpers | Bootstrap | `src/shared/__tests__/result.test.ts` (done) |
 
-### 9.2 Olas dentro de un slice
+Every new rule adds its unit test next to the service. Services are tested with fake ports (no Forge). Resolvers are checked separately: denied permissions return `err`, they never throw.
+
+---
+
+## 9. Parallelization plan
+
+### 9.1 Lanes
+
+| Lane | Responsibility | Files it owns | Can start when |
+| --- | --- | --- | --- |
+| `C` Contracts | DTOs, ports, API types, decision TODOs | `src/shared/types/**`, `<entity>/domain/ports.ts`, `static/frontend/src/types/**` | When the slice opens |
+| `D` Domain | Pure use cases, one file per use case | `<entity>/domain/services/**` and their `__tests__` | After `C` |
+| `I` Infrastructure | SQL / Teamwork Graph / Rovo / identity adapters | `<entity>/infrastructure/**`, `src/shared/infrastructure/sql/**` | After `C` |
+| `R` Resolvers | Permissions, payload → use case → `Result` | `<entity>/resolvers/**`, `manifest.yml` if it adds a function | After `D` and `I` |
+| `U` UI | Pages, features, components, hooks, frontend adapters | `static/frontend/src/**` | After `C` (works against the port interface) |
+| `T` Tests/data | Integration tests, fixtures, seed data, demo script | `__tests__`, `docs/DEMO.md`, seed | In parallel with `D` except tests that require `I` |
+
+### 9.2 Waves within a slice
 
 ```
-Ola 1 (secuencial):  C  → congela contratos del slice
-Ola 2 (PARALELO):    D  |  I  |  U  |  T(fixtures)
-Ola 3 (PARALELO):    R  |  T(tests que necesitan adapters)
-Ola 4 (secuencial):  integración + npm run validate + forge lint + reporte
+Wave 1 (sequential): C  → freezes the slice's contracts
+Wave 2 (PARALLEL):    D  |  I  |  U  |  T(fixtures)
+Wave 3 (PARALLEL):    R  |  T(tests that need adapters)
+Wave 4 (sequential):  integration + npm run validate + forge lint + report
 ```
 
-### 9.3 Reglas para evitar colisiones
+### 9.3 Rules to avoid collisions
 
-- Un solo agente escribe `src/shared/types/**` y `manifest.yml` por ola. Si otra tarea necesita un cambio ahí, lo pide al carril `C`.
-- Cada caso de uso es un fichero distinto: dos agentes pueden trabajar en `assignPeers.ts` y `validateEvidence.ts` simultáneamente sin solapamiento.
-- Los componentes ADS se crean en `static/frontend/src/components/` y las features en `static/frontend/src/features/<slice>/`; nadie edita `App.tsx` salvo el carril `U` del slice que añade la ruta.
-- Si una decisión `D-xx` está abierta, el carril `D` puede implementar la lógica **inyectando el valor pendiente por parámetro** y dejando `TODO(D-xx)`; el carril `R` no puede cablear la fuente real hasta que se cierre.
+- Only one agent writes `src/shared/types/**` and `manifest.yml` per wave. If another task needs a change there, it asks lane `C`.
+- Each use case is a separate file: two agents can work on `assignPeers.ts` and `validateEvidence.ts` simultaneously without overlap.
+- ADS components are created in `static/frontend/src/components/` and features in `static/frontend/src/features/<slice>/`; nobody edits `App.tsx` except lane `U` of the slice that adds the route.
+- If a `D-xx` decision is open, lane `D` can implement the logic **injecting the pending value as a parameter** and leaving a `TODO(D-xx)`; lane `R` cannot wire the real source until it is closed.
 
-### 9.4 Si se paralelizan varios slices (requiere autorización)
+### 9.4 If several slices are parallelized (requires authorization)
 
-| Slice       | Solapa con                                       | Riesgo                               |
-| ----------- | ------------------------------------------------ | ------------------------------------ |
-| FV-1 / FV-2 | `review` (ReviewRepository, resolvers de Review) | Alto: misma entidad y mismo wizard   |
-| FV-3 / FV-4 | `answer`, `evidence`, formulario                 | Alto: mismo componente de formulario |
-| FV-5 / FV-6 | `insight`, `rovo`, pantalla de Insights          | Medio: mismo DTO de insights         |
-| FV-7        | Tomado de todos                                  | Solo puede empezar al final          |
-| FV-8 / FV-9 | `insight`, página de insights                    | Bajo entre sí, alto con FV-5         |
+| Slice | Overlaps with | Risk |
+| --- | --- | --- |
+| FV-1 / FV-2 | `review` (ReviewRepository, Review resolvers) | High: same entity and same wizard |
+| FV-3 / FV-4 | `answer`, `evidence`, form | High: same form component |
+| FV-5 / FV-6 | `insight`, `rovo`, Insights screen | Medium: same insights DTO |
+| FV-7 | Drawn from all | Can only start at the end |
+| FV-8 / FV-9 | `insight`, insights page | Low between them, high with FV-5 |
 
-Conclusión: el paralelismo seguro es **intraslice**; el interestlice solo para tareas de documentación/semilla que no toquen código de producto.
-
----
-
-## 10. Desglose de tareas por slice
-
-Leyenda: `C` contratos · `D` dominio · `I` infraestructura · `R` resolvers · `U` UI · `T` tests/datos. Las tareas de la misma ola se ejecutan en paralelo.
-
-### FV-0 — App instalable y esqueleto por rol
-
-**Objetivo:** menú por rol, `health`, DDL, full page sin errores. **Decisiones aplicadas:** D-03 (anonimato absoluto) y D-06 (grupo HR configurable solo por jira-admin). La presentación de la calibración sigue pendiente para FV-5/FV-6 y el origen de equipos para FV-1.
-
-| ID     | Carril | Tarea                                                                                                    | Ficheros / salida                                                      | Estado |
-| ------ | ------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
-| FV0-01 | C      | Definir `CurrentUserView`, `MenuKey`, `JiraIdentity`, DTOs de config y guarda D-03                         | `src/shared/types/**`, `src/shared/anonymity.ts`, `src/identity/domain/ports.ts` | Hecho  |
-| FV0-02 | D      | Casos de uso `resolveMenuForUser`, `resolveCurrentUser` e `isSiteAdmin`                                   | `src/identity/domain/services/**`                                      | Hecho  |
-| FV0-03 | I      | Adapter de identidad desde Jira `/myself?expand=groups`; repos SQL de roles y de `app_config`              | `src/identity/infrastructure/**`                                       | Hecho  |
-| FV0-04 | R      | Resolvers `getCurrentUser`/`setHrGroup` con `Result`, permisos y composition root del módulo               | `src/identity/resolvers/**`, `src/app/resolvers.ts`                    | Hecho  |
-| FV0-05 | U      | Shell con navegación `Insights`, `Reviews`, `Me > My reviews` filtrada por el menú devuelto por backend   | `static/frontend/src/app/**`, `components/`, `features/identity/**`    | Hecho  |
-| FV0-06 | T      | Tests de menú por rol, configuración HR, admin check, anonimato y `health`                                | `__tests__` junto a servicios                                          | Hecho (18 tests) |
-| FV0-07 | T      | Verificar full page en `david-dev`: consola limpia, DDL creado y datos para roles no-HR                   | `docs/DEMO.md`                                                         | Parcial: deploy/install hechos; verificación visual pendiente (D-07) |
-
-**Menú derivado en backend:** HR admin → `Insights`, `Reviews`, `My reviews`; manager → `Insights`, `My reviews`; participante → `My reviews`. El frontend no calcula roles ni permisos.
-
-**Criterios:** `forge lint` limpio; `npm run validate` limpio; `health` devuelve `Result` sin lanzar; 8 tablas con DDL idempotente y un único `migrationRunner` (los resolvers FV-0 lo ejecutan de forma memoizada para que la primera invocación no dependa del trigger horario); app desplegada e instalada con scope `read:jira-user`. **Pendiente:** comprobar en navegador que no hay errores de consola y que el menú oculto funciona para manager/participante cuando existan datos semilla (D-07).
+Conclusion: safe parallelism is **intra-slice**; cross-slice only for documentation/seed tasks that do not touch product code.
 
 ---
 
-### FV-1 — HR crea una review en Draft
+## 10. Task breakdown per slice
 
-**Objetivo:** lista + wizard (Details/People/Questions) + detalle Draft. **Decisiones aplicadas:** D-04 (manager desde Teamwork Graph) y D-06 (equipos = Jira Teams de Teamwork Graph).
+Legend: `C` contracts · `D` domain · `I` infrastructure · `R` resolvers · `U` UI · `T` tests/data. Tasks in the same wave run in parallel.
 
-| ID     | Carril | Tarea                                                                                                         | Ficheros / salida                                                  | Ola | Depende        |
-| ------ | ------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --- | -------------- |
-| FV1-01 | C      | DTOs `ListReviewsQuery`, `CreateReviewInput`, `ReviewView`; validar que no aparecen campos nuevos             | `src/shared/types/**`, `src/review/domain/ports.ts`                | 1   | —              |
-| FV1-02 | D      | `validateReviewInput.ts`: `periodFrom < periodTo`, `windowOpens < windowCloses`, ≥1 equipo, ≥1 pregunta       | `src/review/domain/services/validateReviewInput.ts` + test         | 2   | FV1-01         |
-| FV1-03 | D      | `saveDraftReview.ts`: UUID, plantilla de 5 competencias, escala 1–5, recálculo solo si cambia periodo/equipos | `src/review/domain/services/saveDraftReview.ts` + test             | 2   | FV1-01         |
-| FV1-04 | I      | `SqlReviewRepository`: `listReviews`, `getReview`, `saveDraft` + Questions                                    | `src/review/infrastructure/**`                                     | 2   | FV1-01         |
-| FV1-05 | R      | Resolvers `listReviews`, `getReview`, `saveDraftReview` con permisos HR admin                                 | `src/review/resolvers/**`                                          | 3   | FV1-02…04      |
-| FV1-06 | U      | Página `Reviews` + tabla con orden Draft/Open/Closed y `Completed`                                            | `static/frontend/src/pages/ReviewsPage.tsx`, `features/reviews/**` | 2   | FV1-01         |
-| FV1-07 | U      | Wizard vertical con 3 pasos y acordeón `Review rules`; navegación entre pasos visitados                       | `static/frontend/src/features/reviewWizard/**`                     | 2   | FV1-01         |
-| FV1-08 | U      | Detalle Draft: pestañas, 4 KPIs a cero, tabla Person/Manager/Peers con chips ×                                | `static/frontend/src/features/reviewDetail/**`                     | 2   | FV1-01         |
-| FV1-09 | T      | Tests de validación, orden de lista y recálculo condicional                                                   | `__tests__`                                                        | 2   | FV1-02, FV1-03 |
-| FV1-10 | T      | D-04 y D-06 cerradas: manager vía `reports-to`, equipos vía Jira Teams; sin TODO pendiente                    | `docs/DECISIONS.md`, reporte                                       | 4   | —              |
+### FV-0 — Installable app and role-based skeleton
 
-**Criterios:** ver `SLICES.md` FV-1. D-04 y D-06 resueltas; People y recálculo usan Jira Teams y relación `reports-to`.
+**Goal:** role-based menu, `health`, DDL, full page without errors. **Decisions applied:** D-03 (absolute anonymity) and D-06 (HR group configurable only by jira-admin). The presentation of calibration is still pending for FV-5/FV-6 and the origin of teams for FV-1.
 
----
+| ID | Lane | Task | Files / output | Status |
+| --- | --- | --- | --- | --- |
+| FV0-01 | C | Define `CurrentUserView`, `MenuKey`, `JiraIdentity`, config DTOs and the D-03 guard | `src/shared/types/**`, `src/shared/anonymity.ts`, `src/identity/domain/ports.ts` | Done |
+| FV0-02 | D | Use cases `resolveMenuForUser`, `resolveCurrentUser` and `isSiteAdmin` | `src/identity/domain/services/**` | Done |
+| FV0-03 | I | Identity adapter from Jira `/myself?expand=groups`; SQL repos for roles and `app_config` | `src/identity/infrastructure/**` | Done |
+| FV0-04 | R | `getCurrentUser`/`setHrGroup` resolvers with `Result`, permissions and the module's composition root | `src/identity/resolvers/**`, `src/app/resolvers.ts` | Done |
+| FV0-05 | U | Shell with `Insights`, `Reviews`, `Me > My reviews` navigation filtered by the menu returned by the backend | `static/frontend/src/app/**`, `components/`, `features/identity/**` | Done |
+| FV0-06 | T | Tests for role-based menu, HR configuration, admin check, anonymity and `health` | `__tests__` next to the services | Done (18 tests) |
+| FV0-07 | T | Verify the full page in `david-dev`: clean console, DDL created and data for non-HR roles | `docs/DEMO.md` | Partial: deploy/install done; visual verification pending (D-07) |
 
-### FV-2 — Asignación 360 y lanzamiento
+**Menu derived in the backend:** HR admin → `Insights`, `Reviews`, `My reviews`; manager → `Insights`, `My reviews`; participant → `My reviews`. The frontend does not compute roles or permissions.
 
-**Objetivo:** calcular peers desde Teamwork Graph, explicar motivo, lanzar. **Bloqueado por:** D-01.
-
-| ID     | Carril | Tarea                                                                                                    | Ficheros / salida                                             | Ola | Depende        |
-| ------ | ------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --- | -------------- |
-| FV2-01 | C      | `CollaborationSignal`, `FindCollaboratorsInput`, DTO de `Assignment` con `reason`                        | `src/assignment/domain/entities.ts`, `ports.ts`               | 1   | FV1-01         |
-| FV2-02 | D      | `scoreCollaboration.ts`: fórmula exacta con pesos constantes                                             | `src/assignment/domain/services/scoreCollaboration.ts` + test | 2   | FV2-01         |
-| FV2-03 | D      | `assignPeers.ts`: excluir propio/manager, top 3, límite 3 por evaluador, fallback equipo, motivo legible | `src/assignment/domain/services/assignPeers.ts` + test        | 2   | FV2-01, FV2-02 |
-| FV2-04 | I      | `TeamworkGraphCollaboratorsGateway`: señales dentro de `periodFrom..periodTo`                            | `src/assignment/infrastructure/**`                            | 2   | FV2-01         |
-| FV2-05 | I      | Persistencia de Assignment + `removePeer`                                                                | `src/assignment/infrastructure/**`                            | 2   | FV2-01         |
-| FV2-06 | R      | Resolvers `assignPeers`, `removePeer`, `launchReview` (solo Draft, HR admin); TODO(D-01) invitaciones    | `src/assignment/resolvers/**`                                 | 3   | FV2-03…05      |
-| FV2-07 | U      | Chips de peers con × en People; confirmación de `Launch review`                                          | `static/frontend/src/features/reviewDetail/**`                | 2   | FV2-01         |
-| FV2-08 | T      | Tests obligatorios: límite 3, fallback, motivo; test de invitaciones pendiente de D-01                   | `src/assignment/domain/services/__tests__/**`                 | 2   | FV2-03         |
-
-**Criterios:** fórmula, límite, fallback, motivo y tests; invitaciones **bloqueadas** por D-01.
+**Criteria:** clean `forge lint`; clean `npm run validate`; `health` returns `Result` without throwing; 8 tables with idempotent DDL and a single `migrationRunner` (the FV-0 resolvers run it memoized so the first invocation does not depend on the hourly trigger); app deployed and installed with the `read:jira-user` scope. **Pending:** check in the browser that there are no console errors and that the hidden menu works for manager/participant once seed data exists (D-07).
 
 ---
 
-### FV-3 — Autoevaluación del participante
+### FV-1 — HR creates a review in Draft
 
-**Objetivo:** formulario self de una pregunta por pantalla, guardado automático. **Bloqueado por:** D-08 (prompts).
+**Goal:** list + wizard (Details/People/Questions) + Draft detail. **Decisions applied:** D-04 (manager from Teamwork Graph) and D-06 (teams = Jira Teams from Teamwork Graph).
 
-| ID     | Carril | Tarea                                                                                                      | Ficheros / salida                                                      | Ola | Depende        |
-| ------ | ------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --- | -------------- |
-| FV3-01 | C      | Puertos `AnswerRepository`, view model del formulario (rol, deadline, progreso)                            | `src/answer/domain/ports.ts`, `static/frontend/src/types/**`           | 1   | —              |
-| FV3-02 | D      | `saveAnswer.ts` y `submitAssignment.ts`: escala 1–5, comentario opcional, `updatedAt`                      | `src/answer/domain/services/**` + tests                                | 2   | FV3-01         |
-| FV3-03 | D      | `resumeAtFirstUnanswered.ts`: índice de la primera pregunta sin responder                                  | `src/answer/domain/services/**` + test                                 | 2   | FV3-01         |
-| FV3-04 | I      | `SqlAnswerRepository`                                                                                      | `src/answer/infrastructure/**`                                         | 2   | FV3-01         |
-| FV3-05 | R      | Resolvers `getMyAssignments`, `saveAnswer`, `submitAssignment`; permiso reviewer                           | `src/answer/resolvers/**`, `src/assignment/resolvers/**`               | 3   | FV3-02…04      |
-| FV3-06 | U      | `My reviews`: cards con `Start`/`Continue`, estado `Not started` / `x of 5 answered`, ocultar enviadas     | `static/frontend/src/pages/MyReviewsPage.tsx`, `features/myReviews/**` | 2   | FV3-01         |
-| FV3-07 | U      | Formulario: barra de progreso, etiquetas `Self`, fecha límite, escala `Far below…Far above`, guardado auto | `static/frontend/src/features/answerForm/**`                           | 2   | FV3-01         |
-| FV3-08 | T      | Tests de guardado/reanudación y de que evidencias self son opcionales                                      | `__tests__`                                                            | 2   | FV3-02, FV3-03 |
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV1-01 | C | DTOs `ListReviewsQuery`, `CreateReviewInput`, `ReviewView`; validate that no new fields appear | `src/shared/types/**`, `src/review/domain/ports.ts` | 1 | — |
+| FV1-02 | D | `validateReviewInput.ts`: `periodFrom < periodTo`, `windowOpens < windowCloses`, ≥1 team, ≥1 question | `src/review/domain/services/validateReviewInput.ts` + test | 2 | FV1-01 |
+| FV1-03 | D | `saveDraftReview.ts`: UUID, 5-competency template, 1–5 scale, recomputation only if period/teams change | `src/review/domain/services/saveDraftReview.ts` + test | 2 | FV1-01 |
+| FV1-04 | I | `SqlReviewRepository`: `listReviews`, `getReview`, `saveDraft` + Questions | `src/review/infrastructure/**` | 2 | FV1-01 |
+| FV1-05 | R | `listReviews`, `getReview`, `saveDraftReview` resolvers with HR admin permissions | `src/review/resolvers/**` | 3 | FV1-02…04 |
+| FV1-06 | U | `Reviews` page + table ordered Draft/Open/Closed with `Completed` | `static/frontend/src/pages/ReviewsPage.tsx`, `features/reviews/**` | 2 | FV1-01 |
+| FV1-07 | U | Vertical wizard with 3 steps and a `Review rules` accordion; navigation between visited steps | `static/frontend/src/features/reviewWizard/**` | 2 | FV1-01 |
+| FV1-08 | U | Draft detail: tabs, 4 KPIs at zero, Person/Manager/Peers table with × chips | `static/frontend/src/features/reviewDetail/**` | 2 | FV1-01 |
+| FV1-09 | T | Tests for validation, list order and conditional recomputation | `__tests__` | 2 | FV1-02, FV1-03 |
+| FV1-10 | T | D-04 and D-06 closed: manager via `reports-to`, teams via Jira Teams; no pending TODO | `docs/DECISIONS.md`, report | 4 | — |
 
----
-
-### FV-4 — Evaluación de compañero con evidencia Rovo y anonimato
-
-**Objetivo:** evidencias obligatorias en 1/5, panel Rovo, anonimato real. **Bloqueado por:** D-05, D-08.
-
-| ID     | Carril | Tarea                                                                                                                            | Ficheros / salida                                                                 | Ola | Depende        |
-| ------ | ------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --- | -------------- |
-| FV4-01 | C      | `SuggestEvidenceInput`, `Evidence`, view model anonimizado (`Peer A/B/C`, sin `accountId`)                                       | `src/evidence/domain/ports.ts`, `src/shared/types/**`, `src/rovo/domain/ports.ts` | 1   | —              |
-| FV4-02 | D      | `validateEvidence.ts`: rating 1 o 5 requiere ≥1 evidencia; tipos permitidos; URL obligatoria                                     | `src/evidence/domain/services/validateEvidence.ts` + test                         | 2   | FV4-01         |
-| FV4-03 | D      | `filterEvidenceByPeriod.ts`: creado/actualizado/resuelto en `periodFrom..periodTo`                                               | `src/evidence/domain/services/filterEvidenceByPeriod.ts` + test                   | 2   | FV4-01         |
-| FV4-04 | D      | `anonymizePeerAnswers.ts`: etiquetas estables, orden aleatorio, sin `accountId`, ocultar si <3 de 3                              | `src/insight/domain/services/anonymizePeerAnswers.ts` + test                      | 2   | FV4-01         |
-| FV4-05 | I      | `RovoEvidenceGateway` (usa `RovoGateway`); TODO(D-08) para prompts/acciones                                                      | `src/rovo/infrastructure/**`                                                      | 2   | FV4-01         |
-| FV4-06 | I      | Persistencia de Evidence                                                                                                         | `src/evidence/infrastructure/**`                                                  | 2   | FV4-01         |
-| FV4-07 | R      | Resolvers `suggestEvidence` y `saveAnswer` con validación Peers + filtro de periodo                                              | `src/evidence/resolvers/**`, `src/answer/resolvers/**`                            | 3   | FV4-02…06      |
-| FV4-08 | U      | Formulario Peer: etiqueta `Anonymous to X`, panel `Suggested by Rovo`, checkbox, enlaces nueva pestaña, `+ Add evidence by link` | `static/frontend/src/features/answerForm/**`                                      | 2   | FV4-01         |
-| FV4-09 | U      | Bloqueo de `Next` en 1/5 sin evidencias; confirmación verde con ≥1                                                               | `static/frontend/src/features/answerForm/**`                                      | 2   | FV4-01         |
-| FV4-10 | T      | Tests obligatorios: evidencia 1/5, anonimato <3, auditoría de `accountId` en respuestas                                          | `__tests__`                                                                       | 2   | FV4-02, FV4-04 |
-
-**Criterios:** todos salvo los textos exactos del aviso de datos ocultos y el alcance de `View answers` (D-05/D-08).
+**Criteria:** see `SLICES.md` FV-1. D-04 and D-06 resolved; People and recomputation use Jira Teams and the `reports-to` relationship.
 
 ---
 
-### FV-5 — Cierre e Insights por review
+### FV-2 — 360 assignment and launch
 
-**Objetivo:** cierre, KPIs, tabla de notas, temas, heatmap, calibración HR. **Bloqueado por:** D-02, D-03, D-05.
+**Goal:** compute peers from Teamwork Graph, explain the reason, launch. **Blocked by:** D-01.
 
-| ID     | Carril | Tarea                                                                                                                    | Ficheros / salida                                                | Ola | Depende        |
-| ------ | ------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --- | -------------- |
-| FV5-01 | C      | DTOs de Insights (KPIs, filas `Ratings by person`, temas, heatmap, calibración); sin `accountId` de peers                | `src/insight/domain/entities.ts`, `static/frontend/src/types/**` | 1   | —              |
-| FV5-02 | D      | `aggregateReview.ts`: completion, ratings with evidence, gap, peer reviews submitted; umbral ≥3 personas                 | `src/insight/domain/services/aggregateReview.ts` + test          | 2   | FV5-01         |
-| FV5-03 | D      | `closeReview.ts`: transición Open→Closed y generación de `PersonSummary`; TODO(D-02) cierre automático                   | `src/insight/domain/services/closeReview.ts` + test              | 2   | FV5-01         |
-| FV5-04 | D      | `buildThemesAndHeatmap.ts` a partir de comentarios y proyecto/cliente; señal de posible problema                         | `src/insight/domain/services/**` + test                          | 2   | FV5-01         |
-| FV5-05 | I      | Persistencia de `PersonSummary` y consultas agregadas                                                                    | `src/insight/infrastructure/**`                                  | 2   | FV5-01         |
-| FV5-06 | R      | Resolvers `closeReview`, `getInsights`, `summarizePerson`, `getPersonAnswers` (D-05)                                     | `src/insight/resolvers/**`, `src/rovo/resolvers/**`              | 3   | FV5-02…05      |
-| FV5-07 | I/R    | Cierre automático en `windowCloses`: implementar la opción elegida en D-02 (scheduledTrigger o evento con impersonación) | `manifest.yml`, `src/shared/infrastructure/**`                   | 3   | FV5-03 + D-02  |
-| FV5-08 | U      | Detalle Open/Closed: filtros, 4 KPIs, `Ratings by person`, `View answers`, distribución, temas, heatmap                  | `static/frontend/src/features/insights/**`                       | 2   | FV5-01         |
-| FV5-09 | U      | People y Details en solo lectura; botón `Close review` solo HR admin                                                     | `static/frontend/src/features/reviewDetail/**`                   | 2   | FV5-01         |
-| FV5-10 | T      | Tests de umbrales (3/3 y ≥3), KPIs y anonimato en agregados                                                              | `__tests__`                                                      | 2   | FV5-02, FV5-03 |
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV2-01 | C | `CollaborationSignal`, `FindCollaboratorsInput`, `Assignment` DTO with `reason` | `src/assignment/domain/entities.ts`, `ports.ts` | 1 | FV1-01 |
+| FV2-02 | D | `scoreCollaboration.ts`: exact formula with constant weights | `src/assignment/domain/services/scoreCollaboration.ts` + test | 2 | FV2-01 |
+| FV2-03 | D | `assignPeers.ts`: exclude self/manager, top 3, limit 3 per reviewer, team fallback, human-readable reason | `src/assignment/domain/services/assignPeers.ts` + test | 2 | FV2-01, FV2-02 |
+| FV2-04 | I | `TeamworkGraphCollaboratorsGateway`: signals within `periodFrom..periodTo` | `src/assignment/infrastructure/**` | 2 | FV2-01 |
+| FV2-05 | I | Assignment persistence + `removePeer` | `src/assignment/infrastructure/**` | 2 | FV2-01 |
+| FV2-06 | R | `assignPeers`, `removePeer`, `launchReview` resolvers (Draft only, HR admin); TODO(D-01) invitations | `src/assignment/resolvers/**` | 3 | FV2-03…05 |
+| FV2-07 | U | Peer chips with × in People; `Launch review` confirmation | `static/frontend/src/features/reviewDetail/**` | 2 | FV2-01 |
+| FV2-08 | T | Mandatory tests: limit 3, fallback, reason; invitations test pending D-01 | `src/assignment/domain/services/__tests__/**` | 2 | FV2-03 |
 
----
-
-### FV-6 — Rovo: sugerencias, resúmenes, temas, heatmap y agente
-
-**Objetivo:** adaptador real de Rovo y acciones con guardrails. **Bloqueado por:** D-03, D-08.
-
-| ID     | Carril | Tarea                                                                                                                  | Ficheros / salida                                        | Ola | Depende        |
-| ------ | ------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | --- | -------------- |
-| FV6-01 | C      | Contratos de acciones Rovo y DTOs de temas/heatmap; ningún DTO de nota/ranking                                         | `src/rovo/domain/ports.ts`, `src/shared/types/**`        | 1   | —              |
-| FV6-02 | D      | `guardrailRovoOutput.ts`: rechazar notas, rankings, orden de personas, evidencia fuera de periodo e identidad de peers | `src/rovo/domain/services/guardrailRovoOutput.ts` + test | 2   | FV6-01         |
-| FV6-03 | I      | `RovoGateway` real: `suggestEvidence`, `summarizePerson` + temas/contexto                                              | `src/rovo/infrastructure/**`                             | 2   | FV6-01         |
-| FV6-04 | R      | Acciones `rovo:agent` / `action` pasando por `RovoGateway` y permisos backend; TODO(D-08) prompts definitivos          | `manifest.yml`, `src/rovo/resolvers/**`                  | 3   | FV6-02, FV6-03 |
-| FV6-05 | U      | Panel `Summary by Rovo` con violeta; sin botones violeta                                                               | `static/frontend/src/features/insights/**`               | 2   | FV6-01         |
-| FV6-06 | T      | Test de guardrails (IA nunca puntúa) y de que el agente ve los productos necesarios                                    | `__tests__` + reporte                                    | 2   | FV6-02         |
+**Criteria:** formula, limit, fallback, reason and tests; invitations **blocked** by D-01.
 
 ---
 
-### FV-7 — Packaging de demo
+### FV-3 — Participant self-review
 
-**Objetivo:** datos semilla, enlace, vídeo <5 min. **Bloqueado por:** D-07.
+**Goal:** one-question-per-screen self form, autosave. **Blocked by:** D-08 (prompts).
 
-| ID     | Carril | Tarea                                                                          | Ficheros / salida              | Ola | Depende |
-| ------ | ------ | ------------------------------------------------------------------------------ | ------------------------------ | --- | ------- |
-| FV7-01 | T      | Definir usuarios, equipos, work items, páginas, PRs, objetivos y fechas (D-07) | `docs/DEMO.md`, script semilla | 1   | D-07    |
-| FV7-02 | T      | Crear datos semilla en Jira/Confluence/Bitbucket/Goals                         | Entorno demo                   | 2   | FV7-01  |
-| FV7-03 | T      | Recorrido de demo sin errores en consola; capturas y guion                     | `docs/DEMO.md`                 | 3   | FV0…FV6 |
-| FV7-04 | T      | Enlace de instalación + vídeo <5 min antes del 2026-12-22 12:00 PST            | Entregable                     | 4   | FV7-03  |
-
----
-
-### FV-8 — My results y respuestas de persona (nice to have)
-
-**Objetivo:** resultados propios y página completa de respuestas. **Bloqueado por:** D-05.
-
-| ID     | Carril | Tarea                                                                                              | Ficheros / salida                                 | Ola | Depende |
-| ------ | ------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------- | --- | ------- |
-| FV8-01 | C      | DTOs `MyResultsView`, `PersonAnswersView` (solo medias en My results)                              | `src/shared/types/**`                             | 1   | D-05    |
-| FV8-02 | D      | `buildMyResults.ts` y `buildPersonAnswers.ts` con anonimato y umbral 3/3                           | `src/insight/domain/services/**` + tests          | 2   | FV8-01  |
-| FV8-03 | R      | Resolvers `getMyResults`, `getPersonAnswers`                                                       | `src/insight/resolvers/**`                        | 3   | FV8-02  |
-| FV8-04 | U      | Página `My results` (solo Closed) con KPIs y barras Self vs Peers                                  | `static/frontend/src/pages/MyResultsPage.tsx`     | 2   | FV8-01  |
-| FV8-05 | U      | Página de respuestas: breadcrumb, `Back to insights`, flechas, chips Peer A/B/C, `Summary by Rovo` | `static/frontend/src/pages/PersonAnswersPage.tsx` | 2   | FV8-01  |
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV3-01 | C | `AnswerRepository` ports, form view model (role, deadline, progress) | `src/answer/domain/ports.ts`, `static/frontend/src/types/**` | 1 | — |
+| FV3-02 | D | `saveAnswer.ts` and `submitAssignment.ts`: 1–5 scale, optional comment, `updatedAt` | `src/answer/domain/services/**` + tests | 2 | FV3-01 |
+| FV3-03 | D | `resumeAtFirstUnanswered.ts`: index of the first unanswered question | `src/answer/domain/services/**` + test | 2 | FV3-01 |
+| FV3-04 | I | `SqlAnswerRepository` | `src/answer/infrastructure/**` | 2 | FV3-01 |
+| FV3-05 | R | `getMyAssignments`, `saveAnswer`, `submitAssignment` resolvers; reviewer permission | `src/answer/resolvers/**`, `src/assignment/resolvers/**` | 3 | FV3-02…04 |
+| FV3-06 | U | `My reviews`: cards with `Start`/`Continue`, status `Not started` / `x of 5 answered`, hide submitted | `static/frontend/src/pages/MyReviewsPage.tsx`, `features/myReviews/**` | 2 | FV3-01 |
+| FV3-07 | U | Form: progress bar, `Self` labels, deadline, `Far below…Far above` scale, autosave | `static/frontend/src/features/answerForm/**` | 2 | FV3-01 |
+| FV3-08 | T | Tests for saving/resuming and for self evidence being optional | `__tests__` | 2 | FV3-02, FV3-03 |
 
 ---
 
-### FV-9 — Insights entre periodos (nice to have)
+### FV-4 — Peer review with Rovo evidence and anonymity
 
-**Objetivo:** comparativa entre reviews cerradas.
+**Goal:** mandatory evidence on 1/5, Rovo panel, real anonymity. **Blocked by:** D-05, D-08.
 
-| ID     | Carril | Tarea                                                                                                   | Ficheros / salida                                       | Ola | Depende |
-| ------ | ------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --- | ------- |
-| FV9-01 | C      | DTO de comparativa (rango, equipo, variaciones)                                                         | `src/shared/types/**`                                   | 1   | FV5-01  |
-| FV9-02 | D      | `aggregateAcrossReviews.ts`: medias, % con evidencias, completion, gap, temas al alza/estable/a la baja | `src/insight/domain/services/**` + tests                | 2   | FV9-01  |
-| FV9-03 | R      | Resolver `getCrossPeriodInsights`                                                                       | `src/insight/resolvers/**`                              | 3   | FV9-02  |
-| FV9-04 | U      | Página Insights generales con selector de rango y heatmap de equipos                                    | `static/frontend/src/pages/CrossPeriodInsightsPage.tsx` | 2   | FV9-01  |
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV4-01 | C | `SuggestEvidenceInput`, `Evidence`, anonymized view model (`Peer A/B/C`, no `accountId`) | `src/evidence/domain/ports.ts`, `src/shared/types/**`, `src/rovo/domain/ports.ts` | 1 | — |
+| FV4-02 | D | `validateEvidence.ts`: rating 1 or 5 requires ≥1 evidence item; allowed types; URL mandatory | `src/evidence/domain/services/validateEvidence.ts` + test | 2 | FV4-01 |
+| FV4-03 | D | `filterEvidenceByPeriod.ts`: created/updated/resolved within `periodFrom..periodTo` | `src/evidence/domain/services/filterEvidenceByPeriod.ts` + test | 2 | FV4-01 |
+| FV4-04 | D | `anonymizePeerAnswers.ts`: stable labels, random order, no `accountId`, hide if <3 of 3 | `src/insight/domain/services/anonymizePeerAnswers.ts` + test | 2 | FV4-01 |
+| FV4-05 | I | `RovoEvidenceGateway` (uses `RovoGateway`); TODO(D-08) for prompts/actions | `src/rovo/infrastructure/**` | 2 | FV4-01 |
+| FV4-06 | I | Evidence persistence | `src/evidence/infrastructure/**` | 2 | FV4-01 |
+| FV4-07 | R | `suggestEvidence` and `saveAnswer` resolvers with Peers validation + period filter | `src/evidence/resolvers/**`, `src/answer/resolvers/**` | 3 | FV4-02…06 |
+| FV4-08 | U | Peer form: `Anonymous to X` label, `Suggested by Rovo` panel, checkbox, new-tab links, `+ Add evidence by link` | `static/frontend/src/features/answerForm/**` | 2 | FV4-01 |
+| FV4-09 | U | `Next` blocked on 1/5 without evidence; green confirmation with ≥1 | `static/frontend/src/features/answerForm/**` | 2 | FV4-01 |
+| FV4-10 | T | Mandatory tests: evidence 1/5, anonymity <3, `accountId` audit in answers | `__tests__` | 2 | FV4-02, FV4-04 |
+
+**Criteria:** all except the exact texts of the hidden-data notice and the scope of `View answers` (D-05/D-08).
 
 ---
 
-## 11. Verificación y reporte
+### FV-5 — Closing and Insights per review
 
-Comandos que se ejecutan al cerrar **cada** slice:
+**Goal:** closing, KPIs, ratings table, themes, heatmap, HR calibration. **Blocked by:** D-02, D-03, D-05.
+
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV5-01 | C | Insights DTOs (KPIs, `Ratings by person` rows, themes, heatmap, calibration); no peer `accountId` | `src/insight/domain/entities.ts`, `static/frontend/src/types/**` | 1 | — |
+| FV5-02 | D | `aggregateReview.ts`: completion, ratings with evidence, gap, peer reviews submitted; ≥3 people threshold | `src/insight/domain/services/aggregateReview.ts` + test | 2 | FV5-01 |
+| FV5-03 | D | `closeReview.ts`: Open→Closed transition and `PersonSummary` generation; TODO(D-02) automatic closing | `src/insight/domain/services/closeReview.ts` + test | 2 | FV5-01 |
+| FV5-04 | D | `buildThemesAndHeatmap.ts` from comments and project/client; possible-problem signal | `src/insight/domain/services/**` + test | 2 | FV5-01 |
+| FV5-05 | I | `PersonSummary` persistence and aggregate queries | `src/insight/infrastructure/**` | 2 | FV5-01 |
+| FV5-06 | R | `closeReview`, `getInsights`, `summarizePerson`, `getPersonAnswers` resolvers (D-05) | `src/insight/resolvers/**`, `src/rovo/resolvers/**` | 3 | FV5-02…05 |
+| FV5-07 | I/R | Automatic closing at `windowCloses`: implement the option chosen in D-02 (scheduledTrigger or event with impersonation) | `manifest.yml`, `src/shared/infrastructure/**` | 3 | FV5-03 + D-02 |
+| FV5-08 | U | Open/Closed detail: filters, 4 KPIs, `Ratings by person`, `View answers`, distribution, themes, heatmap | `static/frontend/src/features/insights/**` | 2 | FV5-01 |
+| FV5-09 | U | People and Details read-only; `Close review` button for HR admin only | `static/frontend/src/features/reviewDetail/**` | 2 | FV5-01 |
+| FV5-10 | T | Tests for thresholds (3/3 and ≥3), KPIs and anonymity in aggregates | `__tests__` | 2 | FV5-02, FV5-03 |
+
+---
+
+### FV-6 — Rovo: suggestions, summaries, themes, heatmap and agent
+
+**Goal:** real Rovo adapter and actions with guardrails. **Blocked by:** D-03, D-08.
+
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV6-01 | C | Rovo action contracts and themes/heatmap DTOs; no rating/ranking DTO | `src/rovo/domain/ports.ts`, `src/shared/types/**` | 1 | — |
+| FV6-02 | D | `guardrailRovoOutput.ts`: reject ratings, rankings, ordering of people, evidence outside the period and peer identity | `src/rovo/domain/services/guardrailRovoOutput.ts` + test | 2 | FV6-01 |
+| FV6-03 | I | Real `RovoGateway`: `suggestEvidence`, `summarizePerson` + themes/context | `src/rovo/infrastructure/**` | 2 | FV6-01 |
+| FV6-04 | R | `rovo:agent` / `action` actions going through `RovoGateway` and backend permissions; TODO(D-08) final prompts | `manifest.yml`, `src/rovo/resolvers/**` | 3 | FV6-02, FV6-03 |
+| FV6-05 | U | `Summary by Rovo` panel with violet; no violet buttons | `static/frontend/src/features/insights/**` | 2 | FV6-01 |
+| FV6-06 | T | Guardrails test (AI never scores) and test that the agent sees the necessary products | `__tests__` + report | 2 | FV6-02 |
+
+---
+
+### FV-7 — Demo packaging
+
+**Goal:** seed data, link, video <5 min. **Blocked by:** D-07.
+
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV7-01 | T | Define users, teams, work items, pages, PRs, goals and dates (D-07) | `docs/DEMO.md`, seed script | 1 | D-07 |
+| FV7-02 | T | Create seed data in Jira/Confluence/Bitbucket/Goals | Demo environment | 2 | FV7-01 |
+| FV7-03 | T | Demo walkthrough without console errors; screenshots and script | `docs/DEMO.md` | 3 | FV0…FV6 |
+| FV7-04 | T | Install link + video <5 min before 2026-12-22 12:00 PST | Deliverable | 4 | FV7-03 |
+
+---
+
+### FV-8 — My results and person answers (nice to have)
+
+**Goal:** own results and a full page of answers. **Blocked by:** D-05.
+
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV8-01 | C | `MyResultsView`, `PersonAnswersView` DTOs (averages only in My results) | `src/shared/types/**` | 1 | D-05 |
+| FV8-02 | D | `buildMyResults.ts` and `buildPersonAnswers.ts` with anonymity and 3/3 threshold | `src/insight/domain/services/**` + tests | 2 | FV8-01 |
+| FV8-03 | R | `getMyResults`, `getPersonAnswers` resolvers | `src/insight/resolvers/**` | 3 | FV8-02 |
+| FV8-04 | U | `My results` page (Closed only) with KPIs and Self vs Peers bars | `static/frontend/src/pages/MyResultsPage.tsx` | 2 | FV8-01 |
+| FV8-05 | U | Answers page: breadcrumb, `Back to insights`, arrows, Peer A/B/C chips, `Summary by Rovo` | `static/frontend/src/pages/PersonAnswersPage.tsx` | 2 | FV8-01 |
+
+---
+
+### FV-9 — Cross-period Insights (nice to have)
+
+**Goal:** comparison across closed reviews.
+
+| ID | Lane | Task | Files / output | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- |
+| FV9-01 | C | Comparison DTO (range, team, variations) | `src/shared/types/**` | 1 | FV5-01 |
+| FV9-02 | D | `aggregateAcrossReviews.ts`: averages, % with evidence, completion, gap, themes rising/stable/falling | `src/insight/domain/services/**` + tests | 2 | FV9-01 |
+| FV9-03 | R | `getCrossPeriodInsights` resolver | `src/insight/resolvers/**` | 3 | FV9-02 |
+| FV9-04 | U | General Insights page with range selector and team heatmap | `static/frontend/src/pages/CrossPeriodInsightsPage.tsx` | 2 | FV9-01 |
+
+---
+
+## 11. Verification and report
+
+Commands run when closing **each** slice:
 
 ```bash
-npm run validate                       # typecheck + lint + tests + typecheck/build del frontend
-forge lint                             # manifest, scopes y egress
-forge deploy -e david-dev              # si cambió backend/manifest
-forge install --upgrade --product jira # si cambiaron scopes o egress
+npm run validate                       # typecheck + lint + tests + frontend typecheck/build
+forge lint                             # manifest, scopes and egress
+forge deploy -e david-dev              # if backend/manifest changed
+forge install --upgrade --product jira # if scopes or egress changed
 ```
 
-Reporte obligatorio del slice:
+Mandatory slice report:
 
-1. Criterios de aceptación cumplidos / no cumplidos (uno por uno, con enlace a este documento).
-2. Decisiones pendientes: `D-xx, ...` o `ninguna`.
-3. Cómo se demuestra en la demo (<5 min).
-4. `npm run validate` y `forge lint`: resultado.
+1. Acceptance criteria met / not met (one by one, with a link to this document).
+2. Pending decisions: `D-xx, ...` or `none`.
+3. How it is demonstrated in the demo (<5 min).
+4. `npm run validate` and `forge lint`: result.
 
 ---
 
-## 12. Decisiones abiertas
+## 12. Open decisions
 
-| ID   | Decisión                                                                                    | Bloquea          |
-| ---- | ------------------------------------------------------------------------------------------- | ---------------- |
-| D-01 | Mecanismo y texto de las invitaciones al lanzar                                             | FV-2             |
-| D-02 | Cierre automático: scheduledTrigger vs evento con impersonación                             | FV-5             |
-| D-03 | Regla cerrada: anonimato absoluto; presentación de calibración pendiente                    | FV-5, FV-6       |
-| D-04 | Origen de `managerAccountId`                                                                | FV-1, FV-2       |
-| D-05 | Alcance de `View answers` en el MVP                                                         | FV-4, FV-5, FV-8 |
-| D-06 | Parcial: grupo HR configurable por jira-admin; origen de equipos pendiente                  | FV-1             |
-| D-07 | Datos semilla concretos                                                                     | FV-7             |
-| D-08 | Prompts/acciones Rovo y compatibilidad multi-producto                                       | FV-3, FV-4, FV-6 |
+| ID | Decision | Blocks |
+| --- | --- | --- |
+| D-01 | Mechanism and text of the invitations on launch | FV-2 |
+| D-02 | Automatic closing: scheduledTrigger vs event with impersonation | FV-5 |
+| D-03 | Closed rule: absolute anonymity; calibration presentation pending | FV-5, FV-6 |
+| D-04 | Origin of `managerAccountId` | FV-1, FV-2 |
+| D-05 | Scope of `View answers` in the MVP | FV-4, FV-5, FV-8 |
+| D-06 | Partial: HR group configurable by jira-admin; origin of teams pending | FV-1 |
+| D-07 | Concrete seed data | FV-7 |
+| D-08 | Rovo prompts/actions and multi-product compatibility | FV-3, FV-4, FV-6 |
 
-El comentario abierto de la Definición pide a Elena Bastida y Leo Díaz validar el alcance: es una invitación a confirmar, no una decisión cerrada.
+The open comment on the Definition asks Elena Bastida and Leo Díaz to validate the scope: it is an invitation to confirm, not a closed decision.

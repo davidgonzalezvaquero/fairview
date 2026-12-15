@@ -1,13 +1,22 @@
 import { migrationRunner } from '@forge/sql';
+import { logError } from '../../logError';
 import {
+  ADD_REVIEWS_IS_SAMPLE_COLUMN,
   CREATE_ANSWERS_TABLE,
+  CREATE_ANSWERS_UNIQUE_INDEX,
   CREATE_APP_CONFIG_TABLE,
   CREATE_ASSIGNMENTS_TABLE,
+  CREATE_CLOSED_NOTICES_TABLE,
+  CREATE_CROSS_PERIOD_THEMES_TABLE,
+  CREATE_EVIDENCE_COLLECTION_TABLE,
   CREATE_EVIDENCE_TABLE,
   CREATE_PARTICIPANTS_TABLE,
   CREATE_PERSON_SUMMARIES_TABLE,
   CREATE_QUESTIONS_TABLE,
   CREATE_REVIEWS_TABLE,
+  DELETE_DUPLICATE_ANSWERS,
+  DELETE_ORPHAN_EVIDENCE,
+  CREATE_REVIEW_THEMES_TABLE,
 } from './schema';
 
 /** Exactly one migrationRunner invocation for the whole app. */
@@ -19,7 +28,15 @@ const migrations = migrationRunner
   .enqueue('v005_create_answers_table', CREATE_ANSWERS_TABLE)
   .enqueue('v006_create_evidence_table', CREATE_EVIDENCE_TABLE)
   .enqueue('v007_create_person_summaries_table', CREATE_PERSON_SUMMARIES_TABLE)
-  .enqueue('v008_create_app_config_table', CREATE_APP_CONFIG_TABLE);
+  .enqueue('v008_create_app_config_table', CREATE_APP_CONFIG_TABLE)
+  .enqueue('v009_create_review_themes_table', CREATE_REVIEW_THEMES_TABLE)
+  .enqueue('v010_create_cross_period_themes_table', CREATE_CROSS_PERIOD_THEMES_TABLE)
+  .enqueue('v011_delete_duplicate_answers', DELETE_DUPLICATE_ANSWERS)
+  .enqueue('v012_delete_orphan_evidence', DELETE_ORPHAN_EVIDENCE)
+  .enqueue('v013_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX)
+  .enqueue('v014_create_closed_notices_table', CREATE_CLOSED_NOTICES_TABLE)
+  .enqueue('v015_add_reviews_is_sample', ADD_REVIEWS_IS_SAMPLE_COLUMN)
+  .enqueue('v016_create_evidence_collection_table', CREATE_EVIDENCE_COLLECTION_TABLE);
 
 let migrationsPromise: Promise<void> | undefined;
 
@@ -52,7 +69,7 @@ export const handler = async (): Promise<ScheduledResponse> => {
     await runMigrations();
     return { statusCode: 204 };
   } catch (error) {
-    console.error('Fairview SQL migration failed', error);
+    logError('Fairview SQL migration failed', error);
     return { statusCode: 500 };
   }
 };

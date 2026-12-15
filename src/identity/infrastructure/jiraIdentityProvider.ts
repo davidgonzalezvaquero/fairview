@@ -1,6 +1,6 @@
 import api, { route } from '@forge/api';
+import { logError } from '../../shared/logError';
 import type { JiraIdentity } from '../../shared/types';
-import { DEFAULT_HR_GROUP } from '../domain/entities';
 import type { IdentityProvider } from '../domain/ports';
 
 interface JiraGroup {
@@ -13,6 +13,31 @@ interface JiraMyselfResponse {
     readonly items?: readonly JiraGroup[];
   };
 }
+
+interface JiraPermissionsResponse {
+  readonly permissions?: { readonly ADMINISTER?: { readonly havePermission?: boolean } };
+}
+
+/**
+ * The permission, not a group name: default admin group names differ between sites.
+ * A failed lookup means "not an administrator" (fails closed) without blocking everyone
+ * else, who only need their account id.
+ */
+const readIsJiraAdmin = async (): Promise<boolean> => {
+  try {
+    const response = await api
+      .asUser()
+      .requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
+    if (!response.ok) {
+      throw new Error(`Jira /mypermissions failed with status ${response.status}`);
+    }
+    const body = (await response.json()) as JiraPermissionsResponse;
+    return body.permissions?.ADMINISTER?.havePermission === true;
+  } catch (error) {
+    logError('Jira administrator lookup failed', error);
+    return false;
+  }
+};
 
 const parseIdentity = (body: unknown): JiraIdentity => {
   if (body === null || typeof body !== 'object') {
@@ -30,18 +55,14 @@ const parseIdentity = (body: unknown): JiraIdentity => {
 
 export const jiraIdentityProvider: IdentityProvider = {
   async getCurrentIdentity(): Promise<JiraIdentity> {
-    const response = await api
-      .asUser()
-      .requestJira(route`/rest/api/3/myself?expand=groups`);
+    const [response, isJiraAdmin] = await Promise.all([
+      api.asUser().requestJira(route`/rest/api/3/myself?expand=groups`),
+      readIsJiraAdmin(),
+    ]);
     if (!response.ok) {
       throw new Error(`Jira /myself failed with status ${response.status}`);
     }
     const identity = parseIdentity(await response.json());
-    // eslint-disable-next-line no-console
-    console.info('Fairview Jira identity resolved', {
-      groupCount: identity.groups.length,
-      hasDefaultHrGroup: identity.groups.includes(DEFAULT_HR_GROUP),
-    });
-    return identity;
+    return { ...identity, isJiraAdmin };
   },
 };
