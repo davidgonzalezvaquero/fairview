@@ -59,7 +59,11 @@ export interface CompetencyMiniChartProps {
   readonly reviews: readonly CrossPeriodReviewView[];
 }
 
-/** One competency: Self dashed amber, Peers solid teal with dots. Decorative; the table has the values. */
+/**
+ * One competency: Self dashed amber, Peers solid teal with dots. Decorative; the table has the values.
+ * Lines skip a review whose group is hidden (under 3 people): without `connectNulls` the Self line,
+ * which has no dots, would vanish.
+ */
 export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps): ReactElement => {
   const tilted = reviews.length > MAX_FLAT_LABELS;
   return (
@@ -106,6 +110,7 @@ export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps):
               strokeDasharray="5 4"
               strokeWidth={2}
               dot={false}
+              connectNulls
               activeDot={{ r: 4, fill: chartColors.self, stroke: chartColors.self }}
               isAnimationActive={false}
             />
@@ -115,6 +120,7 @@ export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps):
               name="Peers avg"
               stroke={chartColors.peers}
               strokeWidth={2}
+              connectNulls
               dot={{ r: 3, fill: chartColors.peers, stroke: chartColors.peers }}
               activeDot={{ r: 5, fill: chartColors.peers, stroke: chartColors.peers }}
               isAnimationActive={false}

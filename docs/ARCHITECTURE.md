@@ -120,7 +120,9 @@ Rule for any new read:
 - Build the `IN` with one `?` per id and `bindParams(...ids)`; never by concatenating values.
 - A `COUNT(*)` can come back as text: convert it with `Number()`.
 
-Pending review under the same rule (same pattern of per-item queries in parallel): `src/rovo/resolvers/listVisibleReviews.ts`, `src/rovo/domain/services/selectSuggestionTarget.ts`.
+Pending review under the same rule (same pattern of per-item queries in parallel): `src/rovo/domain/services/selectSuggestionTarget.ts` (one query per open review or pending assignment of the actor).
+
+Resolved (2026-12-15): `src/rovo/resolvers/listVisibleReviews.ts` loads the Open and Closed reviews one after the other instead of all in parallel; each load still runs its own queries in parallel.
 
 Resolved (2026-12-08, D-07 point 14): `loadCrossPeriodContext.ts` and `getMyResults.ts` read questions, participants, assignments, answers and evidence presence for all reviews with one `IN (...)` query per table (`listQuestionsByReviews`, `listParticipantsByReviews`, `loadReviewsData`), without a query per review.
 

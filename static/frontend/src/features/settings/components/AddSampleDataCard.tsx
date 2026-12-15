@@ -56,8 +56,8 @@ export const AddSampleDataCard = ({
         )}
         {!isHrAdmin && (
           <SectionMessage appearance="information">
-            Only HR admins see sample reviews in Reviews and Insights. You can still answer yours in
-            My reviews.
+            Only HR admins see sample reviews in Performance reviews and Insights. You can still
+            answer yours in Pending reviews.
           </SectionMessage>
         )}
         {status && !noTeams && (
