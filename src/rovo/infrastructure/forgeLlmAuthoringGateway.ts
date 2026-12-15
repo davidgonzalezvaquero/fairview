@@ -7,7 +7,7 @@ const MODEL = 'claude-haiku-5-5';
 // is unreadable JSON). About 5.7 ms a token: 3000 stays under the 20 s timeout of the use case.
 const MAX_TOKENS = 3000;
 
-// TODO(D-08): definitive prompts pending. See docs/DECISIONS.md.
+// TODO(D-08): definitive prompts pending..
 const SYSTEM_PROMPT = [
   'You draft questions for a 360 performance review.',
   "Each question is answered with a rating from 1 (Far below) to 5 (Far above) about one colleague's work in a period.",

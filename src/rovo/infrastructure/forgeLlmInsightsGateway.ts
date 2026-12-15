@@ -18,7 +18,7 @@ const COMMON_RULES = [
   'Write in English. Reply with raw JSON only, no code fence and no other keys or text.',
 ];
 
-// TODO(D-08): definitive prompts pending. See docs/DECISIONS.md.
+// TODO(D-08): definitive prompts pending..
 const SUMMARY_PROMPT = [
   'You summarise the peer comments of one performance review for the person reviewed.',
   ...COMMON_RULES,

@@ -53,7 +53,7 @@ export interface ReviewCounts {
 /**
  * Reads the counts of many reviews with a fixed number of queries, whatever their number.
  * Forge SQL rejects an invocation that opens too many queries at once
- * (`CONNECTION_QUEUE_LIMIT_REACHED`): see docs/ARCHITECTURE.md, "Queries per invocation".
+ * (`CONNECTION_QUEUE_LIMIT_REACHED`).
  */
 export interface ReviewCountsRepository {
   /** A review with no participants or assignments gets all counts at zero. */

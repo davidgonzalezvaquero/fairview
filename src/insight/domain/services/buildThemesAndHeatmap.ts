@@ -120,7 +120,7 @@ const scopeOf = (
   teamNames: ReadonlyMap<string, string>,
   projects: readonly ProjectMembership[],
 ): ThemeScopeView | undefined => {
-  // TODO(D-15): precedence between `mostly X` and the team is not defined (docs/DECISIONS.md).
+  // TODO(D-15): precedence between `mostly X` and the team is not defined.
   const [mostly, runnerUp] = projects
     .map((project) => ({
       name: project.projectName,

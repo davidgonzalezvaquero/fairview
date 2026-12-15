@@ -50,7 +50,7 @@ export const resolveSampleTeams = async (
     return err('VALIDATION_ERROR', 'The team is not available');
   }
 
-  // The rule of real reviews (see DECISIONS.md), then rebalanced so that no kept team is
+  // The rule of real reviews, then rebalanced so that no kept team is
   // hidden in Insights. If rebalancing leaves too few people, the plain rule is kept.
   const members = await directory.listTeamMembers(chosen);
   const placed = assignMembersToTeams(members, chosen);

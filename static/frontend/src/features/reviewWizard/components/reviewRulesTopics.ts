@@ -1,5 +1,5 @@
 // Approved texts (D-11). They describe product behaviour: review them whenever a rule they state
-// changes. See docs/DECISIONS.md, D-11.
+// changes.
 export interface RuleTopicText {
   readonly title: string;
   readonly icon: 'people' | 'lock' | 'evidence' | 'calendar';

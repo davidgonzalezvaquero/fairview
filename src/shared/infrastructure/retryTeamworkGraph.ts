@@ -1,8 +1,8 @@
 /**
  * Teamwork Graph intermittently answers `User is not permitted to query this organization`
- * to a query that succeeds seconds later (seen on david-dev, contracts/spike-d16.md).
+ * to a query that succeeds seconds later (seen on david-dev).
  * That answer is retried, and so are 502/503/504 errors: `atlassianTeamMembers` has answered
- * `DataFetchingException` 503 to some of 10 parallel reads (docs/PENDING.md).
+ * `DataFetchingException` 503 to some of 10 parallel reads.
  */
 const TRANSIENT_ERROR = /not permitted to query this organization/i;
 /** About 7.6 s in total: 2.6 s was not enough on david-dev. Resolvers have 25 s. */

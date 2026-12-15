@@ -1,6 +1,6 @@
 # Evidence search and Loom from the Teamwork Graph — design
 
-Date: 2026-12-15. Status: **approved by the user on 2026-12-15** (the draft-the-comment button stays out, pending its own decision). Plan: `docs/superpowers/plans/2026-12-15-evidence-search.md`. Slice: evidence in the peer and self form (FV-4 / FV-6), extended by user decision (see `DECISIONS.md`, "Evidence from the whole Teamwork Graph", 2026-12-12). Deadline for the demo: 2026-12-22 12:00 PST.
+Date: 2026-12-15. Status: **approved by the user on 2026-12-15** (the draft-the-comment button stays out, pending its own decision). Slice: evidence in the peer and self form (FV-4 / FV-6), extended by user decision (see `DECISIONS.md`, "Evidence from the whole Teamwork Graph", 2026-12-12). Deadline for the demo: 2026-12-22 12:00 PST.
 
 ## Intent and why
 

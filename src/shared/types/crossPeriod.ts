@@ -1,5 +1,5 @@
 /**
- * FV-9 views: comparison between CLOSED reviews (.claude/plans/contracts/block4.md).
+ * FV-9 views: comparison between CLOSED reviews.
  *
  * D-03: no DTO here carries a person, a personKey, a count of people or comments, or any
  * other identifier of a reviewer or reviewee. Every number belongs to ONE review: nothing
@@ -8,7 +8,7 @@
  * `null` = no value or hidden (fewer than 3 people); the two are never told apart.
  *
  * Formulas, `previous period`, trend rule and history of themes are not in the Definition:
- * accepted by the user as D-18 (docs/DECISIONS.md).
+ * accepted by the user as D-18.
  */
 import type { IsoDateTime } from './domain';
 import type { FilterOptionView, GapDirection, RelativeHeatCellView, ThemeTone } from './insights';

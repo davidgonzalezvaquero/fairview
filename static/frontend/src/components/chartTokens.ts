@@ -1,8 +1,8 @@
 import { token } from '@atlaskit/tokens';
 
 /**
- * Fairview brand palette for charts only (docs/IMPROVEMENTS.md, block 10; docs/DECISIONS.md,
- * "Brand colors in charts — revised"). Every other component keeps ADS tokens.
+ * Fairview brand palette for charts only (improvement proposals block 10,
+ * "Brand colors in charts - revised"). Every other component keeps ADS tokens.
  * Amber only means Self; never red or green in a chart.
  */
 export const brand = {

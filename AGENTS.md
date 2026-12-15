@@ -36,7 +36,7 @@
 ## 2. Non-negotiable rules
 
 1. **One vertical slice at a time.** Work only on the active slice in `docs/SLICES.md`. When you finish, list which acceptance criteria it meets.
-2. **Do not invent** fields, states, screens, UI copy or rules that are not in the Definition. If something is missing, add a `TODO` linking to `docs/DECISIONS.md` and ask.
+2. **Do not invent** fields, states, screens, UI copy or rules that are not in the Definition. If something is missing, add a `TODO(D-xx)` with the decision id (from `docs/DECISIONS.md`) and ask. Code never links to docs: a comment states its own reason in one sentence, and `DECISIONS.md` is the one that points to the code.
 3. **The UI is in English**, and its copy is taken from the wireframes/Definition.
 4. **AI never scores.** Rovo suggests evidence and summarizes; it does not return scores or rankings, nor does it order people.
 5. **Every calculation happens in the backend**: averages, gaps, anonymity thresholds (3/3, ≥3), completeness and validations. The frontend only renders what it receives.

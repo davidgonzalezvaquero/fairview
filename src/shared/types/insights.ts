@@ -1,5 +1,5 @@
 /**
- * FV-5 / FV-6b views. Frozen before W10 (.claude/plans/contracts/block3.md).
+ * FV-5 / FV-6b views. Frozen before W10.
  *
  * D-03 / D-12: no DTO here carries an accountId, `assignmentId`, `answerId`, reviewer or
  * any other author identifier. Peer answers are `Peer A/B/C` only, and appear only when

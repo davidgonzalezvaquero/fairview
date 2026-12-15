@@ -2,7 +2,7 @@ import { MIN_PEOPLE } from '../../../insight/domain/thresholds';
 import type { TeamMemberEntry } from '../../../participant/domain/ports';
 
 /**
- * Sample data only (DECISIONS.md, 2026-12-15): puts every person in ONE chosen team so that every
+ * Sample data only: puts every person in ONE chosen team so that every
  * kept team has at least `MIN_PEOPLE` people. A team with 1 or 2 people is always hidden in
  * Insights, so its row would be empty in every review. People often belong to several teams, so
  * the plain one-team rule of real reviews (`assignMembersToTeams`) can leave most teams short.

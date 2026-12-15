@@ -2,9 +2,7 @@
 
 ## 1. Repository status
 
-This repository contains the documentation, the shared contracts, the per-entity backend, the base DDL and the product of [`FV-0`](SLICES.md): an installable app, a Custom UI with a role-based menu, the `health`/`getCurrentUser`/`setHrGroup` resolvers and the HR configuration for jira-admins. The following slices start at [`FV-1`](SLICES.md).
-
-`manifest.yml` already has a real `app.id`, written by `forge register`. Do not paste it by hand or copy it from another app. The app is deployed to the `david-dev` DEV environment as v3.5.0 and installed/upgraded on `one-atlas-aklz.atlassian.net` (Jira) with the `read:jira-user` scope.
+The app is registered (`manifest.yml` has a real `app.id`, written by `forge register`; do not paste it by hand or copy it from another app), deployed to the `david-dev` DEV environment and installed on `one-atlas-aklz.atlassian.net` (Jira). Slice status is in [`SLICES.md`](SLICES.md).
 
 ## 2. Local requirements
 

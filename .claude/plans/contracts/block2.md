@@ -1,6 +1,6 @@
 # Block 2 contract: FV-4 and FV-6a (evidence suggestions)
 
-Types: `@shared/types`. Ports: `src/evidence/domain/{entities,ports}.ts`, `src/rovo/domain/{entities,ports}.ts`. Decisions: D-03, D-08 (partial), D-12. Basis: `spike-d08.md` and `spike-d08b.md` (Bitbucket, Goals, `chat()`).
+Types: `@shared/types`. Ports: `src/evidence/domain/{entities,ports}.ts`, `src/rovo/domain/{entities,ports}.ts`. Decisions: D-03, D-08 (partial), D-12.
 
 ## Before W6 (orchestrator)
 

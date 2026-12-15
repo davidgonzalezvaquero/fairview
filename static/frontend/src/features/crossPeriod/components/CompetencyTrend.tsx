@@ -20,7 +20,7 @@ const MANY_PERIODS = 5;
 const styles = cssMap({
   grid: {
     display: 'grid',
-    // 160 px lets the five competencies sit in one row at 1440 px (UI_REVIEW §2.1).
+    // 160 px lets the five competencies sit in one row at 1440 px.
     gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
     gap: token('space.150'),
   },

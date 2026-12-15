@@ -21,7 +21,7 @@ export const listVisibleReviews = async (
     dependencies.reviews.listReviewsByStatus('CLOSED', { kind: 'NONE' }),
   ]);
   // One review at a time: each load runs several queries, and loading every review in parallel
-  // exceeds Forge SQL's connection queue (docs/ARCHITECTURE.md, "Queries per invocation").
+  // exceeds Forge SQL's connection queue.
   const loaded: InsightContext[] = [];
   for (const review of [...open, ...closed]) {
     const result = await loadInsightContext({ reviewId: review.id, viewer }, dependencies);

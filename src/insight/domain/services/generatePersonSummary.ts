@@ -16,7 +16,7 @@ import { listPeerEligibleReviewees } from './listPeerEligibleReviewees';
 
 type Outcome = 'DONE' | 'SKIPPED' | 'RETRY';
 
-// TODO(D-08): wording of the context notes sent to the LLM (docs/DECISIONS.md).
+// TODO(D-08): wording of the context notes sent to the LLM.
 const SIGNAL_TEXT = {
   POSSIBLE_CONTEXT_ISSUE: 'Possible context issue',
   LOW_EVIDENCE: 'Low evidence',

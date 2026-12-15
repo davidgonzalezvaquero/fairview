@@ -18,7 +18,7 @@ export const validateEvidence = (input: {
     ratingsRequiringEvidence(input.assignmentType).includes(input.rating) &&
     input.evidenceCount < 1
   ) {
-    // TODO(D-08): only the wording for a 5 is confirmed. See docs/DECISIONS.md.
+    // TODO(D-08): only the wording for a 5 is confirmed..
     return err(
       'VALIDATION_ERROR',
       `A ${input.rating} needs evidence. Attach at least one item to continue.`,

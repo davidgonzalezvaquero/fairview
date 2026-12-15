@@ -65,7 +65,7 @@ Carried over since Nov 30. The Definition still describes the original on these 
 | 06 Draft, People: "No alerts" | Small icon with tooltip on rows with fewer than 3 peers (`Only N peers. Peer results will stay hidden.`) | Common visual system, P-4 |
 | 06 Draft, People: "4 KPIs at zero" | No KPIs; only the `N users · N peer reviews` line | Improvements v2 §06 |
 
-Proposal: add an "Implementation decisions" section at the end of the Definition with one line for each. The improvements to the Definition D1–D19 in [IMPROVEMENTS.md](IMPROVEMENTS.md) §1 are also still open.
+Proposal: add an "Implementation decisions" section at the end of the Definition with one line for each.
 
 ## 4. Unfinished improvement proposals
 
@@ -85,14 +85,9 @@ Page [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/page
 | ⚪ | 02 | Gray background and containers without a border: **will not be done** (user decision: white background, cards with a border). Raise it with Elena. |
 | 🟡 | 07 | Done (S1), except for what the DTO does not carry: status, date and duration in each evidence label (`Done Nov 28`, `6 min · Nov 14`); the `Jira comment` type and its icon (a comment arrives as `Jira work item`). `Loom video` is now its own evidence type `LOOM` (2026-12-15) and also stays recognized by the domain of a pasted link; the evidence label now has a `detail` line for Loom videos (`1 min · Dec 10`), still absent for the other types. If the backend rejects the save, its reason is shown instead of `Check your connection…`. The type logos are `xxsmall` (the plan asked for `xsmall`). |
 | 🟡 | 04 | Done: wizard (S2) and Rovo in a large `Modal` that discards on close (S3). The text of the Rovo error inside the modal still needs approval (`…edit the questions below yourself`). |
-| ✅ | 06 | Peer tooltip: not a reading defect; data was missing in the period (see §5, "Checked: peer tooltip"). |
-| ✅ | 03 | Reviews list (S6): sort by header, filters and an empty state with no results. Sorting by `Status` goes `Draft` → `Open` → `Closed`; the sort order is remembered, the filters are not (they come back empty when returning from a review). |
 | 🟡 | 01 | Done (S8): empty states with the texts from the v2 §01 table, in `AppEmptyState`. The illustrations are missing (Elena makes them): all use `fairview-empty-review.svg`. With no reviews, `New performance review` appears only in the empty state; `View performance reviews` is seen only by HR admin. The no-data views were checked by forcing the condition locally, not with an empty database. |
-| ✅ | P-1 | Rovo themes and summaries in Insights with the ADS AI style (S7): a block in discovery and one surface card per theme or section. |
 | 🟡 | Breadcrumbs | The v2 rule is "only the parent page". Two screens remain to be decided: a person's answers (`Performance reviews` or `Insights` > review > `Answers`, with D-19) and my team's review as seen by the manager (`Insights` > review, text approved in D-04). |
 | 🟡 | 01 and 04 | From the closing review: `Trends need more than one review` also appears when the filter leaves fewer than 2 closed reviews; the wizard's `N questions added` notice is not updated if questions are added or deleted afterwards. |
-
-**Closing (S9, 2026-12-14):** flow walked through on `david-dev` with the review `S9 closing check` (three `Fairview Demo Team` teams, 7 people): create, launch, answer (one self-review and one peer review), close, Insights, `View answers` and `My results`. With 1 of 3 peer answers, the averages stay hidden. `Save review` took 21.9 s with the tunnel (limit 25 s). The review stays on `david-dev` until the reinstall.
 
 Draft comment for Elena about v2 §02 (**not published**):
 
@@ -102,7 +97,7 @@ Draft comment for Elena about v2 §02 (**not published**):
 
 The user leaves this for later. Goal: evidence related to each question, searched through the graph with all its relationships. This is what sets the app apart.
 
-- **Update 2026-12-15: resolved by the evidence search and Loom design** (spec and plan in `docs/superpowers/`; see `DECISIONS.md`, "Evidence from the whole Teamwork Graph"). Loom videos, the search box, the type filters and the 15-minute collection cache are in the code; what remains is the visual check in `david-dev` (needs a deploy and the user's OK), the approval of the new `Review rules` sentence and the decision on the draft-the-comment button. The text below is kept as history.
+- **Update 2026-12-15: resolved by the evidence search and Loom design** (spec in `docs/superpowers/specs/`; see `DECISIONS.md`, "Evidence from the whole Teamwork Graph"). Loom videos, the search box, the type filters and the 15-minute collection cache are in the code; what remains is the visual check in `david-dev` (needs a deploy and the user's OK), the approval of the new `Review rules` sentence and the decision on the draft-the-comment button. The text below is kept as history.
 - **Done:** queries tested on david-dev (§5); Loom and meetings scopes in the manifest, deployed and installed in Jira and Confluence on `one-atlas-aklz` (version 13). There is still no Loom query in the code.
 - **Before continuing, data on `one-atlas-aklz`** from someone who is in a review, within their period: a Loom video (and a recorded meeting), a goal, a resolved issue with a due date and a comment, a Confluence page and, if there is Bitbucket, a PR.
 - **Then:** repeat the graph test (Loom, meetings, goals, PRs, relationships, `resolvedAt`, `dueAt`, description) and bring the design before touching code: a single collection per reviewer, person and period; per-question selection with Rovo, which can say that nothing fits; relationships only for the candidates.
@@ -110,40 +105,7 @@ The user leaves this for later. Goal: evidence related to each question, searche
 
 ## 5. Defects
 
-### Fixed in this review ✅
-
-| Defect | Fix |
-| --- | --- |
-| The Rovo `suggest-evidence` action took the user from the context without cross-checking it against the real identity, unlike the other two actions. | `resolveActionActor` in `resolveActionViewer.ts`, shared by the three actions. New tests: a context user different from the real one and an unreadable identity return `FORBIDDEN`. |
-| `console.info` on every identity resolution (`getCurrentUser.ts`, `jiraIdentityProvider.ts`). | Removed. |
-| Raw error in the logs (`getCurrentUser.ts`, `migration.ts`, `health.ts`). | `logError`, which logs only name and code. |
-| `throw` in the domain (`aggregateReview.ts`, "Missing participant name or key"). | `aggregateReview` returns `Result`; `getInsights` propagates the error. |
-| The evidence notice (`EvidenceStatus.tsx`) was mounted together with its `role="status"`, so it was not announced. | Region always mounted; the spacing is added only when there is a message. |
-| The error of `+ Add evidence by link` was not associated with the field. | `isInvalid` and `aria-describedby` in `LabeledField`. |
-| The wizard's save error was not announced. | `alert` region always mounted. |
-| The wizard's save error appeared at the top, out of view of whoever pressed `Save review` at the end of Questions. | When the error appears, the page scrolls up to the header. Checked on `david-dev`. |
-| With an empty name and no teams, `Save review` said `Selected teams have no members`: `saveReviewWithPeople.ts` read the teams and their members before validating the form. | Validates first with `validateReviewInput`. New test. Checked on `david-dev`: without a name it shows `Review name is required` and, with a name but no teams, `Select at least one team`. |
-
-Checked with Playwright on `david-dev` 12.39.0 (2026-12-08), as HR admin and at 1440 px:
-
-- **Peer form of `Test 2`:**
-  - With no rating, the notice area is already mounted and leaves no gap.
-  - With 5 and no evidence, the notice appears inside that area and `Next question` stays blocked.
-  - `javascript:alert(1)` in `+ Add evidence by link` marks the field as invalid, with `aria-describedby` pointing to the error.
-- **Wizard:**
-  - The empty `alert` area leaves no gap.
-  - The save error appears inside it, with its spacing.
-- **Data touched:** the rating 5 on the first question of that `Test 2` review remains saved; it is test data. No review was created.
-- **Rovo `suggest-evidence`** (the `Fairview` agent opened from `Ask Rovo` in Jira; from the app page the agent search does not find it): with no input it returns the pending tasks to choose from; with review, person and question it returns five Jira issues as evidence. No `FORBIDDEN` and no account identifiers in the response.
-
-### Checked: peer tooltip (2026-12-13)
-
-Question from Improvements v2 §06: does the tooltip come up empty because there is no shared work, or because the signals are not being read? **The signals are read; no code changes.** Checked on `david-dev` with the tunnel:
-
-- The Draft `Review 2026` covers Jan 1 to Mar 31, 2027, a future period: there can be no work in it and the 18 tooltips say `Same team` (assignment rule 5).
-- A temporary Draft with a period of Oct 1 to Dec 13, 2026 and the three `Fairview Demo Team` teams showed real counts (for example, `7 shared work items · 5 comments` or `3 co-edited pages`). The Draft was deleted afterwards.
-
-### Open
+### Open defects
 
 | | Defect | Proposal |
 | --- | --- | --- |

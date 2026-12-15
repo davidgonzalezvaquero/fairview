@@ -22,7 +22,7 @@ const attempt = async (job: SummaryJob): Promise<boolean> => {
 /**
  * Consumer of the summary queue, without user: returns no data. The event is not trusted:
  * only its two fields are read, and the use case checks status and eligibility again.
- * Throwing is how a retry is requested (contracts/spike-d16.md).
+ * Throwing is how a retry is requested.
  */
 export const handler = async (event: AsyncEvent): Promise<void> => {
   const job = parsePayload(event.body, ['reviewId', 'personKey']);

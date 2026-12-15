@@ -1,30 +1,6 @@
 # Demo and verification — Fairview
 
-## FV-0 — Installable app and skeleton per role
-
-### Status
-
-- `forge lint`: no issues.
-- `npm run validate`: clean (18 tests).
-- Deploy to `david-dev`: completed as **v3.5.0** (the jump to v3.0.0 required `MAJOR_VERSION_RULE` approval because of the scope change).
-- `forge install --upgrade --product jira --site one-atlas-aklz.atlassian.net -e david-dev`: completed; the `read:jira-user` scope is now installed.
-- Migration runner: 8 idempotent tables, including `app_config`; the FV-0 resolvers run it memoized so the first invocation does not depend on the hourly trigger.
-- Resolvers registered in `src/app/resolvers.ts`: `health`, `getCurrentUser`, `setHrGroup`.
-- **Verified in the browser (HR admin):** the full page loads and shows **Insights**, **Reviews** and **Me → My reviews** (v3.5.0).
-- **Browser console:** no app errors. A `report-only` CSP warning from the Jira host appears when framing the Forge iframe (`cdn.prod.atlassian-dev.net`); it does not block loading and cannot be fixed from the app, because Atlassian controls `frame-src`. It is not a Fairview error.
-- **Pending:** verify the menu for manager/participant. It cannot be completed until seed data exists (D-07): those roles are derived from rows in `participants`.
-
-### FV-1 — Creating reviews in Draft
-
-- Deploy to `david-dev`: **v4.5.0** (fixes for the Compiled bundle, Teamwork Graph operation names and ADS styles with reset + Forge theme).
-- The `Fairview Demo Team` team is created and verified in Teamwork Graph with the 6 members of [`SEED_DATA.md`](SEED_DATA.md).
-- **Incident 1 resolved (v4.2.0):** opening the full page showed a blank screen and the browser threw `Uncaught Error: @compiled/react — Code was executed when it shouldn't have`. Cause: `DataTable` uses `cssMap` from `@atlaskit/css` and Vite was not transforming Compiled, so the runtime stub ran in the browser. Fix: register `@compiled/vite-plugin` before `@vitejs/plugin-react` in `static/frontend/vite.config.ts`, with `@atlaskit/tokens/babel-plugin` and a post-process step to keep the `compiled-extracted-*.css` stylesheet relative.
-- **Incident 2 resolved (v4.3.0):** the wizard showed `Unable to list teams`. `forge logs` showed `You must set an operation name of the shape [company]_[operation]`. The queries were called `FairviewTeams`, `FairviewTeamMembers` and `FairviewManager`; they are now `Fairview_ListTeams`, `Fairview_ListTeamMembers` and `Fairview_GetManager`. Added a test that validates the format.
-- **Incident 3 resolved (v4.5.0):** the UI appeared without Jira's typography and spacing. `@atlaskit/css-reset` and the activation of the Forge theme were missing; the reset is now imported and `view.theme.enable()` is called before mounting React, so that the ADS tokens inherit the host product's theme.
-- **Verified in the browser (2026-11-27):** the wizard opens on Details with the dates `2027-01-01..2027-03-31` and the window `2027-04-01..2027-04-15`; the People step shows `Fairview Demo Team (6)`; **Save review** creates the Draft `Test 2` and the detail opens on People with 6 people and anonymous peers `Peer A/B/C`. No error messages on screen. `Review rules` is still empty because of D-11 and **Launch review** is disabled until FV-2.
-- **Pending:** register the manager persisted query (D-04); the site also has no reporting lines loaded, so the `Manager` column will stay empty.
-
-### Accessing the app
+## Accessing the app
 
 Atlassian app switcher → **Fairview** (`global:ui` module, D-20). Direct URL:
 
@@ -36,7 +12,7 @@ https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 
 > The old `apps/full-page/...` URL ceased to exist when `global:fullPage` was removed.
 
-### Verification script
+## Verification script
 
 1. Open the URL with a user from `administrators` (site administrators). `Fairview` must load without errors in the browser console.
 2. The menu must show **Pending reviews (N)** and **My results** and, after a separator, the **Admin** group with **Insights**, **Performance reviews** and **Settings** (the latter only for Jira administrators); the backend returns those keys in `getCurrentUser`.
@@ -45,7 +21,7 @@ https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75
 5. A user without a role sees **Pending reviews** with `No pending reviews` and **My results**.
 6. `setHrGroup` only accepts an existing group if the caller is a Jira administrator (`ADMINISTER` permission); the `Settings` screen uses it (D-06).
 
-### How to see logs locally
+## How to see logs locally
 
 ```bash
 npm run build:frontend
@@ -63,16 +39,6 @@ npx forge logs -e david-dev -f fairview-resolver -g -n 20
 ```
 
 `Fairview Jira identity resolved` with `groupCount`/`hasDefaultHrGroup` and `Fairview current user resolved` with `roles`/`menu` must appear. These logs do not include `accountId`.
-
-### FV-0 acceptance criteria
-
-| Criterion | Status |
-| --- | --- |
-| `forge lint` passes | Met |
-| Full page loads without console errors | Met: HR menu verified; only the host's non-blocking `report-only` CSP warning |
-| `health` returns `Result` and does not throw exceptions | Met (test) |
-| Idempotent DDL with a single `migrationRunner` | Met |
-| Disallowed menu items hidden | Full menu verified for HR admin; manager/participant pending on Jira (D-07) |
 
 ## Demo video script (under 5 minutes)
 
@@ -92,7 +58,7 @@ Judging criteria (20% each) and where they show: technical implementation (scene
 **People and accounts**
 
 - Presenter: David (HR admin and participant). He records everything from his session.
-- The other five members of `Fairview Demo Team` (see [`SEED_DATA.md`](SEED_DATA.md)) answer their tasks in the prepared reviews **from their own accounts**. Nobody answers for someone else and no answers are invented.
+- The other five members of `Fairview Demo Team` answer their tasks in the prepared reviews **from their own accounts**. Nobody answers for someone else and no answers are invented.
 - Ask permission for their names, work and comments to appear in the video.
 
 **Reviews needed**

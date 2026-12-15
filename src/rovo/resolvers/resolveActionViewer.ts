@@ -20,7 +20,7 @@ type ActorIdentity = Awaited<ReturnType<typeof jiraIdentityProvider.getCurrentId
 /**
  * The actor comes from the invocation context, never from the inputs, and must be the user
  * the request runs as; if that cannot be read, or it is somebody else, access is denied.
- * TODO(D-08): `asUser` inside an action is unverified on the site (docs/DECISIONS.md).
+ * TODO(D-08): `asUser` inside an action is unverified on the site.
  */
 const confirmActor = async (
   context: ActionContext | undefined,

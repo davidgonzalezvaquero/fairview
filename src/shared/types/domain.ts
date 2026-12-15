@@ -117,7 +117,7 @@ export interface EvidenceCandidateView {
   readonly url: string;
   /**
    * Secondary line of the wireframe card. TODO(D-08): its composition is not defined,
-   * so it stays absent. See docs/DECISIONS.md.
+   * so it stays absent..
    */
   readonly detail?: string;
 }
