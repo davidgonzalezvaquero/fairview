@@ -53,6 +53,20 @@ export const SAMPLE_JQL_ISSUES_PER_PERSON = 60;
 /** Jira calls (people filter pages, searches) in flight at a time. */
 export const SAMPLE_JIRA_BATCH_CONCURRENCY = 4;
 
+/**
+ * Share (percent) of the assignments of a Closed review that end SUBMITTED, drawn per review.
+ * Real 360 reviews are never at 100%: roughly 80 to 90% answer. Made-up, can be tuned.
+ */
+export const SAMPLE_COMPLETION_MIN_PERCENT = 80;
+export const SAMPLE_COMPLETION_MAX_PERCENT = 92;
+/** Most Self assignments left unsubmitted in a Closed review (percent of the Self ones). */
+export const SAMPLE_MAX_SELF_UNSUBMITTED_PERCENT = 50;
+/**
+ * Most reviewed people who lose one peer answer in a Closed review (percent). With exactly 3
+ * peers each, such a person has fewer than 3 answers, so their peer results stay hidden (D-03).
+ */
+export const SAMPLE_MAX_PEER_GAP_PERCENT = 25;
+
 /** Chance (percent) that a comment follows the theme of the story when its polarity fits the rating. */
 export const SAMPLE_THEME_SHARE_PERCENT = 55;
 /** The total shift of a rating caused by stories is kept inside this range (points). */

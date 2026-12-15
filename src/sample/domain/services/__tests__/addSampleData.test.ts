@@ -89,7 +89,10 @@ describe('addSampleData', () => {
 
   it('builds 7 Closed reviews (one team) and 1 Open one owned by the loader and marked as sample', async () => {
     const { result, set } = await run();
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 6, teamsLeftOut: [] } });
+    expect(result).toEqual({
+      ok: true,
+      value: { reviewsCreated: 8, peopleCount: 6, teamsLeftOut: [] },
+    });
     expect(set.reviews).toHaveLength(8);
     expect(closedOf(set).map((review) => review.name)).toEqual(
       labelReviewPeriods(closedOf(set)).map(({ label }) => `Sample – ${label}`),
@@ -122,7 +125,10 @@ describe('addSampleData', () => {
 
   it('does not duplicate the loader when they belong to the team', async () => {
     const { result } = await run({}, 'acc-a');
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 5, teamsLeftOut: [] } });
+    expect(result).toEqual({
+      ok: true,
+      value: { reviewsCreated: 8, peopleCount: 5, teamsLeftOut: [] },
+    });
   });
 
   it('takes the first people in a stable order when the team is over the cap, keeping the loader', async () => {
@@ -192,7 +198,7 @@ describe('addSampleData', () => {
     expect(first![0].subjectAccountIds).toHaveLength(6);
   });
 
-  it('submits every assignment of the Closed reviews and none of the Open one, which has no answers', async () => {
+  it('submits most assignments of the Closed reviews, answering only those, and none of the Open one', async () => {
     const { set } = await run();
     const open = openOf(set);
     const openAssignments = set.assignments.filter((a) => a.reviewId === open.id);
@@ -201,8 +207,10 @@ describe('addSampleData', () => {
     expect(set.answers.some((a) => openIds.has(a.assignmentId))).toBe(false);
     for (const review of closedOf(set)) {
       const assignments = set.assignments.filter((a) => a.reviewId === review.id);
-      expect(assignments.every((a) => a.status === 'SUBMITTED')).toBe(true);
-      expect(answersOf(set, review.id)).toHaveLength(assignments.length * 6);
+      const submitted = assignments.filter((a) => a.status === 'SUBMITTED');
+      expect(submitted.length / assignments.length).toBeGreaterThanOrEqual(0.7);
+      expect(submitted.length).toBeLessThan(assignments.length);
+      expect(answersOf(set, review.id)).toHaveLength(submitted.length * 6);
     }
     expect(set.questions.filter((q) => q.reviewId === open.id)).toHaveLength(6);
     expect(set.questions).toHaveLength(48);

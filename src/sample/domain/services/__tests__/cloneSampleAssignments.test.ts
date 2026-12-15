@@ -59,10 +59,26 @@ describe('cloneSampleAssignments', () => {
     expect(allIds.some((id) => original.some((a) => a.id === id))).toBe(false);
   });
 
-  it('submits the Closed reviews and leaves the Open one not started', () => {
+  it('submits most of each Closed review, never all of it, and leaves the Open one not started', () => {
     const { closed, open } = clone();
-    expect(closed.flat().every((a) => a.status === 'SUBMITTED')).toBe(true);
+    for (const set of closed) {
+      const submitted = set.filter((a) => a.status === 'SUBMITTED').length;
+      expect(submitted / set.length).toBeGreaterThanOrEqual(0.8);
+      expect(set.every((a) => a.status === 'SUBMITTED' || a.status === 'NOT_STARTED')).toBe(true);
+    }
+    expect(closed.flat().some((a) => a.status !== 'SUBMITTED')).toBe(true);
     expect(open.every((a) => a.status === 'NOT_STARTED')).toBe(true);
+  });
+
+  it('a reviewee loses at most one peer answer in a Closed review', () => {
+    const { closed } = clone();
+    for (const set of closed)
+      for (const reviewee of people)
+        expect(
+          set.filter(
+            (a) => a.type === 'PEER' && a.revieweeId === reviewee && a.status !== 'SUBMITTED',
+          ).length,
+        ).toBeLessThanOrEqual(1);
   });
 
   it('draws the labels again per review: the reviewer to label map differs between reviews (D-03)', () => {
