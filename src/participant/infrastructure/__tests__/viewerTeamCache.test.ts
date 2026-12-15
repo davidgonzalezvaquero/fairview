@@ -73,6 +73,26 @@ describe('createViewerCache', () => {
     await expect(cache('acc-a', load)).resolves.toBe('teams');
   });
 
+  it('serves the last good value when a later read fails, and retries it shortly after', async () => {
+    const { cache, advance } = setup();
+    const load = jest
+      .fn<Promise<string>, []>()
+      .mockResolvedValueOnce('teams v1')
+      .mockRejectedValueOnce(new Error('TWG rate limited'))
+      .mockResolvedValueOnce('teams v2');
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(cache('acc-a', load)).resolves.toBe('teams v1');
+    advance(1001);
+    await expect(cache('acc-a', load)).resolves.toBe('teams v1');
+    await expect(cache('acc-a', load)).resolves.toBe('teams v1');
+    expect(load).toHaveBeenCalledTimes(2);
+
+    advance(1001);
+    await expect(cache('acc-a', load)).resolves.toBe('teams v2');
+    expect(load).toHaveBeenCalledTimes(3);
+  });
+
   it('caches nothing outside the Forge runtime', async () => {
     const cache = createViewerCache<string>(
       1000,

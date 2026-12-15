@@ -37,6 +37,18 @@ describe('sendWithRetry', () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  it('retries a rate limit only once', async () => {
+    const limited = reply({
+      errors: [{ message: 'x', extensions: { errorType: 'RATE_LIMIT_EXCEEDED' } }],
+    });
+    const send = jest.fn().mockResolvedValue(limited);
+
+    const { body } = await sendWithRetry(send, [0, 0, 0], 0);
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(body).toHaveProperty('errors');
+  });
+
   it('does not retry other errors', async () => {
     const send = jest.fn().mockResolvedValue(reply({ errors: [{ message: 'Bad query' }] }));
 

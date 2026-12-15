@@ -15,7 +15,8 @@ import type {
 const TEAMS_QUERY_KEY = 'b859d83d-3381-451b-836f-cb26fe862e05';
 /** Both queries return 25 rows per page, so this is 1000 rows. */
 const MAX_PAGES = 40;
-const PARALLEL_TEAMS = 10;
+/** At 10 parallel reads Teamwork Graph answered 503 and rate limits on david-dev. */
+const PARALLEL_TEAMS = 3;
 
 const TEAMS_QUERY = `
 query Fairview_ListTeams($queryKey: String!, $after: String) {
