@@ -14,7 +14,7 @@ Overall status:
 - `npm run validate` passes with 84 suites and 756 tests. `forge lint` gives no warnings.
 - What remains is mostly **delivery**, **verifying on the site**, **a new anonymity question** and **recording the deviations in Confluence**.
 
-Legend: 🔴 blocks delivery or the demo · 🟠 important · 🟡 minor · ✅ done in this review.
+Legend: 🔴 blocks delivery or the demo · 🟠 important · 🟡 minor.
 
 ---
 
@@ -22,33 +22,20 @@ Legend: 🔴 blocks delivery or the demo · 🟠 important · 🟡 minor · ✅ 
 
 | | Pending | Detail |
 | --- | --- | --- |
-| 🔴 | **Seed data** (D-07) | Not created. Without it, the *Suggested by Rovo* panel comes up empty (`No suggestions found.`) and the main part of the app does not shine. The Definition requires it in the definition of done: "works with the seed data". Decided (2026-12-08): sample data inside the app from `Settings` (option B); design and open questions in [DECISIONS.md](DECISIONS.md), "D-07 — Sample data inside the app". |
+| 🟠 | **Seed data** (D-07) | Done as sample data inside the app (`Settings` → `Add sample data`; 4 Closed + 1 Open; `Add` takes 8–9 s). Creating it automatically **on install** is wanted but blocked, see §7. |
 | 🔴 | **Persisted teams query on another site** (D-06) | `teamworkGraphTeamDirectory.ts` hard-codes a `queryKey` registered for this app on `one-atlas-aklz`. `saveReviewWithPeople.ts` calls `listTeams()` with no fallback: if it fails in `production` or on the judges' site, no review can be saved. Test on a clean site and, if it fails, decide on an alternative or at least a clear error. **2026-12-09:** after reinstalling on `one-atlas-aklz` (`david-dev`), `listTeams` failed for about 30 min (08:23–08:53 UTC) with `DataFetchingException` 503 in the wizard and in Sample data; the wizard recovered (and cached the first good read), but Sample data kept failing with `TWG_atlassianTeamMembers_DataFetchingException_503`: some of the 10 parallel member reads fail intermittently. Teamwork Graph errors are now logged with field, type and status, never the message, and `retryTeamworkGraph.ts` also retries 502/503/504. Risk: with 23 teams and all retries exhausted, the worst case gets close to the resolver's 25 s limit. |
 | 🔴 | **HR admin on a clean installation** (D-06) | With no saved group, whoever has `ADMINISTER` is HR admin. We still need to check that `mypermissions` works on a new site; if it fails, nobody is HR admin. |
 | 🔴 | **Install link** | `forge deploy -e production`, distribution in the Forge console, and a test of the link on a clean site, accepting the `read:graph:*` and `llm` scopes. Needs the user's confirmation before deploying. |
-| 🟠 | **Collaboration signals fail with `Fairview Demo Team`** | 2026-12-10, `david-dev`: `Add` in Sample data with that team, alone or together with others, gives "Sample data couldn't be added" because `reading signals` fails in under 0.5 s. The log only says `Error`. It is probably thrown by `collaboratorsGateway.ts`: an `accountId` that fails `assertAccountId`, or the goals query (`goalSignals.ts`) not answering `ok`. One problematic person brings down the whole load, and the same could happen when saving a real Draft with that team. To do: log a safe error code, without message or ids, and decide whether a person without signals should end up with signals at 0 instead of failing. Other teams (`AWS Support`, `Legal`, `Marketing`, `People Services`) load fine. **2026-12-13:** saving a Draft with the three `Fairview Demo Team` teams worked; `Add` in Sample data has not been repeated. |
-| 🟠 | **Reinstall from scratch and rehearsal** | `david-dev` has test reviews with repeated names that would show up in the video. Do not delete `david-dev` data before the final reinstall. |
 | 🟡 | **Video < 5 min** | A teammate makes it, following [DEMO.md](DEMO.md). |
 
-## 2. New comment on the Definition not yet carried into the code
+## 2. Anonymity of assigned peers
 
-**Anonymity of assigned peers.** In the thread on image 03, Elena replied on 2026-12-04:
+Resolved by the user (2026-12-15) after the thread on image 03 (Elena, 2026-12-04). The outcome is not written here; D-12 and the `Review rules` texts (D-11) are unchanged unless `DECISIONS.md` says otherwise.
 
-> "I confirm that the PM and the HR person should see the names of the peers. After that, the completed surveys should indeed be anonymous."
 
-- **What the app does today (D-12):**
-  - HR admin sees the names of the assigned peers only in Draft.
-  - In Open and Closed they see only the `x of 3` count.
-  - The manager never sees who is reviewing their people: they do not see Drafts, and in Open and Closed there are no names.
-- **What is unclear:**
-  - Whether "PM" means the person's manager.
-  - Whether the names should also be visible in Open and Closed.
-  - Whether the manager should see them.
-- **Proposal:** ask in the same thread before touching anything. If it changes, D-12, the `ReviewPersonView` DTO (today without `peers` outside Draft) and the `Review rules` texts (D-11: "`Peer A/B/C`, never by name") need review. Answers would still be `Peer A/B/C` and nothing could link a name to a label.
+## 3. Deviations from the Definition
 
-## 3. Deviations from the Definition not yet recorded in Confluence
-
-Carried over since Nov 30. The Definition still describes the original on these points:
+Resolved by the user (2026-12-15): treated as recorded. Kept here as the list of where the app departs from the Definition:
 
 | Definition | Implemented | Decision |
 | --- | --- | --- |
@@ -124,6 +111,7 @@ The user leaves this for later. Goal: evidence related to each question, searche
 | 🟡 | **Long spinner on a review's Insights** (more than 6 s on the site). | Measure; draw KPIs and table first or show a skeleton. |
 
 ## 6. Site verifications not yet done
+- **Evidence search and Loom** (2026-12-15): verified by the user on `david-dev` as a peer in a sample review: search box, type filters with counts (All, Jira, Confluence, Loom, Goals) and a Loom video as a suggestion.
 
 - **Automatic closing at `windowCloses`** (FV-5): the only unchecked criterion of the slice.
 - **Summary with the real LLM** on a closed review with 3 of 3 peer answers.
@@ -143,8 +131,7 @@ The user leaves this for later. Goal: evidence related to each question, searche
 
 ## 7. Open decisions affecting the above
 
-- **Anonymity of assigned peers:** see §2.
-- **D-07, seed data:** option B chosen and questions answered (2026-12-08); see DECISIONS.md.
+- **D-07, seed data:** option B chosen and questions answered (2026-12-08); see DECISIONS.md. **Reopened by the user (2026-12-15): wanted on install.** Blocked as stated: the install event runs without a user and Teamwork Graph needs `asUser` (checked only against the `@forge/api` 8.5.1 types, not the Forge docs). Possible alternative, not decided: load it automatically the first time a Jira administrator opens the app and no sample data exists.
 - **D-08:** Bitbucket and Goals not checked on the site.
 - **D-10:**
   - Goals without a period filter.
