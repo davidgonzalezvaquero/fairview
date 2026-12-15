@@ -75,7 +75,7 @@ describe('selectCrossPeriodReviews', () => {
 describe('aggregateAcrossReviews thresholds', () => {
   it('hides every figure of a review with 2 people selected', () => {
     const result = aggregate(period('r1', '2026-06-30', peopleOf([1, 2])));
-    expect(result.kpis).toEqual({
+    expect(result.kpis).toMatchObject({
       teamAverage: { value: null, change: null, history: [null] },
       companyAverage: { value: null, change: null, history: [null] },
       ratingsWithEvidence: { value: null, change: null, history: [null] },
@@ -135,7 +135,7 @@ describe('aggregateAcrossReviews thresholds', () => {
     const people: readonly PersonSeed[] = [...peopleOf([1, 2]), { n: 3, self: null }];
     const result = aggregate(period('r1', '2026-06-30', people));
     expect(result.kpis?.teamAverage?.value).toBe(4);
-    expect(result.kpis?.selfPeersGap).toEqual({
+    expect(result.kpis?.selfPeersGap).toMatchObject({
       value: null,
       change: null,
       history: [null],
@@ -161,7 +161,7 @@ describe('aggregateAcrossReviews comparison', () => {
   const recent = period('r2', '2026-06-30', peopleOf([1, 2, 3], { peers: [4, 4, 3] }));
 
   it('has no change with one review', () => {
-    expect(aggregate(recent).kpis?.teamAverage).toEqual({
+    expect(aggregate(recent).kpis?.teamAverage).toMatchObject({
       value: 3.7,
       change: null,
       history: [3.7],
@@ -170,12 +170,12 @@ describe('aggregateAcrossReviews comparison', () => {
 
   it('subtracts the rounded values of the previous review, never pooling them', () => {
     const result = aggregate(old, recent);
-    expect(result.kpis?.teamAverage).toEqual({
+    expect(result.kpis?.teamAverage).toMatchObject({
       value: 3.7,
       change: 0.7,
       history: [3, 3.7],
     });
-    expect(result.kpis?.completion).toEqual({ value: 100, change: 0, history: [100, 100] });
+    expect(result.kpis?.completion).toMatchObject({ value: 100, change: 0, history: [100, 100] });
     expect(result.competencies[0]?.values).toEqual([3, 3.7]);
   });
 
@@ -200,13 +200,13 @@ describe('aggregateAcrossReviews comparison', () => {
 
   it('has no change when either side has no value', () => {
     const empty = period('r3', '2026-09-30', peopleOf([1, 2]));
-    expect(aggregate(old, empty).kpis?.teamAverage).toEqual({
+    expect(aggregate(old, empty).kpis?.teamAverage).toMatchObject({
       value: null,
       change: null,
       history: [3, null],
     });
     const first = period('r0', '2025-01-31', peopleOf([1, 2]));
-    expect(aggregate(first, recent).kpis?.teamAverage).toEqual({
+    expect(aggregate(first, recent).kpis?.teamAverage).toMatchObject({
       value: 3.7,
       change: null,
       history: [null, 3.7],
@@ -310,7 +310,7 @@ describe('getCrossPeriodInsights', () => {
       { viewer: manager },
     );
     expect(ids(result.reviews)).toEqual(['r2', 'r3']);
-    expect(result.kpis?.teamAverage).toEqual({ value: 5, change: 0, history: [5, 5] });
+    expect(result.kpis?.teamAverage).toMatchObject({ value: 5, change: 0, history: [5, 5] });
     expect(result.filters.teams).toEqual([{ id: 't1', name: 'Atlas' }]);
   });
 
@@ -452,7 +452,14 @@ describe('company reference for a viewer with a partial scope', () => {
     const rest = (result: typeof alone) => ({
       ...result,
       teams: [],
-      kpis: { ...result.kpis, companyAverage: undefined },
+      kpis: {
+        ...result.kpis,
+        companyAverage: undefined,
+        teamAverage: { ...result.kpis?.teamAverage, companyHistory: undefined },
+        ratingsWithEvidence: { ...result.kpis?.ratingsWithEvidence, companyHistory: undefined },
+        completion: { ...result.kpis?.completion, companyHistory: undefined },
+        selfPeersGap: { ...result.kpis?.selfPeersGap, companyHistory: undefined },
+      },
     });
     expect(rest(company)).toEqual(rest(alone));
     expect(company.teams.map((row) => row.teamId)).toEqual(['t1']);
@@ -467,6 +474,53 @@ describe('company reference for a viewer with a partial scope', () => {
   it('gives no company average while the guard applies', async () => {
     const result = await view(seeds(outside([4, 5])), { viewer: manager });
     expect(result.kpis?.companyAverage.history).toEqual([null, null]);
+  });
+
+  it('gives the company evidence, completion and gap next to the viewer’s own figures', async () => {
+    const kpis = (await view(seeds(outside([4, 5, 6])), { viewer: manager })).kpis;
+    expect(kpis?.ratingsWithEvidence.history).toEqual([100, 100]);
+    expect(kpis?.ratingsWithEvidence.companyHistory).toEqual([50, 50]);
+    expect(kpis?.teamAverage?.companyHistory).toEqual([4, 4]);
+    expect(kpis?.completion.companyHistory).toHaveLength(2);
+    expect(kpis?.selfPeersGap.companyHistory).toHaveLength(2);
+  });
+
+  it.each([[[4]], [[4, 5]]])(
+    'gives no company figure at all with eligible people %j outside the scope',
+    async (numbers) => {
+      const kpis = (await view(seeds(outside(numbers)), { viewer: manager })).kpis;
+      expect(kpis?.ratingsWithEvidence.companyHistory).toEqual([null, null]);
+      expect(kpis?.completion.companyHistory).toEqual([null, null]);
+      expect(kpis?.selfPeersGap.companyHistory).toEqual([null, null]);
+      expect(kpis?.teamAverage?.companyHistory).toEqual([null, null]);
+    },
+  );
+
+  it('guards the company gap on people with a self-review, not only on eligible people', async () => {
+    const others: readonly PersonSeed[] = [
+      ...peopleOf([4], { teamId: 't2', self: 1, peers: [3, 3, 3] }),
+      ...peopleOf([5, 6], { teamId: 't2', self: null, peers: [3, 3, 3] }),
+    ];
+    const kpis = (await view(seeds(others), { viewer: manager })).kpis;
+    // 3 eligible people outside: the average and evidence show, but only 1 of them has a gap.
+    expect(kpis?.companyAverage.history).toEqual([4, 4]);
+    expect(kpis?.selfPeersGap.companyHistory).toEqual([null, null]);
+  });
+
+  it('guards the company completion on people outside the scope who have assignments', async () => {
+    const notEligible: readonly PersonSeed[] = [
+      { n: 6, teamId: 't2', submittedPeers: 2 },
+      { n: 7, teamId: 't2', submittedPeers: 1 },
+    ];
+    const kpis = (await view(seeds(notEligible), { viewer: manager })).kpis;
+    expect(kpis?.completion.companyHistory).toEqual([null, null]);
+  });
+
+  it('sends no company series while the bars already are the company', async () => {
+    const kpis = (await view(seeds(outside([4, 5, 6])))).kpis;
+    expect(kpis?.ratingsWithEvidence.companyHistory).toBeUndefined();
+    expect(kpis?.completion.companyHistory).toBeUndefined();
+    expect(kpis?.selfPeersGap.companyHistory).toBeUndefined();
   });
 
   it('compares no team for an HR admin until one is filtered', async () => {

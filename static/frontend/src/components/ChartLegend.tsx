@@ -13,8 +13,8 @@ export interface ChartLegendItem {
   readonly label: string;
   /** A brand hex from `chartColors` (or any valid SVG colour). */
   readonly color: string;
-  /** `square` for bars and cells (default), `line` for line charts. */
-  readonly shape?: 'square' | 'line';
+  /** `square` for bars and cells (default), `line` for line charts, `dot` for a marker. */
+  readonly shape?: 'square' | 'line' | 'dot';
   /** Only for `line`: a dashed line. */
   readonly dashed?: boolean;
 }
@@ -24,7 +24,11 @@ export interface ChartLegendProps {
 }
 
 const Swatch = ({ color, shape = 'square', dashed }: ChartLegendItem): ReactElement =>
-  shape === 'line' ? (
+  shape === 'dot' ? (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <circle cx="6" cy="6" r="4" fill={color} stroke="#FFFFFF" strokeWidth="1.5" />
+    </svg>
+  ) : shape === 'line' ? (
     <svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true">
       <line
         x1="2"

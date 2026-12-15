@@ -28,6 +28,10 @@ interface PeriodFigures {
   readonly evidence: number | null;
   readonly completion: number | null;
   readonly gap: number | null;
+  /** The same three figures for the whole company, behind the guard of `companyFiguresOf`. */
+  readonly companyEvidence: number | null;
+  readonly companyCompletion: number | null;
+  readonly companyGap: number | null;
   /** By competency key. */
   readonly competencies: ReadonlyMap<string, number | null>;
   /** Self average of the same people, by competency key. */
@@ -42,6 +46,9 @@ const EMPTY_FIGURES: PeriodFigures = {
   evidence: null,
   completion: null,
   gap: null,
+  companyEvidence: null,
+  companyCompletion: null,
+  companyGap: null,
   competencies: new Map(),
   selfCompetencies: new Map(),
   teams: new Map(),
@@ -62,37 +69,62 @@ const visibleSelfAnswers = (groups: readonly PersonAnswerGroup[]): readonly Insi
   return withSelf.length < MIN_PEOPLE ? [] : withSelf.flatMap((group) => group.selfAnswers);
 };
 
+/** Self minus peers of ONE eligible person; null if they are not eligible or have no self-review. */
+const personGapOf = (group: PersonAnswerGroup): number | null =>
+  group.peerEligible
+    ? differenceOf(averageOf(ratingsOf(group.selfAnswers)), averageOf(ratingsOf(group.peerAnswers)))
+    : null;
+
 const gapOf = (groups: readonly PersonAnswerGroup[]): number | null => {
-  const gaps = groups
-    .filter((group) => group.peerEligible)
-    .flatMap((group) => {
-      const gap = differenceOf(
-        averageOf(ratingsOf(group.selfAnswers)),
-        averageOf(ratingsOf(group.peerAnswers)),
-      );
-      return gap === null ? [] : [gap];
-    });
+  const gaps = groups.flatMap((group) => {
+    const gap = personGapOf(group);
+    return gap === null ? [] : [gap];
+  });
   return gaps.length < MIN_PEOPLE ? null : meanGapOf(gaps);
 };
 
+interface CompanyFigures {
+  readonly average: number | null;
+  readonly evidence: number | null;
+  readonly completion: number | null;
+  readonly gap: number | null;
+}
+
+/** True when 1 or 2 people outside the scope would make up a figure: it could be worked out (D-15). */
+const isDeducible = (outsiders: number): boolean => outsiders > 0 && outsiders < MIN_PEOPLE;
+
 /**
- * Company reference of the team cells: every eligible person of the review, whoever looks. Null
- * if only 1 or 2 eligible people are outside the viewer's scope, as their average could be
- * worked out from it (D-15). The viewer does not count: they know their own average. Only this
- * number leaves the people outside the scope.
+ * Company figures of ONE review: every person of the review, whoever looks. Each figure is null
+ * if only 1 or 2 people OUTSIDE the viewer's scope contribute to it, as theirs could be worked out
+ * by subtracting what the viewer already sees (D-15). Each figure is guarded on its own
+ * population: the average and evidence on eligible people, the gap on eligible people with a
+ * self-review, completion on people with assignments. The viewer does not count: they know their
+ * own figures. Only these numbers leave the people outside the scope.
  */
-const companyAverageOf = (
+const companyFiguresOf = (
   slice: PeriodSlice,
   groupOf: (accountId: string) => PersonAnswerGroup,
   viewerId: string | undefined,
-): number | null => {
+): CompanyFigures => {
   const inScope = new Set(slice.scopePersonIds);
   const everyone = [...new Set(slice.data.participants.map((p) => p.accountId))];
-  const outside = everyone.filter(
-    (id) => id !== viewerId && !inScope.has(id) && groupOf(id).peerEligible,
-  ).length;
-  if (outside > 0 && outside < MIN_PEOPLE) return null;
-  return referenceAverageOf(visiblePeerAnswers(everyone.map(groupOf)));
+  const outsiders = everyone.filter((id) => id !== viewerId && !inScope.has(id));
+  const eligibleOutside = outsiders.filter((id) => groupOf(id).peerEligible).length;
+  const gapOutside = outsiders.filter((id) => personGapOf(groupOf(id)) !== null).length;
+  const groups = everyone.map(groupOf);
+  const answers = visiblePeerAnswers(groups);
+  const everybody = new Set(everyone);
+  const active = slice.data.assignments.filter((a) => everybody.has(a.revieweeId) && !a.removedAt);
+  const withAssignments = new Set(active.map((a) => a.revieweeId));
+  const completionOutside = outsiders.filter((id) => withAssignments.has(id)).length;
+  return {
+    average: isDeducible(eligibleOutside) ? null : referenceAverageOf(answers),
+    evidence: isDeducible(eligibleOutside) ? null : evidencePercentageOf(answers),
+    completion: isDeducible(completionOutside)
+      ? null
+      : percentageOf(active.filter((a) => a.status === 'SUBMITTED').length, active.length),
+    gap: isDeducible(gapOutside) ? null : gapOf(groups),
+  };
 };
 
 const figuresOf = (slice: PeriodSlice, viewerId: string | undefined): PeriodFigures => {
@@ -125,7 +157,8 @@ const figuresOf = (slice: PeriodSlice, viewerId: string | undefined): PeriodFigu
     members.set(teamId, (members.get(teamId) ?? new Set<string>()).add(accountId));
   }
   // Reference of THIS review only, never narrowed by scope or team filter (R7).
-  const reference = companyAverageOf(slice, groupOf, viewerId);
+  const company = companyFiguresOf(slice, groupOf, viewerId);
+  const reference = company.average;
   const teams = new Map(
     [...members].map(([teamId, ids]) => [
       teamId,
@@ -139,6 +172,9 @@ const figuresOf = (slice: PeriodSlice, viewerId: string | undefined): PeriodFigu
     evidence: evidencePercentageOf(answers),
     completion: percentageOf(active.filter((a) => a.status === 'SUBMITTED').length, active.length),
     gap: gapOf(groups),
+    companyEvidence: company.evidence,
+    companyCompletion: company.completion,
+    companyGap: company.gap,
     competencies,
     selfCompetencies,
     teams,
@@ -149,6 +185,7 @@ const figuresOf = (slice: PeriodSlice, viewerId: string | undefined): PeriodFigu
 const kpiOf = (
   figures: readonly PeriodFigures[],
   pick: (figures: PeriodFigures) => number | null,
+  pickCompany?: (figures: PeriodFigures) => number | null,
 ): PeriodKpiView => {
   const latest = figures[figures.length - 1];
   const previous = figures[figures.length - 2];
@@ -157,6 +194,7 @@ const kpiOf = (
     value,
     change: differenceOf(value, previous ? pick(previous) : null),
     history: figures.map(pick),
+    ...(pickCompany ? { companyHistory: figures.map(pickCompany) } : {}),
   };
 };
 
@@ -167,12 +205,26 @@ const kpisOf = (
   const latest = figures[figures.length - 1];
   if (!latest) return undefined;
   return {
-    teamAverage: compareTeam ? kpiOf(figures, (f) => f.peerAverage) : undefined,
+    teamAverage: compareTeam
+      ? kpiOf(
+          figures,
+          (f) => f.peerAverage,
+          (f) => f.companyAverage,
+        )
+      : undefined,
     companyAverage: kpiOf(figures, (f) => f.companyAverage),
-    ratingsWithEvidence: kpiOf(figures, (f) => f.evidence),
-    completion: kpiOf(figures, (f) => f.completion),
+    ratingsWithEvidence: kpiOf(
+      figures,
+      (f) => f.evidence,
+      compareTeam ? (f) => f.companyEvidence : undefined,
+    ),
+    completion: kpiOf(
+      figures,
+      (f) => f.completion,
+      compareTeam ? (f) => f.companyCompletion : undefined,
+    ),
     selfPeersGap: {
-      ...kpiOf(figures, (f) => f.gap),
+      ...kpiOf(figures, (f) => f.gap, compareTeam ? (f) => f.companyGap : undefined),
       direction: directionOf(latest.gap),
     },
   };

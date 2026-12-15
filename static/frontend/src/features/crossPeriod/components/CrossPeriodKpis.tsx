@@ -35,20 +35,12 @@ export const CrossPeriodKpis = (props: CrossPeriodKpisProps): ReactElement => {
   return (
     <KpiStrip>
       <KpiTrendCard
-        label="Ratings with evidence"
-        value={formatPercent(ratingsWithEvidence.value)}
-        delta={deltaText(ratingsWithEvidence.change, previous, 'points')}
-        history={ratingsWithEvidence.history}
-        reviewLabels={names}
-        format={formatPercent}
-        range={range}
-      />
-      <KpiTrendCard
         label={teamAverage ? 'Team vs company average' : 'Company average'}
         value={formatValue(shown.value)}
         delta={deltaText(shown.change, previous, 'rating')}
         history={shown.history}
-        compare={teamAverage ? companyAverage.history : undefined}
+        compare={shown.companyHistory}
+        periods={headers}
         reviewLabels={names}
         format={formatValue}
         range={range}
@@ -57,10 +49,23 @@ export const CrossPeriodKpis = (props: CrossPeriodKpisProps): ReactElement => {
         }
       />
       <KpiTrendCard
+        label="Ratings with evidence"
+        value={formatPercent(ratingsWithEvidence.value)}
+        delta={deltaText(ratingsWithEvidence.change, previous, 'points')}
+        history={ratingsWithEvidence.history}
+        compare={ratingsWithEvidence.companyHistory}
+        periods={headers}
+        reviewLabels={names}
+        format={formatPercent}
+        range={range}
+      />
+      <KpiTrendCard
         label="Completion"
         value={formatPercent(completion.value)}
         delta={deltaText(completion.change, previous, 'points')}
         history={completion.history}
+        compare={completion.companyHistory}
+        periods={headers}
         reviewLabels={names}
         format={formatPercent}
         range={range}
@@ -70,6 +75,8 @@ export const CrossPeriodKpis = (props: CrossPeriodKpisProps): ReactElement => {
         value={formatGapAverage(selfPeersGap.value)}
         delta={deltaText(selfPeersGap.change, previous, 'rating')}
         history={selfPeersGap.history}
+        compare={selfPeersGap.companyHistory}
+        periods={headers}
         reviewLabels={names}
         format={formatSigned}
         range={range}

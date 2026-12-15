@@ -8,15 +8,18 @@ import { DataTable, TableRow } from '../../../components/DataTable';
 import { HeatLegend } from '../../../components/HeatLegend';
 import { RelativeHeatCell } from '../../../components/RelativeHeatCell';
 import { ScrollArea } from '../../../components/ScrollArea';
+import { formatValue } from '../../../utils/metricFormat';
 import { shortLabels, tooltipTitle } from '../utils/format';
 
 export interface TeamTrendProps {
   readonly reviews: readonly CrossPeriodReviewView[];
   /** Already sorted by team name by the backend. */
   readonly rows: readonly TeamTrendRowView[];
+  /** Company average of each review (the reference of the cells), same order as `reviews`. */
+  readonly companyAverages?: readonly (number | null)[];
 }
 
-export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
+export const TeamTrend = ({ reviews, rows, companyAverages }: TeamTrendProps): ReactElement => {
   // Every column after Team is a heat cell.
   const heatColumns = new Set(reviews.map((_, index) => index + 1));
   return (
@@ -30,7 +33,22 @@ export const TeamTrend = ({ reviews, rows }: TeamTrendProps): ReactElement => {
           <HeatLegend />
         </Inline>
         <ScrollArea>
-          <DataTable label="Teams vs. Company Average" headers={['Team', ...shortLabels(reviews)]}>
+          <DataTable
+            label="Teams vs. Company Average"
+            headers={[
+              'Team',
+              ...shortLabels(reviews).map((period, index) => (
+                <Stack key={period} space="space.0">
+                  <span>{period}</span>
+                  {companyAverages && (
+                    <Text size="small" color="color.text.subtlest">
+                      Company {formatValue(companyAverages[index] ?? null)}
+                    </Text>
+                  )}
+                </Stack>
+              )),
+            ]}
+          >
             {rows.map((row) => (
               <TableRow
                 key={row.teamId}

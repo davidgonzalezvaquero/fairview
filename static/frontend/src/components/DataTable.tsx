@@ -44,7 +44,8 @@ const SpaciousContext = createContext(false);
 
 export interface DataTableProps {
   readonly label: string;
-  readonly headers: readonly string[];
+  /** Text, or a node for a header with a second line (`Q4 '26` over `Company 3.4`). */
+  readonly headers: readonly ReactNode[];
   /** Indexes of headers read by screen readers but not shown, such as `Actions`. */
   readonly hiddenHeaders?: ReadonlySet<number>;
   /** More room between columns. */
@@ -66,7 +67,8 @@ export const DataTable = ({
         {headers.map((header, index) => (
           <Box
             as="th"
-            key={header}
+            // Position is the identity: the headers are fixed per render.
+            key={index}
             scope="col"
             xcss={cx(styles.header, isSpacious && styles.spacious)}
           >

@@ -47,7 +47,13 @@ export const CrossPeriodContent = (props: CrossPeriodContentProps): ReactElement
       <Box xcss={styles.row}>
         <ThemesOverTime themes={themes} />
       </Box>
-      {view.teams.length > 0 && <TeamTrend reviews={reviews} rows={view.teams} />}
+      {view.teams.length > 0 && (
+        <TeamTrend
+          reviews={reviews}
+          rows={view.teams}
+          companyAverages={view.kpis?.companyAverage.history}
+        />
+      )}
     </Stack>
   );
 };
