@@ -1,6 +1,6 @@
 # Revisión de UI y propuesta de sistema visual — 2026-12-10
 
-Revisión de todas las pantallas de Fairview en `david-dev` (Jira `one-atlas-aklz`), comparadas con los wireframes v1 ([`wireframes/`](wireframes/README.md)) y v2 ([`wireframes/v2/`](wireframes/v2/README.md)) y contrastadas con la [Definición](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n), `DECISIONS.md` y `PENDIENTE.md`.
+Revisión de todas las pantallas de Fairview en `david-dev` (Jira `one-atlas-aklz`), comparadas con los wireframes v1 ([`wireframes/`](wireframes/README.md)) y v2 ([`wireframes/v2/`](wireframes/v2/README.md)) y contrastadas con la [Definición](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n), `DECISIONS.md` y `PENDING.md`.
 
 - **Cómo:** Playwright a 1440 px y 800 px, en solo lectura. No se guardó, lanzó ni respondió nada. En el wizard se llegó hasta Questions y se generaron sugerencias de Rovo una vez; se salió con `Cancel`.
 - **Versión:** primera pasada sobre lo desplegado (sin tunnel); la verificación de los arreglos, con `forge tunnel` y el código del commit `4158986`.
@@ -47,7 +47,7 @@ Leyenda: 🔴 fallo · 🟡 diferencia con wireframe o Definición · ⚪ detall
 - 🟡 **Faltan los 4 KPI a cero.** La Definición dice: *«People: 4 KPIs at zero (Reviews completed, Self-reviews 0/N, Peer reviews 0/M, Ratings with evidence)»*. También lo pide `SPECIFICATION.md` FV1-08. No encuentro ninguna decisión que los quite.
 - 🟡 **Aviso en cada fila** (`Only 2 peers. Peer results will stay hidden.`). La Definición dice *«No alerts»* en People de Draft. Con equipos pequeños el aviso es útil, pero contradice la fuente → decisión del usuario (§6).
 - ⚪ Las etiquetas de los compañeros son cuadradas y la × para quitarlos mide unos 10 px; en v1 son *chips* redondeados.
-- ✅ Sin `Share` y con `Delete` en Draft: decisión de Propuestas 03 (`PENDIENTE.md` §3).
+- ✅ Sin `Share` y con `Delete` en Draft: decisión de Propuestas 03 (`PENDING.md` §3).
 
 ### 2.4 Detalle Closed · Insights — [captura](images/revision-ui-2026-12-10/06-closed-insights.png), [gráficos](images/revision-ui-2026-12-10/07-closed-charts.png) · wireframe v2 `06-review-insights-closed.png`
 
@@ -186,6 +186,6 @@ Maqueta: [Fairview — propuesta visual](https://claude.ai/artifact/VQ18LmFM9mak
 | P-1 | ¿Se quitan los contenedores violetas de Rovo y se deja el violeta solo en el icono y la etiqueta? | DECISIONS 2026-12-05: «los contenedores de Rovo usan los tokens de IA de ADS». La Definición no dice nada del color. | Sí: es la mayor señal de "app hecha con IA" |
 | P-2 | ¿Rediseño del paso Questions según §3 (lista primero, Rovo en columna lateral, sin chat)? | D-21 describe el comportamiento, no la forma. | Sí; mismo comportamiento |
 | P-3 | ¿Se añaden los 4 KPI a cero en People de una Draft? | Definición, *Draft*: «4 KPIs at zero…». SPECIFICATION FV1-08. | Sí, con `KpiStrip` |
-| P-4 | ¿Se mantiene el aviso `Only N peers…` en Draft? | Definición, *Draft*: «No alerts». | Mantenerlo, más discreto (icono + tooltip), y anotar la desviación en `PENDIENTE.md` §3 |
+| P-4 | ¿Se mantiene el aviso `Only N peers…` en Draft? | Definición, *Draft*: «No alerts». | Mantenerlo, más discreto (icono + tooltip), y anotar la desviación en `PENDING.md` §3 |
 | P-5 | ¿`DatePicker` de ADS en el wizard? | Definición: «follow … the Atlassian Design System». | Sí |
 | P-6 | ¿Se aplica el sistema visual de §4 a toda la app, por fases? | Definición: las imágenes son inspiración; manda ADS. | Sí, empezando por la fase 1 |

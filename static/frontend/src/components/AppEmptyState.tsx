@@ -1,7 +1,7 @@
 import EmptyState from '@atlaskit/empty-state';
 import type { ReactElement, ReactNode } from 'react';
 
-// TODO(docs/PENDIENTE.md §4, fila 01): every view shares this one until Elena's illustrations arrive.
+// TODO(docs/PENDING.md §4, row 01): every view shares this one until Elena's illustrations arrive.
 import illustration from '../assets/fairview-empty-review.svg';
 
 export interface AppEmptyStateProps {

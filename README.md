@@ -87,7 +87,7 @@ Si cambias `permissions`, `external` o módulos del manifest, haz `forge deploy`
 
 ## Mapa de slices
 
-Estado a 2026-12-08. El detalle de cada criterio está en [`docs/SLICES.md`](docs/SLICES.md) y lo que falta, en [`docs/PENDIENTE.md`](docs/PENDIENTE.md).
+Estado a 2026-12-08. El detalle de cada criterio está en [`docs/SLICES.md`](docs/SLICES.md) y lo que falta, en [`docs/PENDING.md`](docs/PENDING.md).
 
 | Slice                                         | Estado                                                                  |
 | --------------------------------------------- | ----------------------------------------------------------------------- |

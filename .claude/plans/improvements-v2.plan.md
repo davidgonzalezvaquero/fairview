@@ -1,6 +1,6 @@
 # Plan: Improvements v2
 
-**Fuente**: [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) · decisiones en `docs/DECISIONS.md` («Improvements v2 (2026-12-12)») · capturas en `docs/wireframes/v3/` · pendientes en `docs/PENDIENTE.md` §4
+**Fuente**: [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) · decisiones en `docs/DECISIONS.md` («Improvements v2 (2026-12-12)») · capturas en `docs/wireframes/v3/` · pendientes en `docs/PENDING.md` §4
 **Complejidad**: Media (casi todo frontend; una tarea de backend)
 **Entrega**: Codegeist, 2026-12-22 12:00 PST
 
@@ -14,7 +14,7 @@
   1. `npm run validate` y `forge lint`.
   2. Revisión visual con Playwright contra el PNG indicado. Antes, comprueba que `forge tunnel` está en marcha.
   3. Commit en inglés, en el estilo de `git log`: frase en imperativo y `(Improvements v2 §NN)`.
-  4. Marca la tarea `[x]` aquí y su fila en `docs/PENDIENTE.md` §4.
+  4. Marca la tarea `[x]` aquí y su fila en `docs/PENDING.md` §4.
 
 **Prompt base** (sustituye `Sx`):
 
@@ -82,7 +82,7 @@ Rutas de frontend relativas a `static/frontend/src/`.
    - Otros tipos: sin icono.
 
    Mapea desde `evidenceTypeLabel.ts`.
-7. **Etiqueta**: el tipo completo (`Jira work item`, `Confluence page`, `Loom video`, `Jira comment`) · clave · y estado, fecha o duración **solo si el DTO ya los trae** (`Done Nov 28`, `6 min · Nov 14`). Lo que falte se anota en `PENDIENTE.md` §4: no se añade backend en esta tarea.
+7. **Etiqueta**: el tipo completo (`Jira work item`, `Confluence page`, `Loom video`, `Jira comment`) · clave · y estado, fecha o duración **solo si el DTO ya los trae** (`Done Nov 28`, `6 min · Nov 14`). Lo que falte se anota en `PENDING.md` §4: no se añade backend en esta tarea.
 
 **Verificar**: un formulario abierto, a 1440 y 800 px, contra `07-answer-form.png` (ignorando el botón Save de la captura).
 
@@ -149,7 +149,7 @@ Rutas de frontend relativas a `static/frontend/src/`.
 1. Reproduce en `david-dev` con el tunnel en marcha: ¿el resolver devuelve el tooltip vacío o falla y lo oculta?
 2. Revisa los logs del tunnel (el código seguro de `a91cae5`).
 3. Según lo que veas:
-   - Si los datos de demo no tienen trabajo compartido: anótalo en `PENDIENTE.md` §5 y no toques código.
+   - Si los datos de demo no tienen trabajo compartido: anótalo en `PENDING.md` §5 y no toques código.
    - Si no se leen las señales: es un defecto. Arréglalo con test en `src/**/__tests__`, con `Result<T>` y sin consultas por elemento.
 4. **No expongas `accountId`** (D-03). Si tocas resolvers, pasa el subagente `security` sobre el diff.
 
@@ -186,14 +186,14 @@ Rutas de frontend relativas a `static/frontend/src/`.
 | Performance reviews (ninguna) | `Run your first fair review` | `Choose the teams and dates. Fairview suggests peers and evidence from the Teamwork Graph, and you can check everything before launching.` | Primario `New performance review` |
 | Wizard › People (búsqueda sin resultados) | `No teams matched` | `Check the spelling or try another team name.` | — (ilustración pequeña) |
 
-- Las ilustraciones las hará Elena. Hasta entonces, usa `assets/fairview-empty-review.svg` con un `TODO` que apunte a `PENDIENTE.md` §4 (fila 01).
+- Las ilustraciones las hará Elena. Hasta entonces, usa `assets/fairview-empty-review.svg` con un `TODO` que apunte a `PENDING.md` §4 (fila 01).
 - Settings no lleva empty state.
 
 ### S9 — Cierre
 
 1. Subagente `reviewer` sobre el diff desde el commit anterior a S1 (y `security` si S5 tocó backend).
 2. Recorre el flujo completo en `david-dev` (memoria «Final flow review»): crear, lanzar, responder, cerrar y ver Insights.
-3. Actualiza `docs/PENDIENTE.md` §4 y `DECISIONS.md` si algo cambió.
+3. Actualiza `docs/PENDING.md` §4 y `DECISIONS.md` si algo cambió.
 4. Prepara un comentario para Elena en Improvements v2 sobre el fondo blanco. **No lo publiques sin confirmación.**
 
 ## Validación (todas las tareas)
@@ -219,4 +219,4 @@ forge lint
 - [x] S1–S9 marcadas
 - [ ] `npm run validate` y `forge lint` pasan en cada commit
 - [ ] Cada pantalla, revisada en el navegador contra `docs/wireframes/v3/`
-- [ ] `PENDIENTE.md` §4 («Improvements v2 sin hacer») cerrado o con lo que queda explicado
+- [ ] `PENDING.md` §4 («Improvements v2 sin hacer») cerrado o con lo que queda explicado

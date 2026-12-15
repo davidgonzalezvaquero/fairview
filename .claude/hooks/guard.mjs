@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse guardrails for Fairview (AGENTS.md sección 1, sección 2, sección 4).
+// PreToolUse guardrails for Fairview (AGENTS.md section 1, section 2, section 4).
 // Reads the hook payload from stdin and answers allow / ask / deny.
 // Keep rules few and precise: each one maps to a rule in AGENTS.md.
 
@@ -59,7 +59,7 @@ const BASH_RULES = [
     pattern: new RegExp(`${CMD}forge\\s+(deploy|install|register|unregister)\\b`),
     decision: 'ask',
     reason:
-      'Forge deploy/install/register changes the shared DEV site (david-dev). Confirm the environment and command first (AGENTS.md sección 1).',
+      'Forge deploy/install/register changes the shared DEV site (david-dev). Confirm the environment and command first (AGENTS.md section 1).',
   },
 ];
 
@@ -82,36 +82,36 @@ if (/^(static\/frontend\/build\/|node_modules\/|\.forge\/)/.test(rel)) {
   decide('deny', `${rel} is generated output. Change the source and rebuild instead.`);
 }
 
-// AGENTS.md sección 1: app.id is written only by `forge register`.
+// AGENTS.md section 1: app.id is written only by `forge register`.
 if (rel === 'manifest.yml' && /ari:cloud:ecosystem::app\//.test(text)) {
-  decide('deny', 'Do not edit app.id by hand. It is written by `forge register` (AGENTS.md sección 1).');
+  decide('deny', 'Do not edit app.id by hand. It is written by `forge register` (AGENTS.md section 1).');
 }
 
-// AGENTS.md sección 1: tsconfig must keep noEmit false for the Forge ts-loader.
+// AGENTS.md section 1: tsconfig must keep noEmit false for the Forge ts-loader.
 if (rel === 'tsconfig.json' && /"noEmit"\s*:\s*true/.test(text)) {
-  decide('deny', 'tsconfig.json must keep "noEmit": false for the Forge ts-loader (AGENTS.md sección 1).');
+  decide('deny', 'tsconfig.json must keep "noEmit": false for the Forge ts-loader (AGENTS.md section 1).');
 }
 
-// AGENTS.md sección 4.1: domain never imports Forge, SQL, React or adapters.
+// AGENTS.md section 4.1: domain never imports Forge, SQL, React or adapters.
 if (
   /^src\/[^/]+\/domain\//.test(rel) &&
   /from\s+['"](@forge\/|react|.*\/infrastructure\/)/.test(text)
 ) {
-  decide('deny', 'domain/ must not import Forge, React or infrastructure (AGENTS.md sección 4.1).');
+  decide('deny', 'domain/ must not import Forge, React or infrastructure (AGENTS.md section 4.1).');
 }
 
-// AGENTS.md sección 4.2 / sección 6: components and pages never call the bridge directly.
+// AGENTS.md section 4.2 / section 6: components and pages never call the bridge directly.
 if (
   /^static\/frontend\/src\/(components|pages|features)\//.test(rel) &&
   /@forge\/bridge|\binvoke\(/.test(text)
 ) {
   decide(
     'deny',
-    'Components and pages must not call @forge/bridge or invoke() directly. Use ports/adapters (AGENTS.md sección 4.2).',
+    'Components and pages must not call @forge/bridge or invoke() directly. Use ports/adapters (AGENTS.md section 4.2).',
   );
 }
 
-// AGENTS.md sección 2.7 (D-03): no peer author identifiers in the presentation or API layers.
+// AGENTS.md section 2.7 (D-03): no peer author identifiers in the presentation or API layers.
 const presentationLayer =
   /^src\/[^/]+\/resolvers\//.test(rel) ||
   /^src\/shared\/types\//.test(rel) ||
@@ -119,7 +119,7 @@ const presentationLayer =
 if (presentationLayer && /\b(accountId|reviewerId|authorAccountId)\b/.test(text)) {
   decide(
     'ask',
-    'This layer is exposed to the API or UI. Confirm that no peer author identifier leaks (D-03, AGENTS.md sección 2.7). Use Peer A/B/C.',
+    'This layer is exposed to the API or UI. Confirm that no peer author identifier leaks (D-03, AGENTS.md section 2.7). Use Peer A/B/C.',
   );
 }
 

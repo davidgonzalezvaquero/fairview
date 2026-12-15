@@ -1,6 +1,6 @@
 # Mejoras propuestas — revisión del 2026-12-02
 
-Complementa a [PENDIENTE.md](PENDIENTE.md). Aquí no hay nada decidido: son **propuestas** para contrastar con producto (Elena y Leo) antes de tocar código, como exige `CLAUDE.md`. Cada una dice qué dice hoy la fuente, qué falta y qué se propone.
+Complementa a [PENDING.md](PENDING.md). Aquí no hay nada decidido: son **propuestas** para contrastar con producto (Elena y Leo) antes de tocar código, como exige `CLAUDE.md`. Cada una dice qué dice hoy la fuente, qué falta y qué se propone.
 
 Prioridad: **A** antes de la demo · **B** si hay tiempo · **C** después del concurso.
 
@@ -71,12 +71,12 @@ Capturas en `.playwright-mcp/audit-*.png`. El wireframe es «inspiración», as�
 - **Sin equipo bajo el nombre** en `Ratings by person` (como en 2.3).
 - **Temas:** todos con el mismo fondo ámbar. El wireframe distingue los positivos (verde) de los de mejora (ámbar). Con datos reales mezclados se lee mejor. Pide que el LLM clasifique cada tema, sin puntuar. **B**
 - **Heatmap:** la señal es solo un lozenge. El wireframe añade la frase que la explica («3 of 5 people below 3, all on this project…»). Sin ella, «Possible context issue» no se entiende. **A**
-- **Calibración:** no aparece y no dice por qué (ver PENDIENTE §3). **B**
+- **Calibración:** no aparece y no dice por qué (ver PENDING §3). **B**
 - Spinner de más de 6 s sin texto: un skeleton de KPIs y tabla haría la espera más corta en el vídeo. **B**
 
 ### 2.5 Respuestas de una persona (wireframe 05)
 
-- Muy fiel. Falla el **paginador** (PENDIENTE §3).
+- Muy fiel. Falla el **paginador** (PENDING §3).
 - `Summary by Rovo` → `Strengths`: con comentarios solo negativos, el LLM escribe «The comments do not name specific strengths». Es honesto, pero en la demo queda raro. Hay dos opciones: que el resumen use también las evidencias y las notas altas para fortalezas, o que no muestre el apartado si no hay nada. Cambiar el prompt requiere aprobación (D-08). **B**
 
 ### 2.6 My reviews (wireframe 06)
@@ -118,7 +118,7 @@ Capturas en `.playwright-mcp/audit-*.png`. El wireframe es «inspiración», as�
 
 ### 3.2 Accesibilidad, impacto medio y bajo
 
-Los altos están en [PENDIENTE.md §4](PENDIENTE.md#4-accesibilidad-wcag-22-aa-con-impacto-alto).
+Los altos están en [PENDING.md §4](PENDING.md#4-accesibilidad-wcag-22-aa-con-impacto-alto).
 
 - `WizardSteps.tsx:61-66`: dentro del `nav`, usar `<ol>`. Añadir texto oculto «Completed» o «Not available yet» en cada paso.
 - `AssessmentForm.tsx:44-52`: al cambiar de pregunta, el foco cae a `body`. Llevarlo al título de la pregunta. `QuestionProgress.tsx:49-55` usa `progressbar` para una posición: añadir `aria-valuetext`.

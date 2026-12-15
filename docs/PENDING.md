@@ -65,7 +65,7 @@ Se arrastra desde el 30-nov. La Definición sigue describiendo lo original en es
 | 06 Draft, People: «No alerts» | Icono pequeño con tooltip en las filas con menos de 3 compañeros (`Only N peers. Peer results will stay hidden.`) | Sistema visual común, P-4 |
 | 06 Draft, People: «4 KPIs at zero» | Sin KPIs; solo la línea `N users · N peer reviews` | Improvements v2 §06 |
 
-Propuesta: añadir al final de la Definición un apartado «Decisiones de implementación» con una línea por cada una. También están abiertas las mejoras a la Definición D1–D19 de [MEJORAS.md](MEJORAS.md) §1.
+Propuesta: añadir al final de la Definición un apartado «Decisiones de implementación» con una línea por cada una. También están abiertas las mejoras a la Definición D1–D19 de [IMPROVEMENTS.md](IMPROVEMENTS.md) §1.
 
 ## 4. Propuestas de mejora sin hacer
 

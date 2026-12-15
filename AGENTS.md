@@ -1,182 +1,182 @@
 # AGENTS.md — Fairview
 
-> Reglas obligatorias para cualquier agente de IA que trabaje en este repositorio.
-> Léelas antes de crear, editar o borrar código. Si una regla entra en conflicto con una instrucción puntual, pregunta antes de actuar.
+> Mandatory rules for any AI agent working in this repository.
+> Read them before creating, editing or deleting code. If a rule conflicts with a one-off instruction, ask before acting.
 
-## 0. Fuentes de verdad
+## 0. Sources of truth
 
-| Fuente                                                                                                              | Para qué                                                                                                                       |
+| Source                                                                                                              | What for                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26)                                                        | Idea original, contexto y adjunto del formulario.                                                                              |
-| [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n)               | Alcance MVP, reglas de negocio, pantallas, criterios de aceptación, modelo de datos, guía de desarrollo con IA. **Mandatory**. |
-| [Imagen de marca y logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo) | Colores, semántica teal/ámbar/violeta, tipografía, logo.                                                                       |
-| [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) y `docs/wireframes/`                                | Copia de los textos de UI en inglés y referencia visual; los 7 PNG están en el repo, con transcripción OCR orientativa.        |
-| [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) y `docs/wireframes/v2/` | Cambios de diseño, UX y copy posteriores a la Definición, colores de gráficos (bloque 10), logo e ilustraciones; en las pantallas que cubren, mandan sobre los wireframes v1. |
-| [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2), su Figma y `docs/wireframes/v3/` | Segunda ronda de diseño, UX y copy (Elena Bastida). En lo que cubren mandan sobre Propuestas de mejora y v2, con las excepciones de `DECISIONS.md` («Improvements v2»). |
-| `docs/SPECIFICATION.md`                                                                                             | Especificación detallada, contratos y desglose de tareas por slice.                                                            |
-| `docs/SLICES.md`                                                                                                    | División vertical acordada y orden de construcción.                                                                            |
-| `docs/DECISIONS.md`                                                                                                 | Decisiones abiertas; no resolverlas por inventar.                                                                              |
-| `docs/BOOTSTRAP.md`                                                                                                 | Registro de la app, entorno y primeros comandos Forge.                                                                         |
-| `src/README.md`                                                                                                     | Organización del backend por entidad de negocio.                                                                               |
+| [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26)                                                        | Original idea, context and the form attachment.                                                                                |
+| [Functional Definition (Definición)](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) | MVP scope, business rules, screens, acceptance criteria, data model, guide to developing with AI. **Mandatory**.               |
+| [Brand image and logo (Imagen de marca y logo)](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo) | Colors, teal/amber/violet semantics, typography, logo.                                                    |
+| [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) and `docs/wireframes/`                              | Source of the English UI copy and visual reference; the 7 PNGs are in the repo, with an approximate OCR transcription.         |
+| [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals) and `docs/wireframes/v2/` | Design, UX and copy changes made after the Definition, chart colors (block 10), logo and illustrations; on the screens they cover, they override the v1 wireframes. |
+| [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2), its Figma and `docs/wireframes/v3/` | Second round of design, UX and copy (Elena Bastida). Where they apply, they override Propuestas de mejora and v2, with the exceptions listed in `DECISIONS.md` ("Improvements v2"). |
+| `docs/SPECIFICATION.md`                                                                                             | Detailed specification, contracts and task breakdown per slice.                                                                |
+| `docs/SLICES.md`                                                                                                    | Agreed vertical split and build order.                                                                                         |
+| `docs/DECISIONS.md`                                                                                                 | Open decisions; never resolve them by inventing.                                                                               |
+| `docs/BOOTSTRAP.md`                                                                                                 | App registration, environment and first Forge commands.                                                                        |
+| `src/README.md`                                                                                                     | Backend organization by business entity.                                                                                       |
 
-**Entrega del concurso:** 2026-12-22 12:00 PST — enlace de instalación + vídeo de demo < 5 min.
+**Contest submission:** 2026-12-22 12:00 PST — installation link + demo video under 5 min.
 
-**Regla de consulta:** La [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) de Confluence es la fuente de verdad. Ante cualquier duda o pregunta, y antes de diseñar o proponer una decisión, consulta primero Confluence (la Definición, sus comentarios y las páginas relacionadas) y contrasta. Solo si ahí no se resuelve, pregunta al usuario, ya con los datos contrastados: qué dice la fuente (con cita), qué no dice y qué propones. Si `docs/`, un plan o un wireframe la contradicen, dilo; no lo resuelvas por tu cuenta. Los subagentes sin acceso a Confluence devuelven la duda a quien los lanzó, que la contrasta.
+**Consultation rule:** the Confluence [functional Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) is the source of truth. For any doubt or question, and before designing or proposing a decision, check Confluence first (the Definition, its comments and related pages) and compare. Only if that does not settle it, ask the user, with the facts already checked: what the source says (with a quote), what it does not say, and what you propose. If `docs/`, a plan or a wireframe contradicts it, say so; do not resolve it on your own. Subagents without Confluence access hand the question back to whoever launched them, who checks it.
 
-## 1. Estado actual del bootstrap
+## 1. Bootstrap status
 
-- El repositorio se ha inicializado con documentación, tipos compartidos, puertos por entidad, DDL base y un resolver `health`. **No hay código de producto implementado todavía**.
-- El backend vive en `src/<entidad>/...` (una carpeta por entidad de negocio; servicios divididos por caso de uso). El frontend es un proyecto independiente en `static/frontend/` con su propio `package.json` y `src/`.
-- `manifest.yml` ya tiene `app.id` real, escrito por `forge register`. Nunca lo cambies a mano ni copies un UUID de otra app.
-- Entorno listo para desarrollar: Node `v24.22.3` (instalado con nvm; el `v25.9.0` original no es soportado por Forge CLI), npm `11.12.1`, Forge CLI instalada y con sesión iniciada. `npm run validate` y `forge lint` pasan.
-- Desplegado en el entorno DEV `david-dev`. Tras cambiar scopes o egress, ejecutar `forge install --upgrade`.
-- **`tsconfig.json` de la raíz debe tener `noEmit: false`**: el `ts-loader` de Forge necesita que TypeScript emita JS para empaquetar los handlers. `npm run typecheck` ya añade `--noEmit`, así que no genera ficheros en local.
-- Atlassian MCP ya apunta a `/v2/mcp`. Forge y ADS están configurados en `opencode.json`.
+- The repository was initialized with documentation, shared types, ports per entity, base DDL and a `health` resolver. Product code has since been built slice by slice; see `docs/SLICES.md` for the current status.
+- The backend lives in `src/<entity>/...` (one folder per business entity; services split by use case). The frontend is a separate project in `static/frontend/` with its own `package.json` and `src/`.
+- `manifest.yml` already has the real `app.id`, written by `forge register`. Never change it by hand or copy a UUID from another app.
+- Development environment ready: Node `v24.22.3` (installed with nvm; the original `v25.9.0` is not supported by the Forge CLI), npm `11.12.1`, Forge CLI installed and logged in. `npm run validate` and `forge lint` pass.
+- Deployed to the DEV environment `david-dev`. After changing scopes or egress, run `forge install --upgrade`.
+- **The root `tsconfig.json` must have `noEmit: false`**: Forge's `ts-loader` needs TypeScript to emit JS to bundle the handlers. `npm run typecheck` already adds `--noEmit`, so it does not generate files locally.
+- The Atlassian MCP already points to `/v2/mcp`. Forge and ADS are configured in `opencode.json`.
 
-## 2. Reglas innegociables
+## 2. Non-negotiable rules
 
-1. **Una fase vertical cada vez.** Trabaja solo en el slice activo de `docs/SLICES.md`. Al terminar, enumera qué criterios de aceptación cumple.
-2. **No inventes** campos, estados, pantallas, textos de UI ni reglas que no estén en la Definición. Si falta algo, añade un `TODO` con enlace a `docs/DECISIONS.md` y pregunta.
-3. **La UI va en inglés** y los textos se copian de los wireframes/Definición.
-4. **La IA nunca puntúa.** Rovo sugiere evidencias y resume; no devuelve notas, rankings ni ordena personas.
-5. **Todo cálculo en backend**: medias, gaps, umbrales de anonimato (3/3, ≥3), completitud y validaciones. El frontend solo pinta lo que recibe.
-6. **Permisos en resolvers**, nunca solo en la interfaz. HR admin / manager / participante se comprueban en backend.
-7. **Anonimato absoluto (D-03):** a ningún evaluador —HR admin, manager, participante, Rovo ni nadie— se le revela jamás qué persona escribió una evaluación de compañero. Ningún resolver, DTO, log de UI, export ni pantalla puede incluir el `accountId` (ni otro identificador equivalente) del autor de una respuesta peer. Las respuestas peer se muestran siempre como `Peer A/B/C`, estables, aleatorias y generadas en backend. La asignación no es una respuesta (D-12): solo con la review en Draft, HR admin ve el nombre y el motivo de cada evaluador, sin etiqueta A/B/C y en orden alfabético; en Open y Closed solo ve el progreso `x of N`. Nada puede permitir relacionar ese nombre con una etiqueta o una respuesta (tampoco `assignmentId` ni el orden). Esta regla no se relaja bajo ningún concepto, ni siquiera para "calibración".
-8. **Evidencias solo del periodo** `periodFrom..periodTo`; toda evidencia se guarda con URL y se abre en pestaña nueva. Excepción (D-08, 2026-12-01): los enlaces pegados a mano que no sean de Jira del site —externos y de Confluence— se aceptan como `Link` sin comprobar el periodo. Las sugerencias se verifican siempre. Excepción solo para datos de ejemplo (2026-12-14): como el site no tiene trabajo antiguo, una review de ejemplo puede llevar evidencias de fuera de su periodo; las reviews reales no cambian.
-9. **Resolvers no lanzan excepciones:** devuelven `Result<T>`; registran el error con `console.error` antes de devolverlo.
-10. **Sin errores en consola** y con datos semilla antes de dar un slice por terminado.
+1. **One vertical slice at a time.** Work only on the active slice in `docs/SLICES.md`. When you finish, list which acceptance criteria it meets.
+2. **Do not invent** fields, states, screens, UI copy or rules that are not in the Definition. If something is missing, add a `TODO` linking to `docs/DECISIONS.md` and ask.
+3. **The UI is in English**, and its copy is taken from the wireframes/Definition.
+4. **AI never scores.** Rovo suggests evidence and summarizes; it does not return scores or rankings, nor does it order people.
+5. **Every calculation happens in the backend**: averages, gaps, anonymity thresholds (3/3, ≥3), completeness and validations. The frontend only renders what it receives.
+6. **Permissions in resolvers**, never only in the interface. HR admin / manager / participant are checked in the backend.
+7. **Absolute anonymity (D-03):** no evaluator —HR admin, manager, participant, Rovo or anyone else— is ever told which person wrote a peer review. No resolver, DTO, UI log, export or screen may include the `accountId` (or any equivalent identifier) of the author of a peer answer. Peer answers are always shown as `Peer A/B/C`, stable, random and generated in the backend. The assignment is not an answer (D-12): only while the review is in Draft, the HR admin sees each evaluator's name and reason, without an A/B/C label and in alphabetical order; in Open and Closed they only see the `x of N` progress. Nothing may allow that name to be linked to a label or an answer (neither `assignmentId` nor the ordering). This rule is never relaxed for any reason, not even for "calibration".
+8. **Evidence only from the period** `periodFrom..periodTo`; all evidence is stored with a URL and opens in a new tab. Exception (D-08, 2026-12-01): manually pasted links that are not Jira links from the site —external and Confluence links— are accepted as `Link` without checking the period. Suggestions are always verified. Exception for sample data only (2026-12-14): since the site has no older work, a sample review may carry evidence from outside its period; real reviews do not change.
+9. **Resolvers do not throw exceptions:** they return `Result<T>` and log the error with `console.error` before returning it.
+10. **No console errors**, and seed data in place, before a slice is called done.
 
 ## 3. Stack
 
-- Forge **Custom UI** (React + TypeScript estricto) para todas las pantallas.
-- Única excepción en UI Kit (D-20, 2026-12-01): la carcasa de `global:ui` en `static/shell/`, que solo pinta el menú nativo y el `Frame` con la Custom UI. Tiene su propio `package.json`; no contiene pantallas ni reglas de negocio, y llama a `getCurrentUser` directamente para el menú.
-- **Atlassian Design System / Atlaskit** para todos los componentes. No usar otras librerías de UI.
-- **Forge SQL** para persistencia. MySQL-compatible, ANSI SQL, sin foreign keys.
-- **Rovo Agent** (`rovo:agent`) para sugerencias y resúmenes; acciones añadidas en FV-6.
-- Jest + ts-jest para tests; ESLint flat config + Prettier.
+- Forge **Custom UI** (React + strict TypeScript) for every screen.
+- The only UI Kit exception (D-20, 2026-12-01): the `global:ui` shell in `static/shell/`, which only renders the native menu and the `Frame` hosting the Custom UI. It has its own `package.json`; it contains no screens or business rules, and calls `getCurrentUser` directly for the menu.
+- **Atlassian Design System / Atlaskit** for every component. No other UI libraries.
+- **Forge SQL** for persistence. MySQL-compatible, ANSI SQL, no foreign keys.
+- **Rovo Agent** (`rovo:agent`) for suggestions and summaries; actions added in FV-6.
+- Jest + ts-jest for tests; ESLint flat config + Prettier.
 
-## 4. Arquitectura hexagonal
+## 4. Hexagonal architecture
 
-### 4.1 Backend: una carpeta por entidad de negocio
+### 4.1 Backend: one folder per business entity
 
-El backend **no** usa `src/backend/...`. La primera carpeta dentro de `src/` es una entidad de negocio. Dentro de cada entidad, los servicios se dividen por **caso de uso** (un fichero por caso de uso), no por capas globales.
+The backend does **not** use `src/backend/...`. The first folder inside `src/` is a business entity. Inside each entity, services are split by **use case** (one file per use case), not by global layers.
 
 ```text
 src/
-├── shared/                 # transversal: tipos, Result, migración SQL, resolver health
-├── identity/               # usuario actual y roles
+├── shared/                 # cross-cutting: types, Result, SQL migration, health resolver
+├── identity/               # current user and roles
 ├── review/                 # Review + Question
-├── participant/            # Participant, manager y equipo
-├── assignment/             # SELF/PEER y señales de Teamwork Graph
-├── answer/                 # Answer y escala 1–5
-├── evidence/               # Evidence y validación en notas 1/5
-├── insight/                # agregados, umbrales 3/3 y ≥3, PersonSummary
-└── rovo/                   # RovoGateway, prompts y acciones
+├── participant/            # Participant, manager and team
+├── assignment/             # SELF/PEER and Teamwork Graph signals
+├── answer/                 # Answer and the 1–5 scale
+├── evidence/               # Evidence and its validation on scores 1/5
+├── insight/                # aggregates, 3/3 and ≥3 thresholds, PersonSummary
+└── rovo/                   # RovoGateway, prompts and actions
 
 src/<entity>/
 ├── domain/
-│   ├── entities.ts         # tipos puros de la entidad (re-export de shared/types)
-│   ├── ports.ts            # contratos que necesita la entidad
+│   ├── entities.ts         # pure types of the entity (re-exported from shared/types)
+│   ├── ports.ts            # contracts the entity needs
 │   └── services/
-│       └── <useCase>.ts    # un caso de uso por fichero
-├── infrastructure/         # adapters: SQL, Teamwork Graph, Rovo, identidad
-└── resolvers/              # un resolver delgado por caso de uso
+│       └── <useCase>.ts    # one use case per file
+├── infrastructure/         # adapters: SQL, Teamwork Graph, Rovo, identity
+└── resolvers/              # one thin resolver per use case
 ```
 
-**Regla de dependencias:** `resolvers → domain/services → domain/ports ← infrastructure`.
-`domain` **nunca** importa Forge, SQL, React ni adapters. Los adapters implementan puertos y se inyectan desde el composition root de cada resolver. Los casos de uso se nombran con verbo: `assignPeers.ts`, `validateEvidence.ts`, `anonymizePeerAnswers.ts`, `aggregateReview.ts`.
+**Dependency rule:** `resolvers → domain/services → domain/ports ← infrastructure`.
+`domain` **never** imports Forge, SQL, React or adapters. Adapters implement ports and are injected from each resolver's composition root. Use cases are named with a verb: `assignPeers.ts`, `validateEvidence.ts`, `anonymizePeerAnswers.ts`, `aggregateReview.ts`.
 
-Detalle y convenciones en [`src/README.md`](src/README.md).
+Details and conventions in [`src/README.md`](src/README.md).
 
-### 4.2 Frontend: proyecto independiente en `static/frontend`
+### 4.2 Frontend: a separate project in `static/frontend`
 
-El frontend tiene su propio `package.json`, `tsconfig.json`, `vite.config.ts` y `src/`. Forge consume el bundle generado en `static/frontend/build`.
+The frontend has its own `package.json`, `tsconfig.json`, `vite.config.ts` and `src/`. Forge serves the bundle generated in `static/frontend/build`.
 
 ```text
 static/frontend/
-├── index.html              # entry point de Vite
+├── index.html              # Vite entry point
 ├── vite.config.ts          # alias @shared -> ../../src/shared
-├── build/                  # generado por `npm run build`; no editar a mano
+├── build/                  # generated by `npm run build`; do not edit by hand
 └── src/
     ├── app/                # composition root: providers, router, App.tsx
-    ├── pages/              # componentes por ruta; sin reglas de negocio
-    ├── features/           # una carpeta por slice: components/, hooks/, use-cases/
-    ├── components/         # componentes pequeños y "tontos", reutilizables, con props
-    ├── hooks/              # hooks reutilizables (useReviews, useReviewForm, useCurrentUser)
-    ├── ports/              # interfaces de llamada al backend
-    ├── adapters/           # implementación con @forge/bridge
-    └── types/              # view models del frontend
+    ├── pages/              # route components; no business rules
+    ├── features/           # one folder per slice: components/, hooks/, use-cases/
+    ├── components/         # small, "dumb", reusable components driven by props
+    ├── hooks/              # reusable hooks (useReviews, useReviewForm, useCurrentUser)
+    ├── ports/              # backend call interfaces
+    ├── adapters/           # implementation with @forge/bridge
+    └── types/              # frontend view models
 ```
 
-**Regla de dependencias:** `pages → features → hooks/components → ports`; `adapters` implementan `ports` y se inyectan en `app`. Ningún componente importa un adapter directamente.
+**Dependency rule:** `pages → features → hooks/components → ports`; `adapters` implement `ports` and are injected in `app`. No component imports an adapter directly.
 
-### 4.3 Tipos compartidos
+### 4.3 Shared types
 
-`src/shared/types` contiene solo DTOs/tipos de datos usados por backend y frontend. No contiene lógica ni imports de Forge/React. El frontend los consume con el alias `@shared/types` configurado en `static/frontend/vite.config.ts` y `static/frontend/tsconfig.json`; **no los duplica**.
+`src/shared/types` contains only DTOs/data types used by both backend and frontend. It holds no logic and no Forge/React imports. The frontend consumes them through the `@shared/types` alias configured in `static/frontend/vite.config.ts` and `static/frontend/tsconfig.json`; it **does not duplicate them**.
 
-## 5. Normas de backend
+## 5. Backend standards
 
-- Un resolver por caso de uso en `<entity>/resolvers/`, exportado con `resolver.getDefinitions()`.
-- Tipar `resolver.define<Payload, Result<Response>>(...)`; reutilizar los tipos compartidos.
-- Los servicios van en `<entity>/domain/services/` con un fichero por caso de uso; no agrupes reglas de varias entidades en el mismo fichero.
-- Reducir `context` a los campos needed al inicio del resolver; nunca pasar el `context` crudo al dominio.
-- Forge SQL: DDL idempotente (`CREATE TABLE IF NOT EXISTS`), un único `migrationRunner`, sin `AUTO_INCREMENT`, una sola query por statement, sin claves foráneas. Añadir scopes con la MCP de Forge, nunca a ojo.
-- Forge SQL: nada de una consulta por elemento de una lista en paralelo (`Promise.all` sobre `rows.map(...)`). Una invocación con demasiadas consultas a la vez falla con `CONNECTION_QUEUE_LIMIT_REACHED`. Usa `IN (...)` con `GROUP BY` para que el número de consultas no dependa del número de elementos. Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#consultas-por-invocación).
-- Teamwork Graph: los nombres de operación GraphQL deben tener forma `[company]_[operation]` (empresa ≥ 3 caracteres, operación ≥ 4, total ≤ 100), p. ej. `Fairview_ListTeams`. Un nombre sin guion bajo hace que el resolver devuelva `Unable to list teams`.
-- Resolver = máximo 25 s. Si el trabajo es largo (asignación 360, resúmenes, cierre), va a un `consumer`/`scheduledTrigger` (55 s–900 s).
-- `scheduledTrigger` corre sin contexto de usuario: si necesita identidad, usar impersonación explícita y scope correspondiente, o mover la lógica a un evento con contexto.
+- One resolver per use case in `<entity>/resolvers/`, exported with `resolver.getDefinitions()`.
+- Type it as `resolver.define<Payload, Result<Response>>(...)`; reuse the shared types.
+- Services go in `<entity>/domain/services/`, one file per use case; do not group rules from several entities in the same file.
+- Reduce `context` to the fields needed at the start of the resolver; never pass the raw `context` to the domain.
+- Forge SQL: idempotent DDL (`CREATE TABLE IF NOT EXISTS`), a single `migrationRunner`, no `AUTO_INCREMENT`, one query per statement, no foreign keys. Add scopes with the Forge MCP, never by guesswork.
+- Forge SQL: never one query per list element in parallel (`Promise.all` over `rows.map(...)`). An invocation with too many concurrent queries fails with `CONNECTION_QUEUE_LIMIT_REACHED`. Use `IN (...)` with `GROUP BY` so the number of queries does not depend on the number of elements. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#queries-per-invocation).
+- Teamwork Graph: GraphQL operation names must have the form `[company]_[operation]` (company ≥ 3 characters, operation ≥ 4, total ≤ 100), e.g. `Fairview_ListTeams`. A name without an underscore makes the resolver return `Unable to list teams`.
+- Resolver = 25 s maximum. If the work is long (360 assignment, summaries, closing), it goes to a `consumer`/`scheduledTrigger` (55 s–900 s).
+- A `scheduledTrigger` runs without user context: if it needs an identity, use explicit impersonation and the matching scope, or move the logic to an event that has context.
 
-## 6. Normas de frontend
+## 6. Frontend standards
 
-- Trabaja siempre dentro de `static/frontend/`; su `package.json` es la raíz del frontend. No instales dependencias de UI en la raíz del repositorio.
-- Componentes **pequeños y con una sola responsabilidad**. Si un componente crece, extraer hooks y subcomponentes. Guía práctica: ≤ ~100 líneas por componente.
-- Usar **hooks** para todo estado y efecto; lógica reutilizable en `hooks/` o en el hook de la feature. Nada de lógica de negocio en JSX.
-- Componentes de presentación reciben props y callbacks; no hacen `invoke()` directamente.
-- ADS-first: antes de escribir un componente o token, consultar la MCP `ads` (`ads_plan`, `ads_search_components`, `ads_search_tokens`). No adivinar nombres de paquetes ni tokens.
-- `@compiled/vite-plugin` debe ir **antes** de `@vitejs/plugin-react` en `vite.config.ts`, con `@atlaskit/tokens/babel-plugin`; sin eso, `cssMap`/`xcss` de `@atlaskit/css` se ejecutan en runtime y la app queda en blanco. La hoja `compiled-extracted-*.css` debe quedar con ruta relativa para Forge Custom UI.
-- Importar `@atlaskit/css-reset` en el entry point del frontend y llamar `view.theme.enable()` de `@forge/bridge` antes de montar React; sin reset ni tema los componentes ADS se ven sin tipografía, márgenes ni tokens del producto anfitrión.
-- "Suggested by Rovo" usa violeta; self usa ámbar; peers usan teal, según la página de marca. El resto de colores vienen de tokens ADS.
-- Accesibilidad obligatoria en UI interactiva: consultar `ads_get_a11y_guidelines` para botones/forms/foco antes de terminar, y `ads_analyze_a11y` al revisar componentes.
-- Sin estilos inline arbitrarios: usar props de componentes ADS, `xcss` o `token()` de `@atlaskit/tokens`.
+- Always work inside `static/frontend/`; its `package.json` is the frontend root. Do not install UI dependencies at the repository root.
+- **Small, single-responsibility** components. If a component grows, extract hooks and subcomponents. Rule of thumb: ≤ ~100 lines per component.
+- Use **hooks** for all state and effects; reusable logic goes in `hooks/` or in the feature's hook. No business logic in JSX.
+- Presentational components receive props and callbacks; they do not call `invoke()` directly.
+- ADS-first: before writing a component or token, consult the `ads` MCP (`ads_plan`, `ads_search_components`, `ads_search_tokens`). Do not guess package or token names.
+- `@compiled/vite-plugin` must come **before** `@vitejs/plugin-react` in `vite.config.ts`, together with `@atlaskit/tokens/babel-plugin`; without that, the `cssMap`/`xcss` of `@atlaskit/css` run at runtime and the app renders blank. The `compiled-extracted-*.css` stylesheet must keep a relative path for Forge Custom UI.
+- Import `@atlaskit/css-reset` in the frontend entry point and call `view.theme.enable()` from `@forge/bridge` before mounting React; without the reset and the theme, ADS components render without the host product's typography, margins or tokens.
+- "Suggested by Rovo" uses violet; self uses amber; peers use teal, as defined on the brand page. All other colors come from ADS tokens.
+- Accessibility is mandatory in interactive UI: consult `ads_get_a11y_guidelines` for buttons/forms/focus before finishing, and `ads_analyze_a11y` when reviewing components.
+- No arbitrary inline styles: use ADS component props, `xcss` or `token()` from `@atlaskit/tokens`.
 
-## 7. Tests mínimos (no negociables)
+## 7. Minimum tests (non-negotiable)
 
-- Asignación de compañeros: límite de 3, fallback y motivo legible.
-- Evidencia obligatoria en notas 1 y 5 de evaluaciones peer.
-- Anonimato: menos de 3 respuestas peer = datos ocultos; ningún `accountId` de peer en la API.
-- Cualquier nueva regla de negocio añade su test unitario en `__tests__` junto al servicio.
+- Peer assignment: limit of 3, fallback and a readable reason.
+- Evidence required on scores 1 and 5 in peer reviews.
+- Anonymity: fewer than 3 peer answers = data hidden; no peer `accountId` in the API.
+- Any new business rule adds its unit test in `__tests__` next to the service.
 
-## 8. Flujo de trabajo por slice
+## 8. Workflow per slice
 
-1. Leer el slice activo en `docs/SLICES.md` y sus criterios en la Definición.
-2. Confirmar que las decisiones abiertas que afectan al slice están resueltas; si no, `TODO` + pregunta.
-3. Diseñar primero el puerto/contrato; después dominio; después adapter; después UI/resolver.
-4. Implementar solo ese slice de punta a punta (UI + resolver + SQL + permisos + tests).
-5. Ejecutar `npm run validate` y `forge lint`.
-6. Reportar: criterios cumplidos, criterios no cumplidos, decisiones pendientes y cómo se demoa el slice.
+1. Read the active slice in `docs/SLICES.md` and its criteria in the Definition.
+2. Confirm the open decisions that affect the slice are resolved; if not, `TODO` + question.
+3. Design the port/contract first; then the domain; then the adapter; then the UI/resolver.
+4. Implement only that slice end to end (UI + resolver + SQL + permissions + tests).
+5. Run `npm run validate` and `forge lint`.
+6. Report: criteria met, criteria not met, pending decisions and how the slice is demonstrated.
 
 ## 9. Definition of Done
 
-- Criterios de aceptación del slice cumplidos.
-- Sin errores en consola y sin `any` nuevo.
-- Tests pasan, `npm run validate` limpio y `forge lint` sin errores.
-- Funciona con los datos semilla y se puede mostrar en el vídeo de < 5 min.
-- No se han tocado slices posteriores ni se han inventado requisitos.
+- The slice's acceptance criteria are met.
+- No console errors and no new `any`.
+- Tests pass, `npm run validate` is clean and `forge lint` has no errors.
+- It works with the seed data and can be shown in the under-5-minute video.
+- No later slices were touched and no requirements were invented.
 
-## 10. Comandos
+## 10. Commands
 
 ```bash
-# raíz: backend + herramientas
+# root: backend + tooling
 npm install
 npm run typecheck
 npm run lint
 npm test
-npm run validate            # incluye el validate del frontend
+npm run validate            # includes the frontend validate
 
-# frontend: dependencias y bundle
+# frontend: dependencies and bundle
 npm --prefix static/frontend install
 npm --prefix static/frontend run dev
-npm run build:frontend      # genera static/frontend/build
+npm run build:frontend      # generates static/frontend/build
 
 # Forge
 forge lint
@@ -185,8 +185,8 @@ forge install --demo-site --product jira
 forge tunnel
 ```
 
-## 11. Uso de MCP
+## 11. MCP usage
 
-- **Forge:** usar `tools.forge.search-forge-docs`, `forge-app-manifest-guide`, `forge-backend-developer-guide`, `atlassian-design-tokens` y `get-api-required-scopes`. No memorizar keys de módulos, scopes ni límites.
-- **ADS:** usar `tools.ads.ads_plan` para componentes/tokens/iconos y `ads_get_a11y_guidelines` para accesibilidad.
-- Pasar siempre `appId: "none"` a las herramientas Forge hasta que `manifest.yml` tenga un `app.id` real; después leerlo del manifest.
+- **Forge:** use `tools.forge.search-forge-docs`, `forge-app-manifest-guide`, `forge-backend-developer-guide`, `atlassian-design-tokens` and `get-api-required-scopes`. Do not memorize module keys, scopes or limits.
+- **ADS:** use `tools.ads.ads_plan` for components/tokens/icons and `ads_get_a11y_guidelines` for accessibility.
+- Always pass `appId: "none"` to the Forge tools until `manifest.yml` has a real `app.id`; after that, read it from the manifest.

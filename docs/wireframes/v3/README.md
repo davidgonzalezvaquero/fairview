@@ -20,5 +20,5 @@ En el Figma, encima de cada frame está la **imagen de la app actual** (`1:3`, `
 
 - **Fondo gris:** todas las capturas tienen la página en `elevation.surface.sunken` y los contenedores blancos sin borde (bloque 02). **No se aplica:** fondo blanco (la app no pinta fondo y se ve el blanco de Jira) y tarjetas con borde (decisión del usuario, 2026-12-12).
 - **Migas:** solo la página padre, con su nombre de menú (`Performance reviews`, `Pending reviews`), no `Reviews / New review`.
-- **Etiqueta de evidencia:** el Figma añade estado, fecha o duración (`Done Nov 28`, `6 min · Nov 14`). Se pone solo lo que ya envía el backend; lo demás va a `PENDIENTE.md`.
+- **Etiqueta de evidencia:** el Figma añade estado, fecha o duración (`Done Nov 28`, `6 min · Nov 14`). Se pone solo lo que ya envía el backend; lo demás va a `PENDING.md`.
 - **Bloque 07:** la captura aún muestra el botón `Save`; el texto de la página pide quitarlo porque el formulario guarda solo. Manda el texto.
