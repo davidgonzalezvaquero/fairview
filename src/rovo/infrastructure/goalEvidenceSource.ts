@@ -25,7 +25,7 @@ const MAX_GOALS = 10;
 // TODO(D-08): unverified on the site (no goals there). The curated query also returns
 // viewed or favorited goals and the role values are undocumented, so goals are kept
 // only when the subject owns or updates them, among at most MAX_GOALS (owned first).
-// See docs/DECISIONS.md.
+//.
 const GOALS_QUERY = `
 query Fairview_ListEvidenceGoals($userId: ID!, $after: String) {
   atlassianUserGoalsAndProjects(userId: $userId, first: 25, after: $after) {

@@ -25,7 +25,7 @@ export const FewPeersNotice = ({ peerCount }: FewPeersNoticeProps): ReactElement
 
 /**
  * Draft only: an icon with the same text as a tooltip and accessible name. The Definition asks
- * for "No alerts" in Draft; decision P-4 keeps the warning, but small (PENDING.md §3).
+ * for "No alerts" in Draft; decision P-4 keeps the warning, but small.
  */
 export const FewPeersIcon = ({ peerCount }: FewPeersNoticeProps): ReactElement => (
   <Tooltip content={fewPeersMessage(peerCount)}>

@@ -4,7 +4,7 @@ import type { RedactionNameReader } from '../domain/ports';
 
 const reader = createUserNameReader(() => api.asApp());
 
-/** Read as the app for the summary consumer (checked on david-dev, contracts/spike-d16.md). */
+/** Read as the app for the summary consumer (checked on david-dev). */
 export const appRedactionNameReader: RedactionNameReader = {
   async listRedactionNames(accountIds) {
     const unique = Array.from(new Set(accountIds));

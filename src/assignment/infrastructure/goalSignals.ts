@@ -12,7 +12,7 @@ const GOALS_FIELD = 'atlassianUserGoalsAndProjects';
 
 // TODO(D-10): goals have no period filter, and without `roles` the curated query also
 // returns viewed or favorited goals; the role values are undocumented. Not verified on the
-// site either: the probe returned no goals and never queried another user. See docs/DECISIONS.md.
+// site either: the probe returned no goals and never queried another user..
 const GOALS_QUERY = `
 query Fairview_ListUserGoals($userId: ID!, $after: String) {
   atlassianUserGoalsAndProjects(userId: $userId, first: 25, after: $after) {

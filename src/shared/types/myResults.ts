@@ -1,5 +1,5 @@
 /**
- * FV-8 `My results` views (.claude/plans/contracts/block5.md).
+ * FV-8 `My results` views.
  *
  * The viewer only ever sees their own results, of CLOSED reviews. Peer data is averages and
  * counts only: no individual peer answer, label, comment, evidence item or author (D-03).

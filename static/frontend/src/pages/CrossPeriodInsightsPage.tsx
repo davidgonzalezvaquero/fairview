@@ -25,6 +25,8 @@ export const CrossPeriodInsightsPage = ({
 }: CrossPeriodInsightsPageProps): ReactElement => {
   const { filter, setFilter, insights, themes } = useCrossPeriodInsights(api);
   const view = insights.data;
+  // The header and its filters keep the last view; the body waits for the new one.
+  const body = insights.isLoading || insights.error ? undefined : view;
 
   return (
     <Stack space="space.300">
@@ -43,16 +45,14 @@ export const CrossPeriodInsightsPage = ({
         }
       />
       <TeamReviewsBlock api={insightsApi} onOpenReview={onOpenTeamReview} />
-      {view?.includesSampleData && (
+      {body?.includesSampleData && (
         <SectionMessage appearance="information">
           Includes sample data. A Jira admin can remove it in Settings.
         </SectionMessage>
       )}
       {insights.isLoading && <PageLoading label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
-      {view && !insights.error && (
-        <CrossPeriodContent view={view} themes={themes} onViewReviews={onViewReviews} />
-      )}
+      {body && <CrossPeriodContent view={body} themes={themes} onViewReviews={onViewReviews} />}
     </Stack>
   );
 };

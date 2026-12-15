@@ -9,7 +9,7 @@ The Confluence [functional Definition](https://one-atlas-aklz.atlassian.net/wiki
 ## Working by slice
 
 - Work **only on the active slice**. Do not touch later slices or invent requirements.
-- If something is missing from the Definition, add a `TODO` linking to `docs/DECISIONS.md` and ask. Do not resolve it on your own.
+- If something is missing from the Definition, add a `TODO(D-xx)` with the decision id (from `docs/DECISIONS.md`) and ask. Code never links to docs: a comment states its own reason in one sentence, and `DECISIONS.md` is the one that points to the code. Do not resolve it on your own.
 - When you finish, list: criteria met, criteria not met, pending decisions and how the slice is demonstrated (AGENTS.md section 8.6).
 
 ## Commands

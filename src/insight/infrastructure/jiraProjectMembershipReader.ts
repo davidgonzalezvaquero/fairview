@@ -120,7 +120,7 @@ export const userProjectMembershipReader: ProjectMembershipReader = createProjec
   searchAs(() => api.asUser()),
 );
 
-/** For the summary consumer: the app sees the same projects as HR on david-dev (spike-d16.md). */
+/** For the summary consumer: the app sees the same projects as HR on david-dev. */
 export const appProjectMembershipReader: ProjectMembershipReader = createProjectMembershipReader(
   searchAs(() => api.asApp()),
 );

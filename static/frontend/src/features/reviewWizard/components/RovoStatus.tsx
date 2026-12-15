@@ -54,7 +54,7 @@ export const RovoStatus = ({ status, onRetry }: RovoStatusProps): ReactElement =
           </SectionMessageAction>,
         ]}
       >
-        {/* TODO: "below" no longer fits inside the modal; needs approved copy (docs/DECISIONS.md, P-2). */}
+        {/* TODO: "below" no longer fits inside the modal; needs approved copy (P-2). */}
         Try again, or edit the questions below yourself.
       </SectionMessage>
     )}

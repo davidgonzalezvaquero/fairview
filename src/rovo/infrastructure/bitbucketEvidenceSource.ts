@@ -16,7 +16,7 @@ const BITBUCKET_HOST = 'bitbucket.org';
 
 // TODO(D-08): unverified on the site (no pull requests there). The provider name and
 // whether author/reviewers resolve to AtlassianUser need a real PR; if they do not,
-// the list is empty. See docs/DECISIONS.md.
+// the list is empty..
 const PULL_REQUESTS_QUERY = `
 query Fairview_ListUserPullRequests($userId: ID!, $after: String) {
   atlassianUserPullRequests(userId: $userId, first: 25, after: $after) {

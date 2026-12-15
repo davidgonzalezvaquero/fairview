@@ -45,7 +45,6 @@ const addAssignments = (counts: ReviewCounts, row: AssignmentRow): ReviewCounts 
 /**
  * Two queries, one after the other, for any number of reviews. Before, each review ran
  * seven queries at once and a short list hit CONNECTION_QUEUE_LIMIT_REACHED in Forge SQL.
- * See docs/ARCHITECTURE.md, "Queries per invocation".
  */
 export const sqlReviewCountsRepository: ReviewCountsRepository = {
   async countByReview(reviewIds) {

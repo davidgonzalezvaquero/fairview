@@ -1,7 +1,7 @@
 import type { SampleCommentTheme } from './sampleStories';
 import type { CommentTemplates } from './commentTemplates';
 
-// TODO(D-07): draft texts, NOT approved. The user reviews them on `david-dev`. See docs/DECISIONS.md.
+// TODO(D-07): draft texts, NOT approved. The user reviews them on `david-dev`..
 // `{issue}` is `KEY title`. They never name a person (D-03) and no AI writes them.
 
 export type ThemePolarity = 'IMPROVEMENT' | 'STRENGTH';

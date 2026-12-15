@@ -49,7 +49,7 @@ Order agreed with the product. The criteria are a copy or direct paraphrase of t
 
 **Verified in the browser (2026-11-27):** the wizard opens on Details with the dates of the `Test 2` review; the People step shows `Fairview Demo Team (6)`; **Save review** creates the Draft and the detail opens on People with 6 people and anonymous peers (`Peer A/B/C`). There are no error messages on screen. The content of the `Review rules` accordion is still empty because of D-11 and **Launch review** stays disabled until FV-2.
 
-**Pending for the demo:** seed data (D-07); the plan for users, team and dates is in `SEED_DATA.md`. The `Manager` column no longer depends on `reports-to`: since 2026-12-01, HR chooses the manager by hand (D-04). What is missing overall is in [PENDING.md](PENDING.md).
+**Pending for the demo:** seed data (D-07). The `Manager` column no longer depends on `reports-to`: since 2026-12-01, HR chooses the manager by hand (D-04). What is missing overall is in [PENDING.md](PENDING.md).
 
 ## FV-2 — 360 assignment and launch
 

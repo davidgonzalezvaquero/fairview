@@ -1,6 +1,7 @@
 import '@atlaskit/css-reset';
 import { view } from '@forge/bridge';
 import { createRoot } from 'react-dom/client';
+import { installChartPalette } from '../components/chartTokens';
 import { App } from './App';
 import { dependencies } from './dependencies';
 import { prefetchEntry } from './prefetchEntry';
@@ -19,6 +20,7 @@ const render = (): void => {
 
 // Ask for the user and the screen's data now, not after the theme and the first render.
 prefetchEntry();
+installChartPalette();
 
 // Forge Custom UI does not inherit Jira's theme automatically. Apply it before
 // mounting so ADS tokens resolve against the host product (including dark mode).

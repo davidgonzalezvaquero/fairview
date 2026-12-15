@@ -5,7 +5,7 @@ const latestDay = (candidate: EvidenceCandidate): string =>
   candidate.activityDates.reduce((max, date) => (date > max ? date : max), '');
 
 /**
- * SAMPLE DATA ONLY: a deliberate exception to AGENTS.md rule 8 (evidence only of the period),
+ * SAMPLE DATA ONLY: a deliberate exception to the rule (evidence only of the period),
  * approved in D-07. Older sample periods usually have no Jira issue, so a person with none
  * in a period gets their other issues (any period, most recent first), and the same link may
  * repeat across sample reviews. Real reviews never do this.

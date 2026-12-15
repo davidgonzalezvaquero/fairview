@@ -76,7 +76,7 @@ export interface SummaryJobQueue {
 /**
  * Names to redact, read as the app: the summary consumer has no user. Rejects unless every
  * requested accountId has a name, so the LLM is never called with incomplete redaction.
- * Not verified on the site yet (docs/PENDING.md).
+ * Not verified on the site yet.
  */
 export interface RedactionNameReader {
   listRedactionNames(accountIds: readonly string[]): Promise<readonly string[]>;

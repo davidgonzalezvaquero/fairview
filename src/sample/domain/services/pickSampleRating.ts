@@ -49,7 +49,7 @@ const draw = (weights: readonly RatingWeight[], random: RandomSource): Rating =>
 
 /**
  * Made-up rating for a sample answer. Only a person with evidence can get 1 or 5, so every
- * 1 or 5 can carry evidence (AGENTS.md section 7). The distribution depends on the period and the
+ * 1 or 5 can carry evidence. The distribution depends on the period and the
  * competency; only the random source decides: never ids, scores or signals (D-03). The Self
  * rating is drawn like a peer one and, with the chance of the period, goes one point up.
  */

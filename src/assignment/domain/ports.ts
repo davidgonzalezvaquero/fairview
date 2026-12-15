@@ -39,8 +39,8 @@ export interface FindCollaboratorsInput {
 }
 
 /**
- * Read-only collaboration signals inside the period under review (D-10, see
- * docs/DECISIONS.md): Confluence CQL for pages, curated Teamwork Graph queries for
+ * Read-only collaboration signals inside the period under review (D-10):
+ * Confluence CQL for pages, curated Teamwork Graph queries for
  * work items, comments and goals, all as the current user. Goals have no period filter.
  * Returns at most one signal per candidate, never the reviewee, and may omit
  * candidates with no signals. Rejects on failure instead of returning zeros.
