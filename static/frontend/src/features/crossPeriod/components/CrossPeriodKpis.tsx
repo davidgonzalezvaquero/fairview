@@ -4,7 +4,7 @@ import type { CrossPeriodKpisView, CrossPeriodRange, CrossPeriodReviewView } fro
 import type { ReactElement } from 'react';
 import { ChartLegend } from '../../../components/ChartLegend';
 import { brand } from '../../../components/chartTokens';
-import { KpiStrip } from '../../../components/KpiStrip';
+import { KpiStrip, type KpiStripWidth } from '../../../components/KpiStrip';
 import {
   formatGapAverage,
   formatPercent,
@@ -21,6 +21,10 @@ export interface CrossPeriodKpisProps {
   /** Range selected in the filter. */
   readonly range: CrossPeriodRange;
 }
+
+/** Each bar carries a period label (`Q2 '26`): more bars need wider tiles to stay legible. */
+const tileWidthFor = (bars: number): KpiStripWidth =>
+  bars <= 3 ? 'narrow' : bars <= 5 ? 'medium' : 'wide';
 
 export const CrossPeriodKpis = (props: CrossPeriodKpisProps): ReactElement => {
   const { kpis, reviews } = props;
@@ -47,7 +51,7 @@ export const CrossPeriodKpis = (props: CrossPeriodKpisProps): ReactElement => {
           <ChartLegend items={[{ label: 'Company average', color: brand.teal700, shape: 'dot' }]} />
         </Inline>
       )}
-      <KpiStrip>
+      <KpiStrip tileWidth={tileWidthFor(headers.length)}>
         <KpiTrendCard
           label={teamAverage ? 'Team vs company average' : 'Company average'}
           value={formatValue(shown.value)}

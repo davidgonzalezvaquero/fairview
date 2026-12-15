@@ -1,4 +1,4 @@
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -14,18 +14,14 @@ import { AccessibleChart } from './AccessibleChart';
 import { CompetencyMiniChart } from './CompetencyMiniChart';
 import { ChartLegend } from '../../../components/ChartLegend';
 
-/** Above this many reviews the tilted labels need wider charts. */
-const MANY_PERIODS = 5;
-
 const styles = cssMap({
   grid: {
     display: 'grid',
-    // 160 px lets the five competencies sit in one row at 1440 px.
-    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+    // Under 220 px the title pushes the value to a second line and the charts look cramped:
+    // the charts move to the next row instead.
+    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
     gap: token('space.150'),
   },
-  // Many tilted period labels need wider charts, or they overlap on a narrow screen.
-  gridManyPeriods: { gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' },
 });
 
 export interface CompetencyTrendProps {
@@ -82,7 +78,7 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
             </DataTable>
           }
         >
-          <Box xcss={cx(styles.grid, reviews.length > MANY_PERIODS && styles.gridManyPeriods)}>
+          <Box xcss={styles.grid}>
             {rows.map((row) => (
               <CompetencyMiniChart key={row.competency} row={row} reviews={reviews} />
             ))}
