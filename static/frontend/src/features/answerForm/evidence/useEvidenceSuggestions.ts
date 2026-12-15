@@ -1,4 +1,8 @@
-import type { EvidenceSuggestionView, SuggestEvidenceRequest } from '@shared/types';
+import type {
+  EvidenceCounts,
+  EvidenceSuggestionView,
+  SuggestEvidenceRequest,
+} from '@shared/types';
 import { useEffect, useState } from 'react';
 import type { EvidenceApi } from '../../../ports/EvidenceApi';
 
@@ -7,9 +11,12 @@ export interface EvidenceSuggestionsState {
   readonly items: readonly EvidenceSuggestionView[];
   /** False until the backend says the LLM chose the items. */
   readonly selectedByRovo: boolean;
+  /** Items of the whole collection, and per type, to offer the type filters. */
+  readonly total: number;
+  readonly counts: EvidenceCounts;
 }
 
-const EMPTY = { items: [], selectedByRovo: false };
+const EMPTY = { items: [], selectedByRovo: false, total: 0, counts: {} };
 const LOADING: EvidenceSuggestionsState = { status: 'loading', ...EMPTY };
 const FAILED: EvidenceSuggestionsState = { status: 'error', ...EMPTY };
 

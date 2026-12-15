@@ -6,6 +6,7 @@ import { logError } from '../../shared/logError';
 import type { SuggestEvidenceDependencies } from '../domain/services/suggestEvidence';
 import { evidenceSources } from '../infrastructure/evidenceSources';
 import { forgeLlmRovoGateway } from '../infrastructure/forgeLlmRovoGateway';
+import { sqlEvidenceCollectionCache } from '../infrastructure/sqlEvidenceCollectionCache';
 
 /** Composition root shared by the evidence suggestion resolver and the Rovo action. */
 export const suggestEvidenceDependencies: SuggestEvidenceDependencies = {
@@ -15,5 +16,6 @@ export const suggestEvidenceDependencies: SuggestEvidenceDependencies = {
   sources: evidenceSources,
   filterByPeriod: filterEvidenceByPeriod,
   rovo: forgeLlmRovoGateway,
+  cache: sqlEvidenceCollectionCache,
   onFailure: (stage, error) => logError(`suggestEvidence ${stage} failed`, error),
 };

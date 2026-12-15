@@ -61,6 +61,11 @@ export const EvidenceItem = (props: EvidenceItemProps): ReactElement => {
               {props.item.title}
             </ExternalLink>
           </Text>
+          {props.item.detail && (
+            <Text size="small" color="color.text.subtle">
+              {props.item.detail}
+            </Text>
+          )}
         </Stack>
       </Box>
     </Box>

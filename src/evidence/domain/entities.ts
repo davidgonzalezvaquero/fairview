@@ -21,4 +21,6 @@ export interface EvidenceCandidate extends EvidenceCandidateView {
   readonly type: SourcedEvidenceType;
   /** Created, updated and resolved dates known for the item. Never sent to the client. */
   readonly activityDates: readonly IsoDateTime[];
+  /** Longer text of the item, used only to search. Never sent to the client or logged. */
+  readonly description?: string;
 }

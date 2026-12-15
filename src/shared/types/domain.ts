@@ -5,7 +5,7 @@ export type ReviewStatus = 'DRAFT' | 'OPEN' | 'CLOSED';
 export type AssignmentType = 'SELF' | 'PEER';
 export type PeerLabel = 'A' | 'B' | 'C';
 export type AssignmentStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SUBMITTED';
-export type EvidenceType = 'JIRA' | 'CONFLUENCE' | 'BITBUCKET' | 'GOAL' | 'LINK';
+export type EvidenceType = 'JIRA' | 'CONFLUENCE' | 'BITBUCKET' | 'GOAL' | 'LOOM' | 'LINK';
 /** Types that come from a searchable source. `LINK` is only pasted by hand. */
 export type SourcedEvidenceType = Exclude<EvidenceType, 'LINK'>;
 export type Rating = 1 | 2 | 3 | 4 | 5;

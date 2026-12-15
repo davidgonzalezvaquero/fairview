@@ -1,5 +1,13 @@
 import type { EvidenceSuggestionView } from '@shared/types';
-import { buildRows, renameEvidence, rowKey, sharesUrl } from '../matchEvidence';
+import {
+  buildRows,
+  buildSearchRows,
+  findSourcedTwin,
+  loomVideoId,
+  renameEvidence,
+  rowKey,
+  sharesUrl,
+} from '../matchEvidence';
 import type { SelectedEvidence } from '../types';
 
 const item = (url: string, overrides: Partial<SelectedEvidence> = {}): SelectedEvidence => ({
@@ -130,5 +138,57 @@ describe('buildRows', () => {
 
   it('returns no rows for no input', () => {
     expect(buildRows([], [], [])).toEqual([]);
+  });
+});
+
+describe('Loom videos', () => {
+  const video = item('https://www.loom.com/share/abc123', { type: 'LOOM', externalId: 'abc123' });
+  const pasted = item('https://loom.com/share/abc123?sid=zzz');
+
+  it('reads the video id from any Loom share link', () => {
+    expect(loomVideoId('https://www.loom.com/share/abc123')).toBe('abc123');
+    expect(loomVideoId('https://loom.com/share/abc123/?sid=zzz')).toBe('abc123');
+    expect(loomVideoId('https://example.com/share/abc123')).toBeUndefined();
+    expect(loomVideoId('https://loom.com.evil.example/share/abc123')).toBeUndefined();
+    expect(loomVideoId('not a url')).toBeUndefined();
+  });
+
+  it('treats two links to the same video as the same item', () => {
+    expect(sharesUrl(video, pasted)).toBe(true);
+    expect(sharesUrl(video, item('https://www.loom.com/share/other'))).toBe(false);
+  });
+
+  it('shows one row for a pasted link and its video', () => {
+    expect(buildRows([], [], [video, pasted])).toHaveLength(1);
+  });
+
+  it('finds the sourced row a pasted link duplicates', () => {
+    expect(findSourcedTwin(pasted, [item('x'), video])).toBe(video);
+  });
+
+  it('finds nothing for a link that is not a listed video, or for a sourced item', () => {
+    expect(findSourcedTwin(pasted, [item('x')])).toBeUndefined();
+    expect(findSourcedTwin(item('https://x.test/a'), [video])).toBeUndefined();
+    expect(findSourcedTwin(item('https://x.test/a', { type: 'JIRA' }), [item('https://x.test/a', { type: 'JIRA' })])).toBeUndefined();
+  });
+});
+
+describe('buildSearchRows', () => {
+  const found = (url: string) => ({ type: 'JIRA' as const, title: url, url });
+
+  it('shows only the results, in order, as unticked suggestions', () => {
+    const rows = buildSearchRows([found('a'), found('b')], [item('picked')]);
+    expect(rows.map((row) => row.url)).toEqual(['a', 'b']);
+    expect(rows[0]?.suggestedByRovo).toBe(true);
+  });
+
+  it('shows a result that is already attached as that attached item', () => {
+    const attached = item('a', { suggestedByRovo: false, title: 'Renamed' });
+    const rows = buildSearchRows([found('a')], [attached]);
+    expect(rows).toEqual([attached]);
+  });
+
+  it('does not repeat an item', () => {
+    expect(buildSearchRows([found('a'), found('a')], [])).toHaveLength(1);
   });
 });

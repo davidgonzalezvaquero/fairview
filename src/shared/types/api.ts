@@ -12,6 +12,7 @@ import type {
   ReviewDetailView,
   ReviewStatus,
   ReviewSummaryView,
+  SourcedEvidenceType,
   TeamReviewView,
   TeamView,
   UserCandidateView,
@@ -232,10 +233,34 @@ export interface SuggestEvidenceRequest {
 }
 
 /** Items in display order. No scores, no authors, no person ordering. */
+/** Items of the reviewee's work per type, ignoring any type filter. Computed in the backend. */
+export type EvidenceCounts = Readonly<Partial<Record<SourcedEvidenceType, number>>>;
+
 export interface SuggestEvidenceResponse {
   readonly items: readonly EvidenceSuggestionView[];
+  /** Items of the whole collection (all types). */
+  readonly total: number;
+  readonly counts: EvidenceCounts;
   /** False when the LLM did not choose `items`: they must not be labelled as Rovo's. */
   readonly selectedByRovo: boolean;
+}
+
+/** Lexical search over the reviewee's work in the period; no LLM. */
+export interface SearchEvidenceRequest {
+  readonly reviewId: string;
+  readonly assignmentId: string;
+  readonly questionId: string;
+  readonly text: string;
+  readonly types?: readonly SourcedEvidenceType[];
+  readonly offset?: number;
+}
+
+export interface SearchEvidenceResponse {
+  readonly items: readonly EvidenceSuggestionView[];
+  /** Matches after the type filter. */
+  readonly total: number;
+  /** Matches per type, ignoring the type filter. */
+  readonly counts: EvidenceCounts;
 }
 
 /** `+ Add evidence by link`: checks a pasted URL before it is added to the answer. */

@@ -1,4 +1,5 @@
 import type {
+  EvidenceCounts,
   Question,
   Result,
   SourcedEvidenceType,
@@ -15,16 +16,18 @@ import { loadOpenAssignment } from '../../../answer/domain/services/loadOpenAssi
 import type { EvidenceCandidate } from '../../../evidence/domain/entities';
 import type { EvidenceSource, FilterEvidenceByPeriod } from '../../../evidence/domain/ports';
 import type { EvidenceSelectionInput } from '../entities';
-import type { RovoEvidenceGateway } from '../ports';
+import type { EvidenceCollectionCache, RovoEvidenceGateway } from '../ports';
 import { guardrailRovoOutput } from './guardrailRovoOutput';
 import { redactNames } from './redactNames';
-import { searchEvidenceSources } from './searchEvidenceSources';
+import { loadEvidenceCollection } from './loadEvidenceCollection';
+import { toSuggestionView } from './searchEvidence';
 import { withTimeout } from './withTimeout';
 
 // Provisional limits of the 25 s budget (block 2 contract).
 const SOURCE_TIMEOUT_MS = 8_000;
 const LLM_TIMEOUT_MS = 10_000;
-const CANDIDATES_PER_SOURCE = 10;
+/** The LLM reads at most this many items of the collection (before: 10 per source). */
+const MAX_LLM_CANDIDATES = 40;
 const MAX_SUGGESTIONS = 5;
 
 export interface SuggestEvidenceDependencies {
@@ -34,7 +37,12 @@ export interface SuggestEvidenceDependencies {
   readonly sources: readonly EvidenceSource[];
   readonly filterByPeriod: FilterEvidenceByPeriod;
   readonly rovo: RovoEvidenceGateway;
-  readonly onFailure: (stage: SourcedEvidenceType | 'NAMES' | 'LLM', error: unknown) => void;
+  readonly onFailure: (
+    stage: SourcedEvidenceType | 'NAMES' | 'LLM' | 'CACHE',
+    error: unknown,
+  ) => void;
+  /** Keeps the collection read from the sources for a few minutes. */
+  readonly cache?: EvidenceCollectionCache;
   readonly timeouts?: { readonly sourceMs: number; readonly llmMs: number };
 }
 
@@ -104,15 +112,25 @@ const selectWithRovo = async (
   }
 };
 
+/** Items per type of the whole collection, so the panel can show the type filters. */
+const countByType = (collection: readonly EvidenceCandidate[]): EvidenceCounts => {
+  const counts: Partial<Record<SourcedEvidenceType, number>> = {};
+  for (const { type } of collection) counts[type] = (counts[type] ?? 0) + 1;
+  return counts;
+};
+
 /** Field by field: `activityDates` and any extra adapter data never reach the client. */
 const toResponse = (
   candidates: readonly EvidenceCandidate[],
+  collection: readonly EvidenceCandidate[],
   selectedByRovo: boolean,
 ): SuggestEvidenceResponse => ({
   selectedByRovo,
+  total: collection.length,
+  counts: countByType(collection),
   items: candidates
     .slice(0, MAX_SUGGESTIONS)
-    .map(({ type, externalId, title, url }) => ({ type, externalId, title, url })),
+    .map(toSuggestionView),
 });
 
 /**
@@ -133,22 +151,24 @@ export const suggestEvidence = async (
   const question = questions.find(({ id }) => id === input.questionId);
   if (!question) return err('NOT_FOUND', 'Question not found');
 
-  const candidates = await searchEvidenceSources(
+  const collection = await loadEvidenceCollection(
     {
-      subjectAccountId: assignment.revieweeId,
+      reviewerId: assignment.reviewerId,
+      revieweeId: assignment.revieweeId,
       periodFrom: review.periodFrom,
       periodTo: review.periodTo,
-      limit: CANDIDATES_PER_SOURCE,
     },
     {
       sources: dependencies.sources,
       filterByPeriod: dependencies.filterByPeriod,
       onFailure: dependencies.onFailure,
       timeoutMs: dependencies.timeouts?.sourceMs ?? SOURCE_TIMEOUT_MS,
+      cache: dependencies.cache,
     },
   );
-  if (!candidates) return err('INTERNAL_ERROR', 'Unable to load evidence');
-  if (candidates.length === 0) return ok(toResponse([], false));
+  if (!collection) return err('INTERNAL_ERROR', 'Unable to load evidence');
+  if (collection.length === 0) return ok(toResponse([], collection, false));
+  const candidates = collection.slice(0, MAX_LLM_CANDIDATES);
 
   const selectionInput = await buildSelectionInput(
     {
@@ -162,5 +182,5 @@ export const suggestEvidence = async (
   const selected = selectionInput
     ? await selectWithRovo(selectionInput, candidates, dependencies)
     : undefined;
-  return ok(toResponse(selected ?? candidates, selected !== undefined));
+  return ok(toResponse(selected ?? collection, collection, selected !== undefined));
 };

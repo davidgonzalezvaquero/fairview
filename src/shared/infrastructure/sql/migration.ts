@@ -8,6 +8,7 @@ import {
   CREATE_ASSIGNMENTS_TABLE,
   CREATE_CLOSED_NOTICES_TABLE,
   CREATE_CROSS_PERIOD_THEMES_TABLE,
+  CREATE_EVIDENCE_COLLECTION_TABLE,
   CREATE_EVIDENCE_TABLE,
   CREATE_PARTICIPANTS_TABLE,
   CREATE_PERSON_SUMMARIES_TABLE,
@@ -34,7 +35,8 @@ const migrations = migrationRunner
   .enqueue('v012_delete_orphan_evidence', DELETE_ORPHAN_EVIDENCE)
   .enqueue('v013_answers_unique_index', CREATE_ANSWERS_UNIQUE_INDEX)
   .enqueue('v014_create_closed_notices_table', CREATE_CLOSED_NOTICES_TABLE)
-  .enqueue('v015_add_reviews_is_sample', ADD_REVIEWS_IS_SAMPLE_COLUMN);
+  .enqueue('v015_add_reviews_is_sample', ADD_REVIEWS_IS_SAMPLE_COLUMN)
+  .enqueue('v016_create_evidence_collection_table', CREATE_EVIDENCE_COLLECTION_TABLE);
 
 let migrationsPromise: Promise<void> | undefined;
 

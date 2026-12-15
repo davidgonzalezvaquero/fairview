@@ -69,6 +69,14 @@ describe('evidenceTypeLabel', () => {
     expect(evidenceTypeLabel(candidate({ type: 'LINK', url }))).toEqual({ text: 'Link' });
   });
 
+  it('labels a LOOM item with the Loom icon', () => {
+    expect(
+      evidenceTypeLabel(
+        candidate({ type: 'LOOM', title: 'x', url: 'https://www.loom.com/share/abc' }),
+      ),
+    ).toEqual({ text: 'Loom video', icon: 'loom' });
+  });
+
   it('only looks for Loom in LINK items', () => {
     expect(evidenceTypeLabel(candidate({ type: 'GOAL', url: 'https://loom.com/x' }))).toEqual({
       text: 'Goal',

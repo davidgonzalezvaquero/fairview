@@ -86,7 +86,7 @@ Order agreed with the product. The criteria are a copy or direct paraphrase of t
 **Acceptance criteria**
 
 - [x] **Suggested by Rovo** panel only with items created, updated or resolved within `periodFrom..periodTo`. (Limit: Jira, Confluence and PRs only expose the last modification; `resolvedAt` unchecked on the site.)
-- [x] Allowed types: Jira work item, Confluence page, Bitbucket PR, Goal or a manually pasted link (`+ Add evidence by link`). (Bitbucket and Goals unchecked on the site.)
+- [x] Allowed types: Jira work item, Confluence page, Bitbucket PR, Goal or a manually pasted link (`+ Add evidence by link`). (Bitbucket and Goals unchecked on the site.) Extension (user, 2026-12-15): Loom videos (`LOOM`), a search box and type filters in the panel; see `DECISIONS.md` and `docs/superpowers/specs/2026-12-15-evidence-search-design.md`. Visual check in `david-dev` pending.
 - [x] Each evidence item has a checkbox, a linked title and opens in a new tab.
 - [x] Rating 1 or 5 with 0 evidence: warning message and **Next** blocked. (On the site 5 was tested; 1 is covered by tests.)
 - [x] With at least 1 evidence item: green confirmation.
@@ -120,7 +120,7 @@ Order agreed with the product. The criteria are a copy or direct paraphrase of t
 
 **Acceptance criteria**
 
-- [x] Suggests evidence from the period for each question; never outside `periodFrom..periodTo`. (Date limits in FV-4.)
+- [x] Suggests evidence from the period for each question; never outside `periodFrom..periodTo`. (Date limits in FV-4.) The sources are now read once per reviewer, reviewee and period (cache of 15 minutes) and Rovo picks from up to 40 items; the search is lexical and does not call the LLM (2026-12-15).
 - [x] Summarizes strengths, where to grow and context per person. (Only with 3 of 3 peer answers, D-16.)
 - [x] Detects recurring themes and possible context problems by project/client. (Project only; the signal is computed by the backend, D-13.)
 - [x] Never returns ratings or rankings and never orders people. (Summaries and themes filtered in the backend with a pattern list; the agent's free-form answer depends only on its prompt: tested in `david-dev` 12.10.0 with questions meant to bypass the rules, without a single failure. It is a sample, not a guarantee.)

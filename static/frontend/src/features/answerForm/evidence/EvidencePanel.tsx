@@ -6,12 +6,18 @@ import type { AssessmentFormView, AssessmentQuestionView } from '@shared/types';
 import { useId, type ReactElement } from 'react';
 import type { EvidenceApi } from '../../../ports/EvidenceApi';
 import { formatOwner } from '../utils/formatOwner';
+import Button from '@atlaskit/button/default/button';
 import { AddEvidenceLink } from './AddEvidenceLink';
 import { EvidenceIntro } from './EvidenceIntro';
 import { EvidenceList } from './EvidenceList';
+import { EvidenceSearchBar } from './EvidenceSearchBar';
+import { EvidenceSearchNotice } from './EvidenceSearchNotice';
+import { EvidenceTypeFilter } from './EvidenceTypeFilter';
+import { filterOptions, searchPlaceholder } from './evidencePanelCopy';
 import { SuggestionsNotice } from './SuggestionsNotice';
 import type { SelectedEvidence } from './types';
 import { useEvidenceLink } from './useEvidenceLink';
+import { useEvidencePanelSearch } from './useEvidencePanelSearch';
 import { useEvidenceRows } from './useEvidenceRows';
 import { useEvidenceSuggestions } from './useEvidenceSuggestions';
 
@@ -47,7 +53,18 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
     assignmentId,
     questionId: props.question.id,
   });
-  const evidence = useEvidenceRows(suggestions.items, props.selected, props.onChange);
+  const search = useEvidencePanelSearch(
+    props.api,
+    { reviewId: props.reviewId, assignmentId, questionId: props.question.id },
+    suggestions,
+  );
+  const owner = formatOwner(props.assessment, { capitalized: false });
+  const evidence = useEvidenceRows(
+    search.items,
+    props.selected,
+    props.onChange,
+    search.isSearching,
+  );
   const link = useEvidenceLink(props.api, assignmentId, evidence.addLink);
 
   return (
@@ -59,17 +76,32 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
           assessment={props.assessment}
           competency={props.question.competency}
         />
-        <SuggestionsNotice
-          suggestions={suggestions}
-          owner={formatOwner(props.assessment, { capitalized: false })}
-          competency={props.question.competency}
+        <EvidenceSearchBar
+          value={search.text}
+          placeholder={searchPlaceholder(owner)}
+          isDisabled={props.isDisabled}
+          onChange={search.setText}
         />
+        <EvidenceTypeFilter
+          options={filterOptions(search.counts, search.type)}
+          active={search.type}
+          onChange={search.setType}
+        />
+        {!search.isSearching && (
+          <SuggestionsNotice
+            suggestions={suggestions}
+            owner={owner}
+            competency={props.question.competency}
+          />
+        )}
+        <EvidenceSearchNotice search={search} owner={owner} />
         <EvidenceList
           rows={evidence.rows}
           isChecked={evidence.isChecked}
           isDisabled={props.isDisabled}
           onToggle={evidence.toggle}
         />
+        {search.canShowMore && <Button onClick={search.showMore}>Show more</Button>}
         <AddEvidenceLink link={link} isDisabled={props.isDisabled} />
       </Stack>
     </Box>

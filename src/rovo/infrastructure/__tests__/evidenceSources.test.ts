@@ -59,12 +59,13 @@ beforeEach(() => {
   );
 });
 
-it('exposes the four sources', () => {
+it('exposes the five sources', () => {
   expect(evidenceSources.map((source) => source.type)).toEqual([
     'JIRA',
     'CONFLUENCE',
     'BITBUCKET',
     'GOAL',
+    'LOOM',
   ]);
 });
 

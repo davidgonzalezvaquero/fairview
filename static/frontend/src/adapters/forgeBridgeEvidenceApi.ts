@@ -1,6 +1,8 @@
 import { invoke } from './prefetchedInvoke';
 import type {
   Result,
+  SearchEvidenceRequest,
+  SearchEvidenceResponse,
   SuggestEvidenceRequest,
   SuggestEvidenceResponse,
   VerifyEvidenceLinkRequest,
@@ -16,6 +18,16 @@ export const forgeBridgeEvidenceApi: EvidenceApi = {
     unwrapResponse(
       await invoke<SuggestEvidenceRequest, Result<SuggestEvidenceResponse>>(
         'suggestEvidence',
+        request,
+      ),
+    ),
+
+  searchEvidence: async (
+    request: SearchEvidenceRequest,
+  ): Promise<Result<SearchEvidenceResponse>> =>
+    unwrapResponse(
+      await invoke<SearchEvidenceRequest, Result<SearchEvidenceResponse>>(
+        'searchEvidence',
         request,
       ),
     ),

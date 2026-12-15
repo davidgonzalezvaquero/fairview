@@ -1,3 +1,5 @@
+import type { IsoDateTime } from '../../shared/types';
+import type { EvidenceCandidate } from '../../evidence/domain/entities';
 import type {
   EvidenceSelectionInput,
   PersonSummaryInput,
@@ -40,4 +42,27 @@ export interface RovoGateway extends RovoEvidenceGateway, RovoInsightsGateway {}
  */
 export interface RovoAuthoringGateway {
   suggestQuestions(input: QuestionDraftInput): Promise<unknown>;
+}
+
+/** Who reads whose work, in which period. The graph runs with the reviewer's permissions. */
+export interface EvidenceCollectionKey {
+  readonly reviewerId: string;
+  readonly revieweeId: string;
+  readonly periodFrom: IsoDateTime;
+  readonly periodTo: IsoDateTime;
+}
+
+/**
+ * Short-lived copy of everything the sources returned for one key. A complete entry is fresh
+ * for 15 minutes; a `partial` one (a source failed) for 2, so a source that keeps failing is
+ * not asked again on every keystroke but comes back soon. Backend-only: never returned or logged.
+ */
+export interface EvidenceCollectionCache {
+  get(key: EvidenceCollectionKey, now: Date): Promise<readonly EvidenceCandidate[] | undefined>;
+  put(
+    key: EvidenceCollectionKey,
+    items: readonly EvidenceCandidate[],
+    now: Date,
+    options?: { readonly partial?: boolean },
+  ): Promise<void>;
 }

@@ -121,6 +121,21 @@ export const CREATE_ANSWERS_UNIQUE_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS
 /** D-07: reviews loaded as sample data. Not a business state. 0 for every existing row. */
 export const ADD_REVIEWS_IS_SAMPLE_COLUMN = `ALTER TABLE reviews ADD COLUMN is_sample BOOLEAN NOT NULL DEFAULT 0`;
 
+/**
+ * Short-lived copy (15 minutes) of the evidence read from the Teamwork Graph for one reviewer
+ * and reviewee. `fetched_at` is an ISO timestamp, like `seen_at`. Backend only.
+ */
+export const CREATE_EVIDENCE_COLLECTION_TABLE = `CREATE TABLE IF NOT EXISTS evidence_collection (
+  reviewer_id VARCHAR(255) NOT NULL,
+  reviewee_id VARCHAR(255) NOT NULL,
+  period_from VARCHAR(32) NOT NULL,
+  period_to VARCHAR(32) NOT NULL,
+  payload MEDIUMTEXT NOT NULL,
+  fetched_at VARCHAR(40) NOT NULL,
+  fresh_for_ms INT NOT NULL DEFAULT 900000,
+  PRIMARY KEY (reviewer_id, reviewee_id, period_from, period_to)
+)`;
+
 /** Which closed-review notices a person has dismissed. Holds no evaluation data. */
 export const CREATE_CLOSED_NOTICES_TABLE = `CREATE TABLE IF NOT EXISTS closed_review_notices (
   account_id VARCHAR(255) NOT NULL,

@@ -8,7 +8,7 @@ export interface EvidenceTypeLabel {
   readonly icon?: EvidenceIconKind;
 }
 
-/** The backend has no Loom type: a pasted Loom video arrives as `LINK`. */
+/** A Loom video found in the graph is `LOOM`; one pasted by hand that is not in it arrives as `LINK`. */
 const isLoomUrl = (url: string): boolean => {
   try {
     const { hostname } = new URL(url);
@@ -36,6 +36,8 @@ export const evidenceTypeLabel = ({
       return { text: externalId ? `Bitbucket · PR #${externalId}` : 'Bitbucket' };
     case 'GOAL':
       return { text: 'Goal' };
+    case 'LOOM':
+      return { text: 'Loom video', icon: 'loom' };
     case 'LINK':
       return isLoomUrl(url) ? { text: 'Loom video', icon: 'loom' } : { text: 'Link' };
   }

@@ -3,6 +3,7 @@ import type { Assignment, Question, Review } from '../../../../shared/types';
 import type { EvidenceCandidate, SourcedEvidenceType } from '../../../../evidence/domain/entities';
 import type { EvidenceSource, FilterEvidenceByPeriod } from '../../../../evidence/domain/ports';
 import type { EvidenceSelectionInput } from '../../entities';
+import type { EvidenceCollectionCache } from '../../ports';
 import { suggestEvidence, type SuggestEvidenceDependencies } from '../suggestEvidence';
 
 const review: Review = {
@@ -143,7 +144,7 @@ describe('suggestEvidence access', () => {
     const result = await suggestEvidence({ ...request, actorAccountId: 'acc-lucia' }, deps);
     expect(result.ok).toBe(true);
     expect(jira.searchItems).toHaveBeenCalledWith(
-      expect.objectContaining({ subjectAccountId: 'acc-lucia', limit: 10 }),
+      expect.objectContaining({ subjectAccountId: 'acc-lucia', limit: 50 }),
     );
   });
 });
@@ -156,6 +157,8 @@ describe('suggestEvidence results', () => {
       ok: true,
       value: {
         selectedByRovo: true,
+        total: 3,
+        counts: { JIRA: 2, CONFLUENCE: 1 },
         items: [
           {
             type: 'CONFLUENCE',
@@ -190,7 +193,10 @@ describe('suggestEvidence results', () => {
   it('returns no items and skips the LLM without candidates', async () => {
     const { deps, suggest } = setup({ sources: [found('JIRA')] });
     const result = await suggestEvidence(request, deps);
-    expect(result).toStrictEqual({ ok: true, value: { items: [], selectedByRovo: false } });
+    expect(result).toStrictEqual({
+      ok: true,
+      value: { items: [], selectedByRovo: false, total: 0, counts: {} },
+    });
     expect(suggest).not.toHaveBeenCalled();
   });
 
@@ -202,6 +208,75 @@ describe('suggestEvidence results', () => {
       rovo: { suggestEvidence: () => Promise.reject(new Error('down')) },
     });
     expect(await keys(deps)).toEqual(['J4', 'G4', 'J3', 'G3', 'J2']);
+  });
+});
+
+describe('suggestEvidence collection', () => {
+  const memoryCache = (): EvidenceCollectionCache => {
+    const store = new Map<string, readonly EvidenceCandidate[]>();
+    return {
+      get: async (k) => store.get(JSON.stringify(k)),
+      put: async (k, items) => {
+        store.set(JSON.stringify(k), items);
+      },
+    };
+  };
+
+  it('asks the sources once for two questions of one assignment', async () => {
+    const jira = found('JIRA', item('JIRA', 'J-1'));
+    const { deps } = setup({ sources: [jira], cache: memoryCache() });
+    await suggestEvidence(request, deps);
+    await suggestEvidence(request, deps);
+    expect(jira.searchItems).toHaveBeenCalledTimes(1);
+  });
+
+  it('keys the collection by reviewer, reviewee and period', async () => {
+    const cache = { get: jest.fn(async () => undefined), put: jest.fn(async () => undefined) };
+    const { deps } = setup({ cache });
+    await suggestEvidence(request, deps);
+    expect(cache.get).toHaveBeenCalledWith(
+      {
+        reviewerId: 'acc-me',
+        revieweeId: 'acc-lucia',
+        periodFrom: '2026-07-01',
+        periodTo: '2026-12-31',
+      },
+      expect.any(Date),
+    );
+  });
+
+  it('carries total and counts of the whole collection and no description', async () => {
+    const withDescription: EvidenceCandidate = {
+      ...item('LOOM', 'L-1'),
+      description: 'secret words',
+      detail: '1 min · Dec 10',
+    };
+    const { deps, suggest } = setup({
+      sources: [found('JIRA', item('JIRA', 'J-1'), item('JIRA', 'J-2')), found('LOOM', withDescription)],
+    });
+    suggest.mockResolvedValue({ refs: ['e3'] });
+    const result = await suggestEvidence(request, deps);
+    expect(result).toMatchObject({ ok: true, value: { total: 3, counts: { JIRA: 2, LOOM: 1 } } });
+    expect(JSON.stringify(result)).not.toContain('secret words');
+    expect(JSON.stringify(suggest.mock.calls[0]?.[0])).not.toContain('secret words');
+  });
+
+  it('keeps the detail line of an item and nothing else extra', async () => {
+    const loom: EvidenceCandidate = { ...item('LOOM', 'L-1'), detail: '1 min · Dec 10' };
+    const { deps, suggest } = setup({ sources: [found('LOOM', loom)] });
+    suggest.mockResolvedValue({ refs: ['e1'] });
+    const result = await suggestEvidence(request, deps);
+    expect(result).toMatchObject({
+      ok: true,
+      value: { items: [{ externalId: 'L-1', detail: '1 min · Dec 10' }] },
+    });
+  });
+
+  it('gives the LLM at most 40 items of the collection', async () => {
+    const many = Array.from({ length: 45 }, (_, n) => item('JIRA', `J-${n}`));
+    const { deps, suggest } = setup({ sources: [found('JIRA', ...many)] });
+    await suggestEvidence(request, deps);
+    expect(suggest.mock.calls[0]?.[0].candidates).toHaveLength(40);
   });
 });
 

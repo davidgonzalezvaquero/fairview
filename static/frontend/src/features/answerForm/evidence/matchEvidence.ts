@@ -7,8 +7,36 @@ const urlsOf = (item: SelectedEvidence): readonly string[] => [
   ...(item.previousUrls ?? []),
 ];
 
+/** The video id of a Loom share link; tracking parameters and the `www` host do not matter. */
+export const loomVideoId = (value: string): string | undefined => {
+  try {
+    const { hostname, pathname } = new URL(value);
+    if (hostname !== 'loom.com' && !hostname.endsWith('.loom.com')) return undefined;
+    return /^\/share\/([^/]+)\/?$/.exec(pathname)?.[1];
+  } catch {
+    return undefined;
+  }
+};
+
+const videoIdsOf = (item: SelectedEvidence): readonly string[] =>
+  urlsOf(item).flatMap((url) => loomVideoId(url) ?? []);
+
+/** Same URL, or two links to the same Loom video (a pasted one may carry `?sid=`). */
 export const sharesUrl = (a: SelectedEvidence, b: SelectedEvidence): boolean =>
-  urlsOf(a).some((url) => urlsOf(b).includes(url));
+  urlsOf(a).some((url) => urlsOf(b).includes(url)) ||
+  videoIdsOf(a).some((id) => videoIdsOf(b).includes(id));
+
+/**
+ * The listed item a pasted `LINK` duplicates (a Loom video already found in the graph), so the
+ * reviewer ticks that item, typed `LOOM`, instead of adding a second row.
+ */
+export const findSourcedTwin = (
+  pasted: SelectedEvidence,
+  rows: readonly SelectedEvidence[],
+): SelectedEvidence | undefined =>
+  pasted.type === 'LINK' && loomVideoId(pasted.url) !== undefined
+    ? rows.find((row) => row.type !== 'LINK' && sharesUrl(row, pasted))
+    : undefined;
 
 /** A Bitbucket `externalId` is only the PR number, repeated across repositories: match by URL. */
 const sameExternalItem = (a: EvidenceCandidateView, b: EvidenceCandidateView): boolean =>
@@ -39,6 +67,27 @@ export const renameEvidence = (
     });
   });
   return [...byUrl.values()];
+};
+
+/**
+ * Rows of a search: only the results, in the order the backend ranked them. A result that is
+ * already attached shows as that attached item, so it appears ticked. Attached items that do
+ * not match stay in the answer but are not listed.
+ */
+export const buildSearchRows = (
+  results: readonly EvidenceSuggestionView[],
+  selected: readonly SelectedEvidence[],
+): readonly SelectedEvidence[] => {
+  const rows: SelectedEvidence[] = [];
+  results.forEach((result) => {
+    const suggested = { ...result, suggestedByRovo: true };
+    const row =
+      selected.find((other) => sharesUrl(other, suggested)) ??
+      selected.find((other) => sameExternalItem(other, suggested)) ??
+      suggested;
+    if (!rows.some((other) => sharesUrl(other, row))) rows.push(row);
+  });
+  return rows;
 };
 
 /**
