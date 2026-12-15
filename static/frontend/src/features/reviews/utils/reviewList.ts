@@ -1,7 +1,11 @@
 import type { ReviewStatus, ReviewSummaryView } from '@shared/types';
 
-export type ReviewSortKey = 'name' | 'status' | 'period' | 'people' | 'completed';
+export const REVIEW_SORT_KEYS = ['name', 'status', 'period', 'people', 'completed'] as const;
+export type ReviewSortKey = (typeof REVIEW_SORT_KEYS)[number];
 export type SortOrder = 'ASC' | 'DESC';
+
+export const isReviewSortKey = (value: unknown): value is ReviewSortKey =>
+  REVIEW_SORT_KEYS.some((key) => key === value);
 
 export interface ReviewSort {
   readonly key: ReviewSortKey;
@@ -54,7 +58,5 @@ export const arrangeReviews = (
   return reviews
     .filter((review) => review.name.toLowerCase().includes(needle))
     .filter((review) => statuses.length === 0 || statuses.includes(review.status))
-    .sort(
-      (a, b) => isEmpty(a) - isEmpty(b) || sign * COMPARE[sort.key](a, b) || byDefault(a, b),
-    );
+    .sort((a, b) => isEmpty(a) - isEmpty(b) || sign * COMPARE[sort.key](a, b) || byDefault(a, b));
 };

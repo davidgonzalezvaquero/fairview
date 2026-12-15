@@ -1,9 +1,9 @@
 import api, { type APIResponse } from '@forge/api';
+import { assertAccountId } from './accountId';
 import { graphErrorCode, graphFailure, graphStatusCode } from './graphErrorCode';
 import { sendWithRetry } from './retryTeamworkGraph';
 
 const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
-const ACCOUNT_ID = /^[A-Za-z0-9:_-]+$/;
 /** Stops paginating early so a long history still returns inside the callers' time budgets. */
 const PAGINATION_BUDGET_MS = 5_000;
 const MAX_PAGES = 10;
@@ -22,12 +22,8 @@ interface GraphResponse<T> {
   readonly errors?: readonly unknown[];
 }
 
-export const toUserAri = (accountId: string): string => {
-  if (!ACCOUNT_ID.test(accountId)) {
-    throw Object.assign(new Error('Invalid account identifier'), { code: 'INVALID_ACCOUNT_ID' });
-  }
-  return `${USER_ARI_PREFIX}${accountId}`;
-};
+export const toUserAri = (accountId: string): string =>
+  `${USER_ARI_PREFIX}${assertAccountId(accountId)}`;
 
 export const isUser = (user: GraphUserRef | null | undefined, accountId: string): boolean =>
   user?.id === accountId || user?.id === `${USER_ARI_PREFIX}${accountId}`;

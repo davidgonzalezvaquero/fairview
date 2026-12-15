@@ -5,6 +5,7 @@ import { token } from '@atlaskit/tokens';
 import type { AssessmentFormView, AssessmentQuestionView } from '@shared/types';
 import { useId, type ReactElement } from 'react';
 import type { EvidenceApi } from '../../../ports/EvidenceApi';
+import { formatOwner } from '../utils/formatOwner';
 import { AddEvidenceLink } from './AddEvidenceLink';
 import { EvidenceIntro } from './EvidenceIntro';
 import { EvidenceList } from './EvidenceList';
@@ -60,11 +61,7 @@ const PanelContent = (props: EvidencePanelProps): ReactElement => {
         />
         <SuggestionsNotice
           suggestions={suggestions}
-          owner={
-            props.assessment.type === 'SELF'
-              ? 'your'
-              : `${props.assessment.revieweeName.split(' ')[0]}’s`
-          }
+          owner={formatOwner(props.assessment, { capitalized: false })}
           competency={props.question.competency}
         />
         <EvidenceList

@@ -1,8 +1,8 @@
 /**
  * Teamwork Graph intermittently answers `User is not permitted to query this organization`
  * to a query that succeeds seconds later (seen on david-dev, contracts/spike-d16.md).
- * That answer is retried, and so are 502/503/504 errors: on 2026-12-09 `atlassianTeamMembers`
- * answered `DataFetchingException` 503 to some of the 10 parallel reads (docs/PENDING.md).
+ * That answer is retried, and so are 502/503/504 errors: `atlassianTeamMembers` has answered
+ * `DataFetchingException` 503 to some of 10 parallel reads (docs/PENDING.md).
  */
 const TRANSIENT_ERROR = /not permitted to query this organization/i;
 /** About 7.6 s in total: 2.6 s was not enough on david-dev. Resolvers have 25 s. */
@@ -12,6 +12,7 @@ interface JsonResponse {
   json(): Promise<unknown>;
 }
 
+/** Teamwork Graph refused a query it usually accepts moments later. */
 export const isTransient = (body: unknown): boolean => {
   const errors = (body as { errors?: unknown } | null)?.errors;
   return (
@@ -23,7 +24,7 @@ export const isTransient = (body: unknown): boolean => {
 const UNAVAILABLE_STATUS: readonly unknown[] = [502, 503, 504];
 
 /** Teamwork Graph could not reach a backing service: the same read usually works on retry. */
-export const isUnavailable = (body: unknown): boolean => {
+const isUnavailable = (body: unknown): boolean => {
   const errors = (body as { errors?: unknown } | null)?.errors;
   return (
     Array.isArray(errors) &&

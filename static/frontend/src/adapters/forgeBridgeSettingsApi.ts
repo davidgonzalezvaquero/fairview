@@ -12,7 +12,9 @@ import { unwrapResponse } from './unwrapResponse';
 
 export const forgeBridgeSettingsApi: SettingsApi = {
   getSettings: async (): Promise<Result<SettingsResponse>> =>
-    unwrapResponse(await invoke<Record<string, never>, Result<SettingsResponse>>('getSettings', {})),
+    unwrapResponse(
+      await invoke<Record<string, never>, Result<SettingsResponse>>('getSettings', {}),
+    ),
 
   searchGroups: async (request: SearchGroupsRequest): Promise<Result<SearchGroupsResponse>> =>
     unwrapResponse(

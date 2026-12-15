@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import { logRejection } from '../../answer/resolvers/logFailure';
+import { logRejection } from '../../shared/resolvers/logFailure';
 import { guardJiraAdmin } from '../../identity/resolvers/guardJiraAdmin';
 import { assertNoPeerAuthorLeak } from '../../shared/anonymity';
 import { logError } from '../../shared/logError';
@@ -19,6 +19,7 @@ const readTeamIds = (payload: unknown): readonly string[] | undefined => {
     ? teamIds
     : undefined;
 };
+
 const resolver = new Resolver();
 
 resolver.define<AddSampleDataRequest, Result<AddSampleDataResponse>>(NAME, async ({ payload }) => {
@@ -27,7 +28,7 @@ resolver.define<AddSampleDataRequest, Result<AddSampleDataResponse>>(NAME, async
   try {
     const teamIds = readTeamIds(payload);
     if (!teamIds) return logRejection(NAME, err('VALIDATION_ERROR', 'Choose a team'));
-    // The domain validates the rest (repeats, 1 to 3, known teams).
+    // The domain validates the rest (repeats, team count limit, known teams).
     const result = await addSampleData(
       { actorAccountId: guard.value.accountId, teamIds },
       createSampleDataDependencies(),

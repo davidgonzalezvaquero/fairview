@@ -21,7 +21,10 @@ const loadTeamsWithCounts = async (viewerAccountId: string): Promise<ListTeamsRe
 
 resolver.define<EmptyRequest, Result<ListTeamsResponse>>('listTeams', async () => {
   const guard = await guardHrAdmin();
-  if (!guard.ok) return guard;
+  if (!guard.ok) {
+    console.error('listTeams rejected', guard.error.code);
+    return guard;
+  }
   const viewer = guard.value.accountId;
   try {
     return ok(await teamsWithCounts(viewer, () => loadTeamsWithCounts(viewer)));

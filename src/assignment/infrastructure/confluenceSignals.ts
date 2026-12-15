@@ -1,5 +1,6 @@
 import { listNodes, toUserAri } from '../../shared/infrastructure/teamworkGraph';
-import { mapWithLimit, SIGNAL_LIMITS, type Period } from './signalQuery';
+import type { Period } from '../../shared/infrastructure/queryPeriod';
+import { mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
 
 // The work query also returns issues and comments; only pages match the fragment.
 const PAGES_QUERY = `

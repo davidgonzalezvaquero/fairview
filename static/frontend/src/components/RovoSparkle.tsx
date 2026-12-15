@@ -2,7 +2,7 @@ import AiSparkleModule from '@atlaskit/icon/core/ai-sparkle';
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement } from 'react';
-import { atlaskitIcon } from '../features/reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from './atlaskitIcon';
 
 const AiSparkleIcon = atlaskitIcon(AiSparkleModule);
 

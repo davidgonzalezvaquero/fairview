@@ -15,6 +15,7 @@ export interface FormActionsProps {
   readonly saveState: SaveState;
 }
 
+/** Previous / Next (or Submit) with the autosave status. */
 export const FormActions = ({
   navigation,
   isLast,

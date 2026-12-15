@@ -8,9 +8,9 @@ import type { CompetencyPairView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { ChartLegend } from '../../../components/ChartLegend';
 import { chartColors } from '../../../components/chartTokens';
-import { formatValue } from '../utils/format';
+import { formatValue } from '../../../utils/metricFormat';
 import { RoleValue } from './RoleValue';
-import { SectionCard } from './SectionCard';
+import { SectionCard } from '../../../components/SectionCard';
 
 const styles = cssMap({
   list: { margin: token('space.0'), padding: token('space.0'), listStyleType: 'none' },

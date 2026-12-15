@@ -10,7 +10,10 @@ const resolver = new Resolver();
 
 resolver.define<GetReviewRequest, Result<GetReviewResponse>>('getReview', async ({ payload }) => {
   const guard = await guardHrAdmin();
-  if (!guard.ok) return guard;
+  if (!guard.ok) {
+    console.error('getReview rejected', guard.error.code);
+    return guard;
+  }
   try {
     const review = await sqlReviewRepository.getReview(payload.id);
     if (!review) return ok(null);

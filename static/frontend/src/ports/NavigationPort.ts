@@ -1,3 +1,4 @@
+/** A history entry. */
 export interface NavigationLocation {
   readonly pathname: string;
   /** Query string, with or without the leading `?`. Empty when there is none. */
@@ -8,6 +9,7 @@ export interface NavigationLocation {
   readonly isBack?: boolean;
 }
 
+/** The history of the app, as seen by the screens. */
 export interface Navigation {
   location(): NavigationLocation;
   push(path: string, state?: unknown): void;

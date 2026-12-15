@@ -37,14 +37,16 @@ const buildCard = async (
     dependencies.reviews.listQuestions(review.id),
     dependencies.names.listDisplayNames(review.id),
   ]);
-  const questionIds = new Set(questions.map((question) => question.id));
+  const answerCounts = await dependencies.answers.countAnswersByAssignmentIds(
+    pending.map((assignment) => assignment.id),
+    questions.map((question) => question.id),
+  );
   const tasks: MyAssignmentTaskView[] = [];
 
   for (const assignment of pending) {
     const revieweeName = names.get(assignment.revieweeId)?.trim();
     if (!revieweeName) return err('INTERNAL_ERROR', 'Unable to resolve a participant name');
-    const answers = await dependencies.answers.listAnswers(assignment.id);
-    const answeredCount = answers.filter((answer) => questionIds.has(answer.questionId)).length;
+    const answeredCount = answerCounts.get(assignment.id) ?? 0;
     tasks.push({
       assignmentId: assignment.id,
       type: assignment.type,

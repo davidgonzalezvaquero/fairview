@@ -10,7 +10,7 @@ import { RelativeHeatCell } from '../../../components/RelativeHeatCell';
 import { ScrollArea } from '../../../components/ScrollArea';
 import { ContextSignal } from './ContextSignal';
 import { HeatLegend } from '../../../components/HeatLegend';
-import { SectionCard } from './SectionCard';
+import { SectionCard } from '../../../components/SectionCard';
 
 // ADS `Text` wraps anywhere: without a minimum width the table splits names letter by letter.
 const styles = cssMap({ name: { minWidth: '120px' } });

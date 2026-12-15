@@ -26,8 +26,8 @@ const styles = cssMap({
     boxSizing: 'border-box',
     minHeight: '100vh',
     padding: token('space.400'),
-    // No background of its own: the Jira page shows through, white in light mode (decision of
-    // 2026-12-12, an exception to Improvements v2 §02). Cards keep their border.
+    // No background of its own: the Jira page shows through (white in light mode), an exception
+    // to Improvements v2 §02. Cards keep their border.
     backgroundColor: 'transparent',
     '@media not all and (min-width: 48rem)': { padding: token('space.200') },
   },
@@ -37,8 +37,9 @@ export type AppProps = AppDependencies;
 
 const NO_MENU: readonly MenuKey[] = [];
 
-/** Where the app opens: the first Admin entry if the user has any (D-18), else Pending reviews. */
 const ADMIN_ENTRIES: readonly MenuKey[] = ['insights', 'reviews', 'settings'];
+
+/** Where the app opens: the first Admin entry if the user has any (D-18), else Pending reviews. */
 const defaultSection = (menu: readonly MenuKey[] | undefined): MenuKey | undefined =>
   menu?.find((key) => ADMIN_ENTRIES.includes(key)) ?? menu?.[0];
 

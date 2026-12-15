@@ -20,33 +20,39 @@ const parsePayload = (payload: unknown): SetManagerRequest | undefined => {
     : undefined;
 };
 
-resolver.define<SetManagerRequest, Result<SetManagerResponse>>('setManager', async ({ payload }) => {
-  const guard = await guardHrAdmin();
-  if (!guard.ok) {
-    console.error('setManager rejected', guard.error.code);
-    return guard;
-  }
-  const input = parsePayload(payload);
-  if (!input) {
-    console.error('setManager rejected', 'VALIDATION_ERROR');
-    return err('VALIDATION_ERROR', 'Invalid request');
-  }
-  try {
-    const outcome = await setParticipantManager(input, createSetManagerDependencies());
-    if (!outcome.ok) {
-      console.error('setManager rejected', outcome.error.code);
-      return outcome;
+resolver.define<SetManagerRequest, Result<SetManagerResponse>>(
+  'setManager',
+  async ({ payload }) => {
+    const guard = await guardHrAdmin();
+    if (!guard.ok) {
+      console.error('setManager rejected', guard.error.code);
+      return guard;
     }
-    const review = await sqlReviewRepository.getReview(input.reviewId);
-    if (!review) {
-      console.error('setManager rejected', 'NOT_FOUND');
-      return err('NOT_FOUND', 'Review not found');
+    const input = parsePayload(payload);
+    if (!input) {
+      console.error('setManager rejected', 'VALIDATION_ERROR');
+      return err('VALIDATION_ERROR', 'Invalid request');
     }
-    return ok({ review: await reviewViews.buildDetail(review), recalculated: outcome.value.recalculated });
-  } catch (error) {
-    logError('setManager failed', error);
-    return err('INTERNAL_ERROR', 'Unable to set the manager');
-  }
-});
+    try {
+      const outcome = await setParticipantManager(input, createSetManagerDependencies());
+      if (!outcome.ok) {
+        console.error('setManager rejected', outcome.error.code);
+        return outcome;
+      }
+      const review = await sqlReviewRepository.getReview(input.reviewId);
+      if (!review) {
+        console.error('setManager rejected', 'NOT_FOUND');
+        return err('NOT_FOUND', 'Review not found');
+      }
+      return ok({
+        review: await reviewViews.buildDetail(review),
+        recalculated: outcome.value.recalculated,
+      });
+    } catch (error) {
+      logError('setManager failed', error);
+      return err('INTERNAL_ERROR', 'Unable to set the manager');
+    }
+  },
+);
 
 export const handler = resolver.getDefinitions();

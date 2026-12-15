@@ -6,8 +6,8 @@ import Spinner from '@atlaskit/spinner/spinner';
 import type { ReviewThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { RovoLabel } from '../../../components/RovoLabel';
-import type { RemoteResult } from '../hooks/useRemoteResult';
-import { SectionCard } from './SectionCard';
+import type { RemoteResult } from '../../../hooks/useRemoteResult';
+import { SectionCard } from '../../../components/SectionCard';
 import { ThemeRow } from './ThemeRow';
 
 const styles = cssMap({

@@ -27,7 +27,8 @@ describe('pickDisagreeingRatings', () => {
 
   it('the order depends only on the random source', () => {
     const orders = new Set<string>();
-    for (let seed = 1; seed <= 100; seed += 1) orders.add(pickDisagreeingRatings(false, lcg(seed)).join());
+    for (let seed = 1; seed <= 100; seed += 1)
+      orders.add(pickDisagreeingRatings(false, lcg(seed)).join());
     expect(orders.size).toBe(6);
     expect(pickDisagreeingRatings(true, lcg(9))).toEqual(pickDisagreeingRatings(true, lcg(9)));
   });

@@ -1,12 +1,12 @@
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
+import type { ReactElement } from 'react';
 import { AppEmptyState } from '../components/AppEmptyState';
 import { PageHeader } from '../components/PageHeader';
-import type { ReactElement } from 'react';
+import { PageLoading } from '../components/PageLoading';
 import { ReviewCard } from '../features/myReviews/components/ReviewCard';
 import { useMyAssignments } from '../features/myReviews/hooks/useMyAssignments';
 import type { AssessmentApi } from '../ports/AssessmentApi';
-import { PageLoading } from '../components/PageLoading';
 
 export interface PendingReviewsPageProps {
   readonly api: AssessmentApi;

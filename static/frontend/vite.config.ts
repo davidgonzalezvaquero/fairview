@@ -15,9 +15,7 @@ export default defineConfig({
     compiled({
       extract: true,
       importReact: false,
-      transformerBabelPlugins: [
-        ['@atlaskit/tokens/babel-plugin', { shouldUseAutoFallback: true }],
-      ],
+      transformerBabelPlugins: [['@atlaskit/tokens/babel-plugin', { shouldUseAutoFallback: true }]],
     }),
     react(),
     // Compiled emits an absolute URL for its extracted stylesheet; Forge serves

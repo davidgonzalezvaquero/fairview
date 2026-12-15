@@ -1,23 +1,22 @@
 import Button from '@atlaskit/button/default/button';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
+import { useState, type ReactElement } from 'react';
 import { AppEmptyState } from '../components/AppEmptyState';
 import { PageHeader } from '../components/PageHeader';
-import type { ReactElement } from 'react';
-import { useState } from 'react';
+import { PageLoading } from '../components/PageLoading';
 import { ReviewDetail } from '../features/reviewDetail/ReviewDetail';
 import { ReviewsTable } from '../features/reviews/components/ReviewsTable';
 import { useReviewList } from '../features/reviews/hooks/useReviewList';
 import { useReviews } from '../features/reviews/hooks/useReviews';
-import { useAppHref } from '../hooks/useAppHref';
 import { ReviewWizard } from '../features/reviewWizard/ReviewWizard';
+import { useAppHref } from '../hooks/useAppHref';
 import type { FairviewApi } from '../ports/FairviewApi';
 import type { InsightsApi } from '../ports/InsightsApi';
 import type { NavigationPort } from '../ports/NavigationPort';
 import type { ReviewDeleteApi } from '../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 import type { PersonRoute } from '../types/personRoute';
-import { PageLoading } from '../components/PageLoading';
 
 export interface ReviewsPageProps {
   readonly api: FairviewApi;
@@ -38,8 +37,16 @@ export interface ReviewsPageProps {
 type Wizard = 'new' | 'edit';
 
 export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
-  const { api, launchApi, deleteApi, insightsApi, reviewId, returnTo, onOpenReview, onOpenAnswers } =
-    props;
+  const {
+    api,
+    launchApi,
+    deleteApi,
+    insightsApi,
+    reviewId,
+    returnTo,
+    onOpenReview,
+    onOpenAnswers,
+  } = props;
   const [wizard, setWizard] = useState<Wizard | undefined>();
   const { reviews, error, isLoading, reload } = useReviews(api);
   const appHref = useAppHref(props.navigationPort);
@@ -68,7 +75,9 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
         reviewId={reviewId}
         initialFilter={back && { teamId: back.teamId, projectKey: back.projectKey }}
         focusPersonKey={back?.personKey}
-        onOpenAnswers={(personKey, filter) => onOpenAnswers({ base: 'reviews', reviewId, personKey, ...filter })}
+        onOpenAnswers={(personKey, filter) =>
+          onOpenAnswers({ base: 'reviews', reviewId, personKey, ...filter })
+        }
         onBack={props.onOpenList}
         onEdit={() => setWizard('edit')}
         onDeleted={props.onOpenList}

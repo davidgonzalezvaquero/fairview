@@ -1,4 +1,3 @@
-import type { Clock } from '../../../answer/domain/ports';
 import { err, ok } from '../../../shared/result';
 import type { CrossPeriodFilter, FilterOptionView, Result } from '../../../shared/types';
 import type {
@@ -10,6 +9,7 @@ import type {
   ReviewInsightData,
 } from '../entities';
 import type {
+  Clock,
   InsightDataReader,
   InsightReviewRepository,
   ParticipantListReader,

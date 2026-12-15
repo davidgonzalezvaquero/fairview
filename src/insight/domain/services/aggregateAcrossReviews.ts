@@ -19,8 +19,7 @@ import {
 } from './calculateScores';
 import { groupAnswersByPerson, type PersonAnswerGroup } from './groupAnswersByPerson';
 import { referenceAverageOf, relativeCellOf } from './relativeHeat';
-
-const MIN_PEOPLE = 3;
+import { MIN_PEOPLE } from '../thresholds';
 
 /** The figures of ONE review. Nothing here is pooled with another review (D-18). */
 interface PeriodFigures {

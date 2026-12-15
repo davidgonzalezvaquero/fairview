@@ -3,11 +3,11 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
+import { PageLoading } from '../../../components/PageLoading';
 import { SampleLabel } from '../../../components/SampleLabel';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResultDetail } from '../hooks/useMyResultDetail';
 import { MyResultBody } from './MyResultBody';
-import { PageLoading } from '../../../components/PageLoading';
 
 export interface MyResultDetailProps {
   readonly api: MyResultsApi;
@@ -15,6 +15,7 @@ export interface MyResultDetailProps {
   readonly onBack: () => void;
 }
 
+/** Detail of one closed review: own averages and counts only (D-03). */
 export const MyResultDetail = (props: MyResultDetailProps): ReactElement => {
   const { data, error, isLoading } = useMyResultDetail(props.api, props.reviewId);
   const result = isLoading || error ? undefined : data;

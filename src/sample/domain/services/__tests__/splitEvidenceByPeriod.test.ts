@@ -13,7 +13,11 @@ const periods = [
 describe('splitEvidenceByPeriod', () => {
   it('gives each period only the items with activity in it', () => {
     const items = ACTIVITY_DAYS.map((day, k) => candidate(`MC-${k}`, day));
-    const [p0, p1, p2, p3] = splitEvidenceByPeriod(new Map([['a', items]]), periods, filterEvidenceByPeriod);
+    const [p0, p1, p2, p3] = splitEvidenceByPeriod(
+      new Map([['a', items]]),
+      periods,
+      filterEvidenceByPeriod,
+    );
     expect(p0!.get('a')!.map((c) => c.externalId)).toEqual(['MC-0']);
     expect(p1!.get('a')!.map((c) => c.externalId)).toEqual(['MC-1']);
     expect(p2!.get('a')!.map((c) => c.externalId)).toEqual(['MC-2']);
@@ -22,7 +26,11 @@ describe('splitEvidenceByPeriod', () => {
 
   it('an item with activity in two periods appears in both', () => {
     const both = { ...candidate('MC-9'), activityDates: [ACTIVITY_DAYS[0], ACTIVITY_DAYS[1]] };
-    const [p0, p1, p2] = splitEvidenceByPeriod(new Map([['a', [both]]]), periods, filterEvidenceByPeriod);
+    const [p0, p1, p2] = splitEvidenceByPeriod(
+      new Map([['a', [both]]]),
+      periods,
+      filterEvidenceByPeriod,
+    );
     expect(p0!.get('a')).toHaveLength(1);
     expect(p1!.get('a')).toHaveLength(1);
     expect(p2!.get('a')).toHaveLength(0);
@@ -84,7 +92,11 @@ describe('splitEvidenceByPeriod: quota per period (D-07 point 15)', () => {
 
   it('an item with activity in two periods goes to both', () => {
     const both = { ...candidate('BOTH'), activityDates: [ACTIVITY_DAYS[0], ACTIVITY_DAYS[2]] };
-    const [p0, p1, p2] = splitEvidenceByPeriod(new Map([['a', [both]]]), periods, filterEvidenceByPeriod);
+    const [p0, p1, p2] = splitEvidenceByPeriod(
+      new Map([['a', [both]]]),
+      periods,
+      filterEvidenceByPeriod,
+    );
     expect(p0!.get('a')).toHaveLength(1);
     expect(p1!.get('a')).toHaveLength(0);
     expect(p2!.get('a')).toHaveLength(1);

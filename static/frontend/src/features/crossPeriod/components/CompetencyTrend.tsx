@@ -8,11 +8,14 @@ import type { ReactElement } from 'react';
 import { chartColors } from '../../../components/chartTokens';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
 import { DataTable, TableRow } from '../../../components/DataTable';
-import { formatValue } from '../../insights/utils/format';
+import { formatValue } from '../../../utils/metricFormat';
 import { periodLabels } from '../utils/format';
 import { AccessibleChart } from './AccessibleChart';
 import { CompetencyMiniChart } from './CompetencyMiniChart';
 import { LineLegend } from './LineLegend';
+
+/** Above this many reviews the tilted labels need wider charts. */
+const MANY_PERIODS = 5;
 
 const styles = cssMap({
   grid: {
@@ -79,7 +82,7 @@ export const CompetencyTrend = ({ reviews, rows }: CompetencyTrendProps): ReactE
             </DataTable>
           }
         >
-          <Box xcss={cx(styles.grid, reviews.length > 5 && styles.gridManyPeriods)}>
+          <Box xcss={cx(styles.grid, reviews.length > MANY_PERIODS && styles.gridManyPeriods)}>
             {rows.map((row) => (
               <CompetencyMiniChart key={row.competency} row={row} reviews={reviews} />
             ))}

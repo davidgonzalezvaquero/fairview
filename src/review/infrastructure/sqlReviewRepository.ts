@@ -1,4 +1,5 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
+import { inClause } from '../../shared/infrastructure/sql/inClause';
 import type { Question, Review, ReviewStatus } from '../../shared/types';
 import type {
   CompetencyRepository,
@@ -37,8 +38,10 @@ interface QuestionRow {
 const SELECT_REVIEWS = `SELECT id, name, status, period_from, period_to, window_opens,
   window_closes, team_ids, created_by, launched_at, closed_at, is_sample FROM reviews`;
 const SELECT_REVIEW = `${SELECT_REVIEWS} WHERE id = ? LIMIT 1`;
-const SELECT_QUESTIONS = `SELECT id, review_id, order_index, title, help_text, competency,
-  scale_min, scale_max FROM questions WHERE review_id = ? ORDER BY order_index ASC`;
+const QUESTION_COLUMNS =
+  'id, review_id, order_index, title, help_text, competency, scale_min, scale_max';
+const SELECT_QUESTIONS = `SELECT ${QUESTION_COLUMNS} FROM questions
+  WHERE review_id = ? ORDER BY order_index ASC`;
 /** Each Draft write carries this condition, so one that races with Launch changes nothing. */
 const WHILE_DRAFT = `NOT EXISTS (SELECT 1 FROM reviews WHERE id = ? AND status <> 'DRAFT')`;
 const DRAFT_ONLY = (column: string): string =>
@@ -71,6 +74,8 @@ const LAUNCH_REVIEW = `UPDATE reviews SET status = 'OPEN', launched_at = ?
   AND NOT EXISTS (SELECT 1 FROM participants p WHERE p.review_id = ?
     AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.review_id = p.review_id
       AND a.reviewee_id = p.account_id AND a.type = 'SELF' AND a.removed_at IS NULL))`;
+/** Every placeholder of LAUNCH_REVIEW after `launched_at` is the review id. */
+const LAUNCH_REVIEW_ID_PLACEHOLDERS = LAUNCH_REVIEW.split('?').length - 2;
 const DELETE_QUESTIONS = `DELETE FROM questions WHERE review_id = ? AND ${WHILE_DRAFT}`;
 const INSERT_QUESTION = `INSERT INTO questions
   (id, review_id, order_index, title, help_text, competency, scale_min, scale_max)
@@ -197,8 +202,8 @@ export const listQuestionsByReviews = async (
   if (unique.length === 0) return grouped;
   const result = await sql
     .prepare<QuestionRow>(
-      `SELECT id, review_id, order_index, title, help_text, competency, scale_min, scale_max
-      FROM questions WHERE review_id IN (${unique.map(() => '?').join(', ')})
+      `SELECT ${QUESTION_COLUMNS}
+      FROM questions WHERE review_id IN ${inClause(unique.length)}
       ORDER BY review_id ASC, order_index ASC`,
     )
     .bindParams(...unique)
@@ -250,7 +255,7 @@ export const sqlReviewLaunchRepository: ReviewLaunchRepository = {
   async markLaunched(reviewId, launchedAt): Promise<boolean> {
     const result = await sql
       .prepare<UpdateQueryResponse>(LAUNCH_REVIEW)
-      .bindParams(launchedAt, ...Array<string>(6).fill(reviewId))
+      .bindParams(launchedAt, ...Array<string>(LAUNCH_REVIEW_ID_PLACEHOLDERS).fill(reviewId))
       .execute();
     return result.rows.affectedRows > 0;
   },

@@ -1,6 +1,11 @@
 import type { Assignment } from '../../../../shared/types';
 import type { CollaborationSignal } from '../../entities';
-import type { AssignPeersInput, IdProvider, RandomSource, TeamworkGraphGateway } from '../../ports';
+import type {
+  AssignPeersInput,
+  IdProvider,
+  RandomSource,
+  CollaborationSignalsGateway,
+} from '../../ports';
 import { assignPeers, collaborationScore } from '../assignPeers';
 
 let counter = 0;
@@ -27,7 +32,7 @@ const input = (): AssignPeersInput => ({
   ],
 });
 
-const gateway = (): TeamworkGraphGateway => ({
+const gateway = (): CollaborationSignalsGateway => ({
   findCollaborators: async () => [],
 });
 
@@ -44,7 +49,7 @@ const signal = (
 });
 
 /** Only reviewee "a" has signals, so "a" is processed first. */
-const signalsForA = (weights: Record<string, number>): TeamworkGraphGateway => ({
+const signalsForA = (weights: Record<string, number>): CollaborationSignalsGateway => ({
   findCollaborators: async ({ revieweeId }) =>
     revieweeId === 'a'
       ? Object.entries(weights).map(([accountId, count]) =>
@@ -72,7 +77,7 @@ describe('collaborationScore', () => {
 
 describe('assignPeers', () => {
   it('assigns at most three peers per reviewee and a readable reason', async () => {
-    const collaborators: TeamworkGraphGateway = {
+    const collaborators: CollaborationSignalsGateway = {
       ...gateway(),
       findCollaborators: async ({ revieweeId, candidateIds }) =>
         candidateIds
@@ -184,7 +189,7 @@ describe('assignPeers', () => {
   it('serves reviewees from the highest total score down', async () => {
     // Everyone worked with "e", who can only review three: the lowest total, "a", misses out.
     const totals: Record<string, number> = { a: 1, b: 4, c: 3, d: 2 };
-    const collaborators: TeamworkGraphGateway = {
+    const collaborators: CollaborationSignalsGateway = {
       findCollaborators: async ({ revieweeId }) => {
         const total = totals[revieweeId];
         return total ? [signal('e', { workItemsShared: total })] : [];

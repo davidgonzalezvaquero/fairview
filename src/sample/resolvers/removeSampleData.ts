@@ -1,5 +1,5 @@
 import Resolver from '@forge/resolver';
-import { logRejection } from '../../answer/resolvers/logFailure';
+import { logRejection } from '../../shared/resolvers/logFailure';
 import { guardJiraAdmin } from '../../identity/resolvers/guardJiraAdmin';
 import { assertNoPeerAuthorLeak } from '../../shared/anonymity';
 import { logError } from '../../shared/logError';

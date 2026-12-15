@@ -2,11 +2,12 @@ import Button from '@atlaskit/button/new';
 import EditModule from '@atlaskit/icon/core/edit';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const EditIcon = atlaskitIcon(EditModule);
 
-const LOCKED_REASON = 'You can’t edit a review after it’s launched. People may already be answering.';
+const LOCKED_REASON =
+  'You can’t edit a review after it’s launched. People may already be answering.';
 
 export interface EditDetailsButtonProps {
   /** Open reviews: the button stays visible but disabled, with the reason as a tooltip. */

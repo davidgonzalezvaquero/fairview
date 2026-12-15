@@ -5,7 +5,7 @@ import type {
 } from '@shared/types';
 import { useCallback, useState } from 'react';
 import type { CrossPeriodInsightsApi } from '../../../ports/CrossPeriodInsightsApi';
-import { useRemoteResult, type RemoteResult } from '../../insights/hooks/useRemoteResult';
+import { useRemoteResult, type RemoteResult } from '../../../hooks/useRemoteResult';
 
 export interface CrossPeriodState {
   readonly filter: CrossPeriodFilter;

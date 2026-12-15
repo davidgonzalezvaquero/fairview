@@ -3,7 +3,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const StatusWarningIcon = atlaskitIcon(StatusWarningModule);
 
@@ -25,7 +25,7 @@ export const FewPeersNotice = ({ peerCount }: FewPeersNoticeProps): ReactElement
 
 /**
  * Draft only: an icon with the same text as a tooltip and accessible name. The Definition asks
- * for «No alerts» in Draft; decision P-4 keeps the warning, but small (PENDING.md §3).
+ * for "No alerts" in Draft; decision P-4 keeps the warning, but small (PENDING.md §3).
  */
 export const FewPeersIcon = ({ peerCount }: FewPeersNoticeProps): ReactElement => (
   <Tooltip content={fewPeersMessage(peerCount)}>

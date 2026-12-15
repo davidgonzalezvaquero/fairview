@@ -3,7 +3,8 @@ import type { CollaborationSignalsGateway, FindCollaboratorsInput } from '../dom
 import { loadPagesByUser } from './confluenceSignals';
 import { loadGoalsByUser } from './goalSignals';
 import { loadIssueActivity, type IssueActivity } from './jiraSignals';
-import { SIGNAL_LIMITS, toPeriod, type Period } from './signalQuery';
+import { toPeriod, type Period } from '../../shared/infrastructure/queryPeriod';
+import { SIGNAL_LIMITS } from './signalQuery';
 
 interface Snapshot {
   readonly issues: readonly IssueActivity[];

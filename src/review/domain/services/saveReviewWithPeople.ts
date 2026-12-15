@@ -3,7 +3,7 @@ import type {
   AssignmentRepository,
   IdProvider as AssignmentIdProvider,
   RandomSource,
-  TeamworkGraphGateway,
+  CollaborationSignalsGateway,
 } from '../../../assignment/domain/ports';
 import type {
   ParticipantRepository,
@@ -25,7 +25,7 @@ export interface SaveReviewDependencies {
   readonly participants: ParticipantRepository;
   readonly directory: TeamDirectoryGateway;
   readonly assignments: AssignmentRepository;
-  readonly collaborators: TeamworkGraphGateway;
+  readonly collaborators: CollaborationSignalsGateway;
   readonly random: RandomSource;
 }
 

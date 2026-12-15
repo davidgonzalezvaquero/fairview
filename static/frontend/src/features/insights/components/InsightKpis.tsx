@@ -1,6 +1,6 @@
 import type { InsightKpisView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatGapAverage, formatPercent, GAP_DETAIL } from '../utils/format';
+import { formatGapAverage, formatPercent, GAP_DETAIL } from '../../../utils/metricFormat';
 import { KpiTile } from '../../../components/KpiTile';
 import { KpiStrip } from '../../../components/KpiStrip';
 

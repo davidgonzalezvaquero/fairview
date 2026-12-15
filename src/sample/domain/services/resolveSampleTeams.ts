@@ -40,7 +40,7 @@ export const resolveSampleTeams = async (
     return err('VALIDATION_ERROR', 'The team is not available');
   }
 
-  // The same rule as real reviews (DECISIONS.md, 2026-12-10).
+  // The same rule as real reviews (see DECISIONS.md).
   const placed = assignMembersToTeams(await directory.listTeamMembers(chosen), chosen);
   const assigned = new Map<string, string[]>(chosen.map((id) => [id, []]));
   for (const entry of placed) assigned.get(entry.teamId)?.push(entry.accountId);

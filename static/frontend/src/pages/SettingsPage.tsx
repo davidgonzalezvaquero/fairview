@@ -7,15 +7,15 @@ import TabList from '@atlaskit/tabs/tab-list';
 import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
 import { token } from '@atlaskit/tokens';
-import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
 import { Card } from '../components/Card';
+import { PageHeader } from '../components/PageHeader';
+import { PageLoading } from '../components/PageLoading';
 import { HrGroupForm } from '../features/settings/components/HrGroupForm';
 import { SampleDataSection } from '../features/settings/components/SampleDataSection';
 import { useSettings } from '../features/settings/hooks/useSettings';
 import type { SampleDataApi } from '../ports/SampleDataApi';
 import type { SettingsApi } from '../ports/SettingsApi';
-import { PageLoading } from '../components/PageLoading';
 
 // Tab panels are flex containers: without a full width the HR card shrinks to its content.
 const styles = cssMap({
@@ -28,7 +28,11 @@ export interface SettingsPageProps {
   readonly isHrAdmin: boolean;
 }
 
-export const SettingsPage = ({ api, sampleDataApi, isHrAdmin }: SettingsPageProps): ReactElement => {
+export const SettingsPage = ({
+  api,
+  sampleDataApi,
+  isHrAdmin,
+}: SettingsPageProps): ReactElement => {
   const settings = useSettings(api);
   const { saved } = settings;
 

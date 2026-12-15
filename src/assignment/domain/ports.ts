@@ -48,6 +48,3 @@ export interface FindCollaboratorsInput {
 export interface CollaborationSignalsGateway {
   findCollaborators(input: FindCollaboratorsInput): Promise<readonly CollaborationSignal[]>;
 }
-
-/** Former name, still used by FV-1 callers. */
-export type TeamworkGraphGateway = CollaborationSignalsGateway;

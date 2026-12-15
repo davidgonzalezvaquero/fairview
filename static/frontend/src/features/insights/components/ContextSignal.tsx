@@ -3,7 +3,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ContextSignalView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatPercent } from '../utils/format';
+import { formatPercent } from '../../../utils/metricFormat';
 
 const CONTEXT_HINT =
   'Everyone in this space scored lower. It may be a space problem, not a people problem.';

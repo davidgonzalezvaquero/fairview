@@ -70,7 +70,9 @@ describe('Draft writes are guarded in SQL', () => {
   ])('%s', async (_name, write) => {
     await write();
 
-    const guarded = mockCalls.filter(({ statement }) => !statement.startsWith('INSERT INTO reviews'));
+    const guarded = mockCalls.filter(
+      ({ statement }) => !statement.startsWith('INSERT INTO reviews'),
+    );
     expect(guarded.length).toBeGreaterThan(0);
     for (const call of mockCalls) {
       expect(call.params).toHaveLength(placeholders(call.statement));

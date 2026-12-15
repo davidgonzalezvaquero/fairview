@@ -20,6 +20,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { REVIEWS_PATH } from '../../types/sectionPaths';
 import { useReviewWizard } from './hooks/useReviewWizard';
 import { useCompetencies } from './hooks/useCompetencies';
+import { useSaveDraftReview } from './hooks/useSaveDraftReview';
 import { useTeams } from './hooks/useTeams';
 import { PageLoading } from '../../components/PageLoading';
 
@@ -58,9 +59,8 @@ const WizardForm = ({
   const competencies = useCompetencies(api, wizard.form.questions);
   const [active, setActive] = useState(0);
   const [visited, setVisited] = useState<readonly number[]>([0]);
-  const [error, setError] = useState<string | undefined>();
-  const [isSaving, setIsSaving] = useState(false);
   const { form } = wizard;
+  const { error, isSaving, save } = useSaveDraftReview(api, form, onSaved);
 
   const goTo = (index: number): void => {
     if (visited.includes(index)) setActive(index);
@@ -71,32 +71,6 @@ const WizardForm = ({
     if (target >= STEPS.length) return;
     setVisited((current) => (current.includes(target) ? current : [...current, target]));
     setActive(target);
-  };
-
-  const save = async (): Promise<void> => {
-    setError(undefined);
-    setIsSaving(true);
-    try {
-      const result = await api.saveDraftReview({
-        id: form.id,
-        name: form.name,
-        periodFrom: form.periodFrom,
-        periodTo: form.periodTo,
-        windowOpens: form.windowOpens,
-        windowCloses: form.windowCloses,
-        teamIds: form.teamIds,
-        questions: form.questions,
-      });
-      setIsSaving(false);
-      if (result.ok) {
-        onSaved(result.value.id);
-      } else {
-        setError(result.error.message);
-      }
-    } catch {
-      setIsSaving(false);
-      setError('Unable to save the review');
-    }
   };
 
   return (

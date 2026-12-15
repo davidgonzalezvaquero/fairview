@@ -15,7 +15,11 @@ describe('saveHrGroup', () => {
     const deps = dependencies();
     const expected = { hrGroups: ['people-ops', 'legal'], includeJiraAdmins: true };
     await expect(
-      saveHrGroup(admin, { hrGroups: [' people-ops ', 'legal', 'legal'], includeJiraAdmins: true }, deps),
+      saveHrGroup(
+        admin,
+        { hrGroups: [' people-ops ', 'legal', 'legal'], includeJiraAdmins: true },
+        deps,
+      ),
     ).resolves.toEqual({ ok: true, value: expected });
     expect(deps.config.setHrAccess).toHaveBeenCalledWith(expected);
   });

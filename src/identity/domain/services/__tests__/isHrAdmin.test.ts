@@ -1,4 +1,4 @@
-import { isHrAdmin } from '../requireHrAdmin';
+import { isHrAdmin } from '../isHrAdmin';
 
 const admin = { accountId: 'acc-1', groups: ['administrators'], isJiraAdmin: true };
 const member = { accountId: 'acc-3', groups: ['people-ops'] };

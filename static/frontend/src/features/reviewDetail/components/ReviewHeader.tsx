@@ -5,7 +5,7 @@ import { PageHeader } from '../../../components/PageHeader';
 import { SampleLabel } from '../../../components/SampleLabel';
 import { StatusLozenge } from '../../../components/StatusLozenge';
 import { REVIEWS_PATH } from '../../../types/sectionPaths';
-import { formatPeriod } from '../../reviews/utils/format';
+import { formatPeriod } from '../../../utils/reviewFormat';
 import { CloseReviewButton } from './CloseReviewButton';
 import { DeleteReviewButton } from './DeleteReviewButton';
 import { LaunchReviewButton } from './LaunchReviewButton';

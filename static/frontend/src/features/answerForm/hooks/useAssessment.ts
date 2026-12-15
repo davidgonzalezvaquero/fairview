@@ -10,6 +10,7 @@ export interface AssessmentState {
 
 const LOAD_ERROR = 'Unable to load the review';
 
+/** Loads one assessment form; ignores answers that arrive after the assignment changed. */
 export const useAssessment = (api: AssessmentApi, assignmentId: string): AssessmentState => {
   const [state, setState] = useState<AssessmentState>({ isLoading: true });
 

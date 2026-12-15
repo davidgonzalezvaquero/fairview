@@ -1,7 +1,7 @@
 import type { Rating } from '../../shared/types';
 
 /**
- * Approved comment templates (D-07, user decision 2026-12-08). Made up, not an evaluation.
+ * Approved comment templates (D-07). Made up, not an evaluation.
  * `{issue}` is `KEY title`, `{competency}` is lower case. They never name a person (D-03).
  */
 export interface CommentTemplates {

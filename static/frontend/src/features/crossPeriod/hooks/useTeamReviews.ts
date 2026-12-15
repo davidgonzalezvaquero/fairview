@@ -1,7 +1,7 @@
 import type { TeamReviewView } from '@shared/types';
 import { useCallback } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
-import { useRemoteResult } from '../../insights/hooks/useRemoteResult';
+import { useRemoteResult } from '../../../hooks/useRemoteResult';
 
 export interface TeamReviewsState {
   readonly reviews: readonly TeamReviewView[];

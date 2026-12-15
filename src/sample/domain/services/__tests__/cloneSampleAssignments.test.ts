@@ -6,20 +6,25 @@ import { sequentialIds } from '../__fixtures__/sampleFakes';
 const people = ['a', 'b', 'c', 'd', 'e'];
 
 const original: readonly Assignment[] = people.flatMap((reviewee, index) => [
-  { id: `s-${reviewee}`, reviewId: 'seed', revieweeId: reviewee, reviewerId: reviewee, type: 'SELF', status: 'NOT_STARTED' },
-  ...(['A', 'B', 'C'] as const).map(
-    (label, offset): Assignment => ({
-      id: `p-${reviewee}-${label}`,
-      reviewId: 'seed',
-      revieweeId: reviewee,
-      reviewerId: people[(index + offset + 1) % people.length] as string,
-      type: 'PEER',
-      peerLabel: label,
-      collaborationScore: 3,
-      reason: 'Same team',
-      status: 'NOT_STARTED',
-    }),
-  ),
+  {
+    id: `s-${reviewee}`,
+    reviewId: 'seed',
+    revieweeId: reviewee,
+    reviewerId: reviewee,
+    type: 'SELF',
+    status: 'NOT_STARTED',
+  },
+  ...(['A', 'B', 'C'] as const).map((label, offset): Assignment => ({
+    id: `p-${reviewee}-${label}`,
+    reviewId: 'seed',
+    revieweeId: reviewee,
+    reviewerId: people[(index + offset + 1) % people.length] as string,
+    type: 'PEER',
+    peerLabel: label,
+    collaborationScore: 3,
+    reason: 'Same team',
+    status: 'NOT_STARTED',
+  })),
 ]);
 
 /** A source that rotates its answer, so two reviews do not get the same shuffle. */
@@ -72,7 +77,8 @@ describe('cloneSampleAssignments', () => {
     const maps = [...closed, open].map(labelsOf);
     expect(new Set(maps).size).toBeGreaterThan(1);
     // No two consecutive reviews repeat the exact map with this source.
-    for (let index = 1; index < maps.length; index += 1) expect(maps[index]).not.toBe(maps[index - 1]);
+    for (let index = 1; index < maps.length; index += 1)
+      expect(maps[index]).not.toBe(maps[index - 1]);
   });
 
   it('every reviewed person keeps A, B and C once each, with no gaps, in every review', () => {
@@ -90,12 +96,16 @@ describe('cloneSampleAssignments', () => {
 
   it('self assignments carry no label', () => {
     const { closed } = clone();
-    expect(closed[0]!.filter((a) => a.type === 'SELF').every((a) => a.peerLabel === undefined)).toBe(true);
+    expect(
+      closed[0]!.filter((a) => a.type === 'SELF').every((a) => a.peerLabel === undefined),
+    ).toBe(true);
   });
 
   it('only the random source decides the labels', () => {
     const first = clone(rotatingRandom(0));
     const second = clone(rotatingRandom(0));
-    expect(first.closed[0]!.map((a) => a.peerLabel)).toEqual(second.closed[0]!.map((a) => a.peerLabel));
+    expect(first.closed[0]!.map((a) => a.peerLabel)).toEqual(
+      second.closed[0]!.map((a) => a.peerLabel),
+    );
   });
 });

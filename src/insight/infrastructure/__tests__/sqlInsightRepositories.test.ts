@@ -161,8 +161,26 @@ describe('batch reads for the general insights (one query per table, never per r
 
   it('reads the questions of every review in one ordered query', async () => {
     mockRows.mockReturnValue([
-      { id: 'q1', review_id: 'r1', order_index: 1, title: 't', help_text: null, competency: 'c', scale_min: 1, scale_max: 5 },
-      { id: 'q2', review_id: 'r2', order_index: 1, title: 't', help_text: null, competency: 'c', scale_min: 1, scale_max: 5 },
+      {
+        id: 'q1',
+        review_id: 'r1',
+        order_index: 1,
+        title: 't',
+        help_text: null,
+        competency: 'c',
+        scale_min: 1,
+        scale_max: 5,
+      },
+      {
+        id: 'q2',
+        review_id: 'r2',
+        order_index: 1,
+        title: 't',
+        help_text: null,
+        competency: 'c',
+        scale_min: 1,
+        scale_max: 5,
+      },
     ]);
 
     const result = await listQuestionsByReviews(['r1', 'r2']);
@@ -182,13 +200,37 @@ describe('batch reads for the general insights (one query per table, never per r
       if (statement.includes('GROUP BY e.answer_id')) return [{ answer_id: 'ans-1' }];
       if (statement.includes('FROM answers a')) {
         return [
-          { id: 'ans-1', assignment_id: 'as-1', question_id: 'q1', rating: 4, comment: null, updated_at: 'now', review_id: 'r1' },
-          { id: 'ans-2', assignment_id: 'as-2', question_id: 'q1', rating: 3, comment: null, updated_at: 'now', review_id: 'r2' },
+          {
+            id: 'ans-1',
+            assignment_id: 'as-1',
+            question_id: 'q1',
+            rating: 4,
+            comment: null,
+            updated_at: 'now',
+            review_id: 'r1',
+          },
+          {
+            id: 'ans-2',
+            assignment_id: 'as-2',
+            question_id: 'q1',
+            rating: 3,
+            comment: null,
+            updated_at: 'now',
+            review_id: 'r2',
+          },
         ];
       }
       if (statement.includes('FROM assignments')) {
         return [
-          { id: 'as-1', review_id: 'r1', reviewee_id: 'a', reviewer_id: 'a', type: 'SELF', peer_label: null, status: 'SUBMITTED' },
+          {
+            id: 'as-1',
+            review_id: 'r1',
+            reviewee_id: 'a',
+            reviewer_id: 'a',
+            type: 'SELF',
+            peer_label: null,
+            status: 'SUBMITTED',
+          },
         ];
       }
       return [];

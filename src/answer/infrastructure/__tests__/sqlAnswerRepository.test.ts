@@ -98,4 +98,41 @@ describe('sqlAnswerRepository', () => {
 
     expect(row).toEqual({ ...answer, id: 'x', rating: 3, comment: undefined });
   });
+
+  it('counts answers for many assignments in one grouped query', async () => {
+    mockExecute.mockResolvedValueOnce({
+      rows: [
+        { assignment_id: 'a1', total: '2' },
+        { assignment_id: 'a2', total: 1 },
+      ],
+    });
+
+    const counts = await sqlAnswerRepository.countAnswersByAssignmentIds(
+      ['a1', 'a2', 'a3'],
+      ['q1', 'q2'],
+    );
+
+    expect(counts).toEqual(
+      new Map([
+        ['a1', 2],
+        ['a2', 1],
+      ]),
+    );
+    expect(mockCalls).toHaveLength(1);
+    expect(mockCalls[0]?.statement).toContain('GROUP BY assignment_id');
+    expect(mockCalls[0]?.statement).toContain(
+      'assignment_id IN (?, ?, ?) AND question_id IN (?, ?)',
+    );
+    expect(mockCalls[0]?.params).toEqual(['a1', 'a2', 'a3', 'q1', 'q2']);
+  });
+
+  it('does not query when there are no assignments or no questions', async () => {
+    await expect(sqlAnswerRepository.countAnswersByAssignmentIds([], ['q1'])).resolves.toEqual(
+      new Map(),
+    );
+    await expect(sqlAnswerRepository.countAnswersByAssignmentIds(['a1'], [])).resolves.toEqual(
+      new Map(),
+    );
+    expect(mockCalls).toHaveLength(0);
+  });
 });

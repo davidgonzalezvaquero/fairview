@@ -10,10 +10,10 @@ import {
   type CrossPeriodDependencies,
   type CrossPeriodInput,
 } from './loadCrossPeriodContext';
+import { MIN_PEOPLE } from '../thresholds';
 
-const MIN_PEOPLE = 3;
 const REVIEWS_COMPARED = 2;
-/** `detectThemes` cuts at 200 comments, so each review gets half. */
+/** `detectThemes` caps a request at 200 comments, so each review gets half. */
 const COMMENTS_PER_REVIEW = 100;
 
 interface PersonComments {
@@ -105,8 +105,7 @@ const redactionNames = async (
 
 /**
  * Themes of the two latest reviews shown, in one LLM call. Both are closed, so the result is
- * stored per reviews and people and the same comparison never calls the LLM again (D-16,
- * revised 2026-12-02; D-18).
+ * stored per reviews and people and the same comparison never calls the LLM again (D-16, D-18).
  */
 export const getCrossPeriodThemes = async (
   input: CrossPeriodInput,

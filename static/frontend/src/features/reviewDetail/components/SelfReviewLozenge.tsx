@@ -2,7 +2,7 @@ import CheckMarkModule from '@atlaskit/icon/core/check-mark';
 import Lozenge from '@atlaskit/lozenge';
 import type { AssignmentStatus } from '@shared/types';
 import type { ReactElement } from 'react';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const CheckMark = atlaskitIcon(CheckMarkModule);
 

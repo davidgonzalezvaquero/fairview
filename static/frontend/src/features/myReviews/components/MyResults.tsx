@@ -4,10 +4,10 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement, ReactNode } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
+import { PageLoading } from '../../../components/PageLoading';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
 import { useMyResults } from '../hooks/useMyResults';
 import { MyResultsTable } from './MyResultsTable';
-import { PageLoading } from '../../../components/PageLoading';
 
 export interface MyResultsProps {
   readonly api: MyResultsApi;

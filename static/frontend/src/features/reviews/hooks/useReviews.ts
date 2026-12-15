@@ -1,6 +1,7 @@
 import type { ReviewSummaryView } from '@shared/types';
 import { useCallback, useEffect, useState } from 'react';
 import type { FairviewApi } from '../../../ports/FairviewApi';
+import { logClientError } from '../../../utils/logClientError';
 
 export interface ReviewsState {
   readonly reviews: readonly ReviewSummaryView[];
@@ -34,8 +35,9 @@ export const useReviews = (api: FairviewApi): ReviewsState => {
         }
         setIsLoading(false);
       })
-      .catch(() => {
+      .catch((cause: unknown) => {
         if (!active) return;
+        logClientError('useReviews failed', cause);
         setError('Unable to load reviews');
         setIsLoading(false);
       });

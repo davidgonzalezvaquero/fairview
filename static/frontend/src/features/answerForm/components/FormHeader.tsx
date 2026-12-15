@@ -12,12 +12,11 @@ export interface FormHeaderProps {
   readonly onBack: () => void;
 }
 
+/** Page header with the reviewer role, anonymity (D-03) and deadline labels. */
 export const FormHeader = ({ assessment, onBack }: FormHeaderProps): ReactElement => (
   <PageHeader
     title={`Review of ${assessment.revieweeName}`}
-    breadcrumbs={[
-      { text: 'Pending reviews', path: PENDING_REVIEWS_PATH, onClick: onBack },
-    ]}
+    breadcrumbs={[{ text: 'Pending reviews', path: PENDING_REVIEWS_PATH, onClick: onBack }]}
     actions={
       <Inline space="space.100" alignBlock="center" shouldWrap>
         <RoleLabel type={assessment.type} />

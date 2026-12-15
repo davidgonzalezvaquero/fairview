@@ -13,6 +13,7 @@ import type {
   ReviewRepository,
   ReviewSummaryBuilder,
 } from '../domain/ports';
+import { NO_REVIEW_COUNTS } from '../domain/entities';
 import { buildPeopleSummary } from '../domain/services/buildPeopleSummary';
 import { buildPersonPeers } from '../domain/services/buildPersonPeers';
 import { reviewDateFlags } from '../domain/services/reviewDateFlags';
@@ -43,14 +44,6 @@ const toCompletion = (review: Review, counts: ReviewCounts): ReviewCompletionVie
   };
 };
 
-const ZERO_COUNTS: ReviewCounts = {
-  peopleCount: 0,
-  submittedSelf: 0,
-  expectedSelf: 0,
-  submittedPeers: 0,
-  expectedPeers: 0,
-};
-
 const toBaseView = (review: Review, now: string): ReviewBaseView => {
   const view = { ...review };
   Reflect.deleteProperty(view, 'createdBy');
@@ -66,7 +59,7 @@ export const createReviewViewBuilder = (
     async buildSummaries(reviews: readonly Review[]): Promise<readonly ReviewSummaryView[]> {
       const counts = await dependencies.counts.countByReview(reviews.map((review) => review.id));
       return reviews.map((review) => {
-        const reviewCounts = counts.get(review.id) ?? ZERO_COUNTS;
+        const reviewCounts = counts.get(review.id) ?? NO_REVIEW_COUNTS;
         return {
           ...toBaseView(review, now()),
           peopleCount: reviewCounts.peopleCount,
@@ -81,7 +74,7 @@ export const createReviewViewBuilder = (
         dependencies.people.listPeople(review.id),
         dependencies.counts
           .countByReview([review.id])
-          .then((counts) => toCompletion(review, counts.get(review.id) ?? ZERO_COUNTS)),
+          .then((counts) => toCompletion(review, counts.get(review.id) ?? NO_REVIEW_COUNTS)),
       ]);
       const people = participants.map((person) => ({
         displayName: person.displayName,

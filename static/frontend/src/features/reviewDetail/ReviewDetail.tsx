@@ -28,6 +28,9 @@ import { useLaunchReview } from './hooks/useLaunchReview';
 import { useManagerAssignment } from './hooks/useManagerAssignment';
 import { PageLoading } from '../../components/PageLoading';
 
+const INSIGHTS_TAB = 0;
+const PEOPLE_TAB = 1;
+
 export interface ReviewDetailProps {
   readonly api: FairviewApi;
   readonly insightsApi: InsightsApi;
@@ -65,13 +68,14 @@ export const ReviewDetail = ({
   const manager = useManagerAssignment(api, reviewId, applyReview);
   const close = useCloseReview(insightsApi, reviewId, applyReview, loadReview);
   const remove = useDeleteReview(deleteApi, reviewId, () => onDeleted?.());
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(INSIGHTS_TAB);
   const reviewIdLoaded = review?.id;
   const reviewStatus = review?.status;
 
   useEffect(() => {
     if (!reviewIdLoaded || !reviewStatus) return;
-    setSelected(reviewStatus === 'DRAFT' ? 1 : 0);
+    // A Draft has no results yet, so it opens on People.
+    setSelected(reviewStatus === 'DRAFT' ? PEOPLE_TAB : INSIGHTS_TAB);
   }, [reviewIdLoaded, reviewStatus]);
 
   if (isLoading) return <PageLoading label="Loading review" />;

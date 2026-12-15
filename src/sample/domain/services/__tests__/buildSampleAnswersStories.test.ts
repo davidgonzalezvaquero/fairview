@@ -14,17 +14,22 @@ const questions: readonly Question[] = [1, 2, 3, 4, 5].map((order) => ({
 }));
 
 const peersOf = (revieweeId: string, reviewers: readonly string[]): Assignment[] => [
-  { id: `self-${revieweeId}`, reviewId: 'closed', revieweeId, reviewerId: revieweeId, type: 'SELF', status: 'SUBMITTED' },
-  ...reviewers.map(
-    (reviewerId): Assignment => ({
-      id: `${revieweeId}-by-${reviewerId}`,
-      reviewId: 'closed',
-      revieweeId,
-      reviewerId,
-      type: 'PEER',
-      status: 'SUBMITTED',
-    }),
-  ),
+  {
+    id: `self-${revieweeId}`,
+    reviewId: 'closed',
+    revieweeId,
+    reviewerId: revieweeId,
+    type: 'SELF',
+    status: 'SUBMITTED',
+  },
+  ...reviewers.map((reviewerId): Assignment => ({
+    id: `${revieweeId}-by-${reviewerId}`,
+    reviewId: 'closed',
+    revieweeId,
+    reviewerId,
+    type: 'PEER',
+    status: 'SUBMITTED',
+  })),
 ];
 
 const plan = (
@@ -35,7 +40,12 @@ const plan = (
   accountId,
   teamId: 't',
   story: 'ORDINARY',
-  periods: Array.from({ length: 4 }, () => ({ present: true, peerShift: 0, wide: false, ...period })),
+  periods: Array.from({ length: 4 }, () => ({
+    present: true,
+    peerShift: 0,
+    wide: false,
+    ...period,
+  })),
   ...extra,
 });
 
@@ -54,7 +64,9 @@ const run = (
     plans: new Map(plans.map((p) => [p.accountId, p])),
   });
 
-const withEvidence = new Map([['rich', [candidate('PAY-1'), candidate('PAY-2'), candidate('ABC-3')]]]);
+const withEvidence = new Map([
+  ['rich', [candidate('PAY-1'), candidate('PAY-2'), candidate('ABC-3')]],
+]);
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 
 describe('buildSampleAnswers with stories (D-07 point 15)', () => {
@@ -115,8 +127,8 @@ describe('buildSampleAnswers with stories (D-07 point 15)', () => {
   it('black box (D-03): the set of peer ratings does not depend on which reviewers they are', () => {
     // Same random sequence, same reviewee, other reviewer accounts: the same ratings per question.
     const ratingsFor = (reviewers: readonly string[]) =>
-      run(peersOf('rich', reviewers), withEvidence, [plan('rich', { wide: true })], 11).answers
-        .filter((a) => a.assignmentId.startsWith('rich-by-'))
+      run(peersOf('rich', reviewers), withEvidence, [plan('rich', { wide: true })], 11)
+        .answers.filter((a) => a.assignmentId.startsWith('rich-by-'))
         .map((a) => [a.questionId, a.rating] as const);
     const first = ratingsFor(['r1', 'r2', 'r3']);
     const second = ratingsFor(['zz', 'yy', 'xx']);
@@ -133,7 +145,10 @@ describe('buildSampleAnswers with stories (D-07 point 15)', () => {
             ['a', [candidate('PAY-1')]],
             ['b', [candidate('PAY-2')]],
           ]),
-          [plan('a', { peerShift: revieweeShifts.a ?? 0 }), plan('b', { peerShift: revieweeShifts.b ?? 0 })],
+          [
+            plan('a', { peerShift: revieweeShifts.a ?? 0 }),
+            plan('b', { peerShift: revieweeShifts.b ?? 0 }),
+          ],
           seed,
         );
         for (const answer of answers.filter((x) => x.assignmentId.includes('-by-'))) {
@@ -154,7 +169,13 @@ describe('buildSampleAnswers with stories (D-07 point 15)', () => {
       const { answers, evidence } = run(
         peersOf('rich', ['r1', 'r2', 'r3']),
         withEvidence,
-        [plan('rich', { peerShift: -1.1, theme: 'HANDOVERS' }, { projectKeyByPeriod: ['ABC', undefined, undefined, undefined] })],
+        [
+          plan(
+            'rich',
+            { peerShift: -1.1, theme: 'HANDOVERS' },
+            { projectKeyByPeriod: ['ABC', undefined, undefined, undefined] },
+          ),
+        ],
         seed,
       );
       for (const answer of answers.filter((a) => a.assignmentId.startsWith('rich-by-'))) {

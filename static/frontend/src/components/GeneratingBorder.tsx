@@ -62,7 +62,10 @@ export interface GeneratingBorderProps {
  * The single generative border of the app: use it (or `Card tone="generating"`, which wraps it)
  * only while Rovo is generating; finished content uses `Card tone="rovo"`.
  */
-export const GeneratingBorder = ({ size = 'notice', children }: GeneratingBorderProps): ReactElement => (
+export const GeneratingBorder = ({
+  size = 'notice',
+  children,
+}: GeneratingBorderProps): ReactElement => (
   <Box xcss={styles.frame}>
     <Box xcss={styles.ring} aria-hidden />
     <Box xcss={styles.surface}>

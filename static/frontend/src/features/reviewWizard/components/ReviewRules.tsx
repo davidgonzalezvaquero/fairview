@@ -8,7 +8,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import { useState, type ReactElement } from 'react';
 import { Card } from '../../../components/Card';
-import { atlaskitIcon } from './atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 import { REVIEW_RULES_TOPICS } from './reviewRulesTopics';
 import { RuleTopic } from './RuleTopic';
 

@@ -1,3 +1,4 @@
+import type { Clock } from '../../shared/domain/clock';
 import type { SummaryDraft, ThemeDraft } from '../../rovo/domain/entities';
 import type {
   Evidence,
@@ -75,7 +76,7 @@ export interface SummaryJobQueue {
 /**
  * Names to redact, read as the app: the summary consumer has no user. Rejects unless every
  * requested accountId has a name, so the LLM is never called with incomplete redaction.
- * Not verified on the site yet (P0 of block3.md).
+ * Not verified on the site yet (docs/PENDING.md).
  */
 export interface RedactionNameReader {
   listRedactionNames(accountIds: readonly string[]): Promise<readonly string[]>;
@@ -142,7 +143,7 @@ export interface ThemeMaterial {
 /** Implemented by `rovo/domain/services/detectThemes.ts`. Counting and scope stay in insight. */
 export type DetectThemes = (material: ThemeMaterial) => Promise<Result<readonly ThemeDraft[]>>;
 
-/** Themes of a closed review, found once over all its peer comments (D-16, revised 2026-12-02). */
+/** Themes of a closed review, found once over all its peer comments (D-16). */
 export interface StoredReviewThemes {
   readonly drafts: readonly ThemeDraft[];
   /** Reviewed person of each ref the drafts point at. Never who wrote the comment (D-03). */
@@ -174,6 +175,4 @@ export interface CrossPeriodThemeRepository {
   ): Promise<void>;
 }
 
-export interface Clock {
-  now(): IsoDateTime;
-}
+export type { Clock };

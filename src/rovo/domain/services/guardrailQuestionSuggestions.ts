@@ -4,7 +4,7 @@ import type { QuestionSuggestion, Result } from '../../../shared/types';
 
 const MAX_TITLE = 200;
 // The prompt asks for 200; the model often runs a little over, and dropping those lost most
-// of the set in david-dev (2026-12-10). The wizard field itself has no limit.
+// of the set. The wizard field itself has no limit.
 const MAX_HELP_TEXT = 400;
 const MAX_COMPETENCY = 40;
 

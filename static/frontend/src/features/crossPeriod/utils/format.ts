@@ -53,11 +53,17 @@ export const lastValue = (values: readonly (number | null)[]): number | null => 
   return null;
 };
 
-/** `↑ 0.1` / `↓ 0.1` / `0.0` next to a value; null shows nothing. Sign and size come from the backend. */
+/** Direction prefix of a change; zero has no arrow. */
+const arrowOf = (change: number): string => (change > 0 ? '↑ ' : change < 0 ? '↓ ' : '');
+
+/**
+ * `↑ 0.1` / `↓ 0.1` / `0.0` next to a value; null shows nothing. Sign and size come from the
+ * backend; the arrow follows the shown (rounded) value, so ±0.04 reads `0.0`.
+ */
 export const changeText = (change: number | null): string | null => {
   if (change === null) return null;
-  const arrow = change > 0 ? '↑ ' : change < 0 ? '↓ ' : '';
-  return `${arrow}${Math.abs(change).toFixed(1)}`;
+  const shown = Number(change.toFixed(1));
+  return `${arrowOf(shown)}${Math.abs(shown).toFixed(1)}`;
 };
 
 /** `↑ 0.1 vs Q3 2026`: sign and size come from the backend; zero has no arrow. */
@@ -67,7 +73,7 @@ export const deltaText = (
   unit: 'rating' | 'points',
 ): string | null => {
   if (change === null || previousName === null) return null;
-  const arrow = change > 0 ? '↑ ' : change < 0 ? '↓ ' : '';
-  const size = unit === 'points' ? `${Math.abs(change)} pts` : Math.abs(change).toFixed(1);
-  return `${arrow}${size} vs ${previousName}`;
+  const shown = unit === 'points' ? change : Number(change.toFixed(1));
+  const size = unit === 'points' ? `${Math.abs(shown)} pts` : Math.abs(shown).toFixed(1);
+  return `${arrowOf(shown)}${size} vs ${previousName}`;
 };

@@ -10,6 +10,7 @@ import type { ReactElement } from 'react';
 import { LabeledField } from '../../../components/LabeledField';
 import { TextLink } from '../../../components/TextLink';
 import type { ReviewListState } from '../hooks/useReviewList';
+import { statusLabel } from '../../../utils/reviewFormat';
 import { STATUS_ORDER } from '../utils/reviewList';
 
 const styles = cssMap({
@@ -19,12 +20,6 @@ const styles = cssMap({
   clear: { paddingBlockEnd: token('space.100') },
 });
 
-const STATUS_LABEL: Record<ReviewStatus, string> = {
-  DRAFT: 'Draft',
-  OPEN: 'Open',
-  CLOSED: 'Closed',
-};
-
 interface StatusOption {
   readonly value: ReviewStatus;
   readonly label: string;
@@ -32,7 +27,7 @@ interface StatusOption {
 
 const OPTIONS: readonly StatusOption[] = STATUS_ORDER.map((value) => ({
   value,
-  label: STATUS_LABEL[value],
+  label: statusLabel(value),
 }));
 
 export const ReviewFilters = ({ list }: { readonly list: ReviewListState }): ReactElement => (

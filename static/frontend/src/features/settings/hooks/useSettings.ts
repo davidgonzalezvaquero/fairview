@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { HrAccessSettings } from '@shared/types';
 import type { SettingsApi } from '../../../ports/SettingsApi';
+import { logClientError } from '../../../utils/logClientError';
 
 export interface SettingsState {
   readonly saved?: HrAccessSettings;
@@ -30,7 +31,7 @@ export const useSettings = (api: SettingsApi): SettingsState => {
       })
       .catch((cause: unknown) => {
         if (!active) return;
-        console.error('useSettings failed', cause);
+        logClientError('useSettings failed', cause);
         setError('Unable to load the settings');
         setIsLoading(false);
       });
@@ -55,7 +56,7 @@ export const useSettings = (api: SettingsApi): SettingsState => {
           }
         })
         .catch((cause: unknown) => {
-          console.error('save settings failed', cause);
+          logClientError('save settings failed', cause);
           setError('Unable to save the HR admin groups');
         })
         .finally(() => setIsSaving(false));

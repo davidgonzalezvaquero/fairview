@@ -6,7 +6,7 @@ import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { RelativeHeatBand, RelativeHeatCellView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatSigned, formatValue } from '../features/insights/utils/format';
+import { formatSigned, formatValue } from '../utils/metricFormat';
 import { brand } from './chartTokens';
 
 /** Band names are fixed texts of the heat-map legend and tooltip. */

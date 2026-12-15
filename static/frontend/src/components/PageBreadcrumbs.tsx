@@ -1,6 +1,7 @@
 import Breadcrumbs, { BreadcrumbsItem } from '@atlaskit/breadcrumbs';
 import type { MouseEvent, ReactElement } from 'react';
 import { useAppHrefContext } from '../hooks/useAppHref';
+import { isPlainClick } from './isPlainClick';
 
 export interface PageCrumb {
   readonly text: string;
@@ -9,9 +10,6 @@ export interface PageCrumb {
   /** In-app navigation for a plain click. The last crumb (this page) has none. */
   readonly onClick?: () => void;
 }
-
-const isModified = (event: MouseEvent): boolean =>
-  event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
 /**
  * Breadcrumbs as real links (decision P-6): Ctrl or middle click opens a new tab, a plain
@@ -32,7 +30,7 @@ export const PageBreadcrumbs = ({
           text={crumb.text}
           href={crumb.path === undefined ? undefined : appHref(crumb.path)}
           onClick={(event: MouseEvent) => {
-            if (isModified(event)) return;
+            if (!isPlainClick(event)) return;
             event.preventDefault();
             crumb.onClick?.();
           }}

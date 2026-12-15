@@ -39,6 +39,7 @@ export interface QuestionStepProps {
   readonly navigation: FormNavigation;
 }
 
+/** One question: card with actions, status messages, and its evidence panel beside it. */
 export const QuestionStep = (props: QuestionStepProps): ReactElement => {
   const { assessment, question, drafts, navigation } = props;
   const draft = drafts.draftFor(question.id);

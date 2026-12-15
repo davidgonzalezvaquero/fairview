@@ -1,4 +1,4 @@
-import { logFailure, logRejection } from '../../answer/resolvers/logFailure';
+import { logFailure, logRejection } from '../../shared/resolvers/logFailure';
 import { runMigrations } from '../../shared/infrastructure/sql/migration';
 import { err, ok } from '../../shared/result';
 import type { Result } from '../../shared/types';

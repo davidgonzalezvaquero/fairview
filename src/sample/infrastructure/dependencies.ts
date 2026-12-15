@@ -5,12 +5,12 @@ import { filterEvidenceByPeriod } from '../../evidence/domain/services/filterEvi
 import { enqueueReviewSummaries } from '../../insight/domain/services/enqueueReviewSummaries';
 import { enqueueDependencies } from '../../insight/resolvers/dependencies';
 import { teamworkGraphTeamDirectory } from '../../participant/infrastructure/teamworkGraphTeamDirectory';
-import type { AddSampleDataDependencies } from '../domain/services/addSampleData';
 import type { Clock } from '../../review/domain/ports';
+import type { AddSampleDataDependencies } from '../domain/services/addSampleData';
 import { peopleOnlyDirectory } from '../domain/services/peopleOnlyDirectory';
 import { jiraPeopleFilter } from './jiraPeopleFilter';
-import { sqlSampleDataRepository } from './sqlSampleDataRepository';
 import { jiraActivityReader } from './jiraActivityReader';
+import { sqlSampleDataRepository } from './sqlSampleDataRepository';
 
 /**
  * Composition root of the sample data use cases (D-07). Wires ports to adapters only.

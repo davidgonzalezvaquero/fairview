@@ -2,7 +2,7 @@ import type { PersonAnswersView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { KpiTile } from '../../../components/KpiTile';
 import { KpiStrip } from '../../../components/KpiStrip';
-import { formatPercent, formatSigned, formatValue } from '../utils/format';
+import { formatPercent, formatSigned, formatValue } from '../../../utils/metricFormat';
 
 export interface PersonKpisProps {
   readonly person: PersonAnswersView;

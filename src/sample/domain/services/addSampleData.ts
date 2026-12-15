@@ -66,7 +66,7 @@ const timed = async <T>(phase: string, work: () => Promise<T>): Promise<T> => {
 };
 
 /**
- * Loads one set of sample data from one to five real teams (D-07, 2026-12-14): up to eight Closed
+ * Loads one set of sample data from one to five real teams (D-07): up to eight Closed
  * reviews (7 quarters and the previous year, `planSampleCalendar`; those whose teams have fewer
  * than 4 people are left out), with made-up answers that follow random stories of people, teams
  * and projects and the person's real Jira evidence, and an Open one with real tasks for the

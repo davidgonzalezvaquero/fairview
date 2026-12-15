@@ -12,7 +12,10 @@ jest.mock('../../../review/infrastructure/sqlReviewRepository', () => ({
   sqlReviewRepository: { listReviews: () => mockListReviews() },
 }));
 
-const review = (id: string, status: 'DRAFT' | 'OPEN' | 'CLOSED') => ({ id, status });
+const review = (
+  id: string,
+  status: 'DRAFT' | 'OPEN' | 'CLOSED',
+): { id: string; status: string } => ({ id, status });
 
 describe('sqlInsightReviewRepository.listReviewsManagedBy', () => {
   beforeEach(() => {

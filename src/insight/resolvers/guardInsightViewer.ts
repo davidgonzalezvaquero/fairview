@@ -1,4 +1,4 @@
-import { isHrAdmin } from '../../identity/domain/services/requireHrAdmin';
+import { isHrAdmin } from '../../identity/domain/services/isHrAdmin';
 import { jiraIdentityProvider } from '../../identity/infrastructure/jiraIdentityProvider';
 import { sqlAppConfigStore } from '../../identity/infrastructure/sqlAppConfigStore';
 import { runMigrations } from '../../shared/infrastructure/sql/migration';

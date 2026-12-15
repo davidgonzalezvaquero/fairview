@@ -8,9 +8,8 @@ export interface ReviewDateFlags {
 }
 
 /**
- * Whether confirming the next transition now would be early (improvement proposals, block 04).
- * Days are compared in UTC, like the automatic close (D-02). Closing on the `windowCloses` day
- * itself is not early (user decision, 2026-12-05).
+ * Whether confirming the next transition now would be early. Days are compared in UTC, like
+ * the automatic close (D-02). Closing on the `windowCloses` day itself is not early.
  */
 export const reviewDateFlags = (
   review: Pick<Review, 'status' | 'windowOpens' | 'windowCloses'>,

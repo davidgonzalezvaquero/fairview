@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
 import type { PersonRoute } from '../../../types/personRoute';
-import { useRemoteResult } from './useRemoteResult';
+import { useRemoteResult } from '../../../hooks/useRemoteResult';
 
 export interface PagerView {
   readonly position: number;

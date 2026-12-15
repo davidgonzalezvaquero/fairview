@@ -45,7 +45,7 @@ const sameSelection = (a: HrAccessSettings, b: HrAccessSettings): boolean =>
   a.hrGroups.every((group) => b.hrGroups.includes(group));
 
 export const HrGroupForm = ({ api, saved, isSaving, onSave }: HrGroupFormProps): ReactElement => {
-  const [chosen, setChosen] = useState<readonly GroupOption[]>(toOptions(saved));
+  const [chosen, setChosen] = useState<readonly GroupOption[]>(() => toOptions(saved));
   const next = toSettings(chosen);
 
   const loadOptions = async (query: string): Promise<GroupOption[]> => {

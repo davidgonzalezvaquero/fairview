@@ -22,10 +22,10 @@ export const dayOffset = (from: string, days: number): string =>
   new Date(Date.parse(from) + days * DAY_MS).toISOString().slice(0, 10);
 
 /**
- * The Closed periods of one set (D-07, 2026-12-14), most recent period end first: 7 quarterly
+ * The Closed periods of one set (D-07), most recent period end first: 7 quarterly
  * ones going back from today (`periodTo(k) = today - 91 k`) and the previous calendar year.
- * The year has only the annual teams (the first chosen one by default, see `pickAnnualTeams`); the 4 current quarters have every team; the older
- * ones every other team (none when only one team is chosen).
+ * The year has only the annual teams (the first chosen one by default, see `pickAnnualTeams`);
+ * the 4 current quarters have every team; the older ones every other team (none when only one team is chosen).
  */
 export const planSampleCalendar = (
   now: IsoDateTime,

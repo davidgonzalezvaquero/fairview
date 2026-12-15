@@ -8,7 +8,7 @@ import { DataTable, TableRow } from '../../../components/DataTable';
 import { StatusLozenge } from '../../../components/StatusLozenge';
 import { TextLink } from '../../../components/TextLink';
 import type { InsightsApi } from '../../../ports/InsightsApi';
-import { formatPeriod } from '../../reviews/utils/format';
+import { formatPeriod } from '../../../utils/reviewFormat';
 import { useTeamReviews } from '../hooks/useTeamReviews';
 
 export interface TeamReviewsBlockProps {
@@ -17,7 +17,10 @@ export interface TeamReviewsBlockProps {
 }
 
 /** Reviews in which someone reports to the user. Nothing is shown when there are none. */
-export const TeamReviewsBlock = ({ api, onOpenReview }: TeamReviewsBlockProps): ReactElement | null => {
+export const TeamReviewsBlock = ({
+  api,
+  onOpenReview,
+}: TeamReviewsBlockProps): ReactElement | null => {
   const { reviews, error } = useTeamReviews(api);
 
   if (error) return <SectionMessage appearance="error">{error}</SectionMessage>;

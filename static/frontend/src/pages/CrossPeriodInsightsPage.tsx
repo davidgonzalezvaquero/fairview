@@ -1,14 +1,14 @@
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
-import { PageHeader } from '../components/PageHeader';
 import type { ReactElement } from 'react';
+import { PageHeader } from '../components/PageHeader';
+import { PageLoading } from '../components/PageLoading';
 import { CrossPeriodContent } from '../features/crossPeriod/components/CrossPeriodContent';
 import { CrossPeriodFilters } from '../features/crossPeriod/components/CrossPeriodFilters';
 import { TeamReviewsBlock } from '../features/crossPeriod/components/TeamReviewsBlock';
 import { useCrossPeriodInsights } from '../features/crossPeriod/hooks/useCrossPeriodInsights';
 import type { CrossPeriodInsightsApi } from '../ports/CrossPeriodInsightsApi';
 import type { InsightsApi } from '../ports/InsightsApi';
-import { PageLoading } from '../components/PageLoading';
 
 export interface CrossPeriodInsightsPageProps {
   readonly api: CrossPeriodInsightsApi;

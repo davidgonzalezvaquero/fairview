@@ -1,5 +1,15 @@
 export type { Question, Rating, Review, ReviewStatus } from '../../shared/types';
 import type { AssignmentStatus, ReviewQuestionInput } from '../../shared/types';
+import type { ReviewCounts } from './ports';
+
+/** Counts of a review with no participants or assignments. */
+export const NO_REVIEW_COUNTS: ReviewCounts = {
+  peopleCount: 0,
+  submittedSelf: 0,
+  expectedSelf: 0,
+  submittedPeers: 0,
+  expectedPeers: 0,
+};
 
 /**
  * Starting questions, one per competency confirmed by the product (D-09). The competency is the

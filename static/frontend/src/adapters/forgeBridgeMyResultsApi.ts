@@ -18,8 +18,11 @@ export const forgeBridgeMyResultsApi: MyResultsApi = {
     request: GetMyResultDetailRequest,
   ): Promise<Result<GetMyResultDetailResponse>> =>
     unwrapResponse(
-      await invoke<Record<string, unknown>, Result<GetMyResultDetailResponse>>('getMyResultDetail', {
-        ...request,
-      }),
+      await invoke<Record<string, unknown>, Result<GetMyResultDetailResponse>>(
+        'getMyResultDetail',
+        {
+          ...request,
+        },
+      ),
     ),
 };

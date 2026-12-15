@@ -14,7 +14,7 @@ import type { InsightsApi } from '../../../ports/InsightsApi';
 import type { ReviewDeleteApi } from '../../../ports/ReviewDeleteApi';
 import type { ReviewLaunchApi } from '../../../ports/ReviewLaunchApi';
 import type { ReviewListState } from '../hooks/useReviewList';
-import { arrangeReviews, type ReviewSortKey } from '../utils/reviewList';
+import { arrangeReviews, isReviewSortKey, type ReviewSortKey } from '../utils/reviewList';
 import { ReviewActionsMenu } from './ReviewActionsMenu';
 import { ReviewFilters } from './ReviewFilters';
 import { reviewRow } from './reviewRow';
@@ -120,9 +120,9 @@ export const ReviewsTable = (props: ReviewsTableProps): ReactElement => {
               defaultSortOrder={list.sort.order}
               sortKey={list.sort.key}
               sortOrder={list.sort.order}
-              onSort={({ key, sortOrder }) =>
-                list.setSort({ key: key as ReviewSortKey, order: sortOrder })
-              }
+              onSort={({ key, sortOrder }) => {
+                if (isReviewSortKey(key)) list.setSort({ key, order: sortOrder });
+              }}
             />
           </ScrollArea>
         )}

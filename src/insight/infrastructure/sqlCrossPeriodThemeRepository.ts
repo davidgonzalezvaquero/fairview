@@ -18,9 +18,7 @@ const INSERT_THEMES = `INSERT INTO cross_period_themes (cache_key, themes, gener
 const hashOf = ({ reviews }: CrossPeriodThemeKey): string =>
   createHash('sha256')
     .update(
-      JSON.stringify(
-        reviews.map(({ reviewId, personIds }) => [reviewId, [...personIds].sort()]),
-      ),
+      JSON.stringify(reviews.map(({ reviewId, personIds }) => [reviewId, [...personIds].sort()])),
     )
     .digest('hex');
 

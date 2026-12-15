@@ -7,7 +7,7 @@ import { Card } from '../../../components/Card';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { SampleLabel } from '../../../components/SampleLabel';
 import { ScrollArea } from '../../../components/ScrollArea';
-import { formatPercent, formatValue } from '../../insights/utils/format';
+import { formatPercent, formatValue } from '../../../utils/metricFormat';
 
 export interface MyResultsTableProps {
   readonly results: readonly MyResultRowView[];

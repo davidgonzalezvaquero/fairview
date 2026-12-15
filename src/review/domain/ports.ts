@@ -1,3 +1,4 @@
+import type { Clock } from '../../shared/domain/clock';
 import type {
   IsoDateTime,
   Question,
@@ -98,6 +99,4 @@ export interface ReviewDeleteRepository {
   deleteDraft(reviewId: string): Promise<boolean>;
 }
 
-export interface Clock {
-  now(): IsoDateTime;
-}
+export type { Clock };

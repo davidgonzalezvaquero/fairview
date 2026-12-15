@@ -13,7 +13,10 @@ resolver.define<SaveDraftReviewRequest, Result<SaveDraftReviewResponse>>(
   'saveDraftReview',
   async ({ payload }) => {
     const guard = await guardHrAdmin();
-    if (!guard.ok) return guard;
+    if (!guard.ok) {
+      console.error('saveDraftReview rejected', guard.error.code);
+      return guard;
+    }
     try {
       const saved = await saveReviewWithPeople(
         { ...payload, actorAccountId: guard.value.accountId },

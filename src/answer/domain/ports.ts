@@ -1,3 +1,4 @@
+import type { Clock } from '../../shared/domain/clock';
 import type {
   Answer,
   Assignment,
@@ -10,6 +11,14 @@ import type {
 
 export interface AnswerRepository {
   listAnswers(assignmentId: string): Promise<readonly Answer[]>;
+  /**
+   * Answers per assignment that belong to one of `questionIds`, in one query. Assignments
+   * without answers are absent from the map.
+   */
+  countAnswersByAssignmentIds(
+    assignmentIds: readonly string[],
+    questionIds: readonly string[],
+  ): Promise<ReadonlyMap<string, number>>;
   /**
    * Atomic upsert by `assignmentId` + `questionId`. An existing row keeps its `id`;
    * returns the persisted answer. Writes nothing and returns `null` when, at write time,
@@ -40,9 +49,7 @@ export interface IdProvider {
   newId(): string;
 }
 
-export interface Clock {
-  now(): IsoDateTime;
-}
+export type { Clock };
 
 /** What the current user still owes, and which closed-review notices they have dismissed. */
 export interface PendingWorkRepository {

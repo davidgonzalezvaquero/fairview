@@ -1,5 +1,6 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Answer, Rating } from '../../shared/types';
+import { inClause } from '../../shared/infrastructure/sql/inClause';
 import type { AnswerRepository } from '../domain/ports';
 
 interface AnswerRow {
@@ -13,6 +14,15 @@ interface AnswerRow {
 
 const SELECT_ANSWERS = `SELECT id, assignment_id, question_id, rating, comment, updated_at
   FROM answers WHERE assignment_id = ?`;
+interface AnswerCountRow {
+  readonly assignment_id: string;
+  readonly total: number | string;
+}
+
+const countAnswers = (assignmentCount: number, questionCount: number): string =>
+  `SELECT assignment_id, COUNT(*) AS total FROM answers
+  WHERE assignment_id IN ${inClause(assignmentCount)} AND question_id IN ${inClause(questionCount)}
+  GROUP BY assignment_id`;
 const SELECT_ANSWER = `SELECT id, updated_at FROM answers
   WHERE assignment_id = ? AND question_id = ? LIMIT 1`;
 /**
@@ -42,6 +52,18 @@ export const sqlAnswerRepository: AnswerRepository = {
   async listAnswers(assignmentId: string): Promise<readonly Answer[]> {
     const result = await sql.prepare<AnswerRow>(SELECT_ANSWERS).bindParams(assignmentId).execute();
     return result.rows.map(toAnswer);
+  },
+
+  async countAnswersByAssignmentIds(
+    assignmentIds: readonly string[],
+    questionIds: readonly string[],
+  ): Promise<ReadonlyMap<string, number>> {
+    if (assignmentIds.length === 0 || questionIds.length === 0) return new Map();
+    const result = await sql
+      .prepare<AnswerCountRow>(countAnswers(assignmentIds.length, questionIds.length))
+      .bindParams(...assignmentIds, ...questionIds)
+      .execute();
+    return new Map(result.rows.map((row) => [row.assignment_id, Number(row.total)]));
   },
 
   async saveAnswer(answer: Answer): Promise<Answer | null> {

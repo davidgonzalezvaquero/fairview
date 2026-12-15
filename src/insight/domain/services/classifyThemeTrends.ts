@@ -1,7 +1,7 @@
 import type { ThemeDraft } from '../../../rovo/domain/entities';
 import type { CrossPeriodThemeView, ThemeTrend } from '../entities';
+import { MIN_PEOPLE } from '../thresholds';
 
-const MIN_PEOPLE = 3;
 /** One tenth = 10 percentage points of relative weight (D-18). */
 const TREND_DIVISOR = 10;
 

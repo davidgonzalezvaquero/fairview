@@ -4,7 +4,7 @@ import type { ReviewerCalibrationView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { DataTable, TableRow } from '../../../components/DataTable';
 import { ScrollArea } from '../../../components/ScrollArea';
-import { SectionCard } from './SectionCard';
+import { SectionCard } from '../../../components/SectionCard';
 
 const HEADERS = ['Team', 'Reviewers', 'Reviews'] as const;
 

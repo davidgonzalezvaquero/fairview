@@ -2,14 +2,14 @@ import Avatar from '@atlaskit/avatar';
 import Button from '@atlaskit/button/default/button';
 import StatusWarningModule from '@atlaskit/icon/core/status-warning';
 import { token } from '@atlaskit/tokens';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { RowType } from '@atlaskit/dynamic-table/types';
 import type { PersonRatingRowView } from '@shared/types';
 import type { SortOrder } from '../hooks/useRatingsTable';
-import { formatSigned, formatValue } from '../utils/format';
+import { formatSigned, formatValue } from '../../../utils/metricFormat';
 import { EvidenceBar } from './EvidenceBar';
 import { RoleValue } from './RoleValue';
 

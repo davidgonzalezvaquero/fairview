@@ -53,7 +53,8 @@ export interface SampleEvidenceReader {
    * reported (created) and the person's own comments on them, found with Jira JQL in batches for
    * all people at once (the Teamwork Graph lists miss older work). Each candidate carries EVERY
    * activity date found inside the span (creation and resolution of owned issues, the person's
-   * own comments), so the caller can share them out per period. Deduplicated by issue, Jira only. The map has an entry per requested person (empty when nothing was read).
+   * own comments), so the caller can share them out per period. Deduplicated by issue, Jira only.
+   * The map has an entry per requested person (empty when nothing was read).
    * At `deadlineMs` it returns what it has read; it rejects only if nothing could be read.
    * Errors carry no ids (D-03).
    */

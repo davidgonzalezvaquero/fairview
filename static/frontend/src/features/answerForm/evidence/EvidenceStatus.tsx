@@ -1,7 +1,7 @@
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
-import { token } from '@atlaskit/tokens';
 import SectionMessage from '@atlaskit/section-message/message';
+import { token } from '@atlaskit/tokens';
 import type { Rating } from '@shared/types';
 import type { ReactElement } from 'react';
 import { needsEvidence } from './needsEvidence';

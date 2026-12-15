@@ -39,7 +39,10 @@ describe('composeSampleComment', () => {
   });
 
   it('has no person names in the templates and no LLM dependency', () => {
-    const all = Object.values(COMMENT_TEMPLATES).flatMap((t) => [...t.withEvidence, ...t.withoutEvidence]);
+    const all = Object.values(COMMENT_TEMPLATES).flatMap((t) => [
+      ...t.withEvidence,
+      ...t.withoutEvidence,
+    ]);
     for (const text of all) expect(text).not.toMatch(/\b(he|she|his|her|Peer [ABC])\b/i);
   });
 });
@@ -71,15 +74,27 @@ describe('composeSampleComment with a story theme (D-07 point 15)', () => {
   });
 
   it('follows the theme only 55 percent of the times', () => {
-    expect(composeSampleComment(2, 'Delivery', evidence, themed(54), 'FOLLOW_UP')).toContain('Follow-up');
-    expect(composeSampleComment(2, 'Delivery', evidence, themed(55), 'FOLLOW_UP')).not.toContain('Follow-up');
+    expect(composeSampleComment(2, 'Delivery', evidence, themed(54), 'FOLLOW_UP')).toContain(
+      'Follow-up',
+    );
+    expect(composeSampleComment(2, 'Delivery', evidence, themed(55), 'FOLLOW_UP')).not.toContain(
+      'Follow-up',
+    );
   });
 
   it('uses the approved bands when the polarity does not fit or the rating is 3', () => {
-    expect(composeSampleComment(4, 'Delivery', evidence, themed(0), 'FOLLOW_UP')).not.toContain('Follow-up');
-    expect(composeSampleComment(2, 'Delivery', evidence, themed(0), 'UNBLOCKING')).not.toContain('unblock');
-    expect(composeSampleComment(3, 'Delivery', evidence, themed(0), 'COMMUNICATION')).not.toContain('informed');
-    expect(composeSampleComment(3, 'Delivery', evidence, themed(0), 'FOLLOW_UP')).not.toContain('Follow-up');
+    expect(composeSampleComment(4, 'Delivery', evidence, themed(0), 'FOLLOW_UP')).not.toContain(
+      'Follow-up',
+    );
+    expect(composeSampleComment(2, 'Delivery', evidence, themed(0), 'UNBLOCKING')).not.toContain(
+      'unblock',
+    );
+    expect(composeSampleComment(3, 'Delivery', evidence, themed(0), 'COMMUNICATION')).not.toContain(
+      'informed',
+    );
+    expect(composeSampleComment(3, 'Delivery', evidence, themed(0), 'FOLLOW_UP')).not.toContain(
+      'Follow-up',
+    );
   });
 
   it('consumes no random for the share when there is no theme', () => {
@@ -91,7 +106,9 @@ describe('composeSampleComment with a story theme (D-07 point 15)', () => {
   it('never names a person', () => {
     for (const theme of ['FOLLOW_UP', 'HANDOVERS', 'UNBLOCKING', 'COMMUNICATION'] as const) {
       for (const rating of [1, 2, 4, 5] as const) {
-        expect(composeSampleComment(rating, 'Delivery', evidence, themed(0), theme)).not.toMatch(/acc-|Name /);
+        expect(composeSampleComment(rating, 'Delivery', evidence, themed(0), theme)).not.toMatch(
+          /acc-|Name /,
+        );
       }
     }
   });

@@ -22,7 +22,11 @@ export interface SaveAnswerDependencies extends LoadOpenAssignmentDependencies {
 /** Fits the TEXT column (65,535 bytes) even with multi-byte characters. */
 const MAX_COMMENT_LENGTH = 4000;
 
-const isRating = (value: number): boolean => Number.isInteger(value) && value >= 1 && value <= 5;
+const MIN_RATING = 1;
+const MAX_RATING = 5;
+
+const isRating = (value: number): boolean =>
+  Number.isInteger(value) && value >= MIN_RATING && value <= MAX_RATING;
 
 /**
  * Creates or replaces the reviewer's answer to one question. A 1 or 5 without evidence is
@@ -37,7 +41,10 @@ export const saveAnswer = async (
   const { assignment, review } = loaded.value;
 
   if (!isRating(input.rating)) {
-    return err('VALIDATION_ERROR', 'Rating must be a whole number from 1 to 5');
+    return err(
+      'VALIDATION_ERROR',
+      `Rating must be a whole number from ${MIN_RATING} to ${MAX_RATING}`,
+    );
   }
   const comment: unknown = input.comment;
   if (comment !== undefined && typeof comment !== 'string') {

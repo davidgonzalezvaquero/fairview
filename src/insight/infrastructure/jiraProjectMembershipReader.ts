@@ -1,9 +1,6 @@
 import api, { route, type APIResponse } from '@forge/api';
-import {
-  assertAccountId,
-  toPeriod,
-  type Period,
-} from '../../assignment/infrastructure/signalQuery';
+import { toPeriod, type Period } from '../../shared/infrastructure/queryPeriod';
+import { assertAccountId } from '../../shared/infrastructure/accountId';
 import type { ProjectMembership } from '../domain/entities';
 import type { ProjectMembershipReader } from '../domain/ports';
 
@@ -107,21 +104,23 @@ export const createProjectMembershipReader = (
   },
 });
 
-export const userProjectMembershipReader: ProjectMembershipReader = createProjectMembershipReader(
+type JiraClient = Pick<ReturnType<typeof api.asUser>, 'requestJira'>;
+
+const searchAs =
+  (client: () => JiraClient): JiraSearchRequester =>
   (body) =>
-    api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+    client().requestJira(route`/rest/api/3/search/jql`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body,
-    }),
+    });
+
+/** Reads as the current user. */
+export const userProjectMembershipReader: ProjectMembershipReader = createProjectMembershipReader(
+  searchAs(() => api.asUser()),
 );
 
 /** For the summary consumer: the app sees the same projects as HR on david-dev (spike-d16.md). */
 export const appProjectMembershipReader: ProjectMembershipReader = createProjectMembershipReader(
-  (body) =>
-    api.asApp().requestJira(route`/rest/api/3/search/jql`, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body,
-    }),
+  searchAs(() => api.asApp()),
 );

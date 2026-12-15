@@ -77,6 +77,8 @@ describe('jiraUserSearch', () => {
   it('fails with the status only when Jira refuses the list', async () => {
     mockRequestJira.mockResolvedValue({ ok: false, status: 403 });
 
-    await expect(jiraUserSearch.listUsers()).rejects.toThrow('Jira user list failed with status 403');
+    await expect(jiraUserSearch.listUsers()).rejects.toThrow(
+      'Jira user list failed with status 403',
+    );
   });
 });

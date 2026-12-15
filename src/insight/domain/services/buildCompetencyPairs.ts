@@ -2,12 +2,12 @@ import type { CompetencyPairView, Question, ReviewInsightData } from '../entitie
 import { averageOf } from './calculateScores';
 import { groupAnswersByPerson } from './groupAnswersByPerson';
 import { groupQuestionsByCompetency } from './groupQuestionsByCompetency';
-
-const MIN_PEOPLE = 3;
+import { MIN_PEOPLE } from '../thresholds';
 
 /**
- * Self vs peers by competency of the selection (all its questions pooled) (R10). The caller guarantees 3 or more selected
- * users. Peers need 3 users with visible peer data, as everywhere else (D-03).
+ * Self vs peers by competency of the selection, all its questions pooled (R10). The caller
+ * guarantees at least `MIN_PEOPLE` selected users; peers also need that many users with visible
+ * peer data, as everywhere else (D-03).
  */
 export const buildCompetencyPairs = (input: {
   readonly data: ReviewInsightData;

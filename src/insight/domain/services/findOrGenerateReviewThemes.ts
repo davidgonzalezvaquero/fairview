@@ -40,7 +40,7 @@ const interleave = (
 
 /**
  * Themes of a closed review over all its people, stored on first use and never generated
- * again: every visit and filter reads the same result (D-16, revised 2026-12-02).
+ * again: every visit and filter reads the same result (D-16).
  */
 export const findOrGenerateReviewThemes = async (
   input: {

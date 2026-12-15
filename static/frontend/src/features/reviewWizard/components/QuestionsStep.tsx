@@ -12,7 +12,7 @@ import type { ReviewQuestionInput } from '@shared/types';
 import { useState, type ReactElement } from 'react';
 import { RovoSparkle } from '../../../components/RovoSparkle';
 import type { FairviewApi } from '../../../ports/FairviewApi';
-import { atlaskitIcon } from './atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 import { QuestionRow } from './QuestionRow';
 import { RovoQuestionsDialog } from './RovoQuestionsDialog';
 import { questionsCount } from './suggestionText';

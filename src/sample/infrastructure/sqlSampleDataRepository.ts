@@ -1,5 +1,6 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { SampleDataRepository, SampleDataSet } from '../domain/ports';
+import { inClause } from '../../shared/infrastructure/sql/inClause';
 
 /** Rows per multi-row INSERT. */
 export const INSERT_BATCH_SIZE = 200;
@@ -12,7 +13,7 @@ interface CountRow {
 
 const SAMPLE_REVIEW_IDS = `SELECT id FROM reviews WHERE is_sample = 1`;
 const reviewIdsIn = (count: number): string =>
-  `SELECT id FROM reviews WHERE is_sample = 1 AND id IN (${Array<string>(count).fill('?').join(', ')})`;
+  `SELECT id FROM reviews WHERE is_sample = 1 AND id IN ${inClause(count)}`;
 
 /**
  * Children first, `reviews` last: if a delete fails halfway, the samples are still
@@ -57,7 +58,7 @@ const insertRows = async (
   columns: readonly string[],
   rows: readonly (readonly SqlValue[])[],
 ): Promise<void> => {
-  const rowPlaceholder = `(${columns.map(() => '?').join(', ')})`;
+  const rowPlaceholder = inClause(columns.length);
   for (let start = 0; start < rows.length; start += INSERT_BATCH_SIZE) {
     const batch = rows.slice(start, start + INSERT_BATCH_SIZE);
     const statement = `INSERT INTO ${table} (${columns.join(', ')}) VALUES ${batch

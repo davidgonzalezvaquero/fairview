@@ -1,4 +1,4 @@
-import { sortReviews } from '../../../review/domain/services/listReviews';
+import { sortReviews } from '../../../review/domain/sortReviews';
 import type { TeamReviewStatus, TeamReviewView } from '../../../shared/types';
 import type { InsightReviewRepository } from '../ports';
 

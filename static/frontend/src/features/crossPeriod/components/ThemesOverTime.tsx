@@ -7,7 +7,7 @@ import type { CrossPeriodThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { RovoLabel } from '../../../components/RovoLabel';
 import { CollapsibleCard } from '../../../components/CollapsibleCard';
-import type { RemoteResult } from '../../insights/hooks/useRemoteResult';
+import type { RemoteResult } from '../../../hooks/useRemoteResult';
 import { TrendThemeRow } from './TrendThemeRow';
 
 const styles = cssMap({

@@ -7,7 +7,7 @@ import { StatusLozenge } from '../components/StatusLozenge';
 import { toTeamReviewPath } from '../types/reviewRoute';
 import { INSIGHTS_PATH } from '../types/sectionPaths';
 import { InsightsTab } from '../features/insights/InsightsTab';
-import { useRemoteResult } from '../features/insights/hooks/useRemoteResult';
+import { useRemoteResult } from '../hooks/useRemoteResult';
 import type { InsightsApi } from '../ports/InsightsApi';
 import type { PersonRoute } from '../types/personRoute';
 

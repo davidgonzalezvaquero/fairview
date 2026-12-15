@@ -6,7 +6,7 @@ import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import ShowMoreModule from '@atlaskit/icon/core/show-more-horizontal';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import type { ReactElement } from 'react';
-import { atlaskitIcon } from './atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const ShowMoreIcon = atlaskitIcon(ShowMoreModule);
 

@@ -1,8 +1,8 @@
-import { jiraIdentityProvider } from '../../identity/infrastructure/jiraIdentityProvider';
+import { jiraIdentityProvider } from '../infrastructure/jiraIdentityProvider';
 import { runMigrations } from '../../shared/infrastructure/sql/migration';
 import { err, ok } from '../../shared/result';
 import type { Result } from '../../shared/types';
-import { logFailure } from './logFailure';
+import { logFailure } from '../../shared/resolvers/logFailure';
 
 export interface ReviewerActor {
   readonly accountId: string;

@@ -17,8 +17,7 @@ import { evidencePercentageOf } from './calculateScores';
 import { groupAnswersByPerson } from './groupAnswersByPerson';
 import { groupQuestionsByCompetency } from './groupQuestionsByCompetency';
 import { referenceAverageOf, relativeCellOf } from './relativeHeat';
-
-const MIN_PEOPLE = 3;
+import { MIN_PEOPLE } from '../thresholds';
 
 /**
  * Fixed rule, never decided by the LLM. `POSSIBLE_CONTEXT_ISSUE` only when the project Overall

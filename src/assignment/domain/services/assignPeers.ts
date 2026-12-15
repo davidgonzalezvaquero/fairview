@@ -1,11 +1,16 @@
 import type { Assignment, PeerLabel, Participant } from '../../../shared/types';
 import type { CollaborationSignal } from '../entities';
-import type { AssignPeersInput, IdProvider, RandomSource, TeamworkGraphGateway } from '../ports';
+import type {
+  AssignPeersInput,
+  CollaborationSignalsGateway,
+  IdProvider,
+  RandomSource,
+} from '../ports';
 import { describeCollaboration } from './describeCollaboration';
 import { shuffleItems } from './shuffleItems';
 
 export interface AssignPeersDependencies {
-  readonly collaborators: TeamworkGraphGateway;
+  readonly collaborators: CollaborationSignalsGateway;
   readonly ids: IdProvider;
   readonly random: RandomSource;
 }
@@ -19,8 +24,19 @@ interface Candidate {
 const PEER_LIMIT = 3;
 const FALLBACK_REASON = 'Same team';
 
+/** Signal weights of the functional definition. */
+const WEIGHTS = { workItems: 3, comments: 1, pages: 2, goals: 2 } as const;
+
 export const collaborationScore = (signal: CollaborationSignal): number =>
-  3 * signal.workItemsShared + signal.commentsCrossed + 2 * signal.pagesCoedited + 2 * signal.goalsShared;
+  WEIGHTS.workItems * signal.workItemsShared +
+  WEIGHTS.comments * signal.commentsCrossed +
+  WEIGHTS.pages * signal.pagesCoedited +
+  WEIGHTS.goals * signal.goalsShared;
+
+type SignalsByCandidate = ReadonlyMap<string, CollaborationSignal>;
+
+const totalScore = (signals: SignalsByCandidate | undefined): number =>
+  [...(signals?.values() ?? [])].reduce((sum, signal) => sum + collaborationScore(signal), 0);
 
 const peerLabel = (index: number): PeerLabel => (['A', 'B', 'C'] as const)[index] ?? 'C';
 
@@ -32,7 +48,7 @@ export const assignPeers = async (
   input: AssignPeersInput,
   dependencies: AssignPeersDependencies,
 ): Promise<readonly Assignment[]> => {
-  const signals = new Map<string, Map<string, CollaborationSignal>>();
+  const signals = new Map<string, SignalsByCandidate>();
   await Promise.all(
     input.participants.map(async (participant) => {
       const found = await dependencies.collaborators.findCollaborators({
@@ -48,17 +64,11 @@ export const assignPeers = async (
     }),
   );
 
-  const reviewees = [...input.participants].sort((left, right) => {
-    const leftTotal = [...(signals.get(left.accountId)?.values() ?? [])].reduce(
-      (sum, signal) => sum + collaborationScore(signal),
-      0,
-    );
-    const rightTotal = [...(signals.get(right.accountId)?.values() ?? [])].reduce(
-      (sum, signal) => sum + collaborationScore(signal),
-      0,
-    );
-    return rightTotal - leftTotal;
-  });
+  // Reviewees with the most collaboration go first, so they get the pick of the peers.
+  const reviewees = [...input.participants].sort(
+    (left, right) =>
+      totalScore(signals.get(right.accountId)) - totalScore(signals.get(left.accountId)),
+  );
 
   const load = new Map<string, number>();
   const assignments: Assignment[] = input.participants.map((participant) => ({
@@ -91,7 +101,10 @@ export const assignPeers = async (
     const chosen: Candidate[] = [];
     const take = (candidate: Candidate): void => {
       chosen.push(candidate);
-      load.set(candidate.participant.accountId, (load.get(candidate.participant.accountId) ?? 0) + 1);
+      load.set(
+        candidate.participant.accountId,
+        (load.get(candidate.participant.accountId) ?? 0) + 1,
+      );
     };
 
     for (const candidate of scored) {

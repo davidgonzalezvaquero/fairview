@@ -49,8 +49,7 @@ const listPending = async (
   const reviews = await Promise.all(reviewIds.map((id) => dependencies.reviews.getReview(id)));
   return pending.flatMap((assignment) => {
     const review = reviews.find((item) => item?.id === assignment.reviewId);
-    const usable =
-      review?.status === 'OPEN' && isReviewVisibleTo(review, actorAccountId);
+    const usable = review?.status === 'OPEN' && isReviewVisibleTo(review, actorAccountId);
     return review && usable ? [{ assignment, review }] : [];
   });
 };

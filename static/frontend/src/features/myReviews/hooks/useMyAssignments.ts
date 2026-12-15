@@ -1,6 +1,7 @@
 import type { ClosedReviewNoticeView, MyReviewCardView } from '@shared/types';
 import { useEffect, useState } from 'react';
 import type { AssessmentApi } from '../../../ports/AssessmentApi';
+import { logClientError } from '../../../utils/logClientError';
 
 export interface MyAssignmentsState {
   readonly reviews: readonly MyReviewCardView[];
@@ -13,6 +14,7 @@ export interface MyAssignmentsState {
 const LOAD_ERROR = 'Unable to load your reviews';
 const LOADING: MyAssignmentsState = { reviews: [], closedNotices: [], isLoading: true };
 
+/** Loads the reviewer's pending tasks and dismisses the closed-review notices once shown. */
 export const useMyAssignments = (api: AssessmentApi): MyAssignmentsState => {
   const [state, setState] = useState<MyAssignmentsState>(LOADING);
 
@@ -36,7 +38,7 @@ export const useMyAssignments = (api: AssessmentApi): MyAssignmentsState => {
             .then((dismissed) => {
               if (!dismissed.ok) console.error('Closed notice not saved', dismissed.error.code);
             })
-            .catch((error: unknown) => console.error('Closed notice not saved', error));
+            .catch((error: unknown) => logClientError('Closed notice not saved', error));
         }
       })
       .catch(() => {

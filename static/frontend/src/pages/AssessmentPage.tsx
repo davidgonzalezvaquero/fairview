@@ -3,11 +3,11 @@ import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
+import { PageLoading } from '../components/PageLoading';
 import { AssessmentForm } from '../features/answerForm/AssessmentForm';
 import { useAssessment } from '../features/answerForm/hooks/useAssessment';
 import type { AssessmentApi } from '../ports/AssessmentApi';
 import type { EvidenceApi } from '../ports/EvidenceApi';
-import { PageLoading } from '../components/PageLoading';
 
 export interface AssessmentPageProps {
   readonly api: AssessmentApi;

@@ -7,8 +7,8 @@ import type {
 } from '../../shared/types';
 import { dismissClosedNotice } from '../domain/services/dismissClosedNotice';
 import { answerDependencies } from './dependencies';
-import { guardReviewer } from './guardReviewer';
-import { logFailure, logRejection } from './logFailure';
+import { guardReviewer } from '../../identity/resolvers/guardReviewer';
+import { logFailure, logRejection } from '../../shared/resolvers/logFailure';
 
 const resolver = new Resolver();
 

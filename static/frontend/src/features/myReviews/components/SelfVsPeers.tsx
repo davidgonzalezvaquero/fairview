@@ -3,7 +3,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { MyResultQuestionView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { SectionCard } from '../../insights/components/SectionCard';
+import { SectionCard } from '../../../components/SectionCard';
 import { RatingBar } from './RatingBar';
 
 export interface SelfVsPeersProps {

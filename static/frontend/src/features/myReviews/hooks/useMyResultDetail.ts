@@ -1,7 +1,7 @@
 import type { MyResultDetailView } from '@shared/types';
 import { useCallback } from 'react';
 import type { MyResultsApi } from '../../../ports/MyResultsApi';
-import { useRemoteResult, type RemoteResult } from '../../insights/hooks/useRemoteResult';
+import { useRemoteResult, type RemoteResult } from '../../../hooks/useRemoteResult';
 
 export const useMyResultDetail = (
   api: MyResultsApi,

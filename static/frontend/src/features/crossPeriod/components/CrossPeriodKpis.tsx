@@ -7,7 +7,7 @@ import {
   formatSigned,
   formatValue,
   GAP_DETAIL,
-} from '../../insights/utils/format';
+} from '../../../utils/metricFormat';
 import { deltaText, RANGE_LABEL, shortLabels, tooltipTitle } from '../utils/format';
 import { KpiTrendCard } from './KpiTrendCard';
 

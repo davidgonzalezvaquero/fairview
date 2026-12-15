@@ -23,6 +23,7 @@ import type { ReviewLaunchApi } from '../ports/ReviewLaunchApi';
 import type { SampleDataApi } from '../ports/SampleDataApi';
 import type { SettingsApi } from '../ports/SettingsApi';
 
+/** Every port the screens need, passed to `App` whole. */
 export interface AppDependencies {
   readonly api: FairviewApi;
   readonly launchApi: ReviewLaunchApi;

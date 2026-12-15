@@ -10,7 +10,9 @@ jest.mock('../../../identity/infrastructure/jiraIdentityProvider', () => ({
   jiraIdentityProvider: { getCurrentIdentity: jest.fn() },
 }));
 jest.mock('../../../identity/infrastructure/sqlAppConfigStore', () => ({
-  sqlAppConfigStore: { getHrAccess: jest.fn(async () => ({ hrGroups: ['hr-group'], includeJiraAdmins: false })) },
+  sqlAppConfigStore: {
+    getHrAccess: jest.fn(async () => ({ hrGroups: ['hr-group'], includeJiraAdmins: false })),
+  },
 }));
 jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
   sqlInsightReviewRepository: { listReviewsManagedBy: jest.fn() },

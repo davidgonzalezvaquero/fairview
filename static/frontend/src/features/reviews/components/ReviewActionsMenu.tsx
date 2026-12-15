@@ -16,7 +16,7 @@ import { LaunchReviewModal } from '../../reviewDetail/components/LaunchReviewMod
 import { useCloseReview } from '../../reviewDetail/hooks/useCloseReview';
 import { useDeleteReview } from '../../reviewDetail/hooks/useDeleteReview';
 import { useLaunchReview } from '../../reviewDetail/hooks/useLaunchReview';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const ShowMoreIcon = atlaskitIcon(ShowMoreModule);
 
@@ -39,11 +39,10 @@ export const ReviewActionsMenu = ({
   insightsApi,
   onChanged,
 }: ReviewActionsMenuProps): ReactElement | null => {
-  const refresh = useCallback(() => onChanged(), [onChanged]);
   const loadReview = useCallback(() => api.getReview({ id: review.id }), [api, review.id]);
-  const launch = useLaunchReview(launchApi, review.id, refresh);
-  const close = useCloseReview(insightsApi, review.id, refresh, loadReview);
-  const remove = useDeleteReview(deleteApi, review.id, refresh);
+  const launch = useLaunchReview(launchApi, review.id, onChanged);
+  const close = useCloseReview(insightsApi, review.id, onChanged, loadReview);
+  const remove = useDeleteReview(deleteApi, review.id, onChanged);
 
   if (review.status === 'CLOSED') return null;
 

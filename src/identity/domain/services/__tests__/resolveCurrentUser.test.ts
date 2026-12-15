@@ -1,10 +1,7 @@
 import type { AppConfigStore, ParticipantRoleRepository } from '../../ports';
 import { resolveCurrentUser } from '../resolveCurrentUser';
 
-const config = (
-  hrGroups: readonly string[] = [],
-  includeJiraAdmins = true,
-): AppConfigStore => ({
+const config = (hrGroups: readonly string[] = [], includeJiraAdmins = true): AppConfigStore => ({
   getHrAccess: async () => ({ hrGroups, includeJiraAdmins }),
   setHrAccess: async () => undefined,
 });

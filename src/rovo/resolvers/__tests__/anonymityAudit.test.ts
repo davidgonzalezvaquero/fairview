@@ -55,7 +55,11 @@ jest.mock('../../../answer/infrastructure/participantNameReader', () => ({
   },
 }));
 jest.mock('../../../answer/infrastructure/sqlAnswerRepository', () => ({
-  sqlAnswerRepository: { listAnswers: jest.fn(), saveAnswer: jest.fn() },
+  sqlAnswerRepository: {
+    listAnswers: jest.fn(),
+    countAnswersByAssignmentIds: jest.fn(),
+    saveAnswer: jest.fn(),
+  },
 }));
 jest.mock('../../../answer/infrastructure/sqlPendingWorkRepository', () => ({
   sqlPendingWorkRepository: {
@@ -180,6 +184,7 @@ beforeEach(() => {
   jest.mocked(sqlReviewerAssignmentRepository.findAssignment).mockResolvedValue(assignment);
   jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([assignment]);
   jest.mocked(sqlAnswerRepository.listAnswers).mockResolvedValue(answers);
+  jest.mocked(sqlAnswerRepository.countAnswersByAssignmentIds).mockResolvedValue(new Map());
   jest.mocked(sqlAnswerRepository.saveAnswer).mockImplementation(async (answer) => answer);
   jest.mocked(sqlEvidenceRepository.listByAnswerIds).mockResolvedValue([stored]);
   jest.mocked(jiraEvidenceSource.searchItems).mockResolvedValue([candidate]);

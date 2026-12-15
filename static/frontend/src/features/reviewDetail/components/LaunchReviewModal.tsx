@@ -9,7 +9,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReactElement } from 'react';
-import { formatDate } from '../../reviews/utils/format';
+import { formatDate } from '../../../utils/reviewFormat';
 import type { LaunchReviewState } from '../hooks/useLaunchReview';
 
 export interface LaunchReviewModalProps {

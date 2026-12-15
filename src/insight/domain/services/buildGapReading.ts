@@ -3,7 +3,7 @@ import type { GapDirection, HiddenPeopleView } from '../../../shared/types';
 /**
  * Sentence with the number of the self vs peers gap (`value` = self minus peers).
  * TODO(D-11, provisional): only the `lower` wording comes from block 06; the others are
- * proposed (docs/DECISIONS.md, "Insights relativos").
+ * proposed (docs/DECISIONS.md, "Relative Insights").
  */
 export const buildGapReading = (
   value: number | null,

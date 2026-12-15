@@ -2,7 +2,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { ReviewDetailView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { formatDate, formatPeriod } from '../../reviews/utils/format';
+import { formatDate, formatPeriod } from '../../../utils/reviewFormat';
 
 /** `Opened on Dec 4, 2026 · Closed on Jan 20, 2027`: only the dates that already happened. */
 const actualDates = (review: ReviewDetailView): string =>

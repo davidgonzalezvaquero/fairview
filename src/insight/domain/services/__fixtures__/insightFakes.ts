@@ -173,7 +173,9 @@ export const makeDependencies = (
     },
     data: {
       loadReviewData: jest.fn(async () => data),
-      loadReviewsData: jest.fn(async (ids: readonly string[]) => new Map(ids.map((id) => [id, data]))),
+      loadReviewsData: jest.fn(
+        async (ids: readonly string[]) => new Map(ids.map((id) => [id, data])),
+      ),
       listSelfEvidence: jest.fn<
         ReturnType<InsightReadDependencies['data']['listSelfEvidence']>,
         [string, string]

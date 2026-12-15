@@ -5,7 +5,7 @@ import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
 import { chartColors } from '../../../components/chartTokens';
-import { formatValue } from '../../insights/utils/format';
+import { formatValue } from '../../../utils/metricFormat';
 
 // Brand semantics: self is amber, peers are teal, the track is neutral (chart hex via SVG).
 const styles = cssMap({

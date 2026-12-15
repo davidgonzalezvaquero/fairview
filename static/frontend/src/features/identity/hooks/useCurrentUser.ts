@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CurrentUserView } from '@shared/types';
 import type { FairviewApi } from '../../../ports/FairviewApi';
+import { logClientError } from '../../../utils/logClientError';
 
 /** Waits before each new attempt while the backend answers NOT_READY (about 30 s in all). */
 const RETRY_DELAYS_MS = [2000, 4000, 8000, 8000, 8000] as const;
@@ -21,6 +22,10 @@ type LoadState = Omit<CurrentUserState, 'retry'>;
 
 const LOADING: LoadState = { isLoading: true, isPreparing: false };
 
+/**
+ * Loads the current user and the menu the backend allows. While the database is still being set
+ * up (`NOT_READY`) it retries with growing waits instead of showing an error right away.
+ */
 export const useCurrentUser = (api: FairviewApi): CurrentUserState => {
   const [state, setState] = useState<LoadState>(LOADING);
   const [round, setRound] = useState(0);
@@ -59,7 +64,7 @@ export const useCurrentUser = (api: FairviewApi): CurrentUserState => {
             isLoading: false,
             isPreparing: false,
           });
-          console.error('useCurrentUser failed', error);
+          logClientError('useCurrentUser failed', error);
         });
     };
 

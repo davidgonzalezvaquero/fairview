@@ -27,9 +27,7 @@ describe('sqlReviewRepository.listReviews sample scope', () => {
   beforeEach(() => {
     mockExecute.mockReset().mockResolvedValue({ rows: [row(1), row(0)] });
     mockBindParams.mockReset().mockReturnValue({ execute: mockExecute });
-    mockPrepare
-      .mockReset()
-      .mockReturnValue({ bindParams: mockBindParams, execute: mockExecute });
+    mockPrepare.mockReset().mockReturnValue({ bindParams: mockBindParams, execute: mockExecute });
   });
 
   it('NONE keeps only real reviews, in one statement, and maps is_sample', async () => {

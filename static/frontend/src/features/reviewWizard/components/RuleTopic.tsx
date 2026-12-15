@@ -12,7 +12,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 import { useState, type ReactElement } from 'react';
-import { atlaskitIcon } from './atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 import type { RuleTopicText } from './reviewRulesTopics';
 
 const InformationCircleIcon = atlaskitIcon(InformationCircleModule);

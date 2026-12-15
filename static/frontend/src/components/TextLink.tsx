@@ -3,6 +3,7 @@ import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 import type { MouseEvent, ReactElement, ReactNode } from 'react';
+import { isPlainClick } from './isPlainClick';
 
 const styles = cssMap({
   link: {
@@ -23,9 +24,6 @@ export interface TextLinkProps {
   /** Full site link. With it the element is a real `<a>`: Ctrl or middle click opens a tab. */
   readonly href?: string;
 }
-
-const isPlainClick = (event: MouseEvent): boolean =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /**
  * Link to another view of the app. A plain click moves inside the app through `onClick`;

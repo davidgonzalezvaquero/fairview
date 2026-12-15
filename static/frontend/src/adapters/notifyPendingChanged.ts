@@ -1,5 +1,6 @@
 import { events } from '@forge/bridge';
 import type { PendingChangedEvent, Result } from '@shared/types';
+import { logClientError } from '../utils/logClientError';
 
 const PENDING_CHANGED: PendingChangedEvent = 'fairview:pending-changed';
 
@@ -8,7 +9,7 @@ export const notifyPendingChanged = async <T>(result: Result<T>): Promise<Result
   if (result.ok) {
     // The menu is a convenience: a failed emit must not turn a saved change into an error.
     await events.emit(PENDING_CHANGED).catch((error: unknown) => {
-      console.error('Pending reviews number not refreshed', error);
+      logClientError('Pending reviews number not refreshed', error);
     });
   }
   return result;

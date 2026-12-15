@@ -6,7 +6,7 @@ import { token } from '@atlaskit/tokens';
 import type { PersonAnswersView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { Card } from '../../../components/Card';
-import { SummaryByRovo } from '../summary/SummaryByRovo';
+import { SummaryByRovo } from '../../../components/SummaryByRovo';
 import { PersonKpis } from './PersonKpis';
 import { QuestionAnswers } from './QuestionAnswers';
 

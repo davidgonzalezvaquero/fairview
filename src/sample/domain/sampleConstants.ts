@@ -72,7 +72,7 @@ export interface RatingWeight {
 
 /**
  * Made-up shape of the ratings of one period (plan 13.3). Every number is invented and can be
- * tuned. Without evidence only 2 to 4 are possible (user decision, 2026-12-08).
+ * tuned. Without evidence only 2 to 4 are possible (D-07).
  */
 export interface SamplePeriodProfile {
   readonly peerWithEvidence: readonly RatingWeight[];

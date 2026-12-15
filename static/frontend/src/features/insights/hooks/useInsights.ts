@@ -1,7 +1,7 @@
 import type { InsightsFilter, ReviewInsightsView, ReviewThemesView } from '@shared/types';
 import { useCallback, useState } from 'react';
 import type { InsightsApi } from '../../../ports/InsightsApi';
-import { useRemoteResult, type RemoteResult } from './useRemoteResult';
+import { useRemoteResult, type RemoteResult } from '../../../hooks/useRemoteResult';
 
 export interface InsightsState {
   readonly filter: InsightsFilter;

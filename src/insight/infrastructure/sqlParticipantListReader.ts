@@ -2,7 +2,7 @@ import { sql } from '@forge/sql';
 import type { Participant } from '../../shared/types';
 import { sqlParticipantRepository } from '../../participant/infrastructure/sqlParticipantRepository';
 import type { ParticipantListReader } from '../domain/ports';
-import { inClause } from './inClause';
+import { inClause } from '../../shared/infrastructure/sql/inClause';
 
 interface ParticipantRow {
   readonly review_id: string;

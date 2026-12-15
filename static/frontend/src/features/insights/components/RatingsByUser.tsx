@@ -9,7 +9,7 @@ import { LabeledField } from '../../../components/LabeledField';
 import { ScrollArea } from '../../../components/ScrollArea';
 import { useRatingsTable, type RatingsSortKey } from '../hooks/useRatingsTable';
 import { personRatingRow } from './personRatingRow';
-import { SectionCard } from './SectionCard';
+import { SectionCard } from '../../../components/SectionCard';
 
 const styles = cssMap({ search: { width: '240px' } });
 

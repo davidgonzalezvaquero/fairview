@@ -35,7 +35,8 @@ describe('pickDecliningProject', () => {
     });
     // ALL has 7 of 10 people (70 %, allowed); PAY has 3; TWO has 1 (too few).
     const picks = new Set<string | undefined>();
-    for (let seed = 1; seed <= 60; seed += 1) picks.add(pickDecliningProject(latest, 10, lcg(seed)));
+    for (let seed = 1; seed <= 60; seed += 1)
+      picks.add(pickDecliningProject(latest, 10, lcg(seed)));
     expect([...picks].sort()).toEqual(['ALL', 'PAY']);
   });
 
@@ -45,7 +46,9 @@ describe('pickDecliningProject', () => {
   });
 
   it('returns nothing without candidates, and ignores evidence that is not a Jira key', () => {
-    expect(pickDecliningProject(evidence({ p0: ['PAY-1'], p1: ['PAY-2'] }), 10, lcg(1))).toBeUndefined();
+    expect(
+      pickDecliningProject(evidence({ p0: ['PAY-1'], p1: ['PAY-2'] }), 10, lcg(1)),
+    ).toBeUndefined();
     expect(pickDecliningProject(new Map(), 10, lcg(1))).toBeUndefined();
     const odd = evidence({ p0: ['x'], p1: ['y'], p2: ['z'] });
     expect(pickDecliningProject(odd, 10, lcg(1))).toBeUndefined();
@@ -53,12 +56,10 @@ describe('pickDecliningProject', () => {
 });
 
 describe('applyProjectDecline', () => {
-  const byPeriod = (k0: Record<string, readonly string[]>, k1: Record<string, readonly string[]> = {}) => [
-    evidence(k0),
-    evidence(k1),
-    evidence({}),
-    evidence({}),
-  ];
+  const byPeriod = (
+    k0: Record<string, readonly string[]>,
+    k1: Record<string, readonly string[]> = {},
+  ) => [evidence(k0), evidence(k1), evidence({}), evidence({})];
 
   it('lowers k0 for the people of the project (and k1 if they were in it) and marks the project', () => {
     const plans = ten.map((id) => planOf(id));
@@ -96,7 +97,10 @@ describe('applyProjectDecline', () => {
     ];
     const result = applyProjectDecline(
       plans,
-      byPeriod({ p0: ['PAY-1'], p1: ['PAY-2'], late: ['PAY-3'], p4: ['PAY-4'] }, { late: ['PAY-5'] }),
+      byPeriod(
+        { p0: ['PAY-1'], p1: ['PAY-2'], late: ['PAY-3'], p4: ['PAY-4'] },
+        { late: ['PAY-5'] },
+      ),
       lcg(1),
     );
     const late = result.find((plan) => plan.accountId === 'late')!;

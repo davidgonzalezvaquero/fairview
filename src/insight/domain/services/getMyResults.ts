@@ -14,7 +14,11 @@ export interface GetMyResultsDependencies {
 const newestFirst = (left: MyResultRowView, right: MyResultRowView): number =>
   right.periodTo.localeCompare(left.periodTo) || left.reviewName.localeCompare(right.reviewName);
 
-const toRow = (review: Review, actorAccountId: string, reviewData: ReviewInsightData): MyResultRowView => {
+const toRow = (
+  review: Review,
+  actorAccountId: string,
+  reviewData: ReviewInsightData,
+): MyResultRowView => {
   const group = groupAnswersByPerson(reviewData)(actorAccountId);
   return {
     reviewId: review.id,
@@ -49,12 +53,18 @@ export const getMyResults = async (
     closed.map((review) => review.id),
   );
   const mine = closed.filter((review) =>
-    (participantsOf.get(review.id) ?? []).some((participant) => participant.accountId === actorAccountId),
+    (participantsOf.get(review.id) ?? []).some(
+      (participant) => participant.accountId === actorAccountId,
+    ),
   );
   if (mine.length === 0) return ok({ results: [] });
   const dataOf = await dependencies.data.loadReviewsData(mine.map((review) => review.id));
   const rows = mine.map((review) =>
-    toRow(review, actorAccountId, dataOf.get(review.id) ?? { participants: [], assignments: [], answers: [] }),
+    toRow(
+      review,
+      actorAccountId,
+      dataOf.get(review.id) ?? { participants: [], assignments: [], answers: [] },
+    ),
   );
   return ok({ results: rows.sort(newestFirst) });
 };

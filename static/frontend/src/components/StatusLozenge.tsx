@@ -1,7 +1,7 @@
 import Lozenge from '@atlaskit/lozenge';
 import type { ReviewStatus } from '@shared/types';
 import type { ReactElement } from 'react';
-import { statusLabel } from '../features/reviews/utils/format';
+import { statusLabel } from '../utils/reviewFormat';
 
 const APPEARANCE = {
   DRAFT: 'default',

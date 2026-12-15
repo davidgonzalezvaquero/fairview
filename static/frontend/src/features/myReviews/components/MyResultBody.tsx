@@ -2,10 +2,10 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { MyResultDetailView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { KpiTile } from '../../../components/KpiTile';
 import { KpiStrip } from '../../../components/KpiStrip';
-import { SummaryByRovo } from '../../insights/summary/SummaryByRovo';
-import { formatValue } from '../../insights/utils/format';
+import { KpiTile } from '../../../components/KpiTile';
+import { SummaryByRovo } from '../../../components/SummaryByRovo';
+import { formatValue } from '../../../utils/metricFormat';
 import { SelfVsPeers } from './SelfVsPeers';
 
 export interface MyResultBodyProps {

@@ -1,13 +1,9 @@
 import Resolver from '@forge/resolver';
-import { logRejection } from '../../answer/resolvers/logFailure';
+import { logRejection } from '../../shared/resolvers/logFailure';
 import { assertNoPeerAuthorLeak } from '../../shared/anonymity';
 import { logError } from '../../shared/logError';
 import { err, ok } from '../../shared/result';
-import type {
-  ListTeamReviewsRequest,
-  ListTeamReviewsResponse,
-  Result,
-} from '../../shared/types';
+import type { ListTeamReviewsRequest, ListTeamReviewsResponse, Result } from '../../shared/types';
 import { listTeamReviews } from '../domain/services/listTeamReviews';
 import { sqlInsightReviewRepository } from '../infrastructure/sqlInsightReviewRepository';
 import { guardInsightViewer } from './guardInsightViewer';

@@ -51,7 +51,11 @@ jest.mock('../../../evidence/infrastructure/sqlEvidenceRepository', () => ({
 }));
 jest.mock('../../../rovo/infrastructure/evidenceSources', () => ({ evidenceSources: [] }));
 jest.mock('../../infrastructure/sqlAnswerRepository', () => ({
-  sqlAnswerRepository: { listAnswers: jest.fn(), saveAnswer: jest.fn() },
+  sqlAnswerRepository: {
+    listAnswers: jest.fn(),
+    countAnswersByAssignmentIds: jest.fn(),
+    saveAnswer: jest.fn(),
+  },
 }));
 jest.mock('../../infrastructure/sqlPendingWorkRepository', () => ({
   sqlPendingWorkRepository: {
@@ -112,6 +116,7 @@ beforeEach(() => {
   jest.mocked(sqlReviewerAssignmentRepository.findAssignment).mockResolvedValue(assignment);
   jest.mocked(sqlReviewerAssignmentRepository.listByReviewer).mockResolvedValue([assignment]);
   jest.mocked(sqlAnswerRepository.listAnswers).mockResolvedValue([answer]);
+  jest.mocked(sqlAnswerRepository.countAnswersByAssignmentIds).mockResolvedValue(new Map());
   jest.mocked(sqlAnswerRepository.saveAnswer).mockResolvedValue(answer);
   jest.mocked(sqlPendingWorkRepository.listUndismissedClosedReviews).mockResolvedValue([]);
   jest.mocked(sqlPendingWorkRepository.dismissClosedReview).mockResolvedValue(undefined);

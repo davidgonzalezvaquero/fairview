@@ -1,12 +1,6 @@
 import { invoke as bridgeInvoke } from '@forge/bridge';
 
-/**
- * `invoke` with a one-shot prefetch: the entry point starts the first calls of a screen
- * while React and the current user are still loading, and the screen picks up that
- * request instead of starting its own. Permissions stay in the resolvers: a prefetch
- * is the same call the screen would make.
- */
-
+/** Forge may wrap the resolver result in `{ body }`; `unwrapResponse` handles both. */
 type BridgeResponse<T> = T | { readonly body: T };
 
 interface Prefetched {
@@ -35,6 +29,12 @@ export const prefetchInvoke = (functionKey: string, payload: object = {}): void 
   prefetched.set(key, { startedAt: Date.now(), response });
 };
 
+/**
+ * `invoke` with a one-shot prefetch: the entry point starts the first calls of a screen
+ * while React and the current user are still loading, and the screen picks up that
+ * request instead of starting its own. Permissions stay in the resolvers: a prefetch
+ * is the same call the screen would make.
+ */
 export const invoke = <Payload extends object, T>(
   functionKey: string,
   payload: Payload,

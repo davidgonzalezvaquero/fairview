@@ -122,6 +122,16 @@ export const makeDependencies = (
     },
     answers: {
       listAnswers: jest.fn(async (id: string) => answers.filter((a) => a.assignmentId === id)),
+      countAnswersByAssignmentIds: jest.fn(
+        async (assignmentIds: readonly string[], questionIds: readonly string[]) =>
+          new Map(
+            assignmentIds.map((id) => [
+              id,
+              answers.filter((a) => a.assignmentId === id && questionIds.includes(a.questionId))
+                .length,
+            ]),
+          ),
+      ),
       saveAnswer: jest.fn(async (saved: Answer) => saved),
     },
     names: {

@@ -1,5 +1,6 @@
 import Resolver from '@forge/resolver';
 import { guardHrAdmin } from '../../identity/resolvers/guardHrAdmin';
+import { logFailure, logRejection } from '../../shared/resolvers/logFailure';
 import { listCompetencies } from '../../review/domain/services/listCompetencies';
 import { sqlCompetencyRepository } from '../../review/infrastructure/sqlReviewRepository';
 import { err } from '../../shared/result';
@@ -13,10 +14,7 @@ resolver.define<SuggestQuestionsRequest, Result<SuggestQuestionsResponse>>(
   'suggestQuestions',
   async ({ payload }) => {
     const guard = await guardHrAdmin();
-    if (!guard.ok) {
-      console.error('suggestQuestions rejected', guard.error.code);
-      return guard;
-    }
+    if (!guard.ok) return logRejection('suggestQuestions', guard);
     try {
       const { brief, changes, keep, count } = payload;
       const result = await suggestQuestions(
@@ -26,13 +24,11 @@ resolver.define<SuggestQuestionsRequest, Result<SuggestQuestionsResponse>>(
           listCompetencies: () => listCompetencies({ competencies: sqlCompetencyRepository }),
         },
       );
-      // The message is a fixed reason (never request or model text).
-      if (!result.ok)
-        console.error('suggestQuestions rejected', result.error.code, result.error.message);
-      return result;
-    } catch {
-      // Fixed message: the request text and the model output never reach the logs.
-      console.error('suggestQuestions failed', 'INTERNAL_ERROR');
+      // Rejection messages are fixed reasons (never request or model text).
+      return logRejection('suggestQuestions', result);
+    } catch (error) {
+      // Only the error name and code are logged: request text and model output never are.
+      logFailure('suggestQuestions', error);
       return err('INTERNAL_ERROR', 'Rovo unavailable');
     }
   },

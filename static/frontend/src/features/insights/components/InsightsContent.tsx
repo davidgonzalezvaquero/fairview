@@ -4,7 +4,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import SectionMessage from '@atlaskit/section-message/message';
 import type { ReviewInsightsView, ReviewThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
-import type { RemoteResult } from '../hooks/useRemoteResult';
+import type { RemoteResult } from '../../../hooks/useRemoteResult';
 import { InsightKpis } from './InsightKpis';
 import { ProjectHeatmap } from './ProjectHeatmap';
 import { RatingsByUser } from './RatingsByUser';

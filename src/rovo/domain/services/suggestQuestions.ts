@@ -10,7 +10,7 @@ const MAX_CHANGES = 5;
 const MAX_CHANGE = 300;
 const MAX_KEEP = 30;
 const MAX_KEEP_TITLE = 500;
-const COUNTS: readonly unknown[] = [5, 8, 10];
+const COUNTS: readonly number[] = [5, 8, 10];
 
 export interface SuggestQuestionsDependencies {
   readonly rovo: RovoAuthoringGateway;
@@ -56,11 +56,12 @@ export const suggestQuestions = async (
     cleanBrief.length > MAX_BRIEF ||
     !cleanChanges ||
     !cleanKeep ||
+    typeof count !== 'number' ||
     !COUNTS.includes(count)
   ) {
     return invalid();
   }
-  const total = count as number;
+  const total = count;
 
   try {
     const existingCompetencies = await dependencies.listCompetencies();

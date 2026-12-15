@@ -20,7 +20,7 @@ const MIN_PEERS = 3;
  * ordered by name so the order says nothing about the Peer labels. Afterwards:
  * only whether the self-review and how many peer reviews were submitted. Below 3 peers the
  * peer progress is left out: `1 of 1` would tell HR, who saw the names in Draft, that this
- * peer has answered (D-03; user decision, 2026-12-05).
+ * peer has answered (D-03).
  */
 export const buildPersonPeers = (
   status: ReviewStatus,

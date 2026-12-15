@@ -3,6 +3,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { AssessmentFormView } from '@shared/types';
 import type { ReactElement } from 'react';
+import { formatOwner } from '../utils/formatOwner';
 import { formatShortDate } from '../utils/formatShortDate';
 import { EvidenceSourceLabel } from './EvidenceSourceLabel';
 import type { EvidenceSuggestionsState } from './useEvidenceSuggestions';
@@ -15,8 +16,8 @@ export interface EvidenceIntroProps {
 }
 
 export const EvidenceIntro = (props: EvidenceIntroProps): ReactElement => {
-  const { type, revieweeName, periodFrom, periodTo } = props.assessment;
-  const owner = type === 'SELF' ? 'Your' : `${revieweeName.split(' ')[0]}'s`;
+  const { periodFrom, periodTo } = props.assessment;
+  const owner = formatOwner(props.assessment, { capitalized: true });
   const [from, to] = [formatShortDate(periodFrom), formatShortDate(periodTo)];
   const { status, items, selectedByRovo } = props.suggestions;
   const isRovo = status === 'ready' && selectedByRovo && items.length > 0;

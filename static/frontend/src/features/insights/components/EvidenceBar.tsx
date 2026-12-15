@@ -3,7 +3,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { ReactElement } from 'react';
 import { brand, chartColors } from '../../../components/chartTokens';
-import { formatPercent } from '../utils/format';
+import { formatPercent } from '../../../utils/metricFormat';
 
 export interface EvidenceBarProps {
   /** Reviewed person, for the tooltip text. */

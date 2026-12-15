@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
-import { guardReviewer } from '../../answer/resolvers/guardReviewer';
-import { logRejection } from '../../answer/resolvers/logFailure';
+import { guardReviewer } from '../../identity/resolvers/guardReviewer';
+import { logRejection } from '../../shared/resolvers/logFailure';
 import { assertNoPeerAuthorLeak } from '../../shared/anonymity';
 import { logError } from '../../shared/logError';
 import { err } from '../../shared/result';

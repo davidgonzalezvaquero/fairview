@@ -9,7 +9,7 @@ import { toPersonPath, type PersonRoute } from '../../../types/personRoute';
 import { toReviewPath, toTeamReviewPath } from '../../../types/reviewRoute';
 import { INSIGHTS_PATH, REVIEWS_PATH } from '../../../types/sectionPaths';
 import { usePersonPosition } from '../hooks/usePersonPosition';
-import { useRemoteResult } from '../hooks/useRemoteResult';
+import { useRemoteResult } from '../../../hooks/useRemoteResult';
 import { AnswersBody } from './AnswersBody';
 import { AnswersHeader } from './AnswersHeader';
 import { PersonPager } from './PersonPager';

@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
-import { guardReviewer } from '../../answer/resolvers/guardReviewer';
-import { logFailure, logRejection } from '../../answer/resolvers/logFailure';
+import { guardReviewer } from '../../identity/resolvers/guardReviewer';
+import { logFailure, logRejection } from '../../shared/resolvers/logFailure';
 import { err } from '../../shared/result';
 import type { Result, SuggestEvidenceRequest, SuggestEvidenceResponse } from '../../shared/types';
 import { suggestEvidence } from '../domain/services/suggestEvidence';

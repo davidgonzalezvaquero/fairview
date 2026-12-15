@@ -9,7 +9,11 @@ const period = { periodFrom: '2027-01-01', periodTo: '2027-04-01' };
 
 const participants = (teams: Record<string, number>): readonly Participant[] =>
   Object.entries(teams).flatMap(([teamId, count]) =>
-    Array.from({ length: count }, (_, i) => ({ reviewId: 'r', accountId: `${teamId}${i}`, teamId })),
+    Array.from({ length: count }, (_, i) => ({
+      reviewId: 'r',
+      accountId: `${teamId}${i}`,
+      teamId,
+    })),
   );
 
 const signal = (accountId: string): CollaborationSignal => ({
@@ -39,9 +43,15 @@ describe('createSignalsSnapshot', () => {
   });
 
   it('never returns the reviewed person as their own collaborator', async () => {
-    const gateway: CollaborationSignalsGateway = { findCollaborators: async () => ['a', 'b'].map(signal) };
+    const gateway: CollaborationSignalsGateway = {
+      findCollaborators: async () => ['a', 'b'].map(signal),
+    };
     const snapshot = createSignalsSnapshot(gateway, ['a', 'b']);
-    const result = await snapshot.findCollaborators({ ...period, revieweeId: 'a', candidateIds: ['a', 'b'] });
+    const result = await snapshot.findCollaborators({
+      ...period,
+      revieweeId: 'a',
+      candidateIds: ['a', 'b'],
+    });
     expect(result.map((s) => s.accountId)).toEqual(['b']);
   });
 });
@@ -53,7 +63,10 @@ describe('assignSamplePeers', () => {
 
   const run = async () => {
     const findCollaborators = jest.fn(async () => [] as CollaborationSignal[]);
-    const sets = [everyone, withoutLate, withoutAnyLate].map((set) => ({ key: participantSetKey(set), participants: set }));
+    const sets = [everyone, withoutLate, withoutAnyLate].map((set) => ({
+      key: participantSetKey(set),
+      participants: set,
+    }));
     const result = await assignSamplePeers(sets, period, {
       collaborators: { findCollaborators },
       ids: sequentialIds(),

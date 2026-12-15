@@ -6,7 +6,7 @@ const latestDay = (candidate: EvidenceCandidate): string =>
 
 /**
  * SAMPLE DATA ONLY: a deliberate exception to AGENTS.md rule 8 (evidence only of the period),
- * approved on 2026-12-14. Older sample periods usually have no Jira issue, so a person with none
+ * approved in D-07. Older sample periods usually have no Jira issue, so a person with none
  * in a period gets their other issues (any period, most recent first), and the same link may
  * repeat across sample reviews. Real reviews never do this.
  */

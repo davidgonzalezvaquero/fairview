@@ -9,8 +9,7 @@ import {
 import { listPeerComments } from './listPeerComments';
 import { loadInsightContext, type InsightReadDependencies } from './loadInsightContext';
 import { selectInsightPeople } from './selectInsightPeople';
-
-const MIN_PEOPLE = 3;
+import { MIN_PEOPLE } from '../thresholds';
 
 const hidden = (): Result<ReviewThemesView> => ok({ hidden: true, themes: [] });
 
@@ -21,7 +20,7 @@ export type ReviewThemeDependencies = InsightReadDependencies & ReviewThemeGener
 /**
  * Only for a Closed review: the comments of an Open one still change. The themes are found
  * once for the whole review and stored; filters only count the mentions in scope, so they
- * never call the LLM (D-16, revised 2026-12-02).
+ * never call the LLM (D-16).
  */
 export const getReviewThemes = async (
   input: GetReviewThemesRequest & { readonly viewer: InsightViewer },

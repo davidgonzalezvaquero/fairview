@@ -10,7 +10,7 @@ import TextField from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
 import type { TeamView } from '@shared/types';
 import { useState, type ReactElement } from 'react';
-import { atlaskitIcon } from './atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 import { AppEmptyState } from '../../../components/AppEmptyState';
 import { TeamCard } from '../../../components/TeamCard';
 

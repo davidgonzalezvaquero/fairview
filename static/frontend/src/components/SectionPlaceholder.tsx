@@ -10,6 +10,7 @@ const LABELS: Readonly<Record<MenuKey, string>> = {
   settings: 'Settings',
 };
 
+/** Fallback title for a menu entry that has no page. */
 export const SectionPlaceholder = ({ section }: { readonly section: MenuKey }): ReactElement => (
   <Heading as="h2" size="large">
     {LABELS[section]}

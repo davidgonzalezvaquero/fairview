@@ -18,10 +18,14 @@ import {
 import type { TooltipContentProps } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import { chartColors } from '../../../components/chartTokens';
-import { formatValue } from '../../insights/utils/format';
+import { formatValue } from '../../../utils/metricFormat';
 import { changeText, competencyPoints, lastValue } from '../utils/format';
 import type { CompetencyPoint } from '../utils/format';
 import { ChartTooltipContent } from './ChartTooltipContent';
+
+/** More period labels than this no longer fit side by side (`Q2 '26`) and are tilted. */
+const MAX_FLAT_LABELS = 3;
+const CHART_HEIGHT = 200;
 
 const PointTooltip = ({
   active,
@@ -57,8 +61,7 @@ export interface CompetencyMiniChartProps {
 
 /** One competency: Self dashed amber, Peers solid teal with dots. Decorative; the table has the values. */
 export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps): ReactElement => {
-  // More than three `Q2 '26` labels do not fit side by side in a small chart: tilt them.
-  const tilted = reviews.length > 3;
+  const tilted = reviews.length > MAX_FLAT_LABELS;
   return (
     <Box xcss={styles.card}>
       <Stack space="space.100">
@@ -75,7 +78,7 @@ export const CompetencyMiniChart = ({ row, reviews }: CompetencyMiniChartProps):
             )}
           </Inline>
         </Inline>
-        <ResponsiveContainer width="100%" height={200}>
+        <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
           <LineChart
             accessibilityLayer={false}
             data={[...competencyPoints(reviews, row)]}

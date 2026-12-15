@@ -37,7 +37,10 @@ describe('getCurrentUser resolver', () => {
     const config = jest.requireMock('../../infrastructure/sqlAppConfigStore') as {
       sqlAppConfigStore: Record<string, unknown>;
     };
-    config.sqlAppConfigStore.getHrAccess = jest.fn(async () => ({ hrGroups: [], includeJiraAdmins: true }));
+    config.sqlAppConfigStore.getHrAccess = jest.fn(async () => ({
+      hrGroups: [],
+      includeJiraAdmins: true,
+    }));
     const roles = jest.requireMock('../../infrastructure/sqlParticipantRoleRepository') as {
       sqlParticipantRoleRepository: Record<string, unknown>;
     };

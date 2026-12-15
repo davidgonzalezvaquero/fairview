@@ -45,7 +45,9 @@ export interface WizardStepsProps {
   readonly onSelect: (index: number) => void;
 }
 
-const titleColor = (isActive: boolean, isVisited: boolean) => {
+type TitleColor = 'color.text.brand' | 'color.text' | 'color.text.subtle';
+
+const titleColor = (isActive: boolean, isVisited: boolean): TitleColor => {
   if (isActive) return 'color.text.brand';
   return isVisited ? 'color.text' : 'color.text.subtle';
 };

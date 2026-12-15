@@ -1,6 +1,7 @@
 import { view } from '@forge/bridge';
 import type { Navigation, NavigationLocation, NavigationPort } from '../ports/NavigationPort';
 import { createMemoryNavigation } from './memoryNavigation';
+
 /** The host may call back with `(location, action)` (history v4) or `{ location, action }` (v5). */
 type HistoryUpdate =
   | (NavigationLocation & { readonly location?: undefined })
@@ -18,6 +19,7 @@ const connectHost = async (): Promise<Navigation> => {
     current = { pathname, search, state, isBack: kind === 'POP' };
     listeners.forEach((listener) => listener(current));
   };
+  // The bridge types only one of the two callback shapes, so the listener is cast to it.
   history.listen(onChange as unknown as Parameters<typeof history.listen>[0]);
 
   return {

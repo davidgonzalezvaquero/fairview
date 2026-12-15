@@ -9,6 +9,8 @@ import type { ReactElement } from 'react';
 import { brand } from '../../../components/chartTokens';
 
 const HEIGHT = 72;
+/** Keeps a tiny non-zero value visible as a bar. */
+const MIN_BAR_HEIGHT = 3;
 
 // Columns share the card width.
 const styles = cssMap({
@@ -52,7 +54,7 @@ const Legend = (): ReactElement => (
 export const MiniBars = ({ values, compare, labels, format }: MiniBarsProps): ReactElement => {
   const peak = Math.max(0, ...[...values, ...(compare ?? [])].map((v) => Math.abs(v ?? 0)));
   const heightOf = (value: number | null): number =>
-    value === null || peak === 0 ? 0 : Math.max(3, (Math.abs(value) / peak) * HEIGHT);
+    value === null || peak === 0 ? 0 : Math.max(MIN_BAR_HEIGHT, (Math.abs(value) / peak) * HEIGHT);
   const bar = (value: number | null, x: string, width: string, fill: string): ReactElement => (
     <rect
       x={x}

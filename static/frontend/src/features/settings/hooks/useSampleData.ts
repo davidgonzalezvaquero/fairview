@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SampleDataStatusResponse } from '@shared/types';
 import type { SampleDataApi } from '../../../ports/SampleDataApi';
+import { logClientError } from '../../../utils/logClientError';
 
 export interface SampleDataState {
   readonly status?: SampleDataStatusResponse;
@@ -30,7 +31,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
       if (result.ok) setStatus(result.value);
       else setLoadError(result.error.message);
     } catch (cause: unknown) {
-      console.error('getSampleDataStatus failed', cause);
+      logClientError('getSampleDataStatus failed', cause);
       setLoadError('Unable to load the sample data');
     }
   }, [api]);
@@ -72,7 +73,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
           }
         })
         .catch((cause: unknown) => {
-          console.error('addSampleData failed', cause);
+          logClientError('addSampleData failed', cause);
           setMessage({ kind: 'error', text: ADD_ERROR });
         })
         .finally(() => setIsAdding(false));
@@ -94,7 +95,7 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
         }
       })
       .catch((cause: unknown) => {
-        console.error('removeSampleData failed', cause);
+        logClientError('removeSampleData failed', cause);
         setMessage({ kind: 'error', text: REMOVE_ERROR });
       })
       .finally(() => setIsRemoving(false));

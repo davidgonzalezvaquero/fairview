@@ -1,14 +1,17 @@
 import type { ReviewStatus } from '@shared/types';
 import { useCallback, useState } from 'react';
-import { DEFAULT_SORT, type ReviewSort } from '../utils/reviewList';
+import { DEFAULT_SORT, isReviewSortKey, type ReviewSort } from '../utils/reviewList';
 
 const STORAGE_KEY = 'fairview:sort:reviews';
-const KEYS: readonly string[] = ['name', 'status', 'period', 'people', 'completed'];
 
-const isSort = (value: unknown): value is ReviewSort => {
-  const sort = value as Partial<ReviewSort> | null;
-  return KEYS.includes(sort?.key ?? '') && (sort?.order === 'ASC' || sort?.order === 'DESC');
-};
+/** The stored value comes from localStorage: check its shape before trusting it. */
+const isSort = (value: unknown): value is ReviewSort =>
+  typeof value === 'object' &&
+  value !== null &&
+  'key' in value &&
+  isReviewSortKey(value.key) &&
+  'order' in value &&
+  (value.order === 'ASC' || value.order === 'DESC');
 
 const readSort = (): ReviewSort => {
   try {

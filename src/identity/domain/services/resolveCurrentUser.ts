@@ -1,6 +1,6 @@
 import type { AppRole, CurrentUserView, JiraIdentity } from '../../../shared/types';
 import type { AppConfigStore, ParticipantRoleRepository } from '../ports';
-import { isHrAdmin } from './requireHrAdmin';
+import { isHrAdmin } from './isHrAdmin';
 import { resolveMenuForUser } from './resolveMenuForUser';
 
 export interface ResolveCurrentUserDependencies {

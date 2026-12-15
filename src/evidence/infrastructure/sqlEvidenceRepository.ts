@@ -1,6 +1,7 @@
 import { sql, type UpdateQueryResponse } from '@forge/sql';
 import type { Evidence, EvidenceType } from '../domain/entities';
 import type { EvidenceRepository } from '../domain/ports';
+import { inClause } from '../../shared/infrastructure/sql/inClause';
 
 interface EvidenceRow {
   readonly id: string;
@@ -15,7 +16,7 @@ interface EvidenceRow {
 
 const selectByAnswerIds = (count: number): string =>
   `SELECT id, answer_id, type, external_id, title, url, suggested_by_rovo
-  FROM evidence WHERE answer_id IN (${Array.from({ length: count }, () => '?').join(', ')})
+  FROM evidence WHERE answer_id IN ${inClause(count)}
   ORDER BY answer_id, id`;
 const DELETE_BY_ANSWER_ID = `DELETE FROM evidence WHERE answer_id = ?`;
 const INSERT_EVIDENCE = `INSERT INTO evidence

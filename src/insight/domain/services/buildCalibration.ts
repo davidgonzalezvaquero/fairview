@@ -1,7 +1,6 @@
 import type { CalibrationGroupView, ReviewInsightData, ReviewerCalibrationView } from '../entities';
 import { listPeerEligibleReviewees } from './listPeerEligibleReviewees';
-
-const MIN_REVIEWERS = 3;
+import { MIN_PEOPLE } from '../thresholds';
 
 /**
  * Participation in peer reviews by the reviewers' team (D-14). No reviewer is ever listed,
@@ -34,8 +33,8 @@ export const buildCalibration = (input: {
   const teamIds = [...new Set(given.flatMap((item) => item.group ?? []))];
   const remainder = reviewersIn(undefined);
   if (
-    (remainder > 0 && remainder < MIN_REVIEWERS) ||
-    teamIds.some((teamId) => reviewersIn(teamId) < MIN_REVIEWERS)
+    (remainder > 0 && remainder < MIN_PEOPLE) ||
+    teamIds.some((teamId) => reviewersIn(teamId) < MIN_PEOPLE)
   ) {
     return { groups: [] };
   }

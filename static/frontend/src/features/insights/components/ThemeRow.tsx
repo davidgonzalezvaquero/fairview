@@ -9,7 +9,7 @@ import { token } from '@atlaskit/tokens';
 import type { ReviewThemeView, ThemeScopeView, ThemeTone } from '@shared/types';
 import type { ReactElement } from 'react';
 import { RovoItemCard } from '../../../components/RovoItemCard';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const CheckMark = atlaskitIcon(CheckMarkModule);
 const ArrowUp = atlaskitIcon(ArrowUpModule);

@@ -3,7 +3,7 @@ import type {
   AssignmentRepository,
   IdProvider,
   RandomSource,
-  TeamworkGraphGateway,
+  CollaborationSignalsGateway,
 } from '../../../assignment/domain/ports';
 import type { PersonKeyProvider } from '../../../insight/domain/ports';
 import type { ParticipantRepository, UserNameReader } from '../../../participant/domain/ports';
@@ -18,7 +18,7 @@ export interface SetParticipantManagerDependencies {
   readonly participants: ParticipantRepository;
   readonly names: UserNameReader;
   readonly assignments: Pick<AssignmentRepository, 'listActivePeers' | 'replaceAssignments'>;
-  readonly collaborators: TeamworkGraphGateway;
+  readonly collaborators: CollaborationSignalsGateway;
   readonly ids: IdProvider;
   readonly random: RandomSource;
   readonly keys: PersonKeyProvider;

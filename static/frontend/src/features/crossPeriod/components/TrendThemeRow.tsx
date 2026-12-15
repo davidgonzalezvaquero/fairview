@@ -10,7 +10,7 @@ import { token } from '@atlaskit/tokens';
 import type { CrossPeriodThemeView, ThemeTone, ThemeTrend } from '@shared/types';
 import type { ReactElement } from 'react';
 import { RovoItemCard } from '../../../components/RovoItemCard';
-import { atlaskitIcon } from '../../reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from '../../../components/atlaskitIcon';
 
 const ArrowUp = atlaskitIcon(ArrowUpRightModule);
 const ArrowRight = atlaskitIcon(ArrowRightModule);

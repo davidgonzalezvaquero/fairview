@@ -5,9 +5,9 @@ import {
   graphStatusCode,
 } from '../../shared/infrastructure/graphErrorCode';
 import { sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
-import { assertAccountId, mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
+import { toUserAri } from '../../shared/infrastructure/teamworkGraph';
+import { mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
 
-const USER_ARI_PREFIX = 'ari:cloud:identity::user/';
 const GOALS_FIELD = 'atlassianUserGoalsAndProjects';
 
 // TODO(D-10): goals have no period filter, and without `roles` the curated query also
@@ -37,7 +37,7 @@ interface GoalsResponse {
 }
 
 const listGoalIds = async (accountId: string): Promise<ReadonlySet<string>> => {
-  const userId = `${USER_ARI_PREFIX}${assertAccountId(accountId)}`;
+  const userId = toUserAri(accountId);
   const goals = new Set<string>();
   let after: string | undefined;
 

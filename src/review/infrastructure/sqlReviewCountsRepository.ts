@@ -1,5 +1,7 @@
 import { sql } from '@forge/sql';
 import type { AssignmentStatus, AssignmentType } from '../../shared/types';
+import { inClause } from '../../shared/infrastructure/sql/inClause';
+import { NO_REVIEW_COUNTS } from '../domain/entities';
 import type { ReviewCounts, ReviewCountsRepository } from '../domain/ports';
 
 interface PeopleRow {
@@ -12,27 +14,17 @@ interface AssignmentRow extends PeopleRow {
   readonly status: AssignmentStatus;
 }
 
-const placeholders = (count: number): string => Array.from({ length: count }, () => '?').join(', ');
-
 /** Only persisted participants: listing never depends on the team directory. */
 const COUNT_PEOPLE = (count: number): string => `SELECT review_id, COUNT(*) AS total
-  FROM participants WHERE review_id IN (${placeholders(count)})
+  FROM participants WHERE review_id IN ${inClause(count)}
   GROUP BY review_id`;
 
 /** Completion comes from the persisted assignment status, never from the UI or the answers. */
 const COUNT_ASSIGNMENTS = (
   count: number,
 ): string => `SELECT review_id, type, status, COUNT(*) AS total
-  FROM assignments WHERE review_id IN (${placeholders(count)}) AND removed_at IS NULL
+  FROM assignments WHERE review_id IN ${inClause(count)} AND removed_at IS NULL
   GROUP BY review_id, type, status`;
-
-const ZERO: ReviewCounts = {
-  peopleCount: 0,
-  submittedSelf: 0,
-  expectedSelf: 0,
-  submittedPeers: 0,
-  expectedPeers: 0,
-};
 
 const addAssignments = (counts: ReviewCounts, row: AssignmentRow): ReviewCounts => {
   const total = Number(row.total);
@@ -57,7 +49,7 @@ const addAssignments = (counts: ReviewCounts, row: AssignmentRow): ReviewCounts 
  */
 export const sqlReviewCountsRepository: ReviewCountsRepository = {
   async countByReview(reviewIds) {
-    const counts = new Map<string, ReviewCounts>(reviewIds.map((id) => [id, ZERO]));
+    const counts = new Map<string, ReviewCounts>(reviewIds.map((id) => [id, NO_REVIEW_COUNTS]));
     if (reviewIds.length === 0) return counts;
 
     const people = await sql

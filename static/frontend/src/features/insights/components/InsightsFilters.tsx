@@ -3,7 +3,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import type { InsightsFilter, ReviewInsightsView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { FilterSelect } from './FilterSelect';
+import { FilterSelect } from '../../../components/FilterSelect';
 
 const styles = cssMap({ select: { width: '200px' } });
 

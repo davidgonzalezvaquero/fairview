@@ -10,7 +10,7 @@ import { StatusLozenge } from '../../../components/StatusLozenge';
 import { TextLink } from '../../../components/TextLink';
 import type { AppHref } from '../../../hooks/useAppHref';
 import { toReviewPath } from '../../../types/reviewRoute';
-import { formatPeriod } from '../utils/format';
+import { formatPeriod } from '../../../utils/reviewFormat';
 import type { SortOrder } from '../utils/reviewList';
 import { CompletionBar } from './CompletionBar';
 

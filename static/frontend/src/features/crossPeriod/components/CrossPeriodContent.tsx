@@ -5,7 +5,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import type { CrossPeriodInsightsView, CrossPeriodThemesView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { AppEmptyState } from '../../../components/AppEmptyState';
-import type { RemoteResult } from '../../insights/hooks/useRemoteResult';
+import type { RemoteResult } from '../../../hooks/useRemoteResult';
 import { CompetencyTrend } from './CompetencyTrend';
 import { CrossPeriodKpis } from './CrossPeriodKpis';
 import { TeamTrend } from './TeamTrend';

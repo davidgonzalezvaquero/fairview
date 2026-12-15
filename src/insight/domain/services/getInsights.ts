@@ -8,6 +8,10 @@ import { buildHeatmap } from './buildThemesAndHeatmap';
 import { loadInsightContext, type InsightReadDependencies } from './loadInsightContext';
 import { restrictInsightData, selectInsightPeople } from './selectInsightPeople';
 
+/**
+ * Insights of one launched review for a viewer, limited to their scope and filters. Peer data
+ * is aggregated only above the anonymity threshold; nothing identifies a reviewer (D-03).
+ */
 export const getInsights = async (
   input: GetInsightsRequest & { readonly viewer: InsightViewer },
   dependencies: InsightReadDependencies,
@@ -42,6 +46,7 @@ export const getInsights = async (
   const aggregates = aggregated.value;
   const visible = !aggregates.aggregatesHidden;
   const questions = visible ? await dependencies.reviews.listQuestions(review.id) : [];
+  const selectedData = restrictInsightData(data, personIds);
 
   return ok({
     reviewId: review.id,
@@ -54,12 +59,12 @@ export const getInsights = async (
     filters,
     ...aggregates,
     competencies: visible
-      ? buildCompetencyPairs({ data: restrictInsightData(data, personIds), personIds, questions })
+      ? buildCompetencyPairs({ data: selectedData, personIds, questions })
       : undefined,
     projects:
       visible && projects
         ? buildHeatmap({
-            data: restrictInsightData(data, personIds),
+            data: selectedData,
             // The viewer's scope, without team or project filters (R3).
             reference: restrictInsightData(
               data,

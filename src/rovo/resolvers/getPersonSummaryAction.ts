@@ -1,4 +1,4 @@
-import { logFailure, logRejection } from '../../answer/resolvers/logFailure';
+import { logFailure, logRejection } from '../../shared/resolvers/logFailure';
 import { getPersonAnswers } from '../../insight/domain/services/getPersonAnswers';
 import type { InsightContext } from '../../insight/domain/services/loadInsightContext';
 import { insightReadDependencies } from '../../insight/resolvers/dependencies';

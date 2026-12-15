@@ -12,6 +12,9 @@ export interface RequestedHrAccess {
   readonly includeJiraAdmins?: unknown;
 }
 
+const isStringList = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string');
+
 /**
  * Only Jira administrators choose who the HR admins are: the fixed "Jira administrators"
  * option and/or existing Jira groups, at least one option checked (D-06).
@@ -29,11 +32,11 @@ export const saveHrGroup = async (
   if (typeof includeJiraAdmins !== 'boolean') {
     return err('VALIDATION_ERROR', 'Jira administrators option is required');
   }
-  if (!Array.isArray(rawGroups) || rawGroups.some((group) => typeof group !== 'string')) {
+  if (!isStringList(rawGroups)) {
     return err('VALIDATION_ERROR', 'Groups must be a list of names');
   }
   const hrGroups = Array.from(
-    new Set((rawGroups as string[]).map((group) => group.trim()).filter((group) => group !== '')),
+    new Set(rawGroups.map((group) => group.trim()).filter((group) => group !== '')),
   );
   if (!includeJiraAdmins && hrGroups.length === 0) {
     return err('VALIDATION_ERROR', 'Choose at least one option');

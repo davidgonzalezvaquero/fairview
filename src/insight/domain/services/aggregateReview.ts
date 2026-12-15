@@ -15,8 +15,8 @@ import {
   percentageOf,
 } from './calculateScores';
 import { groupAnswersByPerson, type PersonAnswerGroup } from './groupAnswersByPerson';
+import { MIN_PEOPLE } from '../thresholds';
 
-const MIN_PEOPLE = 3;
 /** Self minus peers above this warns (Improvements v3, 04). Rating itself below never does. */
 const GAP_WARNING_OVER = 1;
 

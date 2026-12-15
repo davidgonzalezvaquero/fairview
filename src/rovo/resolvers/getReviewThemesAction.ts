@@ -1,4 +1,4 @@
-import { logFailure, logRejection } from '../../answer/resolvers/logFailure';
+import { logFailure, logRejection } from '../../shared/resolvers/logFailure';
 import { getInsights } from '../../insight/domain/services/getInsights';
 import { getReviewThemes } from '../../insight/domain/services/getReviewThemes';
 import {

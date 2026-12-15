@@ -1,4 +1,5 @@
 import api, { type APIResponse } from '@forge/api';
+import { graphErrorCode } from '../../shared/infrastructure/graphErrorCode';
 import { isTransient, sendWithRetry } from '../../shared/infrastructure/retryTeamworkGraph';
 import type {
   ManagerEntry,
@@ -61,29 +62,6 @@ interface GraphResponse<T> {
     };
   }[];
 }
-
-const token = (value: unknown): string | undefined =>
-  (typeof value === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(value)) || typeof value === 'number'
-    ? String(value)
-    : undefined;
-
-/**
- * Failing field, error type and status, e.g. `TWG_customQuery_DataFetchingException_404`:
- * logError keeps it, never the message (D-03).
- */
-const graphErrorCode = (
-  errors: NonNullable<GraphResponse<unknown>['errors']>,
-  field: string,
-): string => {
-  const first = errors[0];
-  const extensions = first?.extensions;
-  const parts = [
-    token(first?.path?.[0]) ?? field,
-    token(extensions?.errorType ?? extensions?.classification),
-    token(extensions?.statusCode),
-  ].filter((part): part is string => part !== undefined);
-  return parts.length > 0 ? `TWG_${parts.join('_')}`.slice(0, 64) : 'TWG_ERROR';
-};
 
 interface Connection<N> {
   readonly edges?: readonly { readonly node?: N }[];

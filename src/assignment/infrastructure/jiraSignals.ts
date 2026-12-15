@@ -4,9 +4,8 @@ import {
   toUserAri,
   type GraphUserRef,
 } from '../../shared/infrastructure/teamworkGraph';
-import { mapWithLimit, SIGNAL_LIMITS, type Period } from './signalQuery';
-
-const DAY_MS = 86_400_000;
+import { DAY_MS, type Period } from '../../shared/infrastructure/queryPeriod';
+import { mapWithLimit, SIGNAL_LIMITS } from './signalQuery';
 
 const workItemsQuery = (operation: string, field: string): string => `
 query ${operation}($userId: ID!, $after: String) {

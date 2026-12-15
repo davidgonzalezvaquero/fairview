@@ -103,7 +103,9 @@ describe('My results entry points', () => {
   it.each(['getMyResults', 'getMyResultDetail'] as const)(
     '%s returns an error without throwing or logging ids',
     async (functionKey) => {
-      jest.mocked(sqlParticipantListReader.listParticipants).mockRejectedValue(new Error(`boom ${idOf(1)}`));
+      jest
+        .mocked(sqlParticipantListReader.listParticipants)
+        .mockRejectedValue(new Error(`boom ${idOf(1)}`));
       jest
         .mocked(sqlParticipantListReader.listParticipantsByReviews)
         .mockRejectedValue(new Error(`boom ${idOf(1)}`));

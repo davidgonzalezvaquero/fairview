@@ -4,9 +4,9 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import type { PersonSummaryView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { Card } from '../../../components/Card';
-import { RovoItemCard } from '../../../components/RovoItemCard';
-import { RovoSparkle } from '../../../components/RovoSparkle';
+import { Card } from './Card';
+import { RovoItemCard } from './RovoItemCard';
+import { RovoSparkle } from './RovoSparkle';
 
 interface SectionProps {
   readonly title: string;

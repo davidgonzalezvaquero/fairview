@@ -29,7 +29,9 @@ export const forgeBridgeFairviewApi: FairviewApi = {
     unwrapResponse(await invoke<HealthRequest, Result<HealthResponse>>('health', request ?? {})),
 
   getCurrentUser: async (): Promise<Result<CurrentUserView>> =>
-    unwrapResponse(await invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {})),
+    unwrapResponse(
+      await invoke<Record<string, never>, Result<CurrentUserView>>('getCurrentUser', {}),
+    ),
 
   listReviews: async (request?: ListReviewsRequest): Promise<Result<ListReviewsResponse>> =>
     unwrapResponse(

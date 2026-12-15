@@ -2,8 +2,8 @@ import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import type { ReactElement, ReactNode } from 'react';
-import { Card, type CardTone } from '../../../components/Card';
-import { CollapsibleCard } from '../../../components/CollapsibleCard';
+import { Card, type CardTone } from './Card';
+import { CollapsibleCard } from './CollapsibleCard';
 
 export interface SectionCardProps {
   readonly title: string;

@@ -7,7 +7,7 @@ import { Stack } from '@atlaskit/primitives/compiled/stack';
 import type { ReactElement, ReactNode } from 'react';
 import { cssMap } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
-import { atlaskitIcon } from '../features/reviewWizard/components/atlaskitIcon';
+import { atlaskitIcon } from './atlaskitIcon';
 import { useRememberedToggle } from '../hooks/useRememberedToggle';
 import { Card, type CardTone } from './Card';
 

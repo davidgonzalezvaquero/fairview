@@ -3,7 +3,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import type { CrossPeriodFilter, FilterOptionView } from '@shared/types';
 import type { ReactElement } from 'react';
-import { FilterSelect } from '../../insights/components/FilterSelect';
+import { FilterSelect } from '../../../components/FilterSelect';
 import { RangeSelect } from './RangeSelect';
 
 const styles = cssMap({ select: { width: '200px' } });

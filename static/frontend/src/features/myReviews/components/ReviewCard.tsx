@@ -9,7 +9,7 @@ import { token } from '@atlaskit/tokens';
 import type { MyReviewCardView } from '@shared/types';
 import type { ReactElement } from 'react';
 import { SampleLabel } from '../../../components/SampleLabel';
-import { formatDate, formatPeriod } from '../../reviews/utils/format';
+import { formatDate, formatPeriod } from '../../../utils/reviewFormat';
 import { TaskRow } from './TaskRow';
 
 const styles = cssMap({

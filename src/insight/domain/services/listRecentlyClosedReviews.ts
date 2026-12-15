@@ -1,6 +1,6 @@
 import type { Clock, InsightReviewRepository } from '../ports';
 
-// Provisional technical limit that bounds the cost of the retry sweep (block3.md).
+// Bounds the cost of the retry sweep; matches the 24 h of summary retries (D-08).
 const SWEEP_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /** ids of the reviews closed in the last 24 hours, for the hourly summary sweep. */
