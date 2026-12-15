@@ -1,4 +1,4 @@
-import { cssMap } from '@atlaskit/css';
+import { cssMap, cx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 import { keyframes } from '@compiled/react';
@@ -43,16 +43,30 @@ const styles = cssMap({
   content: {
     borderRadius: token('radius.medium'),
     backgroundColor: token('color.background.discovery'),
+  },
+  notice: {
     padding: token('space.150'),
+  },
+  card: {
+    padding: token('space.200'),
   },
 });
 
-/** Only while Rovo is generating; finished content uses `Card tone="rovo"`. */
-export const GeneratingBorder = ({ children }: { readonly children: ReactNode }): ReactElement => (
+export interface GeneratingBorderProps {
+  /** `notice` for status banners, `card` for a `Card tone="generating"`. */
+  readonly size?: 'notice' | 'card';
+  readonly children: ReactNode;
+}
+
+/**
+ * The single generative border of the app: use it (or `Card tone="generating"`, which wraps it)
+ * only while Rovo is generating; finished content uses `Card tone="rovo"`.
+ */
+export const GeneratingBorder = ({ size = 'notice', children }: GeneratingBorderProps): ReactElement => (
   <Box xcss={styles.frame}>
     <Box xcss={styles.ring} aria-hidden />
     <Box xcss={styles.surface}>
-      <Box xcss={styles.content}>{children}</Box>
+      <Box xcss={cx(styles.content, styles[size])}>{children}</Box>
     </Box>
   </Box>
 );

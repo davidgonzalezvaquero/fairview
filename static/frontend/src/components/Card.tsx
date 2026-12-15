@@ -2,6 +2,7 @@ import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 import type { ReactElement, ReactNode } from 'react';
+import { GeneratingBorder } from './GeneratingBorder';
 
 // Compiled only extracts cssMap rules used in the same file: keep styles next to their component.
 const styles = cssMap({
@@ -22,18 +23,6 @@ const styles = cssMap({
     backgroundColor: token('color.background.discovery'),
     padding: token('space.200'),
   },
-  // ADS rovo-ui generative border, only while Rovo generates: flat colors, clockwise from the top.
-  generating: {
-    borderWidth: token('border.width.selected'),
-    borderStyle: 'solid',
-    borderBlockStartColor: token('color.rovo.border.blue'),
-    borderInlineEndColor: token('color.rovo.border.purple'),
-    borderBlockEndColor: token('color.rovo.border.saffron'),
-    borderInlineStartColor: token('color.rovo.border.lime'),
-    borderRadius: token('radius.large'),
-    backgroundColor: token('color.background.discovery'),
-    padding: token('space.200'),
-  },
 });
 
 export type CardTone = 'default' | 'rovo' | 'generating';
@@ -45,6 +34,10 @@ export interface CardProps {
 }
 
 /** White surface with border and radius, as in the wireframe cards. */
-export const Card = ({ tone = 'default', children }: CardProps): ReactElement => (
-  <Box xcss={tone === 'default' ? styles.card : styles[tone]}>{children}</Box>
-);
+export const Card = ({ tone = 'default', children }: CardProps): ReactElement =>
+  tone === 'generating' ? (
+    // The animated generative border lives only in GeneratingBorder.
+    <GeneratingBorder size="card">{children}</GeneratingBorder>
+  ) : (
+    <Box xcss={tone === 'default' ? styles.card : styles.rovo}>{children}</Box>
+  );
