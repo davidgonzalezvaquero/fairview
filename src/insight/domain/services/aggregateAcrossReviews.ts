@@ -213,18 +213,23 @@ const kpisOf = (
         )
       : undefined,
     companyAverage: kpiOf(figures, (f) => f.companyAverage),
+    // Always sent, also for an HR admin looking at everybody: the dot is then on top of the bar.
     ratingsWithEvidence: kpiOf(
       figures,
       (f) => f.evidence,
-      compareTeam ? (f) => f.companyEvidence : undefined,
+      (f) => f.companyEvidence,
     ),
     completion: kpiOf(
       figures,
       (f) => f.completion,
-      compareTeam ? (f) => f.companyCompletion : undefined,
+      (f) => f.companyCompletion,
     ),
     selfPeersGap: {
-      ...kpiOf(figures, (f) => f.gap, compareTeam ? (f) => f.companyGap : undefined),
+      ...kpiOf(
+        figures,
+        (f) => f.gap,
+        (f) => f.companyGap,
+      ),
       direction: directionOf(latest.gap),
     },
   };

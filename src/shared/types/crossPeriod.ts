@@ -52,8 +52,9 @@ export interface PeriodKpiView {
   /**
    * The same figure for the whole company, review by review, for the dot on each mini bar.
    * Same order and length as `reviews`. Null in a review where 1 or 2 people outside the viewer's
-   * scope contribute to this figure, so theirs could be deduced from it (D-15). Absent when
-   * `history` already is the company (HR admin without a team filter).
+   * scope contribute to this figure, so theirs could be deduced from it (D-15). Absent on
+   * `companyAverage`, whose `history` already is the company. Equal to `history` for an HR admin
+   * without a team filter.
    */
   readonly companyHistory?: readonly (number | null)[];
 }

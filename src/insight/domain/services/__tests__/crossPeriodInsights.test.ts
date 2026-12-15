@@ -516,11 +516,13 @@ describe('company reference for a viewer with a partial scope', () => {
     expect(kpis?.completion.companyHistory).toEqual([null, null]);
   });
 
-  it('sends no company series while the bars already are the company', async () => {
+  it('sends the company series to an HR admin too, equal to the bars until a team is filtered', async () => {
     const kpis = (await view(seeds(outside([4, 5, 6])))).kpis;
-    expect(kpis?.ratingsWithEvidence.companyHistory).toBeUndefined();
-    expect(kpis?.completion.companyHistory).toBeUndefined();
-    expect(kpis?.selfPeersGap.companyHistory).toBeUndefined();
+    expect(kpis?.ratingsWithEvidence.companyHistory).toEqual(kpis?.ratingsWithEvidence.history);
+    expect(kpis?.completion.companyHistory).toEqual(kpis?.completion.history);
+    expect(kpis?.selfPeersGap.companyHistory).toEqual(kpis?.selfPeersGap.history);
+    const team = (await view(seeds(outside([4, 5, 6])), { teamId: 't2' })).kpis;
+    expect(team?.ratingsWithEvidence.companyHistory).toEqual([50, 50]);
   });
 
   it('compares no team for an HR admin until one is filtered', async () => {
