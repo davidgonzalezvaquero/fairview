@@ -83,7 +83,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
 
   it('uses several teams, each person in ONE team, with the loader outside in the first one', async () => {
     const { result, set } = await run(TEAMS, ['t1', 't2', 't3']);
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 16 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 16, teamsLeftOut: [] } });
     const open = set!.reviews.find((r) => r.status === 'OPEN')!;
     const inOpen = participantsOf(set!, open.id);
     expect(inOpen).toHaveLength(16);
@@ -96,16 +96,12 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     }
   });
 
-  it('creates no annual review, and the older quarters leave out the first team', async () => {
+  it('creates no annual review, and every quarter has every team', async () => {
     const teams = { t1: names('a', 3), t2: names('b', 9) };
     const { set } = await run(teams, ['t1', 't2'], 1, {}, 'b00');
     const closed = set!.reviews.filter((review) => review.status === 'CLOSED');
     expect(closed.some((review) => review.name.startsWith('Sample – Year'))).toBe(false);
-    // The 4 newest have every team; the older quarters every team but the first.
-    expect(closed.map((review) => review.teamIds.join())).toEqual([
-      ...Array<string>(4).fill('t1,t2'),
-      ...Array<string>(3).fill('t2'),
-    ]);
+    expect(closed.map((review) => review.teamIds.join())).toEqual(Array<string>(7).fill('t1,t2'));
   });
 
   it('does not exceed the cap of 20, loader included', async () => {
@@ -187,7 +183,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
           expect(result.ok).toBe(true);
           const data = set!;
           const closed = data.reviews.filter((r) => r.status === 'CLOSED');
-          expect(closed).toHaveLength(teamIds.length === 1 ? 4 : 7);
+          expect(closed).toHaveLength(7);
           for (const review of data.reviews) {
             const people = participantsOf(data, review.id);
             const present = new Set(people.map((p) => p.accountId));

@@ -87,10 +87,10 @@ describe('addSampleData', () => {
   beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
   afterEach(() => jest.restoreAllMocks());
 
-  it('builds 4 Closed reviews (one team) and 1 Open one owned by the loader and marked as sample', async () => {
+  it('builds 7 Closed reviews (one team) and 1 Open one owned by the loader and marked as sample', async () => {
     const { result, set } = await run();
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 6 } });
-    expect(set.reviews).toHaveLength(5);
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 6, teamsLeftOut: [] } });
+    expect(set.reviews).toHaveLength(8);
     expect(closedOf(set).map((review) => review.name)).toEqual(
       labelReviewPeriods(closedOf(set)).map(({ label }) => `Sample – ${label}`),
     );
@@ -122,7 +122,7 @@ describe('addSampleData', () => {
 
   it('does not duplicate the loader when they belong to the team', async () => {
     const { result } = await run({}, 'acc-a');
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 5, peopleCount: 5 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 5, teamsLeftOut: [] } });
   });
 
   it('takes the first people in a stable order when the team is over the cap, keeping the loader', async () => {
@@ -133,7 +133,7 @@ describe('addSampleData', () => {
     });
     expect(result).toEqual({
       ok: true,
-      value: { reviewsCreated: 5, peopleCount: SAMPLE_MAX_PEOPLE },
+      value: { reviewsCreated: 8, peopleCount: SAMPLE_MAX_PEOPLE, teamsLeftOut: [] },
     });
     const ids = set.participants
       .filter((p) => p.reviewId === openOf(set).id)
@@ -188,7 +188,7 @@ describe('addSampleData', () => {
     const { reader } = await run();
     expect(reader.readActivity).toHaveBeenCalledTimes(1);
     const [first] = reader.readActivity.mock.calls;
-    expect(first![0]).toMatchObject({ from: '2026-04-03', to: '2027-04-01' });
+    expect(first![0]).toMatchObject({ from: '2025-07-04', to: '2027-04-01' });
     expect(first![0].subjectAccountIds).toHaveLength(6);
   });
 
@@ -205,7 +205,7 @@ describe('addSampleData', () => {
       expect(answersOf(set, review.id)).toHaveLength(assignments.length * 6);
     }
     expect(set.questions.filter((q) => q.reviewId === open.id)).toHaveLength(6);
-    expect(set.questions).toHaveLength(30);
+    expect(set.questions).toHaveLength(48);
   });
 
   it('stamps the answers of each Closed review at noon of the day its window closed', async () => {
@@ -265,7 +265,7 @@ describe('addSampleData', () => {
     );
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
     expect(samples.removed).toHaveLength(1);
-    expect(samples.removed[0]).toHaveLength(5);
+    expect(samples.removed[0]).toHaveLength(8);
     expect(JSON.stringify(result)).not.toContain('acc-secret');
   });
 

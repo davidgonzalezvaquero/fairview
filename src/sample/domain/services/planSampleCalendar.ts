@@ -1,6 +1,5 @@
 import type { IsoDateTime } from '../../../shared/types';
 import {
-  SAMPLE_ALL_TEAMS_QUARTERS,
   SAMPLE_PERIOD_DAYS,
   SAMPLE_PERIOD_STRIDE_DAYS,
   SAMPLE_QUARTERLY_PERIODS,
@@ -21,8 +20,8 @@ export const dayOffset = (from: string, days: number): string =>
 
 /**
  * The Closed periods of one set (D-07), most recent first: 7 quarterly ones going back from
- * today (`periodTo(k) = today - 91 k`). The 4 current quarters have every team; the older ones
- * every team but the first (none when only one team is chosen). No annual review (2026-12-15).
+ * today (`periodTo(k) = today - 91 k`), each with every chosen team. No annual review, and the
+ * older quarters no longer leave out the first team (2026-12-15).
  */
 export const planSampleCalendar = (
   now: IsoDateTime,
@@ -34,7 +33,7 @@ export const planSampleCalendar = (
     return {
       periodFrom: dayOffset(periodTo, -SAMPLE_PERIOD_DAYS),
       periodTo,
-      teamIds: k < SAMPLE_ALL_TEAMS_QUARTERS ? [...teamIds] : teamIds.slice(1),
+      teamIds: [...teamIds],
     };
   });
 };

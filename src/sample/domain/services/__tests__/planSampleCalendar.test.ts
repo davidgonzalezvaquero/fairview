@@ -13,15 +13,15 @@ describe('planSampleCalendar', () => {
       '2026-06-16..2026-09-14 abc',
       '2026-03-17..2026-06-15 abc',
       '2025-12-16..2026-03-16 abc',
-      '2025-09-16..2025-12-15 bc',
-      '2025-06-17..2025-09-15 bc',
-      '2025-03-18..2025-06-16 bc',
+      '2025-09-16..2025-12-15 abc',
+      '2025-06-17..2025-09-15 abc',
+      '2025-03-18..2025-06-16 abc',
     ]);
   });
 
-  it('with one team the older quarters have nobody: the current quarters stay', () => {
+  it('gives every quarter every team, also with one team', () => {
     const slots = planSampleCalendar('2026-12-14T10:00:00.000Z', ['a']);
-    expect(slots.map((slot) => slot.teamIds.length)).toEqual([1, 1, 1, 1, 0, 0, 0]);
+    expect(slots.map((slot) => slot.teamIds.length)).toEqual([1, 1, 1, 1, 1, 1, 1]);
   });
 
   it('keeps every slot, newest first, when today is early in the year', () => {

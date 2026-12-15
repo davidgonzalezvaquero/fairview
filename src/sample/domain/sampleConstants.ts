@@ -14,8 +14,6 @@ export const SAMPLE_MAX_PEOPLE = 20;
 
 /** Quarterly periods of one set, `k` = 0 (the one ending today) to 6. */
 export const SAMPLE_QUARTERLY_PERIODS = 7;
-/** The first quarters (`k` 0 to 3) have every team; the older ones every team but the first. */
-export const SAMPLE_ALL_TEAMS_QUARTERS = 4;
 
 /**
  * Slots of the Closed sample reviews: the quarters, slot 0 the most recent

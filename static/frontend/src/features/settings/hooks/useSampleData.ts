@@ -54,10 +54,14 @@ export const useSampleData = (api: SampleDataApi): SampleDataState => {
         .addSampleData({ teamIds })
         .then((result) => {
           if (result.ok) {
-            const { reviewsCreated, peopleCount } = result.value;
+            const { reviewsCreated, peopleCount, teamsLeftOut } = result.value;
+            const leftOut =
+              teamsLeftOut.length > 0
+                ? ` Left out because fewer than 3 of their people are not already in another chosen team: ${teamsLeftOut.join(', ')}.`
+                : '';
             setMessage({
               kind: 'success',
-              text: `Sample data added: ${reviewsCreated} reviews with ${peopleCount} people. Find them in Performance reviews and Pending reviews. Summaries are generated in the background and can take a few minutes.`,
+              text: `Sample data added: ${reviewsCreated} reviews with ${peopleCount} people.${leftOut} Find them in Performance reviews and Pending reviews. Summaries are generated in the background and can take a few minutes.`,
             });
             // No status reload: right after Add the Teamwork Graph may throttle the team read.
             setStatus((current) =>

@@ -91,16 +91,13 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
   it('with 5 teams: 7 Closed and 1 Open, each with the teams of its period', async () => {
     const { result, set } = await run(FIVE);
     // 21 distinct people: 20 of the cap, and the 4 per team minimum fills it, plus the loader.
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 21 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 21, teamsLeftOut: [] } });
     const teamsOf = (reviewId: string) =>
       [...new Set(set.participants.filter((p) => p.reviewId === reviewId).map((p) => p.teamId))]
         .sort()
         .join();
     const closed = closedOf(set);
-    expect(closed.map((r) => r.teamIds.join())).toEqual([
-      ...Array<string>(4).fill('t1,t2,t3,t4,t5'),
-      ...Array<string>(3).fill('t2,t3,t4,t5'),
-    ]);
+    expect(closed.map((r) => r.teamIds.join())).toEqual(Array<string>(7).fill('t1,t2,t3,t4,t5'));
     for (const review of closed) expect(teamsOf(review.id)).toBe(review.teamIds.join());
     expect(set.reviews.find((r) => r.status === 'OPEN')!.teamIds).toHaveLength(5);
   });
@@ -126,25 +123,27 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
     }
   });
 
-  it('with one team: the 4 current quarters', async () => {
+  it('with one team: all 7 quarters', async () => {
     const { result, set } = await run({ t1: names('a', 6) });
-    expect(result.ok && result.value.reviewsCreated).toBe(5);
-    expect(closedOf(set)).toHaveLength(4);
+    expect(result.ok && result.value.reviewsCreated).toBe(8);
+    expect(closedOf(set)).toHaveLength(7);
   });
 
-  it('leaves out the reviews whose teams have fewer than 4 people', async () => {
-    // Team 2 alone has the older quarters.
+  it('leaves out a team with fewer than 3 people, so no row of Insights is always hidden', async () => {
     const enough = await run({ t1: names('a', 3), t2: names('b', 5) });
     expect(enough.result.ok && enough.result.value.reviewsCreated).toBe(8);
-    // Team 2 is too small for the older quarters.
-    const smallRest = await run({ t1: names('a', 8), t2: names('b', 2) });
-    expect(smallRest.result.ok && smallRest.result.value.reviewsCreated).toBe(5);
-    expect(closedOf(smallRest.set).map((r) => r.teamIds.join())).toEqual(
-      Array<string>(4).fill('t1,t2'),
+    expect(closedOf(enough.set).map((r) => r.teamIds.join())).toEqual(
+      Array<string>(7).fill('t1,t2'),
     );
-    // A small first team only affects the current quarters, which have every team.
-    const smallFirst = await run({ t1: names('a', 2), t2: names('b', 6) });
-    expect(smallFirst.result.ok && smallFirst.result.value.reviewsCreated).toBe(8);
+    for (const [teams, kept] of [
+      [{ t1: names('a', 8), t2: names('b', 2) }, 't1'],
+      [{ t1: names('a', 2), t2: names('b', 6) }, 't2'],
+    ] as const) {
+      const { result, set } = await run(teams);
+      expect(result.ok && result.value.reviewsCreated).toBe(8);
+      expect(closedOf(set).map((r) => r.teamIds.join())).toEqual(Array<string>(7).fill(kept));
+      expect(result.ok && result.value.teamsLeftOut).toHaveLength(1);
+    }
   });
 
   it.each([TODAY, EARLY])(

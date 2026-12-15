@@ -83,12 +83,13 @@ export const addSampleData = async (
   const totalStartedAt = Date.now();
 
   let teams;
+  let leftOutNames;
   try {
     const resolved = await timed('teams', () =>
       resolveSampleTeams(input.teamIds, dependencies.directory),
     );
     if (!resolved.ok) return resolved;
-    teams = resolved.value;
+    ({ teams, leftOutNames } = resolved.value);
   } catch (error) {
     logError('addSampleData: reading the teams failed', error);
     return err('INTERNAL_ERROR', FAILED_MESSAGE);
@@ -249,6 +250,7 @@ export const addSampleData = async (
   const response: AddSampleDataResponse = {
     reviewsCreated: reviews.length,
     peopleCount: people.length,
+    teamsLeftOut: leftOutNames,
   };
   assertNoPeerAuthorLeak(response);
   return ok(response);

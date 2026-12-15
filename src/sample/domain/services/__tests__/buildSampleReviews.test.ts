@@ -30,7 +30,7 @@ describe('buildSampleReviews', () => {
     for (const review of [...closed, open]) {
       expect(review).toMatchObject({ isSample: true, createdBy: 'loader' });
     }
-    expect(closed.map((review) => review.teamIds.length)).toEqual([2, 2, 2, 2, 1, 1, 1]);
+    expect(closed.map((review) => review.teamIds.length)).toEqual([2, 2, 2, 2, 2, 2, 2]);
     expect(new Set([...closed, open].map((review) => review.id)).size).toBe(8);
   });
 

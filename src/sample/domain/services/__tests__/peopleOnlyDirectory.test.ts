@@ -58,7 +58,7 @@ describe('peopleOnlyDirectory', () => {
   it('keeps bots out of the resolved teams and rejects a team that is only big with bots', async () => {
     const directory = peopleOnlyDirectory(teamsDirectory(TEAMS), filter());
     const ok = await resolveSampleTeams(['a'], directory);
-    expect(ok.ok && ok.value[0]?.accountIds).toEqual(['a1', 'a2', 'a3', 'a4']);
+    expect(ok.ok && ok.value.teams[0]?.accountIds).toEqual(['a1', 'a2', 'a3', 'a4']);
     expect(await resolveSampleTeams(['b'], directory)).toMatchObject({
       ok: false,
       error: { code: 'VALIDATION_ERROR' },
@@ -69,7 +69,7 @@ describe('peopleOnlyDirectory', () => {
     const directory = peopleOnlyDirectory(teamsDirectory(TEAMS), filter());
     const teams = await resolveSampleTeams(['a'], directory);
     if (!teams.ok) throw new Error('unexpected');
-    const picked = selectSamplePeople(teams.value, 'a1');
+    const picked = selectSamplePeople(teams.value.teams, 'a1');
     expect(picked.map((person) => person.accountId).some((id) => BOTS.has(id))).toBe(false);
   });
 

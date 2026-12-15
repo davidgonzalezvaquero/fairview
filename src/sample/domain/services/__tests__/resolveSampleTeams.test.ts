@@ -18,7 +18,7 @@ describe('resolveSampleTeams', () => {
     const result = await resolveSampleTeams(['b', 'a'], directory);
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
-    expect(result.value.map((team) => [team.id, team.accountIds.length])).toEqual([
+    expect(result.value.teams.map((team) => [team.id, team.accountIds.length])).toEqual([
       ['b', 5],
       ['a', 4],
     ]);
@@ -30,7 +30,7 @@ describe('resolveSampleTeams', () => {
       b: people('b', 4),
     });
     const result = await resolveSampleTeams(['a', 'b', 'a'], directory);
-    expect(result.ok && result.value.map((team) => team.id)).toEqual(['a', 'b']);
+    expect(result.ok && result.value.teams.map((team) => team.id)).toEqual(['a', 'b']);
     expect(listTeams).toHaveBeenCalledTimes(1);
     expect(listTeamMembers).toHaveBeenCalledTimes(1);
     expect(listTeamMembers).toHaveBeenCalledWith(['a', 'b']);
@@ -78,11 +78,11 @@ describe('resolveSampleTeams', () => {
     const result = await resolveSampleTeams(['a', 'b'], directory);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const [a, b] = result.value;
+    const [a, b] = result.value.teams;
     // a has 3 own people, b has 4: both shared go to a (the smaller) until it is not smaller.
     expect([...(a?.accountIds ?? [])].sort()).toEqual([...people('a', 3), ...shared].sort());
     expect([...(b?.accountIds ?? [])].sort()).toEqual(people('b', 4));
-    const all = result.value.flatMap((team) => team.accountIds);
+    const all = result.value.teams.flatMap((team) => team.accountIds);
     expect(new Set(all).size).toBe(all.length);
   });
 
@@ -92,22 +92,22 @@ describe('resolveSampleTeams', () => {
       b: [...people('b', 4), 'x'],
     });
     const result = await resolveSampleTeams(['b', 'a'], directory);
-    expect(result.ok && result.value[0]?.accountIds).toContain('x');
+    expect(result.ok && result.value.teams[0]?.accountIds).toContain('x');
   });
 
-  it('accepts heavy overlap of 3 teams when there are at least 4 distinct people, and a team may end empty', async () => {
+  it('accepts heavy overlap of 3 teams with 4 distinct people, leaving out the teams under 3', async () => {
     const same = ['p1', 'p2', 'p3', 'p4'];
     const { directory } = directoryOf({ a: same, b: same, c: same });
     const result = await resolveSampleTeams(['a', 'b', 'c'], directory);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.value.map((team) => team.id)).toEqual(['a', 'b', 'c']);
-    const all = result.value.flatMap((team) => team.accountIds);
-    expect([...all].sort()).toEqual(same);
-    expect(result.value.map((team) => team.accountIds.length)).toEqual([2, 1, 1]);
+    // The plain rule gives 2 / 1 / 1; every team under 3 would be hidden in Insights.
+    expect(result.value.teams).toHaveLength(1);
+    expect(result.value.leftOutNames).toHaveLength(2);
+    expect([...(result.value.teams[0]?.accountIds ?? [])].sort()).toEqual(same);
     const lopsided = directoryOf({ a: same, b: ['p1'], c: ['p2'] });
     const empty = await resolveSampleTeams(['a', 'b', 'c'], lopsided.directory);
-    expect(empty.ok && empty.value.flatMap((team) => team.accountIds)).toHaveLength(4);
+    expect(empty.ok && empty.value.teams.flatMap((team) => team.accountIds)).toHaveLength(4);
   });
 
   it('gives the exact error when the teams together have fewer than 4 different people', async () => {

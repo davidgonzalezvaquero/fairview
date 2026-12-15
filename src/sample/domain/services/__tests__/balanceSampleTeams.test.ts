@@ -1,0 +1,71 @@
+import { assignMembersToTeams } from '../../../../participant/domain/services/assignMembersToTeams';
+import type { TeamMemberEntry } from '../../../../participant/domain/ports';
+import { balanceSampleTeams } from '../balanceSampleTeams';
+
+const membersOf = (teams: Record<string, readonly string[]>): TeamMemberEntry[] =>
+  Object.entries(teams).flatMap(([teamId, accountIds]) =>
+    accountIds.map((accountId) => ({ accountId, displayName: accountId, teamId })),
+  );
+
+const balance = (teams: Record<string, readonly string[]>, teamIds = Object.keys(teams)) => {
+  const members = membersOf(teams);
+  return balanceSampleTeams(assignMembersToTeams(members, teamIds), members, teamIds);
+};
+
+const sizes = (result: ReadonlyMap<string, readonly string[]>) =>
+  Object.fromEntries([...result].map(([teamId, people]) => [teamId, people.length]));
+
+describe('balanceSampleTeams', () => {
+  it('leaves disjoint teams of 3 or more as they are', () => {
+    const result = balance({ a: ['a1', 'a2', 'a3'], b: ['b1', 'b2', 'b3', 'b4'] });
+    expect(sizes(result)).toEqual({ a: 3, b: 4 });
+  });
+
+  it('moves shared people into a short team when the other team can spare them', () => {
+    const result = balance({
+      a: ['a1', 'a2', 'a3', 'a4', 's1', 's2'],
+      b: ['b1', 's1', 's2'],
+    });
+    expect(Object.values(sizes(result)).every((size) => size >= 3)).toBe(true);
+    const all = [...result.values()].flat();
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).toHaveLength(7);
+  });
+
+  it('with heavily shared teams keeps only teams of 3 or more, each person once', () => {
+    // 9 people in 4 overlapping teams, as on a small site.
+    const teams = {
+      legal: ['p1', 'p2', 'p3', 'p4'],
+      marketing: ['p4', 'p5', 'p6', 'p7'],
+      mobile: ['p1', 'p2', 'p5', 'p6', 'p7', 'p8', 'p9'],
+      people: ['p3', 'p8', 'p9', 'p4'],
+    };
+    const result = balance(teams);
+    const kept = sizes(result);
+    expect(Object.values(kept).every((size) => size >= 3)).toBe(true);
+    expect(Object.keys(kept).length).toBeGreaterThanOrEqual(2);
+    const all = [...result.values()].flat();
+    expect(new Set(all).size).toBe(all.length);
+    for (const [teamId, people] of result) {
+      for (const person of people) expect(teams[teamId as keyof typeof teams]).toContain(person);
+    }
+  });
+
+  it('leaves out a team that cannot reach 3 and the people only in it', () => {
+    const result = balance({ a: ['a1', 'a2', 'a3', 'a4'], b: ['b1', 'b2'] });
+    expect([...result.keys()]).toEqual(['a']);
+    expect(result.get('a')).toEqual(['a1', 'a2', 'a3', 'a4']);
+  });
+
+  it('keeps the order of choice', () => {
+    const result = balance({ b: ['b1', 'b2', 'b3'], a: ['a1', 'a2', 'a3'] }, ['b', 'a']);
+    expect([...result.keys()]).toEqual(['b', 'a']);
+  });
+
+  it('gives the people of a left-out team to another of their teams', () => {
+    const same = ['p1', 'p2', 'p3', 'p4'];
+    const result = balance({ a: same, b: same, c: same });
+    expect(Object.values(sizes(result)).reduce((sum, size) => sum + size, 0)).toBe(4);
+    expect(Object.values(sizes(result)).every((size) => size >= 3)).toBe(true);
+  });
+});

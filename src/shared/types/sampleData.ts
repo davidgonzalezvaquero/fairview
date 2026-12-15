@@ -31,10 +31,12 @@ export interface AddSampleDataRequest {
 }
 
 export interface AddSampleDataResponse {
-  /** Reviews created by this call (2). */
+  /** Reviews created by this call (up to 7 Closed and 1 Open). */
   readonly reviewsCreated: number;
-  /** People in the reviews, including the loader when added as a participant. Feeds "2 reviews with {n} people". */
+  /** People in the reviews, including the loader when added as a participant. Feeds "{r} reviews with {n} people". */
   readonly peopleCount: number;
+  /** Names of chosen teams left out because, with people shared between teams, they could not reach 3 people. */
+  readonly teamsLeftOut: readonly string[];
 }
 
 export type RemoveSampleDataRequest = EmptyRequest;
