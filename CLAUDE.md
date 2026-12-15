@@ -14,16 +14,6 @@ La [Definición funcional](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/
 
 ## Comandos
 
-```bash
-npm run typecheck          # tsc --noEmit (backend)
-npm run lint               # eslint . (backend + frontend src)
-npm test                   # jest (backend)
-npm run validate           # typecheck + lint + test + typecheck/build del frontend
-npm --prefix static/frontend run dev
-npm run build:frontend
-forge lint
-```
-
 Antes de dar una tarea por terminada: `npm run validate` y `forge lint` deben pasar. No hagas `forge deploy`, `forge install` ni `forge register` sin confirmación explícita del usuario.
 
 ## Reglas que más se incumplen
@@ -48,15 +38,7 @@ Antes de dar una tarea por terminada: `npm run validate` y `forge lint` deben pa
 
 ## Subagentes
 
-Definidos en `.claude/agents/`:
-
-- `architect`: diseña contratos y puertos antes de implementar.
-- `domain-impl`: backend (dominio, SQL, resolvers, tests).
-- `ui-impl`: frontend (componentes ADS, hooks, ports).
-- `reviewer`: revisión de reglas de AGENTS.md y Definition of Done (solo lectura).
-- `security`: permisos, anonimato y fugas de datos (solo lectura).
-
-Orden recomendado: `architect` → implementación (`domain-impl` y `ui-impl` en paralelo solo cuando el contrato ya está fijado) → `reviewer` y `security` sobre el mismo diff. Los subagentes de implementación no se solapan en ficheros: si tocan la misma carpeta, va uno detrás del otro.
+Definidos en `.claude/agents/`. Orden recomendado: `architect` → implementación (`domain-impl` y `ui-impl` en paralelo solo cuando el contrato ya está fijado) → `reviewer` y `security` sobre el mismo diff. Los subagentes de implementación no se solapan en ficheros: si tocan la misma carpeta, va uno detrás del otro.
 
 ## Hooks
 
