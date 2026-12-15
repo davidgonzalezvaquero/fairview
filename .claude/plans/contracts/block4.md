@@ -1,107 +1,107 @@
-# Contrato bloque 4: FV-9 (Insights entre periodos)
+# Block 4 contract: FV-9 (cross-period Insights)
 
-Tipos: `shared/types/crossPeriod.ts`. Puertos: `insight/domain/{entities,ports}.ts` (`PeriodSlice`, `ParticipantListReader`). Autorizado por el usuario antes de cerrar FV-0…FV-7 (SLICES dice lo contrario). Sin wireframe ni PNG. Sin DDL ni cambios en `manifest.yml`. Lo marcado (Qn) es provisional.
+Types: `shared/types/crossPeriod.ts`. Ports: `insight/domain/{entities,ports}.ts` (`PeriodSlice`, `ParticipantListReader`). Authorized by the user before closing FV-0…FV-7 (SLICES says otherwise). No wireframe or PNG. No DDL or changes to `manifest.yml`. Items marked (Qn) are provisional.
 
-## Reglas
+## Rules
 
-- Solo reviews `CLOSED`. Una review = un periodo. Ningún número junta respuestas de varias reviews.
-- HR admin: todo. Manager: en cada review, solo participantes con `managerAccountId` = actor (`resolveInsightScope(viewer, participants)`; su `FORBIDDEN` en una review solo la descarta). No HR sin nadie a cargo en ninguna review cerrada = `FORBIDDEN`, haya o no reviews. HR sin reviews = vista vacía.
-- Orden: `periodTo`, `periodFrom`, `closedAt`, `id`. Primero alcance y equipo (fuera las reviews sin nadie), después el rango. `LAST_3_REVIEWS` = las 3 últimas; `LAST_2_YEARS` = `periodTo` >= hoy (UTC) menos 2 años (Q4). `reviews` sale de antigua a reciente.
-- Equipo = `teamId` del **evaluado** en esa review. Opciones: equipos con nombre visible del alcance en cualquier review cerrada (no dependen del rango). Desconocido = `VALIDATION_ERROR`. Equipo sin nombre: sin opción ni fila, pero cuenta en `All teams`. `TeamNameReader` solo da equipos a los que pertenece el actor (`atlassianUserInTeams`, 25), y si falla devuelve vacío (sin opciones ni filas) (Q14).
-- Fórmulas (D-15, con `calculateScores` y `groupAnswersByPerson(data)`) por review y selección (Q1); gap por persona = diferencia de sus medias ya redondeadas, como en `aggregateReview`:
-  - `peerAverage`, competencia y celda de equipo: media de las respuestas peer de los elegibles (3/3), 1 decimal. Banda como en D-15.
-  - Evidencia: % de respuestas peer de elegibles con evidencia. Gap: media de gaps por persona. Completion: enviadas / esperadas.
-- Umbrales: selección con < 3 personas = todo `null` en esa review; métricas peer exigen >= 3 elegibles (celda, competencia, equipo y review); gap exige >= 3 elegibles con self (Q3).
-- KPI = valor de la review más reciente mostrada; `change` = ese valor menos el de la anterior mostrada, restando valores ya redondeados (Q2). `direction` = signo del gap actual.
-- Competencias: se unen por nombre sin espacios sobrantes ni distinguir mayúsculas; etiqueta de la review más reciente; ausente = `null` (Q5). Filas por nombre; equipos por nombre, nunca por valor. Con filtro, solo esa fila.
+- Only `CLOSED` reviews. One review = one period. No number combines answers from several reviews.
+- HR admin: everything. Manager: in each review, only participants whose `managerAccountId` = actor (`resolveInsightScope(viewer, participants)`; its `FORBIDDEN` on a review only discards that review). A non-HR user with nobody in their charge in any closed review = `FORBIDDEN`, whether or not there are reviews. HR with no reviews = empty view.
+- Order: `periodTo`, `periodFrom`, `closedAt`, `id`. Scope and team first (reviews with nobody are dropped), then the range. `LAST_3_REVIEWS` = the last 3; `LAST_2_YEARS` = `periodTo` >= today (UTC) minus 2 years (Q4). `reviews` comes out from oldest to most recent.
+- Team = the **reviewee's** `teamId` in that review. Options: teams with a visible name in the scope in any closed review (they do not depend on the range). Unknown = `VALIDATION_ERROR`. A team without a name: no option or row, but it counts in `All teams`. `TeamNameReader` only gives teams the actor belongs to (`atlassianUserInTeams`, 25), and if it fails it returns empty (no options or rows) (Q14).
+- Formulas (D-15, with `calculateScores` and `groupAnswersByPerson(data)`) per review and selection (Q1); gap per person = difference of their already-rounded averages, as in `aggregateReview`:
+  - `peerAverage`, competency and team cell: average of the peer answers of the eligible people (3/3), 1 decimal. Band as in D-15.
+  - Evidence: % of peer answers from eligible people with evidence. Gap: average of the per-person gaps. Completion: submitted / expected.
+- Thresholds: a selection with < 3 people = everything `null` in that review; peer metrics require >= 3 eligible people (cell, competency, team and review); gap requires >= 3 eligible people with a self-review (Q3).
+- KPI = value of the most recent review shown; `change` = that value minus that of the previous one shown, subtracting already-rounded values (Q2). `direction` = sign of the current gap.
+- Competencies: joined by name without extra spaces and case-insensitively; label from the most recent review; absent = `null` (Q5). Rows by name; teams by name, never by value. With a filter, only that row.
 
-## Temas (Q6, Q7, Q8)
+## Themes (Q6, Q7, Q8)
 
-- Resolver propio. Se recalculan en cada visita, sin persistir (D-16). Solo las **dos** reviews más recientes mostradas: latencia acotada y una sola llamada al LLM.
-- Una llamada a `DetectThemes` con comentarios de ambas (`listPeerComments`), para que los títulos sean comparables. Refs opacas `c1…`, asignadas alternando las dos reviews (el orden no delata el periodo); el LLM no sabe de qué periodo es cada una y no decide la tendencia.
-- Cupo de 100 comentarios por review (`detectThemes` corta en 200 y dejaría fuera la última), repartidos por turnos entre evaluados, de forma determinista.
-- Redacción: nombres de **todos** los participantes de las dos reviews; si falta uno, error sin llamar al LLM.
-- `hidden` si no hay dos reviews o alguna tiene comentarios sobre < 3 personas.
-- Un tema sale solo si en al menos una de las dos reviews toca >= 3 evaluados (no vale la unión).
-- Peso = comentarios del tema / comentarios enviados de esa review. `UP` si sube >= 10 puntos, `DOWN` si baja >= 10, si no `STABLE`. Orden: peso reciente desc, título. No se envían pesos ni recuentos.
+- Own resolver. Recalculated on every visit, not persisted (D-16). Only the **two** most recent reviews shown: bounded latency and a single LLM call.
+- One `DetectThemes` call with comments from both (`listPeerComments`), so the titles are comparable. Opaque refs `c1…`, assigned alternating between the two reviews (the order does not reveal the period); the LLM does not know which period each belongs to and does not decide the trend.
+- Quota of 100 comments per review (`detectThemes` cuts at 200 and would leave the last one out), distributed round-robin among reviewees, deterministically.
+- Redaction: names of **all** participants of the two reviews; if one is missing, error without calling the LLM.
+- `hidden` if there are not two reviews or either has comments about < 3 people.
+- A theme appears only if in at least one of the two reviews it touches >= 3 reviewees (the union does not count).
+- Weight = comments of the theme / comments submitted in that review. `UP` if it rises >= 10 points, `DOWN` if it falls >= 10, otherwise `STABLE`. Order: recent weight desc, title. Weights and counts are not sent.
 
-## Anonimato y atribución por diferencia
+## Anonymity and attribution by difference
 
-- Autores: sin personas, `personKey`, ids de asignación ni recuentos. Nada se agrupa por revisor (la fuga de calibración venía de agrupar notas **dadas**; aquí solo hay notas **recibidas**).
-- Entre rangos: cada cifra es de una review; cambiar el rango solo cambia columnas y qué dos reviews comparan los KPIs. No hay medias combinadas que restar.
-- Entre lecturas: en `CLOSED` no cambian respuestas (solo Open), participantes ni preguntas (solo Draft); no hay reapertura. Salvedad: `saveAnswer`/`submitAssignment` comprueban Open antes de escribir, así que una petición en vuelo al cerrar puede escribir segundos después (Q15). Nombres de personas y equipos se leen al vuelo (solo etiquetas).
-- Filtro de equipo (`All teams` menos equipos visibles): puede aislar la media de un equipo oculto por tener < 3 elegibles. Los no elegibles no entran en ninguna cifra peer (media, evidencia, gap), así que el resto son elegibles que HR (y el manager en los suyos) ya ve uno a uno en la tabla y `View answers`. Sin supresión complementaria, como en block3.
-- Completion cuenta a todos, también no elegibles: restar podría aproximar la de un equipo oculto (solo se envían porcentajes). Sin riesgo relevante: cuenta evaluaciones **recibidas**, sin autor, y quien puede restar ya ve por persona `Self` y las peer enviadas (0 a 3) en FV-5.
-- Competencias: la elegibilidad es por persona; restar competencias no revela más que `View answers` por pregunta.
-- Entre reviews: el cambio de la media de un equipo puede reflejar quién entra o sale; informa sobre un **evaluado** ya visible por review, no sobre un autor.
-- Temas: dos selecciones pueden dar temas distintos (también por azar del LLM); sin recuentos no hay resta. La tendencia puede insinuar que en la otra review el tema era escaso, sin decir sobre quién.
-- Límite aceptado: una media 5,0 o 1,0 de un equipo dice que todas las respuestas recibidas fueron 5 o 1; ya se ve por persona en `View answers`. Si se retira ese detalle, hay que añadir supresión complementaria aquí (Q9).
-- Resolvers: `assertNoPeerAuthorLeak(result.value)`; logs sin nombres, comentarios, títulos ni ids de persona.
+- Authors: no people, `personKey`, assignment ids or counts. Nothing is grouped by reviewer (the calibration leak came from grouping scores **given**; here there are only scores **received**).
+- Between ranges: each figure belongs to one review; changing the range only changes columns and which two reviews the KPIs compare. There are no combined averages to subtract.
+- Between reads: in `CLOSED`, answers (only Open), participants and questions (only Draft) do not change; there is no reopening. Caveat: `saveAnswer`/`submitAssignment` check Open before writing, so a request in flight at closing can write seconds later (Q15). Names of people and teams are read on the fly (labels only).
+- Team filter (`All teams` minus visible teams): it can isolate the average of a team hidden for having < 3 eligible people. Non-eligible people enter no peer figure (average, evidence, gap), so the rest are eligible people that HR (and the manager for theirs) already sees one by one in the table and `View answers`. No complementary suppression, as in block3.
+- Completion counts everyone, including non-eligible people: subtracting could approximate that of a hidden team (only percentages are sent). No relevant risk: it counts evaluations **received**, without an author, and whoever can subtract already sees per person `Self` and the peer reviews submitted (0 to 3) in FV-5.
+- Competencies: eligibility is per person; subtracting competencies reveals no more than `View answers` per question.
+- Between reviews: the change in a team's average can reflect who joins or leaves; it informs about a **reviewee** already visible per review, not about an author.
+- Themes: two selections can give different themes (also by LLM chance); without counts there is no subtraction. The trend can hint that in the other review the theme was scarce, without saying about whom.
+- Accepted limit: a team average of 5.0 or 1.0 says that all answers received were 5 or 1; this is already visible per person in `View answers`. If that detail is removed, complementary suppression must be added here (Q9).
+- Resolvers: `assertNoPeerAuthorLeak(result.value)`; logs without names, comments, titles or person ids.
 
-## Firmas (`insight/domain/services/`)
+## Signatures (`insight/domain/services/`)
 
 ```ts
-// selectCrossPeriodReviews.ts (puro; recibe reviews CLOSED ya filtradas por alcance y equipo)
+// selectCrossPeriodReviews.ts (pure; receives CLOSED reviews already filtered by scope and team)
 (reviews: readonly Review[], range: CrossPeriodRange, now: IsoDateTime) => readonly Review[];
-// loadCrossPeriodContext.ts (permiso, alcance, equipo, rango; carga datos y preguntas)
+// loadCrossPeriodContext.ts (permission, scope, team, range; loads data and questions)
 interface CrossPeriodDependencies { reviews: InsightReviewRepository; participants: ParticipantListReader;
   data: InsightDataReader; teams: TeamNameReader; clock: Clock }
 type CrossPeriodInput = CrossPeriodFilter & { viewer: InsightViewer };
 (input: CrossPeriodInput, deps: CrossPeriodDependencies, options?: { latest: number }) => Promise<Result<{
   slices: readonly PeriodSlice[]; teams: readonly FilterOptionView[]; teamNames: ReadonlyMap<string, string> }>>;
-// aggregateAcrossReviews.ts (puro; `slices` de antigua a reciente)
+// aggregateAcrossReviews.ts (pure; `slices` from oldest to most recent)
 (input: { slices; teamNames; teamId?: string })
   => Pick<CrossPeriodInsightsView, 'reviews' | 'kpis' | 'competencies' | 'evidenceByReview' | 'teams'>;
 // getCrossPeriodInsights.ts
 (input: CrossPeriodInput, deps: CrossPeriodDependencies) => Promise<Result<CrossPeriodInsightsView>>;
-// classifyThemeTrends.ts (puro; `sent` = comentarios enviados por reviewId)
+// classifyThemeTrends.ts (pure; `sent` = comments submitted per reviewId)
 (input: { drafts: readonly ThemeDraft[]; refs: ReadonlyMap<string, { reviewId: string; revieweeId: string }>;
   previousId: string; latestId: string; sent: ReadonlyMap<string, number> }) => readonly CrossPeriodThemeView[];
-// getCrossPeriodThemes.ts (usa `latest: 2`)
+// getCrossPeriodThemes.ts (uses `latest: 2`)
 (input: CrossPeriodInput, deps: CrossPeriodDependencies & { names: ParticipantNameReader; detect: DetectThemes })
   => Promise<Result<CrossPeriodThemesView>>;
 ```
 
-Frontend (`ports/CrossPeriodInsightsApi.ts`): `interface CrossPeriodInsightsApi` con `getCrossPeriodInsights(r: GetCrossPeriodInsightsRequest): Promise<Result<GetCrossPeriodInsightsResponse>>` y `getCrossPeriodThemes(r: GetCrossPeriodThemesRequest): Promise<Result<GetCrossPeriodThemesResponse>>`. Página: `CrossPeriodInsightsPage(props: { api: CrossPeriodInsightsApi })`.
+Frontend (`ports/CrossPeriodInsightsApi.ts`): `interface CrossPeriodInsightsApi` with `getCrossPeriodInsights(r: GetCrossPeriodInsightsRequest): Promise<Result<GetCrossPeriodInsightsResponse>>` and `getCrossPeriodThemes(r: GetCrossPeriodThemesRequest): Promise<Result<GetCrossPeriodThemesResponse>>`. Page: `CrossPeriodInsightsPage(props: { api: CrossPeriodInsightsApi })`.
 
-## Tareas (W15 D y U en paralelo; W16 después). Backend relativo a `src/`, frontend a `static/frontend/src/`
+## Tasks (W15 D and U in parallel; W16 afterwards). Backend relative to `src/`, frontend to `static/frontend/src/`
 
-| Tarea | Ficheros que posee | Valida |
+| Task | Files it owns | Validates |
 |---|---|---|
-| W15 D | `insight/domain/services/{selectCrossPeriodReviews,loadCrossPeriodContext,aggregateAcrossReviews,getCrossPeriodInsights,classifyThemeTrends,getCrossPeriodThemes}.ts`, `…/__tests__/crossPeriod*.test.ts`, `…/__fixtures__/crossPeriodFakes.ts`. Para no duplicar reglas: exporta `cellOf` (`buildThemesAndHeatmap.ts`) y `directionOf` (`aggregateReview.ts`) y extrae allí la media de gaps a `calculateScores.ts` | `npx jest src/insight/domain` |
-| W15 U | `ports/CrossPeriodInsightsApi.ts`, `pages/CrossPeriodInsightsPage.tsx`, `features/crossPeriod/**` (importa sin editar `features/insights/components`) | eslint + typecheck del frontend |
+| W15 D | `insight/domain/services/{selectCrossPeriodReviews,loadCrossPeriodContext,aggregateAcrossReviews,getCrossPeriodInsights,classifyThemeTrends,getCrossPeriodThemes}.ts`, `…/__tests__/crossPeriod*.test.ts`, `…/__fixtures__/crossPeriodFakes.ts`. To avoid duplicating rules: export `cellOf` (`buildThemesAndHeatmap.ts`) and `directionOf` (`aggregateReview.ts`) and extract the average of gaps from there into `calculateScores.ts` | `npx jest src/insight/domain` |
+| W15 U | `ports/CrossPeriodInsightsApi.ts`, `pages/CrossPeriodInsightsPage.tsx`, `features/crossPeriod/**` (imports without editing `features/insights/components`) | frontend eslint + typecheck |
 | W16 R | `insight/resolvers/{getCrossPeriodInsights,getCrossPeriodThemes,crossPeriodDependencies}.ts`, `insight/resolvers/__tests__/crossPeriodEntryPoints.test.ts`, `app/resolvers.ts` | `npm test`, `forge lint` |
 | W16 C | `adapters/forgeBridgeCrossPeriodApi.ts`, `app/{dependencies.ts,SectionContent.tsx,App.tsx}` | `npm run validate` |
 
-- Dependencias (`crossPeriodDependencies.ts`, sin editar `dependencies.ts` ni crear adapter): `reviews`, `data`, `teams`, `names` de `insightReadDependencies`; `detect`; `clock` de `closeDependencies`; `participants: sqlParticipantRepository` (ya cumple `ParticipantListReader`).
-- Resolvers: `functionKey` = nombre, `guardInsightViewer` (incluye migraciones), `parsePayload(payload, ['range'], ['teamId'])` y comprobar `range` contra los dos valores; `logRejection`; `try/catch` con `logError`.
-- `App.tsx`: quitar la excepción que evita abrir en `insights` (Q11). `SectionContent`: `insights` monta la página.
-- UI: componentes y tokens ADS, tablas (sin librería de gráficos), `cssMap` en el mismo `.tsx`, componentes <= 100 líneas; no calcula nada. Rango por defecto `LAST_3_REVIEWS`. Temas: spinner sin texto al cargar; error u `hidden`, bloque oculto (como block3).
+- Dependencies (`crossPeriodDependencies.ts`, without editing `dependencies.ts` or creating an adapter): `reviews`, `data`, `teams`, `names` from `insightReadDependencies`; `detect`; `clock` from `closeDependencies`; `participants: sqlParticipantRepository` (already satisfies `ParticipantListReader`).
+- Resolvers: `functionKey` = name, `guardInsightViewer` (includes migrations), `parsePayload(payload, ['range'], ['teamId'])` and check `range` against the two values; `logRejection`; `try/catch` with `logError`.
+- `App.tsx`: remove the exception that prevents opening on `insights` (Q11). `SectionContent`: `insights` mounts the page.
+- UI: ADS components and tokens, tables (no chart library), `cssMap` in the same `.tsx`, components <= 100 lines; it calculates nothing. Default range `LAST_3_REVIEWS`. Themes: spinner with no text while loading; error or `hidden`, block hidden (as in block3).
 
-## Textos de UI (todos provisionales, Q10)
+## UI texts (all provisional, Q10)
 
-`Insights`; `Comparison across closed reviews`; `Last 3 reviews`, `Last 2 years`, `All teams`; KPIs `Average peer rating`, `Ratings with evidence`, `Completion`, `Self vs peers gap`; `vs. previous review`; `Peer rating by competency`; `Ratings with evidence by review`; `Teams over time`; `Themes over time`, `by Rovo`, `Rising`, `Stable`, `Declining`; sin dato `—`; sin reviews `No closed reviews yet`; `Aggregated data only. Groups under 3 people are hidden. No rankings.` (esta es del PNG 04). Cabeceras de tabla confirmadas el 2026-11-30: `Competency`, `Team`, `Review`, `Period`.
+`Insights`; `Comparison across closed reviews`; `Last 3 reviews`, `Last 2 years`, `All teams`; KPIs `Average peer rating`, `Ratings with evidence`, `Completion`, `Self vs peers gap`; `vs. previous review`; `Peer rating by competency`; `Ratings with evidence by review`; `Teams over time`; `Themes over time`, `by Rovo`, `Rising`, `Stable`, `Declining`; no data `—`; no reviews `No closed reviews yet`; `Aggregated data only. Groups under 3 people are hidden. No rankings.` (this one is from PNG 04). Table headers confirmed on 2026-11-30: `Competency`, `Team`, `Review`, `Period`.
 
-## Tests obligatorios
+## Required tests
 
-Solo `CLOSED`; ambos rangos y límite de 2 años; equipo antes del rango; selección y elegibles con 2 y 3 (celda, competencia, equipo, KPI, gap); no elegibles fuera de todo; cambio con una review, con dos y con `null`; competencia ausente o con otras mayúsculas; equipo sin nombre; manager limitado en cada review y participante `FORBIDDEN`; `findPeerAuthorLeak` y ningún accountId, nombre o `personKey` en respuestas ni logs; cupo y reparto de comentarios; nombres incompletos sin llamada al LLM; tema con 2 evaluados por review fuera; tres tendencias y bordes de 10 puntos; `range` inválido.
+Only `CLOSED`; both ranges and the 2-year limit; team before range; selection and eligible people with 2 and 3 (cell, competency, team, KPI, gap); non-eligible people outside every figure; change with one review, with two and with `null`; competency absent or with different capitalization; team without a name; manager limited in each review and participant `FORBIDDEN`; `findPeerAuthorLeak` and no accountId, name or `personKey` in responses or logs; comment quota and distribution; incomplete names without an LLM call; theme with 2 reviewees per review left out; three trends and the 10-point edges; invalid `range`.
 
-## Resuelto (2026-11-30, D-18): el usuario aceptó las quince propuestas
+## Resolved (2026-11-30, D-18): the user accepted all fifteen proposals
 
-| # | Pregunta | Propuesta |
+| # | Question | Proposal |
 |---|---|---|
-| Q1 | Fórmulas de nota media, evidencia, completion y gap | Las de D-15, por review; media sobre respuestas, no sobre personas |
-| Q2 | «Periodo anterior» y qué muestra el KPI | Última review mostrada frente a la inmediatamente anterior; diferencia absoluta (puntos en %) |
-| Q3 | ¿El gap exige 3 gaps? (hoy la review no) | Sí; puede salir `—` aquí y valor en la review |
-| Q4 | «Últimos 2 años»; periodos solapados o revisiones intermedias (`check-in`) | Por `periodTo`; cada review cerrada es un periodo |
-| Q5 | Competencias renombradas entre reviews | Unir por nombre; sin equivalencias |
-| Q6 | Origen de los temas históricos | Recalcular en cada visita (D-16), sin tabla nueva |
-| Q7 | Temas «a lo largo del tiempo»: ¿todo el rango o las dos últimas? | Las dos últimas (límite de 25 s) |
-| Q8 | Umbral de tendencia | ±10 puntos de peso relativo |
-| Q9 | ¿Aceptar resta por equipo y medias extremas sin supresión extra? | Sí, mientras exista `View answers` |
-| Q10 | Textos en inglés | Los de arriba |
-| Q11 | ¿La app vuelve a abrir en `Insights`? | Sí |
-| Q12 | Manager sin resolver (D-04): no comprobable en el site | Solo backend y tests, como en FV-5 |
-| Q13 | Registrar esto en `docs/DECISIONS.md` (TODO(FV-9) en los tipos) | Como D-18 (el arquitecto no edita ese fichero) |
-| Q14 | Un HR que no pertenece a un equipo no ve su nombre: sin fila ni opción | Aceptar, como en FV-5; en la demo, HR miembro de los equipos |
-| Q15 | Escritura en vuelo al cerrar (ya existe desde FV-5) | Aceptar en el MVP; no tocar `answer` en este slice |
+| Q1 | Formulas for average rating, evidence, completion and gap | Those of D-15, per review; average over answers, not over people |
+| Q2 | "Previous period" and what the KPI shows | Latest review shown versus the immediately preceding one; absolute difference (points in %) |
+| Q3 | Does the gap require 3 gaps? (the review does not today) | Yes; it can show `—` here and a value in the review |
+| Q4 | "Last 2 years"; overlapping periods or intermediate reviews (`check-in`) | By `periodTo`; each closed review is a period |
+| Q5 | Competencies renamed between reviews | Join by name; no equivalences |
+| Q6 | Source of historical themes | Recalculate on every visit (D-16), no new table |
+| Q7 | Themes "over time": the whole range or the last two? | The last two (25 s limit) |
+| Q8 | Trend threshold | ±10 points of relative weight |
+| Q9 | Accept subtraction per team and extreme averages without extra suppression? | Yes, as long as `View answers` exists |
+| Q10 | English texts | Those above |
+| Q11 | Does the app open on `Insights` again? | Yes |
+| Q12 | Manager without a resolver (D-04): not testable on the site | Backend and tests only, as in FV-5 |
+| Q13 | Record this in `docs/DECISIONS.md` (TODO(FV-9) in the types) | As D-18 (the architect does not edit that file) |
+| Q14 | An HR user who does not belong to a team does not see its name: no row or option | Accept, as in FV-5; in the demo, HR is a member of the teams |
+| Q15 | Write in flight at closing (already exists since FV-5) | Accept in the MVP; do not touch `answer` in this slice |

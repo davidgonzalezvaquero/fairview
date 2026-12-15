@@ -1,222 +1,222 @@
 # Plan: Improvements v2
 
-**Fuente**: [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) · decisiones en `docs/DECISIONS.md` («Improvements v2 (2026-12-12)») · capturas en `docs/wireframes/v3/` · pendientes en `docs/PENDING.md` §4
-**Complejidad**: Media (casi todo frontend; una tarea de backend)
-**Entrega**: Codegeist, 2026-12-22 12:00 PST
+**Source**: [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) · decisions in `docs/DECISIONS.md` ("Improvements v2 (2026-12-12)") · screenshots in `docs/wireframes/v3/` · pending items in `docs/PENDING.md` §4
+**Complexity**: Medium (almost all frontend; one backend task)
+**Due**: Codegeist, 2026-12-22 12:00 PST
 
-## Cómo usar este plan (para gastar lo mínimo)
+## How to use this plan (to spend as little as possible)
 
-- **Una sesión nueva por tarea (S1…S9)**, en el orden de la tabla. Arranca con `/clear` y pega el prompt base.
-- Modelo **Sonnet** (`/model sonnet`) en todas. Sin subagentes, salvo `reviewer`/`security` en S5 y S9.
-- **No releas Confluence ni Figma**: lo necesario está aquí y en `docs/wireframes/v3/*.png`. Vuelve a Confluence solo si encuentras una contradicción.
-- Lee **solo los ficheros listados** en la tarea. Usa `codebase-memory-mcp` (`search_graph`, `get_code_snippet`) antes de abrir ficheros enteros.
-- Al terminar cada tarea:
-  1. `npm run validate` y `forge lint`.
-  2. Revisión visual con Playwright contra el PNG indicado. Antes, comprueba que `forge tunnel` está en marcha.
-  3. Commit en inglés, en el estilo de `git log`: frase en imperativo y `(Improvements v2 §NN)`.
-  4. Marca la tarea `[x]` aquí y su fila en `docs/PENDING.md` §4.
+- **One new session per task (S1…S9)**, in the order of the table. Start with `/clear` and paste the base prompt.
+- **Sonnet** model (`/model sonnet`) on all of them. No subagents, except `reviewer`/`security` in S5 and S9.
+- **Do not reread Confluence or Figma**: what is needed is here and in `docs/wireframes/v3/*.png`. Go back to Confluence only if you find a contradiction.
+- Read **only the files listed** in the task. Use `codebase-memory-mcp` (`search_graph`, `get_code_snippet`) before opening whole files.
+- When finishing each task:
+  1. `npm run validate` and `forge lint`.
+  2. Visual review with Playwright against the indicated PNG. First, check that `forge tunnel` is running.
+  3. Commit in English, in the style of `git log`: an imperative sentence and `(Improvements v2 §NN)`.
+  4. Mark the task `[x]` here and its row in `docs/PENDING.md` §4.
 
-**Prompt base** (sustituye `Sx`):
+**Base prompt** (replace `Sx`):
 
-> Ejecuta la tarea Sx de `.claude/plans/improvements-v2.plan.md`. Lee solo esa tarea, las «Reglas comunes» y los ficheros que lista. Al acabar, valida, revisa en el navegador, haz commit y marca la tarea.
+> Run task Sx of `.claude/plans/improvements-v2.plan.md`. Read only that task, the "Common rules" and the files it lists. When done, validate, review in the browser, commit and mark the task.
 
-## Reglas comunes
+## Common rules
 
-- **Fondo blanco**: `app/App.tsx` no pinta fondo (`transparent`) y se ve el blanco de Jira. Contenedores **con borde**. NO apliques v2 §02: las capturas tienen el gris, ignóralo.
-- **Migas**: solo la página padre, con su nombre de menú (`Performance reviews`, `Pending reviews`), en todas las páginas de detalle.
-- Cada frame de Figma tiene encima la imagen de la app actual. Si dudas de qué cambia, compara las dos (nodos en `docs/wireframes/v3/README.md`).
-- Rovo con el **estilo de IA de ADS**: `color.background.discovery` + `color.border.discovery`; tarjetas internas en `elevation.surface`. El violeta de marca solo en gráficos.
-- Textos de UI **exactamente** como en v2 (citados en cada tarea). No inventes textos; si falta uno, `TODO` + pregunta.
-- `cssMap` en el mismo `.tsx`; sin `any`; sin hex fuera del módulo de paleta; componentes de ~100 líneas.
-- `@atlaskit/icon/core/*` es CommonJS: envuélvelo con `atlaskitIcon` (`features/reviewWizard/components/atlaskitIcon.ts`) o la app se queda en blanco. `validate` no lo detecta: compruébalo en el navegador.
-- **Dependencias nuevas** (`@atlaskit/dynamic-table`, `@atlaskit/logo`): instálalas en `static/frontend` solo en la tarea que las necesite y nómbralas en el commit. Mide `npm run build:frontend` antes y después.
-- Git: sin `git add -A`, `git checkout` ni `git stash`. Añade solo tus rutas, sin líneas de atribución. Push solo si el usuario lo pide.
-- **Deploy nunca sin confirmación** (`forge deploy -e david-dev`). No lances ni cierres reviews de prueba sin permiso.
-- Los hooks piden datos antes de la primera edición de cada fichero: dalos y reintenta.
-- Si una tarea cambia asignación, anonimato, umbrales, evidencias o estados, revisa `Review rules` (D-11). Ninguna de este plan debería hacerlo.
+- **White background**: `app/App.tsx` paints no background (`transparent`) and Jira's white shows. Containers **with a border**. Do NOT apply v2 §02: the screenshots have the gray, ignore it.
+- **Breadcrumbs**: only the parent page, with its menu name (`Performance reviews`, `Pending reviews`), on all detail pages.
+- Each Figma frame has the image of the current app on top. If in doubt about what changes, compare the two (nodes in `docs/wireframes/v3/README.md`).
+- Rovo with the **ADS AI style**: `color.background.discovery` + `color.border.discovery`; inner cards on `elevation.surface`. The brand violet only in charts.
+- UI texts **exactly** as in v2 (quoted in each task). Do not invent texts; if one is missing, `TODO` + question.
+- `cssMap` in the same `.tsx`; no `any`; no hex outside the palette module; components of ~100 lines.
+- `@atlaskit/icon/core/*` is CommonJS: wrap it with `atlaskitIcon` (`features/reviewWizard/components/atlaskitIcon.ts`) or the app goes blank. `validate` does not detect it: check it in the browser.
+- **New dependencies** (`@atlaskit/dynamic-table`, `@atlaskit/logo`): install them in `static/frontend` only in the task that needs them and name them in the commit. Measure `npm run build:frontend` before and after.
+- Git: no `git add -A`, `git checkout` or `git stash`. Add only your paths, without attribution lines. Push only if the user asks.
+- **Never deploy without confirmation** (`forge deploy -e david-dev`). Do not launch or close test reviews without permission.
+- The hooks ask for data before the first edit of each file: provide it and retry.
+- If a task changes assignment, anonymity, thresholds, evidence or states, review `Review rules` (D-11). None in this plan should.
 
-## Patrones que hay que seguir
+## Patterns to follow
 
-| Categoría | Fuente | Patrón |
+| Category | Source | Pattern |
 |---|---|---|
-| Cabecera de página | `static/frontend/src/components/PageHeader.tsx` | Migas, título y acciones a la derecha (P-6) |
-| Tablas | `static/frontend/src/components/DataTable.tsx` | Tabla propia, no `DynamicTable`; S4 decide para S4 y S6 |
-| Estado de UI recordado | `static/frontend/src/hooks/useRememberedToggle.ts` | Persistencia local por clave |
-| Autosave | `static/frontend/src/features/answerForm/use-cases/createAnswerSaver.ts` | Ya existen el debounce y `SaveState` (`idle`/`saving`/`saved`/`error`) |
-| Rovo | `static/frontend/src/components/RovoLabel.tsx` | Etiqueta `Suggested by Rovo` |
-| Empty state | `static/frontend/src/features/reviewDetail/components/DraftInsights.tsx` | `@atlaskit/empty-state` con la ilustración de marca |
-| Resolvers (solo S5) | `src/*/resolvers` | `Result<T>`, `console.error` antes de devolver el error, sin consultas por elemento |
+| Page header | `static/frontend/src/components/PageHeader.tsx` | Breadcrumbs, title and actions on the right (P-6) |
+| Tables | `static/frontend/src/components/DataTable.tsx` | Own table, not `DynamicTable`; S4 decides for S4 and S6 |
+| Remembered UI state | `static/frontend/src/hooks/useRememberedToggle.ts` | Local persistence by key |
+| Autosave | `static/frontend/src/features/answerForm/use-cases/createAnswerSaver.ts` | The debounce and `SaveState` (`idle`/`saving`/`saved`/`error`) already exist |
+| Rovo | `static/frontend/src/components/RovoLabel.tsx` | `Suggested by Rovo` label |
+| Empty state | `static/frontend/src/features/reviewDetail/components/DraftInsights.tsx` | `@atlaskit/empty-state` with the brand illustration |
+| Resolvers (S5 only) | `src/*/resolvers` | `Result<T>`, `console.error` before returning the error, no per-item queries |
 
-## Tareas
+## Tasks
 
-| # | Bloque v2 | Tamaño | Estado |
+| # | v2 block | Size | Status |
 |---|---|---|---|
-| S1 | 07 Formulario de evaluación | M | [x] |
-| S2 | 04 Wizard (sin Rovo) + 05 Modal de lanzar | M | [x] |
-| S3 | 04 Rovo en modal (paso Questions) | M | [x] |
-| S4 | 06 Detalle: cabecera, People Draft, Insights sin selectores | M | [x] |
-| S5 | 06 Tooltip de compañeros vacío (investigar) | S–M, backend | [x] |
-| S6 | 03 Lista de reviews: orden y filtros | M | [x] |
-| S7 | P-1 Rovo con estilo IA en Insights | S | [x] |
+| S1 | 07 Evaluation form | M | [x] |
+| S2 | 04 Wizard (without Rovo) + 05 Launch modal | M | [x] |
+| S3 | 04 Rovo in modal (Questions step) | M | [x] |
+| S4 | 06 Detail: header, Draft People, Insights without selectors | M | [x] |
+| S5 | 06 Empty peers tooltip (investigate) | S–M, backend | [x] |
+| S6 | 03 Reviews list: order and filters | M | [x] |
+| S7 | P-1 Rovo with AI style in Insights | S | [x] |
 | S8 | 01 Empty states | S–M | [x] |
-| S9 | Cierre: revisión, docs y comprobación del flujo | S | [x] |
+| S9 | Closing: review, docs and flow check | S | [x] |
 
-S2 y S3 tocan la misma carpeta (`reviewWizard`): van una detrás de otra. S6 depende de la decisión de tabla de S4. El resto es independiente.
+S2 and S3 touch the same folder (`reviewWizard`): they go one after the other. S6 depends on S4's table decision. The rest is independent.
 
-Rutas de frontend relativas a `static/frontend/src/`.
+Frontend paths are relative to `static/frontend/src/`.
 
 ---
 
-### S1 — Formulario de evaluación (v2 §07) · captura `07-answer-form.png`
+### S1 — Evaluation form (v2 §07) · screenshot `07-answer-form.png`
 
-**Ficheros**: `features/answerForm/AssessmentForm.tsx`, `components/FormActions.tsx`, `components/QuestionStep.tsx`, `components/QuestionCard.tsx`, `evidence/EvidencePanel.tsx`, `evidence/EvidenceItem.tsx`, `evidence/EvidenceSourceLabel.tsx`, `evidence/evidenceTypeLabel.ts`, `evidence/EvidenceStatus.tsx`.
+**Files**: `features/answerForm/AssessmentForm.tsx`, `components/FormActions.tsx`, `components/QuestionStep.tsx`, `components/QuestionCard.tsx`, `evidence/EvidencePanel.tsx`, `evidence/EvidenceItem.tsx`, `evidence/EvidenceSourceLabel.tsx`, `evidence/evidenceTypeLabel.ts`, `evidence/EvidenceStatus.tsx`.
 
-1. **Quita `Save`** en `FormActions.tsx`. El estado `Saving…`/`Saved` ya existe junto a las acciones: déjalo. Si `navigation.save` no se usa en otro sitio, elimínalo.
-2. **Error de autosave**: con `saveState.kind === 'error'`, muestra `Couldn't save your changes. Check your connection and try again.` como `SectionMessage` error debajo de la tarjeta (ver el punto 5).
-3. **Reparto**: pregunta 2/3 y evidencias 1/3 (rejilla `2fr 1fr`; una columna en pantallas estrechas).
-4. **Columna de evidencias**: fondo `color.background.discovery`, borde `color.border.discovery` y `radius.large`. Las tarjetas internas, en `elevation.surface` con borde.
-5. **Mensajes** (`SectionMessage` de evidencia 1/5, éxito y error): debajo de la tarjeta de la pregunta y con su mismo ancho, ni dentro ni encima.
-6. **Icono por tipo**, junto a la etiqueta del tipo:
-   - Jira, Confluence y Loom: logos de ADS (`@atlaskit/logo`, tamaño `xsmall`).
-   - Comentarios: `@atlaskit/icon/core/comment` envuelto con `atlaskitIcon`.
-   - Otros tipos: sin icono.
+1. **Remove `Save`** in `FormActions.tsx`. The `Saving…`/`Saved` state already exists next to the actions: leave it. If `navigation.save` is not used elsewhere, delete it.
+2. **Autosave error**: with `saveState.kind === 'error'`, show `Couldn't save your changes. Check your connection and try again.` as an error `SectionMessage` below the card (see point 5).
+3. **Split**: question 2/3 and evidence 1/3 (grid `2fr 1fr`; one column on narrow screens).
+4. **Evidence column**: background `color.background.discovery`, border `color.border.discovery` and `radius.large`. The inner cards on `elevation.surface` with a border.
+5. **Messages** (`SectionMessage` for evidence 1/5, success and error): below the question card and with the same width, neither inside nor above.
+6. **Icon per type**, next to the type label:
+   - Jira, Confluence and Loom: ADS logos (`@atlaskit/logo`, size `xsmall`).
+   - Comments: `@atlaskit/icon/core/comment` wrapped with `atlaskitIcon`.
+   - Other types: no icon.
 
-   Mapea desde `evidenceTypeLabel.ts`.
-7. **Etiqueta**: el tipo completo (`Jira work item`, `Confluence page`, `Loom video`, `Jira comment`) · clave · y estado, fecha o duración **solo si el DTO ya los trae** (`Done Nov 28`, `6 min · Nov 14`). Lo que falte se anota en `PENDING.md` §4: no se añade backend en esta tarea.
+   Map from `evidenceTypeLabel.ts`.
+7. **Label**: the full type (`Jira work item`, `Confluence page`, `Loom video`, `Jira comment`) · key · and status, date or duration **only if the DTO already carries them** (`Done Nov 28`, `6 min · Nov 14`). Whatever is missing is noted in `PENDING.md` §4: no backend is added in this task.
 
-**Verificar**: un formulario abierto, a 1440 y 800 px, contra `07-answer-form.png` (ignorando el botón Save de la captura).
+**Verify**: an open form, at 1440 and 800 px, against `07-answer-form.png` (ignoring the Save button in the screenshot).
 
-### S2 — Wizard y modal de lanzar (v2 §04 sin Rovo, §05) · capturas `04-wizard-details.png`, `04-wizard-people.png`, `05-launch-modal.png`
+### S2 — Wizard and launch modal (v2 §04 without Rovo, §05) · screenshots `04-wizard-details.png`, `04-wizard-people.png`, `05-launch-modal.png`
 
-**Ficheros**: `features/reviewWizard/ReviewWizard.tsx`, `features/reviewWizard/hooks/useReviewWizard.ts`, `components/WizardSteps.tsx`, `components/DetailsStep.tsx`, `components/PeopleStep.tsx`, `components/TeamCard.tsx`, `components/ScrollArea.tsx` (solo si PeopleStep lo usa), `components/PageHeader.tsx`, `features/reviewDetail/components/LaunchReviewModal.tsx`.
+**Files**: `features/reviewWizard/ReviewWizard.tsx`, `features/reviewWizard/hooks/useReviewWizard.ts`, `components/WizardSteps.tsx`, `components/DetailsStep.tsx`, `components/PeopleStep.tsx`, `components/TeamCard.tsx`, `components/ScrollArea.tsx` (only if PeopleStep uses it), `components/PageHeader.tsx`, `features/reviewDetail/components/LaunchReviewModal.tsx`.
 
-1. **Cabecera**: `Cancel` · `Back` · `Next` en las acciones del `PageHeader`, a la altura del título `New performance review`. Quita los botones de abajo.
-   - `Back` (apariencia default) aparece solo en los pasos 2 y 3 y vuelve atrás sin perder lo introducido.
-   - En el paso 3: `Cancel` · `Back` · `Save review` (captura `04-wizard-questions.png`).
-   - Migas: `Performance reviews` (antes, `Reviews / New review`).
-   - Paso Questions: `Draft questions with Rovo` con el icono de destello y `Add question` con `+` (los iconos, envueltos con `atlaskitIcon`).
-   - Tarjeta de equipo seleccionada: fondo y borde azules (`color.background.selected`, `color.border.selected`).
+1. **Header**: `Cancel` · `Back` · `Next` in the `PageHeader` actions, level with the title `New performance review`. Remove the buttons at the bottom.
+   - `Back` (default appearance) appears only in steps 2 and 3 and goes back without losing what was entered.
+   - In step 3: `Cancel` · `Back` · `Save review` (screenshot `04-wizard-questions.png`).
+   - Breadcrumbs: `Performance reviews` (before, `Reviews / New review`).
+   - Questions step: `Draft questions with Rovo` with the sparkle icon and `Add question` with `+` (the icons wrapped with `atlaskitIcon`).
+   - Selected team card: blue background and border (`color.background.selected`, `color.border.selected`).
 2. **Stepper**:
-   - No visitado: número y nombre en gris.
-   - Pasado: número azul y nombre en el color de texto por defecto.
-   - Actual: número azul; es el **único** paso con el nombre en azul.
+   - Not visited: number and name in gray.
+   - Past: blue number and name in the default text color.
+   - Current: blue number; it is the **only** step with the name in blue.
 3. **Details**:
-   - Placeholder del nombre: `e.g. Q1 2027 Engineering review`.
-   - `From`/`To` y `Opens`/`Closes` en parejas, con ancho fijo (~200 px) y sin estirarse.
-4. **People**: la rejilla de equipos sin scroll propio (hace scroll la página) y tarjetas alineadas arriba, con la misma altura en cada fila.
-5. **Modal de lanzar**: el orden es título · párrafo · `SectionMessage` warning · botones.
+   - Name placeholder: `e.g. Q1 2027 Engineering review`.
+   - `From`/`To` and `Opens`/`Closes` in pairs, with a fixed width (~200 px) and not stretching.
+4. **People**: the team grid without its own scroll (the page scrolls) and cards aligned at the top, with the same height in each row.
+5. **Launch modal**: the order is title · paragraph · warning `SectionMessage` · buttons.
 
-**Verificar**: los 3 pasos (`04-wizard-details.png`, `04-wizard-people.png`, `04-wizard-questions.png`) y el modal, lanzando antes de `windowOpens`.
+**Verify**: the 3 steps (`04-wizard-details.png`, `04-wizard-people.png`, `04-wizard-questions.png`) and the modal, launching before `windowOpens`.
 
-### S3 — Rovo en modal en el paso Questions (v2 §04; sustituye a P-2) · sin captura
+### S3 — Rovo in a modal in the Questions step (v2 §04; replaces P-2) · no screenshot
 
-**Ficheros**: `features/reviewWizard/components/QuestionsStep.tsx`, `RovoQuestionsPanel.tsx`, `RovoBriefForm.tsx`, `RovoRefineForm.tsx`, `RovoStatus.tsx`, `SuggestionResults.tsx`, `SuggestionFooter.tsx`, `SuggestionCard.tsx`, `ReplaceQuestionsModal.tsx`, `hooks/useQuestionSuggestions.ts`.
+**Files**: `features/reviewWizard/components/QuestionsStep.tsx`, `RovoQuestionsPanel.tsx`, `RovoBriefForm.tsx`, `RovoRefineForm.tsx`, `RovoStatus.tsx`, `SuggestionResults.tsx`, `SuggestionFooter.tsx`, `SuggestionCard.tsx`, `ReplaceQuestionsModal.tsx`, `hooks/useQuestionSuggestions.ts`.
 
-1. `Draft questions with Rovo` abre un `Modal` de ADS con `width="large"`, que sustituye a la columna lateral.
-2. Dentro del modal:
-   - el brief;
-   - la generación como **esqueleto con estilo IA** (filas de esqueleto sobre `color.background.discovery`, sin spinner);
-   - la revisión de sugerencias, con las casillas actuales.
-3. Pie: `Cancel` y el botón primario actual (`Add N to questions` / `Replace current questions`). El paso 3 no cambia hasta confirmar.
-4. **Cerrar o cancelar descarta** las sugerencias: resetea `useQuestionSuggestions` al cerrar. Decide si el contador de 5 cambios se reinicia o se conserva por review y anótalo en `DECISIONS.md` (P-2).
-5. No apiles dos modales: la confirmación de `ReplaceQuestionsModal` va dentro del mismo modal.
-6. Actualiza la nota de implementación de P-2 en `DECISIONS.md`.
+1. `Draft questions with Rovo` opens an ADS `Modal` with `width="large"`, replacing the side column.
+2. Inside the modal:
+   - the brief;
+   - generation as an **AI-style skeleton** (skeleton rows over `color.background.discovery`, no spinner);
+   - the review of suggestions, with the current checkboxes.
+3. Footer: `Cancel` and the current primary button (`Add N to questions` / `Replace current questions`). Step 3 does not change until confirmed.
+4. **Closing or cancelling discards** the suggestions: reset `useQuestionSuggestions` on close. Decide whether the counter of 5 changes resets or is kept per review and note it in `DECISIONS.md` (P-2).
+5. Do not stack two modals: the confirmation of `ReplaceQuestionsModal` goes inside the same modal.
+6. Update the P-2 implementation note in `DECISIONS.md`.
 
-**Verificar**: generar, refinar, añadir y cancelar con `Fairview Demo Team`.
+**Verify**: generate, refine, add and cancel with `Fairview Demo Team`.
 
-### S4 — Detalle de la review (v2 §06) · captura `06-draft-people.png`
+### S4 — Review detail (v2 §06) · screenshot `06-draft-people.png`
 
-**Ficheros**: `features/reviewDetail/components/ReviewHeader.tsx`, `DeleteReviewButton.tsx`, `PeopleTab.tsx`, `PeerChip.tsx`, `FewPeersNotice.tsx`, `features/insights/components/RatingsToolbar.tsx`, `FilterSelect.tsx`, `InsightsFilters.tsx` (solo lo que usa la pestaña Insights de una review), `components/DataTable.tsx`.
+**Files**: `features/reviewDetail/components/ReviewHeader.tsx`, `DeleteReviewButton.tsx`, `PeopleTab.tsx`, `PeerChip.tsx`, `FewPeersNotice.tsx`, `features/insights/components/RatingsToolbar.tsx`, `FilterSelect.tsx`, `InsightsFilters.tsx` (only what a review's Insights tab uses), `components/DataTable.tsx`.
 
-1. `Delete` (Draft) con el icono de papelera como `iconBefore`.
-2. People en Draft:
-   - **Quita los KPIs**: deja solo la línea `N users · N peer reviews`.
-   - Más espacio entre `User`, `Manager` y `Peers · from Teamwork Graph`, y menos entre tags.
-   - El icono de aviso, centrado en vertical con los tags.
-3. Pestaña Insights (Open y Closed):
-   - **Quita los selectores** de orden y filtro.
-   - Orden por cabecera, con flecha de dirección.
-   - Búsqueda `Search users` encima de la tabla; filtros al lado solo si hacen falta, con `Clear filters` si hay alguno activo.
-   - Elige entre: (a) instalar `@atlaskit/dynamic-table` y migrar la tabla, o (b) añadir cabeceras ordenables a `DataTable` con el aspecto de `DynamicTable`. v2 pide `DynamicTable`, así que prefiere (a) salvo que rompa el diseño de P-6. Anota la decisión en `DECISIONS.md`: la sigue S6.
-   - Los filtros de Insights **generales** no entran (v2 solo habla de la pestaña de la review).
+1. `Delete` (Draft) with the trash icon as `iconBefore`.
+2. People in Draft:
+   - **Remove the KPIs**: leave only the line `N users · N peer reviews`.
+   - More space between `User`, `Manager` and `Peers · from Teamwork Graph`, and less between tags.
+   - The warning icon, vertically centered with the tags.
+3. Insights tab (Open and Closed):
+   - **Remove the selectors** for order and filter.
+   - Sort by header, with a direction arrow.
+   - `Search users` search above the table; filters beside it only if needed, with `Clear filters` if any is active.
+   - Choose between: (a) installing `@atlaskit/dynamic-table` and migrating the table, or (b) adding sortable headers to `DataTable` with the look of `DynamicTable`. v2 asks for `DynamicTable`, so prefer (a) unless it breaks the P-6 design. Note the decision in `DECISIONS.md`: S6 follows it.
+   - The **general** Insights filters are not included (v2 only talks about the review's tab).
 
-**Verificar**: People de una Draft contra `06-draft-people.png` e Insights de una Closed.
+**Verify**: People of a Draft against `06-draft-people.png` and Insights of a Closed one.
 
-### S5 — Tooltip de compañeros vacío (v2 §06, «To check») · backend
+### S5 — Empty peers tooltip (v2 §06, "To check") · backend
 
-**Contexto**: commits `5d9d46a` y `a91cae5` (fallo de señales de colaboración con Fairview Demo Team).
+**Context**: commits `5d9d46a` and `a91cae5` (collaboration signals failure with Fairview Demo Team).
 
-1. Reproduce en `david-dev` con el tunnel en marcha: ¿el resolver devuelve el tooltip vacío o falla y lo oculta?
-2. Revisa los logs del tunnel (el código seguro de `a91cae5`).
-3. Según lo que veas:
-   - Si los datos de demo no tienen trabajo compartido: anótalo en `PENDING.md` §5 y no toques código.
-   - Si no se leen las señales: es un defecto. Arréglalo con test en `src/**/__tests__`, con `Result<T>` y sin consultas por elemento.
-4. **No expongas `accountId`** (D-03). Si tocas resolvers, pasa el subagente `security` sobre el diff.
+1. Reproduce on `david-dev` with the tunnel running: does the resolver return the tooltip empty, or does it fail and hide it?
+2. Check the tunnel logs (the safe code from `a91cae5`).
+3. Depending on what you see:
+   - If the demo data has no shared work: note it in `PENDING.md` §5 and do not touch code.
+   - If the signals are not read: it is a defect. Fix it with a test in `src/**/__tests__`, with `Result<T>` and no per-item queries.
+4. **Do not expose `accountId`** (D-03). If you touch resolvers, run the `security` subagent over the diff.
 
-### S6 — Lista de reviews (v2 §03) · referencia `docs/wireframes/01-reviews-list.png`
+### S6 — Reviews list (v2 §03) · reference `docs/wireframes/01-reviews-list.png`
 
-**Ficheros**: `features/reviews/components/ReviewsTable.tsx`, `features/reviews/hooks/useReviews.ts`, `pages/ReviewsPage.tsx`, la tabla que se decidió en S4, y `hooks/useRememberedToggle.ts` como patrón.
+**Files**: `features/reviews/components/ReviewsTable.tsx`, `features/reviews/hooks/useReviews.ts`, `pages/ReviewsPage.tsx`, the table decided in S4, and `hooks/useRememberedToggle.ts` as a pattern.
 
-1. Orden en `Name`, `Status`, `Period under review`, `People` y `Completed` (no en la columna de acciones).
-2. Por defecto, `Period under review` con la más reciente primero y luego por estado. Recuerda el último orden del usuario en almacenamiento local.
-3. Filtros encima de la tabla, a la izquierda:
-   - búsqueda `Search reviews` (por nombre);
-   - `Status` con selección múltiple (`Draft`, `Open`, `Closed`);
-   - enlace `Clear filters` si hay alguno activo.
-4. Sin resultados: empty state pequeño con el título `No reviews match your filters`, el texto `Try another name or status.` y el botón secundario `Clear filters`.
-5. Ordena y filtra en el cliente sobre lo que ya devuelve el resolver (no son cálculos de negocio). Sin cambios en el backend.
+1. Sort on `Name`, `Status`, `Period under review`, `People` and `Completed` (not on the actions column).
+2. By default, `Period under review` with the most recent first and then by status. Remember the user's last order in local storage.
+3. Filters above the table, on the left:
+   - `Search reviews` search (by name);
+   - `Status` with multiple selection (`Draft`, `Open`, `Closed`);
+   - `Clear filters` link if any is active.
+4. No results: a small empty state with the title `No reviews match your filters`, the text `Try another name or status.` and the secondary button `Clear filters`.
+5. Sort and filter on the client over what the resolver already returns (they are not business calculations). No backend changes.
 
-### S7 — Rovo con estilo IA en Insights (sustituye a P-1)
+### S7 — Rovo with AI style in Insights (replaces P-1)
 
-**Ficheros**: `features/insights/components/RecurringThemes.tsx`, `features/crossPeriod/components/ThemesOverTime.tsx`, `features/insights/summary/SummaryByRovo.tsx`, `components/RovoLabel.tsx`.
+**Files**: `features/insights/components/RecurringThemes.tsx`, `features/crossPeriod/components/ThemesOverTime.tsx`, `features/insights/summary/SummaryByRovo.tsx`, `components/RovoLabel.tsx`.
 
-1. Bloques de Rovo con `color.background.discovery` + `color.border.discovery` y tarjetas internas en `elevation.surface`. Un solo nivel: sin caja dentro de caja.
-2. Mantén el pie `Generated by Rovo · may contain mistakes`.
-3. Mismo aspecto que la columna de evidencias de S1.
+1. Rovo blocks with `color.background.discovery` + `color.border.discovery` and inner cards on `elevation.surface`. A single level: no box inside a box.
+2. Keep the footer `Generated by Rovo · may contain mistakes`.
+3. Same look as the evidence column in S1.
 
 ### S8 — Empty states (v2 §01)
 
-**Ficheros**: crea `components/AppEmptyState.tsx`, que envuelve `@atlaskit/empty-state` con ilustración opcional y una variante pequeña para búsquedas. Úsalo en `pages/PendingReviewsPage.tsx`, `pages/MyResultsPage.tsx`, `pages/CrossPeriodInsightsPage.tsx`, `pages/ReviewsPage.tsx` y `features/reviewWizard/components/PeopleStep.tsx`. Si encaja, migra `DraftInsights.tsx` y el empty state de S6.
+**Files**: create `components/AppEmptyState.tsx`, which wraps `@atlaskit/empty-state` with an optional illustration and a small variant for searches. Use it in `pages/PendingReviewsPage.tsx`, `pages/MyResultsPage.tsx`, `pages/CrossPeriodInsightsPage.tsx`, `pages/ReviewsPage.tsx` and `features/reviewWizard/components/PeopleStep.tsx`. If it fits, migrate `DraftInsights.tsx` and the empty state from S6.
 
-| Vista | Título | Texto | Botón |
+| View | Title | Text | Button |
 |---|---|---|---|
 | Pending reviews | `You're all caught up` | `When a review opens, the self-review and peer reviews you need to complete will appear here.` | — |
 | My results | `Your results will show up here` | `When a review you took part in closes, you'll see your self-review next to your peers' ratings, with the evidence behind them.` | — |
-| Insights (menos de 2 cerradas) | `Trends need more than one review` | `Insights across reviews appear after your second closed review. Until then, you can see each review's results in its Insights tab.` | Secundario `View performance reviews` |
-| Performance reviews (ninguna) | `Run your first fair review` | `Choose the teams and dates. Fairview suggests peers and evidence from the Teamwork Graph, and you can check everything before launching.` | Primario `New performance review` |
-| Wizard › People (búsqueda sin resultados) | `No teams matched` | `Check the spelling or try another team name.` | — (ilustración pequeña) |
+| Insights (fewer than 2 closed) | `Trends need more than one review` | `Insights across reviews appear after your second closed review. Until then, you can see each review's results in its Insights tab.` | Secondary `View performance reviews` |
+| Performance reviews (none) | `Run your first fair review` | `Choose the teams and dates. Fairview suggests peers and evidence from the Teamwork Graph, and you can check everything before launching.` | Primary `New performance review` |
+| Wizard › People (search with no results) | `No teams matched` | `Check the spelling or try another team name.` | — (small illustration) |
 
-- Las ilustraciones las hará Elena. Hasta entonces, usa `assets/fairview-empty-review.svg` con un `TODO` que apunte a `PENDING.md` §4 (fila 01).
-- Settings no lleva empty state.
+- The illustrations will be made by Elena. Until then, use `assets/fairview-empty-review.svg` with a `TODO` pointing to `PENDING.md` §4 (row 01).
+- Settings has no empty state.
 
-### S9 — Cierre
+### S9 — Closing
 
-1. Subagente `reviewer` sobre el diff desde el commit anterior a S1 (y `security` si S5 tocó backend).
-2. Recorre el flujo completo en `david-dev` (memoria «Final flow review»): crear, lanzar, responder, cerrar y ver Insights.
-3. Actualiza `docs/PENDING.md` §4 y `DECISIONS.md` si algo cambió.
-4. Prepara un comentario para Elena en Improvements v2 sobre el fondo blanco. **No lo publiques sin confirmación.**
+1. `reviewer` subagent over the diff from the commit before S1 (and `security` if S5 touched the backend).
+2. Walk through the whole flow on `david-dev` (memory "Final flow review"): create, launch, answer, close and see Insights.
+3. Update `docs/PENDING.md` §4 and `DECISIONS.md` if anything changed.
+4. Prepare a comment for Elena on Improvements v2 about the white background. **Do not publish it without confirmation.**
 
-## Validación (todas las tareas)
+## Validation (all tasks)
 
 ```bash
 npm run validate
 forge lint
 ```
 
-## Riesgos
+## Risks
 
-| Riesgo | Probabilidad | Mitigación |
+| Risk | Probability | Mitigation |
 |---|---|---|
-| `@atlaskit/dynamic-table` y `@atlaskit/logo` engordan el bundle (ya 1,6 MB) | Media | Importar solo lo necesario y medir el build antes y después |
-| Pasar a `DynamicTable` rompe el diseño de P-6 | Media | Decidirlo en S4; la opción (b) es válida |
-| Al pasar Rovo a modal se pierde el contador de 5 cambios (D-21) | Media | Decisión explícita en S3 |
-| Las ilustraciones de Elena no llegan antes del 22-dic | Media | Usar la ilustración de v1 |
-| El icono CommonJS deja la app en blanco | Media | `atlaskitIcon` y revisión en el navegador |
-| Fallo de tunnel o de auth al revisar en el navegador | Alta | Comprobar el tunnel al empezar (memoria «david-dev tunnel») |
+| `@atlaskit/dynamic-table` and `@atlaskit/logo` bloat the bundle (already 1.6 MB) | Medium | Import only what is needed and measure the build before and after |
+| Moving to `DynamicTable` breaks the P-6 design | Medium | Decide it in S4; option (b) is valid |
+| Moving Rovo to a modal loses the counter of 5 changes (D-21) | Medium | Explicit decision in S3 |
+| Elena's illustrations do not arrive before Dec 22 | Medium | Use the v1 illustration |
+| The CommonJS icon leaves the app blank | Medium | `atlaskitIcon` and review in the browser |
+| Tunnel or auth failure when reviewing in the browser | High | Check the tunnel at the start (memory "david-dev tunnel") |
 
-## Aceptación
+## Acceptance
 
-- [x] S1–S9 marcadas
-- [ ] `npm run validate` y `forge lint` pasan en cada commit
-- [ ] Cada pantalla, revisada en el navegador contra `docs/wireframes/v3/`
-- [ ] `PENDING.md` §4 («Improvements v2 sin hacer») cerrado o con lo que queda explicado
+- [x] S1–S9 marked
+- [ ] `npm run validate` and `forge lint` pass on each commit
+- [ ] Each screen reviewed in the browser against `docs/wireframes/v3/`
+- [ ] `PENDING.md` §4 ("Unfinished improvement proposals") closed or with what remains explained

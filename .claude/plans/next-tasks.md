@@ -1,68 +1,68 @@
-# Tareas siguientes
+# Next tasks
 
-Estado de partida (2026-12-01): rama `feat/fairview-mvp`, commit `7f48fcf` subido, `david-dev` en la versión 12.10.0. Pendientes generales en `docs/SLICES.md` («Pendiente»).
+Starting state (2026-12-01): branch `feat/fairview-mvp`, commit `7f48fcf` pushed, `david-dev` on version 12.10.0. General pending items in `docs/SLICES.md` ("Pending").
 
-Cerradas: A (Share y URL del detalle), B (agente Rovo y prompts), C (Review rules) y D (aspecto), salvo el icono de la app (tarea I).
+Closed: A (Share and detail URL), B (Rovo agent and prompts), C (Review rules) and D (look and feel), except the app icon (task I).
 
-**Empieza por la tarea E.** Entrega: 2026-12-22 12:00 PST.
+**Start with task E.** Due: 2026-12-22 12:00 PST.
 
-## Reglas comunes
+## Common rules
 
-- Lee `CLAUDE.md`, `AGENTS.md` y tu sección. Ante dudas, primero Confluence (página 3964929).
-- No uses `git add -A`, `git checkout` ni `git stash`. Comitea solo tus rutas, sin líneas de atribución; push solo si el usuario lo pide. Actualiza en `docs/SLICES.md` solo tu punto.
-- Antes de terminar: `npm run validate` y `forge lint`.
-- **Deploy:** nunca sin confirmación. `forge deploy -e david-dev`. No lances ni cierres reviews de prueba sin permiso (`Q4 check-in (simulated)` se queda abierta).
-- App en el site: `https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75` (instalación solo en Jira). La app corre en un `Frame`; en el menú nativo, las entradas no seleccionadas son botones.
-- Agente Rovo: el buscador del panel no lo lista; `Ask Rovo` → desplegable → `Browse agents` → `All agents` → `Fairview`.
-- Frontend: `npm run build:frontend`. `cssMap` en el mismo fichero, tokens ADS, componentes de ~100 líneas. `@atlaskit/icon/core/*` es CommonJS: envuélvelo con `atlaskitIcon` (`features/reviewWizard/components/atlaskitIcon.ts`) o la app se queda en blanco; `validate` no lo detecta.
-- Los hooks piden datos antes de la primera edición de cada fichero: dalos y reintenta. Si bloquea una edición, comprueba cuál entró.
+- Read `CLAUDE.md`, `AGENTS.md` and your section. When in doubt, Confluence first (page 3964929).
+- Do not use `git add -A`, `git checkout` or `git stash`. Commit only your paths, without attribution lines; push only if the user asks. Update in `docs/SLICES.md` only your own item.
+- Before finishing: `npm run validate` and `forge lint`.
+- **Deploy:** never without confirmation. `forge deploy -e david-dev`. Do not launch or close test reviews without permission (`Q4 check-in (simulated)` stays open).
+- App on the site: `https://one-atlas-aklz.atlassian.net/apps/4690d5ae-3452-48fc-8be5-7114378b9b75` (installed in Jira only). The app runs in a `Frame`; in the native menu, the unselected entries are buttons.
+- Rovo agent: the panel search does not list it; `Ask Rovo` → dropdown → `Browse agents` → `All agents` → `Fairview`.
+- Frontend: `npm run build:frontend`. `cssMap` in the same file, ADS tokens, components of ~100 lines. `@atlaskit/icon/core/*` is CommonJS: wrap it with `atlaskitIcon` (`features/reviewWizard/components/atlaskitIcon.ts`) or the app goes blank; `validate` does not detect it.
+- The hooks ask for data before the first edit of each file: provide it and retry. If an edit is blocked, check which one went through.
 
-## E. Ver todos los equipos al crear una review
+## E. See all teams when creating a review
 
-**Hecha (2026-12-01), opción A:** consulta persistida `b859d83d-3381-451b-836f-cb26fe862e05` (D-06), equipos y miembros paginados; en `david-dev` 12.11.0 el paso People muestra los 23. Sin verificar: otro site o entorno, HR admin que no sea administrador del site, guardar una Draft con equipos ajenos e Insights con equipos que no son del usuario. Pendiente de decidir: la asignación solo lee señales de 30 personas (D-10) y el resto queda sin ellas, sin aviso. Lo que sigue es el análisis original.
+**Done (2026-12-01), option A:** persisted query `b859d83d-3381-451b-836f-cb26fe862e05` (D-06), teams and members paginated; on `david-dev` 12.11.0 the People step shows all 23. Unverified: another site or environment, an HR admin who is not a site administrator, saving a Draft with teams that are not the user's, and Insights with teams that are not the user's. Pending decision: assignment only reads signals for 30 people (D-10) and the rest are left without them, with no warning. What follows is the original analysis.
 
-**Problema (confirmado en `david-dev`):** el site tiene 23 equipos y el wizard muestra 2, justo los del usuario. `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` usa `atlassianUserInTeams(userId)`. Un HR admin no tiene por qué pertenecer a los equipos que evalúa (requisito del usuario); la Definición pide «selección de equipos (Jira Teams o grupos), con el número de personas», sin esa limitación.
+**Problem (confirmed on `david-dev`):** the site has 23 teams and the wizard shows 2, exactly the user's. `src/participant/infrastructure/teamworkGraphTeamDirectory.ts` uses `atlassianUserInTeams(userId)`. An HR admin does not have to belong to the teams they evaluate (user requirement); the Definition asks for "selection of teams (Jira Teams or groups), with the number of people", without that limitation.
 
-**Lo averiguado en la documentación (2026-12-01):** ninguna consulta curada de Teamwork Graph lista todos los equipos (`atlassianUserInTeams`, `atlassianTeamsBySpace`, `atlassianTeamMembers`; máximo 25 por página). La API REST de Teams dice que Forge no puede usarla. `cypherQuery` directo no está disponible para apps nuevas.
+**What the documentation shows (2026-12-01):** no curated Teamwork Graph query lists all teams (`atlassianUserInTeams`, `atlassianTeamsBySpace`, `atlassianTeamMembers`; maximum 25 per page). The Teams REST API says Forge cannot use it. Direct `cypherQuery` is not available for new apps.
 
-**Siguiente paso, opción A (elegida por el usuario para probar):**
+**Next step, option A (chosen by the user to try):**
 
-1. Ejecutar en el [Query Builder](https://teamwork-graph.atlassian.com/query-builder), con la sesión del usuario y solo lectura, `MATCH (team:AtlassianTeam) RETURN team` (con `LIMIT`). Comprobar que devuelve los 23 y si filtra por permisos.
-2. Si funciona, **pedir permiso** para registrar la consulta persistida de la app (`POST /gateway/api/twg/cypher-queries` o la propia UI) y usarla con `customQuery(queryKey, queryParams, first:)`. API en Preview; una consulta nueva puede tardar un minuto en propagarse. Averiguar si el registro sirve para otros sites donde se instale la app: es imprescindible para el enlace de instalación.
-3. Paginar equipos y miembros (hoy `first: 25` sin paginar).
-4. Revisar efectos: nombres de equipo en Insights (`insight/infrastructure/teamworkGraphTeamNameReader.ts` usa la misma consulta), límites de la asignación (30 usuarios, `docs/DECISIONS.md` D-10) y que otro HR admin pueda editar un borrador ajeno.
+1. Run in the [Query Builder](https://teamwork-graph.atlassian.com/query-builder), with the user's session and read-only, `MATCH (team:AtlassianTeam) RETURN team` (with `LIMIT`). Check that it returns all 23 and whether it filters by permissions.
+2. If it works, **ask for permission** to register the app's persisted query (`POST /gateway/api/twg/cypher-queries` or the UI itself) and use it with `customQuery(queryKey, queryParams, first:)`. API in Preview; a new query may take a minute to propagate. Find out whether the registration works for other sites where the app is installed: it is essential for the install link.
+3. Paginate teams and members (today `first: 25` without pagination).
+4. Review effects: team names in Insights (`insight/infrastructure/teamworkGraphTeamNameReader.ts` uses the same query), assignment limits (30 users, `docs/DECISIONS.md` D-10) and whether another HR admin can edit someone else's draft.
 
-**Alternativa si A falla:** B, grupos de Jira (la Definición los admite; cambia D-06, hay que verificar qué permiso exige leer miembros y preguntar antes). Equipos vinculados a proyectos queda descartado: deja fuera equipos sin proyecto.
+**Alternative if A fails:** B, Jira groups (the Definition allows them; it changes D-06, we must verify what permission is required to read members and ask first). Teams linked to projects is discarded: it leaves out teams without a project.
 
-## F. Resto de arreglos del flujo
+## F. Remaining flow fixes
 
-**Hecha (2026-12-01), dada por cerrada por el usuario.** F1 en la tarea E. F2: `My reviews` para todos (Definición 05), `fc4e43f`. F4: pantalla `Settings` para administradores de Jira y HR admin por defecto = permiso `ADMINISTER` (D-06), `bce016c`. F3: manager elegido a mano y vista del manager en `Insights` (D-04, contrato `contracts/block6-manager.md`), `cbf7d7f`. F5 no se toca. Probado en `david-dev` 12.16.0 como HR admin; sin ver en el site la vista del manager ni `Settings` como usuario que no es administrador (tarea G). Lo que sigue es el análisis original.
+**Done (2026-12-01), considered closed by the user.** F1 in task E. F2: `My reviews` for everyone (Definition 05), `fc4e43f`. F4: `Settings` screen for Jira administrators, and the default HR admin = `ADMINISTER` permission (D-06), `bce016c`. F3: manager chosen by hand and the manager's view in `Insights` (D-04, contract `contracts/block6-manager.md`), `cbf7d7f`. F5 is not touched. Tested on `david-dev` 12.16.0 as HR admin; the manager view and `Settings` as a non-administrator user were not seen on the site (task G). What follows is the original analysis.
 
-El usuario pidió apuntarlos; **no ha decidido cómo resolver F3 y F4**: pregunta antes.
+The user asked to note them down; **they have not decided how to resolve F3 and F4**: ask first.
 
-1. **Tope de 25 equipos y 25 miembros** sin aviso: se resuelve dentro de E.
-2. **Pantalla en blanco** para quien no es HR ni está en ninguna review (`static/frontend/src/app/App.tsx`: menú vacío, sin sección). Deducido del código, sin ver en el site. Falta el texto: proponerlo y que lo apruebe.
-3. **Sin managers (D-04):** la Definición les da Insights de su equipo y los excluye como evaluadores; hoy no ocurre ninguna de las dos. Opciones: documentar el recorte o cambiar D-04 (p. ej. elegir el manager a mano).
-4. **Grupo HR admin no configurable en la práctica:** por defecto `administrators`; `setHrGroup` existe sin pantalla. La Definición dice «Grupo de Jira configurado en la app». Decidir: pantalla o recorte documentado.
-5. **Responder fuera de la ventana** (antes de `Opens` o después de `Closes` con la review abierta): ya aceptado, no se toca salvo que el usuario lo pida.
+1. **Cap of 25 teams and 25 members** without a warning: resolved within E.
+2. **Blank screen** for someone who is neither HR nor in any review (`static/frontend/src/app/App.tsx`: empty menu, no section). Deduced from the code, not seen on the site. The text is missing: propose it and have it approved.
+3. **No managers (D-04):** the Definition gives them Insights for their team and excludes them as reviewers; today neither happens. Options: document the cut or change D-04 (e.g. choose the manager by hand).
+4. **HR admin group not configurable in practice:** `administrators` by default; `setHrGroup` exists without a screen. The Definition says "Jira group configured in the app". Decide: screen or documented cut.
+5. **Answering outside the window** (before `Opens` or after `Closes` with the review open): already accepted, not touched unless the user asks.
 
-Al cambiar algo de esto, revisa los textos de `Review rules` (tabla de D-11).
+When changing any of this, review the `Review rules` texts (D-11 table).
 
-## G. Verificaciones del flujo (sin autorizar todavía)
+## G. Flow verifications (not yet authorized)
 
-- **Cierre automático (FV-5):** crear y lanzar `Auto close check (simulated)` con la ventana terminando ayer y esperar al trigger horario. Aparecerá en `My reviews` de sus participantes.
-- **Resumen con el LLM:** responder las 4 preguntas que le faltan al usuario sobre Elena en `Q4 check-in (simulated)` y pulsar `Close review`.
-- **Participante sin rol HR:** necesita otra persona que no sea administradora del site.
-- **Manager:** no se puede probar en el site mientras D-04 siga así.
-- **`Try again` del wizard** y causa del fallo de equipos: no vistos en el site; si falla, buscar `TWG_NOT_PERMITTED` en `forge logs -e david-dev`.
-- **Agente Rovo como no HR**, app en ventana estrecha o móvil y popups de `Review rules` tras fijar la altura del `Frame`.
+- **Automatic closing (FV-5):** create and launch `Auto close check (simulated)` with the window ending yesterday and wait for the hourly trigger. It will appear in `My reviews` of its participants.
+- **Summary with the LLM:** answer the 4 questions the user is missing about Elena in `Q4 check-in (simulated)` and press `Close review`.
+- **Participant without the HR role:** needs another person who is not a site administrator.
+- **Manager:** cannot be tested on the site while D-04 stays as it is.
+- **Wizard `Try again`** and the cause of the team failure: not seen on the site; if it fails, look for `TWG_NOT_PERMITTED` in `forge logs -e david-dev`.
+- **Rovo agent as non-HR**, app in a narrow or mobile window, and `Review rules` popups after fixing the `Frame` height.
 
-## H. Antes de `production` y cierre
+## H. Before `production` and closing
 
-- Restricciones de página de Confluence en Teamwork Graph y site sin instalación previa en Confluence (D-10).
-- Enlace de instalación: el usuario lo sacará de la consola de Forge más adelante.
-- Datos semilla (D-07), reinstalación desde cero y ensayo (FV-7). El vídeo del concurso lo hace un compañero; como mucho, un vídeo de demo interno.
+- Confluence page restrictions in Teamwork Graph and a site with no prior Confluence installation (D-10).
+- Install link: the user will get it from the Forge console later.
+- Seed data (D-07), reinstall from scratch and rehearsal (FV-7). The contest video is made by a colleague; at most, an internal demo video.
 
-## I. Icono de la app y del agente
+## I. App and agent icon
 
-Hoy son genéricos. La [página de marca](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo) nombra `fairview-app-icon` pero no lo tiene adjunto. Falta el SVG (o permiso para dibujarlo con las medidas de la página). En `global:ui` es la propiedad `icon: resource:<clave>;<fichero>.svg`. **Pide confirmación antes de usarlo.**
+Today they are generic. The [brand page](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo) ("Brand image and logo") names `fairview-app-icon` but does not have it attached. The SVG is missing (or permission to draw it with the page's measurements). In `global:ui` it is the property `icon: resource:<key>;<file>.svg`. **Ask for confirmation before using it.**

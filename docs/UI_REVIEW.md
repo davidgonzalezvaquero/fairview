@@ -4,7 +4,7 @@ A review of every Fairview screen on `david-dev` (Jira `one-atlas-aklz`), compar
 
 - **How:** Playwright at 1440 px and 800 px, read-only. Nothing was saved, launched or answered. In the wizard we went as far as Questions and generated Rovo suggestions once; we left with `Cancel`.
 - **Version:** first pass on what was deployed (no tunnel); the verification of the fixes was done with `forge tunnel` and the code of commit `4158986`.
-- **Captures:** [`images/revision-ui-2026-12-10/`](images/revision-ui-2026-12-10/).
+- **Captures:** [`images/ui-review-2026-12-10/`](images/ui-review-2026-12-10/).
 - **What the Definition says about design:** each reference image is *"for inspiration only. The final design doesn't need to match it exactly: follow the rules and acceptance criteria on this page and the Atlassian Design System"*. Design counts for 20% in the contest (*Judging criteria*). There is room to improve the look without leaving the Definition.
 
 ---
@@ -13,8 +13,8 @@ A review of every Fairview screen on `david-dev` (Jira `one-atlas-aklz`), compar
 
 | # | Problem | Fix | Checked |
 | --- | --- | --- | --- |
-| 1 | When opening the app or changing section, 10 to 30 s of blank screen with a 16 px spinner at the top left that looked like a stray pixel ([capture](images/revision-ui-2026-12-10/13-carga-en-blanco.png)). | `components/PageLoading.tsx`: a centered `large` spinner in a 240 px area. Used in all 12 full-page waits. | Yes, on the tunnel |
-| 2 | A vertical scrollbar inside tables that fit entirely (`Teams over time`, `Projects and clients`); the legend was cut off ([before](images/revision-ui-2026-12-10/02-teams-antes.png) · [after](images/revision-ui-2026-12-10/03-teams-despues.png)). | `ScrollArea`: `overflowX: auto` made `overflowY: auto` by CSS rule; it is now `overflowY: hidden`. | Yes |
+| 1 | When opening the app or changing section, 10 to 30 s of blank screen with a 16 px spinner at the top left that looked like a stray pixel ([capture](images/ui-review-2026-12-10/13-blank-load.png)). | `components/PageLoading.tsx`: a centered `large` spinner in a 240 px area. Used in all 12 full-page waits. | Yes, on the tunnel |
+| 2 | A vertical scrollbar inside tables that fit entirely (`Teams over time`, `Projects and clients`); the legend was cut off ([before](images/ui-review-2026-12-10/02-teams-before.png) · [after](images/ui-review-2026-12-10/03-teams-after.png)). | `ScrollArea`: `overflowX: auto` made `overflowY: auto` by CSS rule; it is now `overflowY: hidden`. | Yes |
 | 3 | The answer form and the `My results` detail did not change the URL: the browser's Back left the section and they could not be linked. | Routes `/pending-reviews/<assignmentId>` and `/my-results/<reviewId>`. When returning to My results, the row you came from is focused. The backend now opens a form only for its reviewer (`loadOpenAssignment.ts`), so the link is of no use to anyone else (D-03). The draft is saved on unmount, so Back does not lose answers. | Yes, forward and Back on both |
 | 4 | Collapsible cards: a button without an accessible name on some, and an 8 px `▾` character as the icon. | The button goes inside the `h2` (*disclosure* pattern), with ADS chevrons and a 32 px area. | Yes: the four Insights buttons have a name |
 
@@ -26,7 +26,7 @@ Pending: the security of point 3 has not been through the `security` subagent. T
 
 Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ detail · ✅ fine.
 
-### 2.1 Insights (general) — [capture](images/revision-ui-2026-12-10/01-insights-general.png) · v2 wireframe `06-insights-across-reviews.png`
+### 2.1 Insights (general) — [capture](images/ui-review-2026-12-10/01-insights-general.png) · v2 wireframe `06-insights-across-reviews.png`
 
 - 🟡 The KPI numbers use `Text size="large"` (16 px); in v2 they are about 32 px and carry the most weight on the screen. `KpiTrendCard.tsx:44`, `KpiCard.tsx:18`.
 - 🟡 The filters are below the title; in v2, to the right of the title.
@@ -34,7 +34,7 @@ Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ deta
 - 🟡 `Ratings with evidence`: Q2 and Q3 at 0% have no bar or label, and the card ends up shorter than the Themes one, leaving a gap underneath.
 - ✅ Sentences under the KPIs: not a defect. They were tried and removed on purpose (DECISIONS, 2026-12-10, "Rovo summary sentences in Insights").
 
-### 2.2 Performance reviews (list) — [capture](images/revision-ui-2026-12-10/04-reviews-list.png) · wireframe `01-reviews-list.png`
+### 2.2 Performance reviews (list) — [capture](images/ui-review-2026-12-10/04-reviews-list.png) · wireframe `01-reviews-list.png`
 
 - 🟡 The progress bar fills the whole column, with the % below and in olive green; in v1 it is a short bar, in blue, with the % beside it.
 - 🟡 The `Sample` label goes under the name and makes the rows taller; long dates split onto two lines.
@@ -42,14 +42,14 @@ Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ deta
 - ⚪ The header of the actions column (`…`) has no accessible name.
 - ✅ Order Draft → Open → Closed, as the Definition asks.
 
-### 2.3 Draft detail · People — [capture](images/revision-ui-2026-12-10/05-draft-people.png) · wireframe `03-review-detail-draft.png`
+### 2.3 Draft detail · People — [capture](images/ui-review-2026-12-10/05-draft-people.png) · wireframe `03-review-detail-draft.png`
 
 - 🟡 **The 4 KPIs at zero are missing.** The Definition says: *"People: 4 KPIs at zero (Reviews completed, Self-reviews 0/N, Peer reviews 0/M, Ratings with evidence)"*. `SPECIFICATION.md` FV1-08 asks for it too. I find no decision that removes them.
 - 🟡 **A warning on each row** (`Only 2 peers. Peer results will stay hidden.`). The Definition says *"No alerts"* in People of a Draft. With small teams the warning is useful, but it contradicts the source → user decision (§6).
 - ⚪ The peers' tags are square and the × to remove them is about 10 px; in v1 they are rounded *chips*.
 - ✅ No `Share` and with `Delete` in Draft: decision of Propuestas de mejora 03 (`PENDING.md` §3).
 
-### 2.4 Closed detail · Insights — [capture](images/revision-ui-2026-12-10/06-closed-insights.png), [charts](images/revision-ui-2026-12-10/07-closed-charts.png) · v2 wireframe `06-review-insights-closed.png`
+### 2.4 Closed detail · Insights — [capture](images/ui-review-2026-12-10/06-closed-insights.png), [charts](images/ui-review-2026-12-10/07-closed-charts.png) · v2 wireframe `06-review-insights-closed.png`
 
 - 🟡 `Ratings by user` comes before the charts; in v2, after.
 - 🟡 Sorting is done with a `Select` and an `Ascending` button; in v2 they are sortable column headers (`Gap ↓`).
@@ -57,12 +57,12 @@ Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ deta
 - 🟡 Rovo themes: a purple card inside another card, with a double border.
 - ⚪ In `Projects and clients`, the Signal column says `None`; v2 uses `—`.
 
-### 2.5 Pending reviews and form — [capture](images/revision-ui-2026-12-10/08-answer-form.png) · wireframes `06-my-reviews.png`, `07-peer-answer-form.png`
+### 2.5 Pending reviews and form — [capture](images/ui-review-2026-12-10/08-answer-form.png) · wireframes `06-my-reviews.png`, `07-peer-answer-form.png`
 
 - ✅ They match the wireframes and hold up well at 800 px.
 - ⚪ The context labels (`Anonymous to Kevin`, `Due Jan 9`) use square tags with small text; v1 uses pills.
 
-### 2.6 My results — [capture](images/revision-ui-2026-12-10/09-my-result.png)
+### 2.6 My results — [capture](images/ui-review-2026-12-10/09-my-result.png)
 
 - ✅ Meets the Definition (KPIs, Self vs Peers bars per question).
 - ⚪ The bars do not show the 0–5 scale, and the table's `View` button floats in the middle of the column.
@@ -71,7 +71,7 @@ Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ deta
 
 - ✅ Fine. ⚪ The clear button on the group selector allows leaving the app without HR admins until it is saved; I have not tested it.
 
-### 2.8 Wizard — [Details](images/revision-ui-2026-12-10/10-wizard-details.png) · [Questions](images/revision-ui-2026-12-10/11-wizard-questions.png) · [Rovo](images/revision-ui-2026-12-10/12-wizard-rovo.png) · wireframe `02-new-review-wizard.png`
+### 2.8 Wizard — [Details](images/ui-review-2026-12-10/10-wizard-details.png) · [Questions](images/ui-review-2026-12-10/11-wizard-questions.png) · [Rovo](images/ui-review-2026-12-10/12-wizard-rovo.png) · wireframe `02-new-review-wizard.png`
 
 - 🟡 It uses the browser's native date fields: they show `01/01/2027` depending on the system language. The ADS convention is `DatePicker`, with `Jan 1, 2027` as in the wireframe.
 - 🟡 The line joining the *stepper* steps is missing.
@@ -103,7 +103,7 @@ Legend: 🔴 failure · 🟡 difference from wireframe or Definition · ⚪ deta
 - **No chat thread.** The brief stays at the top as editable text, and the changes as quick *chips* (`More about collaboration`, `Shorter`, `Fewer about delivery`) plus a free field `Ask for changes`. The `2 of 5 changes used` counter goes below, in gray.
 - **Suggestions with the same row component** as the list, with an `Add` per row and `Add all selected` at the bottom. When added, the row appears in the list with a 1 s highlight.
 - **A wait with structure.** 3-row skeletons instead of the spinner and, if possible, show the questions as they arrive.
-- **Violet only on the Rovo icon and the `Suggested by Rovo` label.** White background and neutral border. This **clashes with the decision of 2026-12-05** ("Rovo containers use the ADS AI tokens") → user decision (§6).
+- **Violet only on the Rovo icon and the `Suggested by Rovo` label.** White background and neutral border. This **clashes with the decision of 2026-12-05** ("Rovo containers use ADS's AI tokens") → user decision (§6).
 
 ---
 
@@ -179,11 +179,11 @@ Each phase is validated with `npm run validate`, `forge lint` and a browser revi
 
 ## 6. Decisions (all accepted by the user on 2026-12-10)
 
-Mockup: [Fairview — visual proposal](https://claude.ai/artifact/VQ18LmFM9makXff2ARRZk4). Recorded in `DECISIONS.md`, "Shared visual system".
+Mockup: [Fairview — visual proposal](https://claude.ai/artifact/VQ18LmFM9makXff2ARRZk4). Recorded in `DECISIONS.md`, "Common visual system".
 
 | # | Question | What the source says | Proposal |
 | --- | --- | --- | --- |
-| P-1 | Do we remove the violet Rovo containers and leave violet only on the icon and the label? | DECISIONS 2026-12-05: "Rovo containers use the ADS AI tokens". The Definition says nothing about color. | Yes: it is the biggest "app made with AI" signal |
+| P-1 | Do we remove the violet Rovo containers and leave violet only on the icon and the label? | DECISIONS 2026-12-05: "Rovo containers use ADS's AI tokens". The Definition says nothing about color. | Yes: it is the biggest "app made with AI" signal |
 | P-2 | Redesign the Questions step as in §3 (list first, Rovo in a side column, no chat)? | D-21 describes the behavior, not the form. | Yes; same behavior |
 | P-3 | Add the 4 KPIs at zero to People of a Draft? | Definition, *Draft*: "4 KPIs at zero…". SPECIFICATION FV1-08. | Yes, with `KpiStrip` |
 | P-4 | Keep the `Only N peers…` warning in Draft? | Definition, *Draft*: "No alerts". | Keep it, more discreet (icon + tooltip), and record the deviation in `PENDING.md` §3 |

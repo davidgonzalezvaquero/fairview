@@ -1,50 +1,50 @@
-# Contrato bloque 2: FV-4 y FV-6a (sugerencias de evidencia)
+# Block 2 contract: FV-4 and FV-6a (evidence suggestions)
 
-Tipos: `@shared/types`. Puertos: `src/evidence/domain/{entities,ports}.ts`, `src/rovo/domain/{entities,ports}.ts`. Decisiones: D-03, D-08 (parcial), D-12. Base: `spike-d08.md` y `spike-d08b.md` (Bitbucket, Goals, `chat()`).
+Types: `@shared/types`. Ports: `src/evidence/domain/{entities,ports}.ts`, `src/rovo/domain/{entities,ports}.ts`. Decisions: D-03, D-08 (partial), D-12. Basis: `spike-d08.md` and `spike-d08b.md` (Bitbucket, Goals, `chat()`).
 
-## Antes de W6 (orquestador)
+## Before W6 (orchestrator)
 
-- Instalar `@forge/llm@1.1.0` en la raíz. En `static/frontend`, declarar lo que falte (`@atlaskit/checkbox`, `@atlaskit/link`, `@atlaskit/lozenge`, `@atlaskit/textfield`). Ningún agente toca `package.json`.
-- Resolver con el usuario las preguntas del final.
+- Install `@forge/llm@1.1.0` at the root. In `static/frontend`, declare whatever is missing (`@atlaskit/checkbox`, `@atlaskit/link`, `@atlaskit/lozenge`, `@atlaskit/textfield`). No agent touches `package.json`.
+- Resolve the questions at the end with the user.
 
-## Reglas
+## Rules
 
-- La búsqueda, el periodo y los permisos (`asUser`) son del backend. El LLM solo elige y ordena referencias de elementos ya filtrados. Nunca puntúa ni ordena personas.
-- Periodo: vale si alguna fecha de `activityDates` cae en `periodFrom..periodTo` (por día, extremos incluidos). Sin fechas = fuera.
-- Enlace manual: solo se consultan las fuentes `JIRA` y `CONFLUENCE`. `FOUND` fuera de periodo o `UNVERIFIABLE`: se rechaza. Todas `NOT_RECOGNISED`: `LINK` sin comprobar, `title` = URL. Cualquier otra URL de Jira/Confluence de este site que no se pueda fechar es `UNVERIFIABLE` (provisional, pregunta 4).
-- Evidencia sugerida (`suggestedByRovo: true`): se consultan las cuatro fuentes; si ninguna la reconoce, se rechaza.
-- `saveAnswer` solo verifica URLs nuevas; las ya guardadas en esa respuesta se conservan sin llamadas. Solo http/https, URL ≤ 2048, título truncado a 500, sin duplicados.
-- `saveAnswer` guarda aunque un 1/5 Peer no tenga evidencia (autoguardado). Lo bloquean la UI (`Next question`) y `submitAssignment` en backend.
-- D-03: ningún DTO, prompt ni log lleva accountId, reviewer o `answerId`. La entrada al LLM es `EvidenceSelectionInput`: sin nombres, accountId, URLs, notas ni comentarios; nombres de participantes redactados de pregunta y títulos. Si no se pueden leer los nombres, no se llama al LLM (fallback).
-- Logs: solo tipo de fuente, nombre y código del error (`logError`).
+- Search, period and permissions (`asUser`) belong to the backend. The LLM only chooses and orders references to items that have already been filtered. It never scores or ranks people.
+- Period: an item qualifies if any date in `activityDates` falls within `periodFrom..periodTo` (by day, endpoints included). No dates = out.
+- Manual link: only the `JIRA` and `CONFLUENCE` sources are queried. `FOUND` outside the period or `UNVERIFIABLE`: rejected. All `NOT_RECOGNISED`: unchecked `LINK`, `title` = URL. Any other Jira/Confluence URL of this site that cannot be dated is `UNVERIFIABLE` (provisional, question 4).
+- Suggested evidence (`suggestedByRovo: true`): all four sources are queried; if none recognizes it, it is rejected.
+- `saveAnswer` only verifies new URLs; those already saved in that answer are kept without calls. Only http/https, URL ≤ 2048, title truncated to 500, no duplicates.
+- `saveAnswer` saves even if a Peer 1/5 has no evidence (autosave). It is blocked by the UI (`Next question`) and by `submitAssignment` in the backend.
+- D-03: no DTO, prompt or log carries accountId, reviewer or `answerId`. The LLM input is `EvidenceSelectionInput`: no names, accountId, URLs, scores or comments; participant names are redacted from the question and titles. If the names cannot be read, the LLM is not called (fallback).
+- Logs: only the source type, name and error code (`logError`).
 
-## Presupuesto de 25 s (constantes provisionales)
+## 25 s budget (provisional constants)
 
-| Paso | Límite |
+| Step | Limit |
 |---|---|
-| Fuentes, en paralelo, cada una con su timeout (`allSettled`) | 8 s |
-| LLM (`claude-haiku-5-5`, `max_completion_tokens` 600; el SDK no aborta, `Promise.race`) | 10 s |
-| Identidad, SQL, nombres y margen | 7 s |
-| Candidatos por fuente / mostrados | 10 / 5 (pregunta 3) |
-| Evidencias por respuesta / URLs nuevas por guardado | 20 / 5 (pregunta 6) |
+| Sources, in parallel, each with its own timeout (`allSettled`) | 8 s |
+| LLM (`claude-haiku-5-5`, `max_completion_tokens` 600; the SDK does not abort, `Promise.race`) | 10 s |
+| Identity, SQL, names and margin | 7 s |
+| Candidates per source / shown | 10 / 5 (question 3) |
+| Evidence per answer / new URLs per save | 20 / 5 (question 6) |
 
-- Falla o vence una fuente: se sigue con las demás. Fallan las cuatro: `err('INTERNAL_ERROR')`.
-- Fallback (LLM caído, vencido, salida inválida o vacía): turnos entre fuentes, cada una por actividad más reciente. Sin candidatos: `items: []`, sin llamar al LLM.
-- La latencia real de `chat()` no está medida. Probar en W8; si no cabe, la alternativa (Async events) cambia este contrato.
+- If a source fails or times out: continue with the others. If all four fail: `err('INTERNAL_ERROR')`.
+- Fallback (LLM down, timed out, invalid or empty output): round-robin across sources, each ordered by most recent activity. No candidates: `items: []`, without calling the LLM.
+- The real latency of `chat()` has not been measured. Test in W8; if it does not fit, the alternative (Async events) changes this contract.
 
-## W6 (en paralelo, sin ficheros compartidos)
+## W6 (in parallel, no shared files)
 
-Rutas de backend relativas a `src/`. Cada tarea incluye sus `__tests__`. Los casos de uso reciben `filterByPeriod` inyectado, así ninguna tarea espera a otra.
+Backend paths are relative to `src/`. Each task includes its own `__tests__`. The use cases receive `filterByPeriod` injected, so no task waits for another.
 
-| Tarea | Ficheros que posee | Valida |
+| Task | Files it owns | Validates |
 |---|---|---|
 | E-D | `evidence/domain/services/**`, `answer/domain/services/**`, `insight/domain/services/anonymizePeerAnswers.ts` | `npx jest src/evidence src/answer/domain src/insight` |
 | E-I | `evidence/infrastructure/**` | `npx jest src/evidence/infrastructure` |
-| E-U | `static/frontend/src/features/answerForm/evidence/**`, `static/frontend/src/ports/EvidenceApi.ts` (nuevo) | eslint de la carpeta |
+| E-U | `static/frontend/src/features/answerForm/evidence/**`, `static/frontend/src/ports/EvidenceApi.ts` (new) | eslint of the folder |
 | G-D | `rovo/domain/services/**` | `npx jest src/rovo/domain` |
 | G-I | `rovo/infrastructure/**` | `npx jest src/rovo/infrastructure` |
 
-Hasta W7, `npm run typecheck` puede fallar en `answer/resolvers` por las dependencias nuevas de `answer/domain/services`.
+Until W7, `npm run typecheck` may fail in `answer/resolvers` because of the new dependencies of `answer/domain/services`.
 
 ### E-D
 
@@ -72,10 +72,10 @@ export const anonymizePeerAnswers: (input: { assignments: readonly Assignment[];
   answers: readonly Answer[]; evidence: readonly Evidence[] }) => AnonymizedPeerAnswers;
 ```
 
-- `saveAnswer` añade deps `evidence: EvidenceRepository; sources; filterByPeriod` y devuelve `SaveAnswerResponse`; resuelve todo antes de escribir (una URL rechazada = no se guarda nada). `getAssessment` añade deps `evidence` y rellena `evidence` y `evidenceRequiredRatings`. `submitAssignment` añade deps `evidence` y rechaza Peer con 1/5 sin evidencia. Ids con `IdProvider`; actualizar `__fixtures__`.
-- Acceso: reutilizar `loadOpenAssignment` (propia, review Open, no enviada). Sujeto = `revieweeId`.
-- `anonymizePeerAnswers`: oculto salvo 3 asignaciones PEER no retiradas y `SUBMITTED`; orden por etiqueta; salida construida campo a campo, sin `assignmentId`, `answerId` ni ids de respuesta.
-- Tests obligatorios: 1 y 5 Peer sin evidencia; 2-4 y Self sin exigencia; límites del periodo; enlaces (dentro, fuera, externo, no verificable, `javascript:`); `< 3 de 3` oculto; `findPeerAuthorLeak` sin hallazgos.
+- `saveAnswer` adds deps `evidence: EvidenceRepository; sources; filterByPeriod` and returns `SaveAnswerResponse`; it resolves everything before writing (one rejected URL = nothing is saved). `getAssessment` adds the dep `evidence` and fills `evidence` and `evidenceRequiredRatings`. `submitAssignment` adds the dep `evidence` and rejects a Peer 1/5 without evidence. Ids with `IdProvider`; update `__fixtures__`.
+- Access: reuse `loadOpenAssignment` (own, review Open, not submitted). Subject = `revieweeId`.
+- `anonymizePeerAnswers`: hidden unless 3 PEER assignments are not removed and `SUBMITTED`; ordered by label; output built field by field, without `assignmentId`, `answerId` or answer ids.
+- Required tests: 1 and 5 Peer without evidence; 2-4 and Self without the requirement; period limits; links (inside, outside, external, unverifiable, `javascript:`); `< 3 of 3` hidden; `findPeerAuthorLeak` with no findings.
 
 ### G-D
 
@@ -92,28 +92,28 @@ export const guardrailRovoOutput: (raw: unknown, allowedRefs: readonly string[],
 export const redactNames: (text: string, names: Iterable<string>) => string;
 ```
 
-- Self y Peer. `reviewId` debe coincidir con la asignación y `questionId` con la review. Respuesta campo a campo, sin `activityDates`.
-- Guardrail: solo `{ refs: string[] }` (string JSON u objeto), sin claves extra, refs conocidas, sin duplicados, ≤ `maxItems`. Cualquier otra cosa = error y fallback. Así no pasan notas, rankings, personas ni elementos fuera de periodo. Guardrails de texto libre (resúmenes): W9.
-- Tests: fuente caída o lenta; LLM caído, lento o inválido; fuera de periodo nunca devuelto; entrada al LLM sin nombres ni accountId.
+- Self and Peer. `reviewId` must match the assignment and `questionId` the review. Response built field by field, without `activityDates`.
+- Guardrail: only `{ refs: string[] }` (JSON string or object), no extra keys, known refs, no duplicates, ≤ `maxItems`. Anything else = error and fallback. This way no scores, rankings, people or out-of-period items get through. Free-text guardrails (summaries): W9.
+- Tests: source down or slow; LLM down, slow or invalid; out-of-period never returned; LLM input without names or accountId.
 
 ### G-I
 
-- `rovo/infrastructure/{jira,confluence,bitbucket,goal}EvidenceSource.ts`: exportan `jiraEvidenceSource`, `confluenceEvidenceSource`, `bitbucketEvidenceSource`, `goalEvidenceSource` (`EvidenceSource`).
+- `rovo/infrastructure/{jira,confluence,bitbucket,goal}EvidenceSource.ts`: export `jiraEvidenceSource`, `confluenceEvidenceSource`, `bitbucketEvidenceSource`, `goalEvidenceSource` (`EvidenceSource`).
 - `rovo/infrastructure/evidenceSources.ts`: `export const evidenceSources: readonly EvidenceSource[]`.
 - `rovo/infrastructure/forgeLlmRovoGateway.ts`: `export const forgeLlmRovoGateway: RovoEvidenceGateway`.
-- **Cambio del 2026-11-29 (manda sobre el resto):** `list` de las cuatro fuentes usa solo Teamwork Graph. Jira: `atlassianUserAssignedJiraWorkItems` y `atlassianUserReportedJiraWorkItems`, con `activityDates` = `createdAt`, `resolvedAt`. Confluence: `atlassianUserWorkQuery` filtrando páginas, pendiente de la prueba en el site. `findByUrl` de Jira y Confluence sigue con una llamada REST puntual para el enlace pegado.
-- **Prueba en el site (2026-11-29, usuario actual):** `atlassianUserWorkQuery` devuelve `JiraWorkItem` (66, solo `createdAt`), `ConfluencePage` (7, `createdAt` y `lastUpdatedAt`) y `ConfluenceComment`; 3 páginas de 25, 2,7 s en total (paginar hasta agotar, con tope, dentro de los 8 s). Confirmado para Confluence. `reported` devuelve 22 incidencias; `assigned`, PR y goals salieron vacíos (no se sabe si por falta de datos). `confluencePageContributors` y `confluencePageCreator` devuelven usuarios, sin fechas. Comentarios de Jira sin probar: falta el scope `read:graph:issue-comment:jira` (sin él la respuesta es vacía y sin error); expone `author` y `createdAt`.
-- **Segunda prueba (v7, con `read:graph:issue-comment:jira`):** `jiraWorkItemComments` sobre 22 incidencias, sin errores y sin resultados; el site no tiene comentarios ni incidencias resueltas en ellas (comprobado por JQL), así que comentarios y `resolvedAt` siguen sin verificar. `atlassianUserWorkQuery` **repite elementos** (66 entradas para 22 incidencias distintas): deduplicar por `id` en todas las fuentes que la usen.
-- **Comentarios confirmados (2026-11-29):** con un comentario de prueba, `jiraWorkItemComments` devuelve `JiraWorkItemComment` con `createdAt` y `author`; también aparece en `atlassianUserWorkQuery`, junto con su incidencia aunque la reporte otra persona. `since` es relativo a hoy: filtrar `createdAt` en backend. El id del autor se lee con `author { ... on AtlassianUser { id } }` (verificado). `resolvedAt` sigue sin verificar.
-- Todo `asUser`; validar el accountId antes de JQL/CQL/ARI; comparar el host exacto del site antes de consultar una URL (nunca `fetch` a la URL pegada). `externalId`: clave Jira, id de página, id de PR, id de goal. `detail` ausente (pregunta 1).
-- Bitbucket: TWG `atlassianUserPullRequests`; `activityDates` = `createdAt`, `lastUpdatedAt`; solo `provider` Bitbucket y PR del sujeto como autor o revisor según permita la introspección. Goals: `atlassianUserGoalsAndProjects` + `atlassianGoalUpdates` (máx. ~10 goals, solo los que el sujeto posee o actualiza); `activityDates` = `createdAt` del goal y de sus updates, no `updatedAt`; URL del update del periodo o del goal.
-- `findByUrl` de Bitbucket y Goals: buscar en los elementos del sujeto y comparar URL; si no está, `NOT_RECOGNISED`.
-- Updated en Jira/Confluence/PR es solo la última modificación: un elemento tocado en el periodo y después puede quedar fuera (límite; reportar).
-- Si una fuente no es viable en el site: devolver `[]` con `TODO(D-08)` y reportar. No modificar `assignment/infrastructure`.
+- **Change of 2026-11-29 (overrides the rest):** `list` of the four sources uses Teamwork Graph only. Jira: `atlassianUserAssignedJiraWorkItems` and `atlassianUserReportedJiraWorkItems`, with `activityDates` = `createdAt`, `resolvedAt`. Confluence: `atlassianUserWorkQuery` filtering pages, pending the test on the site. Jira and Confluence `findByUrl` still uses a one-off REST call for the pasted link.
+- **Test on the site (2026-11-29, current user):** `atlassianUserWorkQuery` returns `JiraWorkItem` (66, only `createdAt`), `ConfluencePage` (7, `createdAt` and `lastUpdatedAt`) and `ConfluenceComment`; 3 pages of 25, 2.7 s in total (paginate until exhausted, with a cap, within the 8 s). Confirmed for Confluence. `reported` returns 22 issues; `assigned`, PRs and goals came back empty (it is not known whether for lack of data). `confluencePageContributors` and `confluencePageCreator` return users, without dates. Jira comments untested: the scope `read:graph:issue-comment:jira` is missing (without it the response is empty with no error); it exposes `author` and `createdAt`.
+- **Second test (v7, with `read:graph:issue-comment:jira`):** `jiraWorkItemComments` over 22 issues, no errors and no results; the site has no comments or resolved issues among them (checked by JQL), so comments and `resolvedAt` remain unverified. `atlassianUserWorkQuery` **repeats items** (66 entries for 22 distinct issues): deduplicate by `id` in every source that uses it.
+- **Comments confirmed (2026-11-29):** with a test comment, `jiraWorkItemComments` returns `JiraWorkItemComment` with `createdAt` and `author`; it also appears in `atlassianUserWorkQuery`, together with its issue even if someone else reported it. `since` is relative to today: filter `createdAt` in the backend. The author id is read with `author { ... on AtlassianUser { id } }` (verified). `resolvedAt` remains unverified.
+- Everything `asUser`; validate the accountId before JQL/CQL/ARI; compare the exact host of the site before querying a URL (never `fetch` the pasted URL). `externalId`: Jira key, page id, PR id, goal id. `detail` absent (question 1).
+- Bitbucket: TWG `atlassianUserPullRequests`; `activityDates` = `createdAt`, `lastUpdatedAt`; only `provider` Bitbucket and PRs where the subject is author or reviewer as far as introspection allows. Goals: `atlassianUserGoalsAndProjects` + `atlassianGoalUpdates` (max. ~10 goals, only those the subject owns or updates); `activityDates` = `createdAt` of the goal and of its updates, not `updatedAt`; URL of the update in the period or of the goal.
+- Bitbucket and Goals `findByUrl`: search among the subject's items and compare the URL; if it is not there, `NOT_RECOGNISED`.
+- Updated in Jira/Confluence/PR is only the last modification: an item touched in the period and afterwards may fall out (limitation; report it).
+- If a source is not viable on the site: return `[]` with `TODO(D-08)` and report it. Do not modify `assignment/infrastructure`.
 
 ### E-I
 
-- `evidence/infrastructure/sqlEvidenceRepository.ts`: `export const sqlEvidenceRepository: EvidenceRepository`. La tabla `evidence` ya existe (sin DDL nuevo). `replaceForAnswer` = delete + inserts, una query por statement (no atómico).
+- `evidence/infrastructure/sqlEvidenceRepository.ts`: `export const sqlEvidenceRepository: EvidenceRepository`. The `evidence` table already exists (no new DDL). `replaceForAnswer` = delete + inserts, one query per statement (not atomic).
 
 ### E-U
 
@@ -134,34 +134,34 @@ EvidenceStatus(props: { rating?: Rating; requiredRatings: readonly Rating[]; att
 needsEvidence(rating: Rating | undefined, requiredRatings: readonly Rating[], attachedCount: number): boolean
 ```
 
-- Textos del PNG 07 (no del OCR): `Suggested by Rovo`, `from Teamwork Graph`, `Evidence for this question`, `Lucía's work between Jul 1 and Dec 31 related to delivery. Tick what supports your rating. Open any item to check it.`, `+ Add evidence by link`, `A 5 needs evidence. 2 items attached — you can submit this answer.` Etiquetas `Jira · KEY`, `Confluence page`, `Bitbucket · PR #n`, `Goal`. Lo no visible en el PNG: pregunta 2.
-- Los elementos guardados o pegados que no estén en las sugerencias también se muestran marcados. Violeta solo en la etiqueta de Rovo. Enlaces `target="_blank" rel="noopener noreferrer"`.
-- `reviewId` es prop: `AssessmentFormView` no lo trae (pregunta 9).
+- Texts from PNG 07 (not from the OCR): `Suggested by Rovo`, `from Teamwork Graph`, `Evidence for this question`, `Lucía's work between Jul 1 and Dec 31 related to delivery. Tick what supports your rating. Open any item to check it.`, `+ Add evidence by link`, `A 5 needs evidence. 2 items attached — you can submit this answer.` Labels `Jira · KEY`, `Confluence page`, `Bitbucket · PR #n`, `Goal`. What is not visible in the PNG: question 2.
+- Saved or pasted items that are not among the suggestions are also shown ticked. Violet only on the Rovo label. Links `target="_blank" rel="noopener noreferrer"`.
+- `reviewId` is a prop: `AssessmentFormView` does not carry it (question 9).
 
-## W7 (en paralelo)
+## W7 (in parallel)
 
-| Tarea | Ficheros que posee |
+| Task | Files it owns |
 |---|---|
 | R2 | `src/{evidence,rovo,answer}/resolvers/**`, `src/app/resolvers.ts`, `manifest.yml` |
 | U2 | `static/frontend/src/{ports,adapters,app}/**`, `static/frontend/src/features/answerForm/{AssessmentForm.tsx,components/**,hooks/**,use-cases/**}`, `static/frontend/src/features/myReviews/**`, `static/frontend/src/pages/**` |
 
 ### R2
 
-| Fichero (`functionKey` = nombre) | Permiso | Firma |
+| File (`functionKey` = name) | Permission | Signature |
 |---|---|---|
-| `rovo/resolvers/suggestEvidence.ts` | `guardReviewer` + reviewer en el caso de uso | `<SuggestEvidenceRequest, Result<SuggestEvidenceResponse>>` |
-| `evidence/resolvers/verifyEvidenceLink.ts` | igual | `<VerifyEvidenceLinkRequest, Result<VerifyEvidenceLinkResponse>>` |
-| `answer/resolvers/{saveAnswer,getAssessment,submitAssignment}.ts` | igual | pasar `evidence`, inyectar deps, validar la forma del payload |
-| `rovo/resolvers/suggestEvidenceAction.ts` | ver abajo | `handler(payload, context): Promise<Result<SuggestEvidenceResponse>>` |
+| `rovo/resolvers/suggestEvidence.ts` | `guardReviewer` + reviewer in the use case | `<SuggestEvidenceRequest, Result<SuggestEvidenceResponse>>` |
+| `evidence/resolvers/verifyEvidenceLink.ts` | same | `<VerifyEvidenceLinkRequest, Result<VerifyEvidenceLinkResponse>>` |
+| `answer/resolvers/{saveAnswer,getAssessment,submitAssignment}.ts` | same | pass `evidence`, inject deps, validate the payload shape |
+| `rovo/resolvers/suggestEvidenceAction.ts` | see below | `handler(payload, context): Promise<Result<SuggestEvidenceResponse>>` |
 
-Acción Rovo (fusionar en `manifest.yml`; confirmar claves y scopes con la MCP de Forge y `forge lint`):
+Rovo action (merge into `manifest.yml`; confirm keys and scopes with the Forge MCP and `forge lint`):
 
 ```yaml
 modules:
   llm:
     - key: fairview-llm
       model: [claude]
-  rovo:agent:        # conservar lo existente
+  rovo:agent:        # keep what exists
     - key: fairview-agent
       actions: [suggest-evidence]
   action:
@@ -179,57 +179,57 @@ modules:
       handler: rovo/resolvers/suggestEvidenceAction.handler
 ```
 
-- Scopes nuevos esperados: `read:graph:pull-request:external`, `read:graph:goal-update:atlassian` (quizá `read:graph:project:atlassian`).
-- La acción toma el actor del `context` (ruta sin verificar), nunca de inputs; sin actor: `FORBIDDEN`. Ejecuta `runMigrations`, resuelve la asignación (la dada o la `SELF` del actor en `reviewId`) y llama al mismo caso de uso. Devuelve `Result`, no lanza, no añade nombres ni datos del sujeto.
-- Tests: reviewer ajeno = `FORBIDDEN` en los resolvers y la acción; auditoría con `findPeerAuthorLeak` y búsqueda del accountId en todas las respuestas y en `console.error`.
+- New scopes expected: `read:graph:pull-request:external`, `read:graph:goal-update:atlassian` (perhaps `read:graph:project:atlassian`).
+- The action takes the actor from the `context` (path unverified), never from inputs; with no actor: `FORBIDDEN`. It runs `runMigrations`, resolves the assignment (the given one or the actor's `SELF` in `reviewId`) and calls the same use case. It returns `Result`, does not throw, and adds no names or subject data.
+- Tests: someone else's reviewer = `FORBIDDEN` in the resolvers and the action; audit with `findPeerAuthorLeak` and a search for the accountId in all responses and in `console.error`.
 
 ### U2
 
-Adapter `@forge/bridge` de `EvidenceApi` y montaje del panel. `AnswerDraft` incluye la evidencia y cada guardado la envía completa (el saver sustituye por pregunta); sin rating queda en local, como el comentario; si el backend rechaza una URL, mostrar el error y quitarla de la cola. Bloquear `Next question` y `Submit` con `needsEvidence`.
+`@forge/bridge` adapter for `EvidenceApi` and mounting of the panel. `AnswerDraft` includes the evidence and each save sends it complete (the saver replaces per question); without a rating it stays local, like the comment; if the backend rejects a URL, show the error and remove it from the queue. Block `Next question` and `Submit` with `needsEvidence`.
 
-## Riesgos de anonimato
+## Anonymity risks
 
-- Un enlace elegido o pegado por un peer puede identificarle cuando FV-5 lo muestre (documento propio, URL con datos personales). Resuelto el 2026-11-30 (pregunta 7): FV-5 no muestra las evidencias de compañeros una a una, solo cuántas respuestas las llevan.
-- La redacción no cubre apodos ni nombres de no participantes presentes en títulos.
-- La búsqueda usa permisos del reviewer: lo adjuntado puede ser invisible para quien lo lea después (queda el título guardado).
+- A link chosen or pasted by a peer can identify them when FV-5 displays it (own document, URL with personal data). Resolved on 2026-11-30 (question 7): FV-5 does not show peers' evidence one by one, only how many answers carry it.
+- Redaction does not cover nicknames or names of non-participants present in titles.
+- The search uses the reviewer's permissions: what is attached may be invisible to whoever reads it later (the saved title remains).
 
-## Resuelto el 2026-11-29 (confirmado por el usuario; manda sobre las preguntas 1-6, 8, 9 y 11)
+## Resolved on 2026-11-29 (confirmed by the user; overrides questions 1-6, 8, 9 and 11)
 
-1. Las tarjetas no muestran línea de detalle en el MVP.
-2. Textos:
-   - Aviso: `A 5 needs evidence. Attach at least one item to continue.`
-   - Enlace rechazado: `This link can't be added. It's outside the review period or can't be checked.`
-   - Formulario de enlace: campo `Link`, botones `Add` y `Cancel`.
+1. Cards show no detail line in the MVP.
+2. Texts:
+   - Warning: `A 5 needs evidence. Attach at least one item to continue.`
+   - Rejected link: `This link can't be added. It's outside the review period or can't be checked.`
+   - Link form: field `Link`, buttons `Add` and `Cancel`.
    - Panel: `Looking for evidence…`, `No suggestions found.`, `Suggestions couldn't be loaded.`
-   - Frase en Self: `Your work between Jul 1 and Dec 31 related to delivery. Tick what supports your rating.` (fechas y competencia según la review y la pregunta).
-3. Máximo 5 sugerencias. Si falla el LLM, la lista sin ordenar por IA se muestra bajo el mismo título `Suggested by Rovo`. **Sustituido el 2026-11-30:** con `selectedByRovo: false` la etiqueta es `Recent activity` (ver `docs/DECISIONS.md`).
-4. Los enlaces del site que no se pueden fechar se rechazan.
-5. Título de un enlace externo: la URL.
-6. Máximo 20 evidencias por respuesta.
-8. Un 1/5 sin evidencia cuenta como respondido, pero no deja enviar.
-9. Se añade `reviewId` a `AssessmentFormView`.
-11. PR: última actualización en lugar de fusión. Goal: creado o actualizado en el periodo.
+   - Self sentence: `Your work between Jul 1 and Dec 31 related to delivery. Tick what supports your rating.` (dates and competency according to the review and the question).
+3. Maximum 5 suggestions. If the LLM fails, the list without AI ordering is shown under the same title `Suggested by Rovo`. **Superseded on 2026-11-30:** with `selectedByRovo: false` the label is `Recent activity` (see `docs/DECISIONS.md`).
+4. Site links that cannot be dated are rejected.
+5. Title of an external link: the URL.
+6. Maximum 20 evidence items per answer.
+8. A 1/5 without evidence counts as answered, but does not allow submitting.
+9. `reviewId` is added to `AssessmentFormView`.
+11. PR: last update instead of merge. Goal: created or updated in the period.
 
-Confirmado después de W6: etiqueta `Link` para enlaces externos; los comentarios de Jira del sujeto cuentan en `activityDates` (cambia el «Cambio del 2026-11-29» de G-I; W7 añade `read:graph:issue-comment:jira`).
+Confirmed after W6: label `Link` for external links; the subject's Jira comments count in `activityDates` (changes the "Change of 2026-11-29" in G-I; W7 adds `read:graph:issue-comment:jira`).
 
-Confirmados también los textos `1 item attached` y `A 1 needs evidence. …`.
+The texts `1 item attached` and `A 1 needs evidence. …` are also confirmed.
 
-10 (resuelta, manda sobre la sección de la acción Rovo en W7): `reviewId` y `questionId` son opcionales. El actor sale del `context`, nunca de inputs. Si solo hay una asignación propia pendiente y una pregunta posibles, se usan; si hay varias, la acción devuelve la lista (nombre de la review, persona evaluada y competencia), solo de las asignaciones del propio actor. Se permite aquí el nombre de la persona evaluada. Prompts definitivos pendientes.
+10 (resolved, overrides the Rovo action section in W7): `reviewId` and `questionId` are optional. The actor comes from the `context`, never from inputs. If there is only one pending own assignment and one possible question, they are used; if there are several, the action returns the list (review name, reviewee and competency), only of the actor's own assignments. The reviewee's name is allowed here. Final prompts pending.
 
-Añadido a la 10 el 2026-11-30: identificadores que no corresponden a nada propio del actor (inexistentes, inventados o ajenos) se ignoran y se devuelve la lista de sus asignaciones pendientes, aunque solo haya una opción; la respuesta es idéntica para inexistente y ajeno. Sin nada pendiente, `NOT_FOUND`; sin actor, `FORBIDDEN`; un fallo interno no se convierte en lista. Manda sobre el `FORBIDDEN` por reviewer ajeno en la acción.
+Added to 10 on 2026-11-30: identifiers that do not correspond to anything belonging to the actor (nonexistent, made up or someone else's) are ignored and the list of their pending assignments is returned, even if there is only one option; the response is identical for nonexistent and someone else's. With nothing pending, `NOT_FOUND`; with no actor, `FORBIDDEN`; an internal failure is not turned into a list. This overrides the `FORBIDDEN` for someone else's reviewer in the action.
 
-7 (resuelta el 2026-11-30, D-03): en FV-5 las evidencias de compañeros no se muestran una a una, solo cuántas respuestas las llevan.
+7 (resolved on 2026-11-30, D-03): in FV-5 peers' evidence is not shown one by one, only how many answers carry it.
 
-## Preguntas abiertas (`TODO(D-08)`, `docs/DECISIONS.md`)
+## Open questions (`TODO(D-08)`, `docs/DECISIONS.md`)
 
-1. Línea de detalle de cada tarjeta (`Done Sep 14 · …`): qué datos y textos por fuente. Hasta entonces no se pinta.
-2. Textos no definidos: aviso con 1/5 sin evidencia (y variantes de `A 5` y del singular), rechazo de un enlace, campo y botones de `+ Add evidence by link`, panel cargando, vacío o con error, frase del panel en Self.
-3. Máximo de sugerencias (propuesta: 5, como el PNG) y si el fallback sin LLM puede mostrarse bajo `Suggested by Rovo`.
-4. Enlaces del site que no son issue ni página (tableros, espacios, goals, blogs) o que el usuario no puede ver: propuesta, rechazar.
-5. Título de un enlace externo: propuesta, la URL.
-6. Límite de evidencias por respuesta (propuesta técnica: 20).
-7. Evidencia peer que identifique al autor al mostrarse en FV-5: aviso, filtro o riesgo aceptado.
-8. Un 1/5 sin evidencia, ¿cuenta como respondido al reanudar y en `x of 5`? Hoy sí.
-9. ¿Se añade `reviewId` a `AssessmentFormView`? (No es sensible.)
-10. Acción Rovo: cómo obtiene el usuario del chat `reviewId` y `questionId`. Prompts definitivos pendientes.
-11. Aproximaciones de periodo: PR sin `mergedAt` (se usa `lastUpdatedAt`); goal válido por creación o update en el periodo.
+1. Detail line of each card (`Done Sep 14 · …`): what data and texts per source. Until then it is not drawn.
+2. Undefined texts: warning with a 1/5 without evidence (and variants of `A 5` and the singular), rejection of a link, field and buttons of `+ Add evidence by link`, panel loading, empty or with an error, the panel sentence in Self.
+3. Maximum number of suggestions (proposal: 5, as in the PNG) and whether the fallback without LLM may be shown under `Suggested by Rovo`.
+4. Site links that are neither an issue nor a page (boards, spaces, goals, blogs) or that the user cannot see: proposal, reject.
+5. Title of an external link: proposal, the URL.
+6. Limit of evidence per answer (technical proposal: 20).
+7. Peer evidence that identifies the author when displayed in FV-5: warning, filter or accepted risk.
+8. Does a 1/5 without evidence count as answered when resuming and in `x of 5`? Today yes.
+9. Is `reviewId` added to `AssessmentFormView`? (It is not sensitive.)
+10. Rovo action: how the chat user obtains `reviewId` and `questionId`. Final prompts pending.
+11. Period approximations: PR without `mergedAt` (`lastUpdatedAt` is used); goal valid by creation or update in the period.

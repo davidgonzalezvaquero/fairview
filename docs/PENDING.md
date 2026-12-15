@@ -62,7 +62,7 @@ Carried over since Nov 30. The Definition still describes the original on these 
 | 05 Navigation: Insights · Reviews · Me > My reviews | `Pending reviews` and `My results` at the top, and the Admin group (`Insights`, `Performance reviews`, `Settings`) | Proposals 01 |
 | 06 My results: Summary by Rovo | Without `Context`, which comes from peers' ratings | D-19 |
 | 08 Architecture: full-page app | `global:ui` with native menu | D-20 |
-| 06 Draft, People: "No alerts" | Small icon with tooltip on rows with fewer than 3 peers (`Only N peers. Peer results will stay hidden.`) | Shared visual system, P-4 |
+| 06 Draft, People: "No alerts" | Small icon with tooltip on rows with fewer than 3 peers (`Only N peers. Peer results will stay hidden.`) | Common visual system, P-4 |
 | 06 Draft, People: "4 KPIs at zero" | No KPIs; only the `N users · N peer reviews` line | Improvements v2 §06 |
 
 Proposal: add an "Implementation decisions" section at the end of the Definition with one line for each. The improvements to the Definition D1–D19 in [IMPROVEMENTS.md](IMPROVEMENTS.md) §1 are also still open.

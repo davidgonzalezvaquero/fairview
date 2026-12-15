@@ -1,43 +1,43 @@
-# Contrato bloque 1: FV-2 y FV-3
+# Block 1 contract: FV-2 and FV-3
 
-Tipos: `@shared/types` (`api.ts`, `domain.ts`). Puertos: `src/{assignment,review,answer}/domain/ports.ts`. Decisiones: `docs/DECISIONS.md`.
+Types: `@shared/types` (`api.ts`, `domain.ts`). Ports: `src/{assignment,review,answer}/domain/ports.ts`. Decisions: `docs/DECISIONS.md`.
 
-## Antes de W2 (orquestador)
+## Before W2 (orchestrator)
 
-- Instalar en `static/frontend` las dependencias ADS que falten: `@atlaskit/modal-dialog`, `@atlaskit/tooltip` (A-U), `@atlaskit/radio`, `@atlaskit/textarea` (B-U) y `@atlaskit/lozenge` / `@atlaskit/avatar` si no están declarados. Ningún `ui-impl` toca `package.json`.
-- Hecho: puntos de producto resueltos (ver «Decisiones de producto»).
+- Install in `static/frontend` any missing ADS dependencies: `@atlaskit/modal-dialog`, `@atlaskit/tooltip` (A-U), `@atlaskit/radio`, `@atlaskit/textarea` (B-U) and `@atlaskit/lozenge` / `@atlaskit/avatar` if they are not declared. No `ui-impl` touches `package.json`.
+- Done: product points resolved (see "Product decisions").
 
-## Reglas comunes
+## Common rules
 
-- Ningún DTO de evaluación lleva `accountId`. El actor sale de `jiraIdentityProvider`, nunca del payload.
-- Si falta un nombre visible: `err('INTERNAL_ERROR', …)`. Nunca usar el accountId como nombre.
-- Casos de uso: `(input, dependencies) => Promise<Result<T>>`.
-- Manager sin resolver (D-04); la regla de exclusión se mantiene y se prueba.
+- No evaluation DTO carries `accountId`. The actor comes from `jiraIdentityProvider`, never from the payload.
+- If a display name is missing: `err('INTERNAL_ERROR', …)`. Never use the accountId as a name.
+- Use cases: `(input, dependencies) => Promise<Result<T>>`.
+- Manager without a resolver (D-04); the exclusion rule is kept and tested.
 
-## Puertos: quién implementa (todos definidos ya por C1)
+## Ports: who implements them (all already defined by C1)
 
-| Puerto | Definido en | Implementa | Export |
+| Port | Defined in | Implemented by | Export |
 |---|---|---|---|
-| `CollaborationSignalsGateway` (`TeamworkGraphGateway` es alias) | assignment/domain/ports.ts | A-I `assignment/infrastructure/collaboratorsGateway.ts` | `teamworkGraphCollaboratorsGateway` (mismo nombre) |
+| `CollaborationSignalsGateway` (`TeamworkGraphGateway` is an alias) | assignment/domain/ports.ts | A-I `assignment/infrastructure/collaboratorsGateway.ts` | `teamworkGraphCollaboratorsGateway` (same name) |
 | `ReviewLaunchRepository` | review/domain/ports.ts | A-I `review/infrastructure/sqlReviewRepository.ts` | `sqlReviewLaunchRepository` |
-| `Clock` (review y answer) | ports.ts de cada entidad | R1, en la composición | `{ now: () => new Date().toISOString() }` |
+| `Clock` (review and answer) | ports.ts of each entity | R1, in the composition | `{ now: () => new Date().toISOString() }` |
 | `AnswerRepository` | answer/domain/ports.ts | B-I `answer/infrastructure/sqlAnswerRepository.ts` | `sqlAnswerRepository` |
 | `ReviewerAssignmentRepository` | answer/domain/ports.ts | B-I `answer/infrastructure/sqlReviewerAssignmentRepository.ts` | `sqlReviewerAssignmentRepository` |
 | `ParticipantNameReader` | answer/domain/ports.ts | B-I `answer/infrastructure/participantNameReader.ts` | `participantNameReader` |
-| `AssessmentReviewReader` | answer/domain/ports.ts | ya lo cumple `sqlReviewRepository` | R1 lo inyecta |
+| `AssessmentReviewReader` | answer/domain/ports.ts | already satisfied by `sqlReviewRepository` | R1 injects it |
 
-## W2 (en paralelo, sin ficheros compartidos)
+## W2 (in parallel, no shared files)
 
-Rutas de backend relativas a `src/`; de frontend, a `static/frontend/src/`. Cada tarea incluye sus `__tests__`.
+Backend paths are relative to `src/`; frontend paths, to `static/frontend/src/`. Each task includes its own `__tests__`.
 
-| Tarea | Ficheros que posee | Firmas y reglas |
+| Task | Files it owns | Signatures and rules |
 |---|---|---|
-| A-D | `assignment/domain/services/**`, `review/domain/services/launchReview.ts` (+ test) | `assignPeers` mantiene su firma. Etiquetas A/B/C por barajado determinista con semilla `reviewId+revieweeId`. Motivo: señales > 0 unidas con ` · ` (ver decisión 1). `launchReview(input: LaunchReviewRequest, deps: { reviews: ReviewLaunchRepository; clock: Clock }): Promise<Result<Review>>`; `NOT_FOUND` si no existe, `VALIDATION_ERROR` si no es Draft o `markLaunched` devuelve false |
-| A-I | `assignment/infrastructure/**`, `review/infrastructure/{sqlReviewRepository,sqlReviewPeopleRepository,reviewViewBuilder}.ts`, `participant/infrastructure/**` | Gateway según `spike-d10.md`. `sqlReviewLaunchRepository`: `UPDATE … WHERE id = ? AND status = 'DRAFT'`. `sqlReviewPeopleRepository` copia `reason` a `AssignedPeerView`; `reviewViewBuilder` lo copia a `ReviewPeerView` solo si la review es Draft (con test). `listManagers` sin consulta persistida (D-04) |
-| A-U | `features/reviewDetail/**`, `features/reviews/hooks/useReviewDetail.ts`, `ports/ReviewLaunchApi.ts` (nuevo) | `interface ReviewLaunchApi { launchReview(request: LaunchReviewRequest): Promise<Result<LaunchReviewResponse>> }`. `ReviewDetail` recibe prop opcional `launchApi?: ReviewLaunchApi`; sin ella el botón sigue deshabilitado. Tras lanzar: actualizar la review y abrir Insights (`No insights yet`). `reason` en tooltip del chip |
-| B-D | `answer/domain/services/**` | Ver firmas debajo |
-| B-I | `answer/infrastructure/**`, `review/infrastructure/sqlReviewCompletionRepository.ts` | Los tres adapters de la tabla de puertos. Upsert: buscar por `assignment_id` + `question_id` y luego update o insert (la tabla no tiene índice único). **Corregir completitud**: hoy cuenta como enviada cualquier asignación con respuestas; debe contar `status = 'SUBMITTED' AND removed_at IS NULL` (con test) |
-| B-U | `features/{myReviews,answerForm}/**`, `pages/{MyReviewsPage,AssessmentPage}.tsx`, `ports/AssessmentApi.ts` (nuevo) | Port y props debajo. Adapter falso en `features/myReviews/fakeAssessmentApi.ts` |
+| A-D | `assignment/domain/services/**`, `review/domain/services/launchReview.ts` (+ test) | `assignPeers` keeps its signature. A/B/C labels by deterministic shuffle seeded with `reviewId+revieweeId`. Reason: signals > 0 joined with ` · ` (see decision 1). `launchReview(input: LaunchReviewRequest, deps: { reviews: ReviewLaunchRepository; clock: Clock }): Promise<Result<Review>>`; `NOT_FOUND` if it does not exist, `VALIDATION_ERROR` if it is not Draft or `markLaunched` returns false |
+| A-I | `assignment/infrastructure/**`, `review/infrastructure/{sqlReviewRepository,sqlReviewPeopleRepository,reviewViewBuilder}.ts`, `participant/infrastructure/**` | Gateway per `spike-d10.md`. `sqlReviewLaunchRepository`: `UPDATE … WHERE id = ? AND status = 'DRAFT'`. `sqlReviewPeopleRepository` copies `reason` to `AssignedPeerView`; `reviewViewBuilder` copies it to `ReviewPeerView` only if the review is Draft (with a test). `listManagers` with no persisted query (D-04) |
+| A-U | `features/reviewDetail/**`, `features/reviews/hooks/useReviewDetail.ts`, `ports/ReviewLaunchApi.ts` (new) | `interface ReviewLaunchApi { launchReview(request: LaunchReviewRequest): Promise<Result<LaunchReviewResponse>> }`. `ReviewDetail` receives an optional prop `launchApi?: ReviewLaunchApi`; without it the button stays disabled. After launching: update the review and open Insights (`No insights yet`). `reason` in the chip tooltip |
+| B-D | `answer/domain/services/**` | See signatures below |
+| B-I | `answer/infrastructure/**`, `review/infrastructure/sqlReviewCompletionRepository.ts` | The three adapters in the port table. Upsert: look up by `assignment_id` + `question_id`, then update or insert (the table has no unique index). **Fix completeness**: today any assignment with answers counts as submitted; it must count `status = 'SUBMITTED' AND removed_at IS NULL` (with a test) |
+| B-U | `features/{myReviews,answerForm}/**`, `pages/{MyReviewsPage,AssessmentPage}.tsx`, `ports/AssessmentApi.ts` (new) | Port and props below. Fake adapter in `features/myReviews/fakeAssessmentApi.ts` |
 
 ### B-D
 
@@ -58,14 +58,14 @@ submitAssignment(input: SubmitAssignmentRequest & { actorAccountId: string },
 resumeAtFirstUnanswered(questions: readonly Question[], answers: readonly Answer[]): number
 ```
 
-- Tipos de `deps`: `assignments: ReviewerAssignmentRepository`, `reviews: AssessmentReviewReader`, `answers: AnswerRepository`, `names: ParticipantNameReader`, `ids: IdProvider`, `clock: Clock`.
-- Asignación inexistente o retirada: `NOT_FOUND`. De otro reviewer: `FORBIDDEN`. Review no Open o asignación ya enviada (get, save, submit): `VALIDATION_ERROR`.
-- `saveAnswer`: rating entero 1–5, pregunta de esa review, comentario vacío = ausente; la primera respuesta pasa la asignación a `IN_PROGRESS`.
-- `submitAssignment`: todas las preguntas respondidas.
-- Cards: solo reviews Open con pendientes; Self primero; `status` `NOT_STARTED` si `answeredCount` es 0.
-- `anonymousToName`: primer nombre del reviewee (wireframe 07, `Anonymous to Lucía`).
+- `deps` types: `assignments: ReviewerAssignmentRepository`, `reviews: AssessmentReviewReader`, `answers: AnswerRepository`, `names: ParticipantNameReader`, `ids: IdProvider`, `clock: Clock`.
+- Nonexistent or removed assignment: `NOT_FOUND`. Belonging to another reviewer: `FORBIDDEN`. Review not Open or assignment already submitted (get, save, submit): `VALIDATION_ERROR`.
+- `saveAnswer`: integer rating 1–5, a question of that review, empty comment = absent; the first answer moves the assignment to `IN_PROGRESS`.
+- `submitAssignment`: all questions answered.
+- Cards: only Open reviews with pending items; Self first; `status` is `NOT_STARTED` if `answeredCount` is 0.
+- `anonymousToName`: the reviewee's first name (wireframe 07, `Anonymous to Lucía`).
 
-### B-U: port y páginas
+### B-U: port and pages
 
 ```ts
 // ports/AssessmentApi.ts
@@ -75,47 +75,47 @@ export interface AssessmentApi {
   saveAnswer(request: SaveAnswerRequest): Promise<Result<SaveAnswerResponse>>;
   submitAssignment(request: SubmitAssignmentRequest): Promise<Result<SubmitAssignmentResponse>>;
 }
-// páginas
+// pages
 MyReviewsPage(props: { api: AssessmentApi; onOpenAssessment: (assignmentId: string) => void })
 AssessmentPage(props: { api: AssessmentApi; assignmentId: string; onBack: () => void })
 ```
 
-- No se puede guardar un comentario sin rating (`Answer.rating` obligatorio): queda en estado local hasta elegir nota.
-- Botón `Start` si `NOT_STARTED`, `Continue` si `IN_PROGRESS`.
-- Fuera de este bloque: tabla `My results` (FV-8), panel de evidencias y `+ Add evidence by link` (bloque 2).
+- A comment cannot be saved without a rating (`Answer.rating` is required): it stays in local state until a score is chosen.
+- `Start` button if `NOT_STARTED`, `Continue` if `IN_PROGRESS`.
+- Out of scope for this block: `My results` table (FV-8), evidence panel and `+ Add evidence by link` (block 2).
 
-## W3 (R1 y U1 en paralelo)
+## W3 (R1 and U1 in parallel)
 
-| Tarea | Ficheros que posee | Contenido |
+| Task | Files it owns | Content |
 |---|---|---|
-| R1 | `{assignment,review,answer}/resolvers/**`, `app/resolvers.ts`, `manifest.yml` | `review/resolvers/launchReview.ts` (`guardHrAdmin`, caso de uso, devuelve `reviewViews.buildDetail`); `answer/resolvers/{getMyAssignments,getAssessment,saveAnswer,submitAssignment}.ts` y `guardReviewer.ts` (`runMigrations` + identidad). `functionKey` = nombre del fichero. Scopes de `spike-d10.md` |
-| U1 | `static/frontend/src/{ports,adapters,app}/**`, `pages/ReviewsPage.tsx`, borrado de `features/myReviews/fakeAssessmentApi.ts` | Adapters `@forge/bridge` de `ReviewLaunchApi` y `AssessmentApi`; pasar `launchApi` a `ReviewDetail`; rutas `My reviews` y formulario en `App.tsx` |
+| R1 | `{assignment,review,answer}/resolvers/**`, `app/resolvers.ts`, `manifest.yml` | `review/resolvers/launchReview.ts` (`guardHrAdmin`, use case, returns `reviewViews.buildDetail`); `answer/resolvers/{getMyAssignments,getAssessment,saveAnswer,submitAssignment}.ts` and `guardReviewer.ts` (`runMigrations` + identity). `functionKey` = file name. Scopes from `spike-d10.md` |
+| U1 | `static/frontend/src/{ports,adapters,app}/**`, `pages/ReviewsPage.tsx`, deletion of `features/myReviews/fakeAssessmentApi.ts` | `@forge/bridge` adapters for `ReviewLaunchApi` and `AssessmentApi`; pass `launchApi` to `ReviewDetail`; `My reviews` and form routes in `App.tsx` |
 
-## Decisiones de producto (confirmadas por el usuario, 2026-11-28)
+## Product decisions (confirmed by the user, 2026-11-28)
 
-No dejar `TODO` para estos puntos.
+Leave no `TODO` for these points.
 
-1. Motivo (A-D): `N shared work items · M comments · N co-edited pages · N shared goals`, omitiendo las señales a 0. Textos en una constante. `Same team` se mantiene para el fallback.
-2. Modal de Launch (A-U): título `Launch review?`, texto `Reviews will appear in My reviews. This can't be undone.`, botones `Cancel` y `Launch review`.
-3. A-U quita el subtítulo `Launch emails each person…` de `features/reviewDetail/ReviewDetail.tsx` (D-01).
-4. Botón de envío final del formulario (B-U): `Submit`.
-5. Formulario Self (B-U): el mismo que Peer, con etiqueta `Self` y sin `Anonymous to X`. La etiqueta junto al periodo usa `reviewName`.
-6. Responder solo exige review Open; no se valida `windowOpens`/`windowCloses` (el cierre por fecha llega en FV-5).
-7. Tras enviar no se puede editar. `reason` se expone solo en Draft (D-03).
-8. Estado vacío de Insights en Draft: `Launch the review to add each self-review and assigned peer review to My reviews.` (ya aplicado).
-9. Textos añadidos por B-U (`No pending reviews`, `Saving…`, `Saved`, errores y cargas) se mantienen; botones como el PNG (`Save`, `Next question`).
-10. R1: si falla una fuente de señales al guardar el borrador, el resolver devuelve un error claro y se puede reintentar guardando; no deben quedar asignaciones antiguas como si fueran válidas. Hoy `saveReviewWithPeople` ya ha guardado review y participantes cuando falla el gateway.
+1. Reason (A-D): `N shared work items · M comments · N co-edited pages · N shared goals`, omitting signals at 0. Texts in a constant. `Same team` is kept for the fallback.
+2. Launch modal (A-U): title `Launch review?`, text `Reviews will appear in My reviews. This can't be undone.`, buttons `Cancel` and `Launch review`.
+3. A-U removes the subtitle `Launch emails each person…` from `features/reviewDetail/ReviewDetail.tsx` (D-01).
+4. Final submit button of the form (B-U): `Submit`.
+5. Self form (B-U): the same as Peer, with a `Self` label and no `Anonymous to X`. The label next to the period uses `reviewName`.
+6. Answering only requires the review to be Open; `windowOpens`/`windowCloses` are not validated (closing by date arrives in FV-5).
+7. After submitting it cannot be edited. `reason` is exposed only in Draft (D-03).
+8. Insights empty state in Draft: `Launch the review to add each self-review and assigned peer review to My reviews.` (already applied).
+9. Texts added by B-U (`No pending reviews`, `Saving…`, `Saved`, errors and loading states) are kept; buttons as in the PNG (`Save`, `Next question`).
+10. R1: if a signal source fails when saving the draft, the resolver returns a clear error and the user can retry by saving again; old assignments must not remain as if they were valid. Today `saveReviewWithPeople` has already saved the review and participants when the gateway fails.
 
-## Notas de W2 para W3 y W4
+## W2 notes for W3 and W4
 
-- R1: añadir scopes `read:jira-work`, `search:confluence`, `read:graph:goal:atlassian` (sin verificar con la MCP de Forge); `read:graph:{worker,position}:external` ya no se usan.
-- R1: los casos de uso de `answer` no capturan excepciones de adapters; los resolvers sí deben hacerlo. `ParticipantNameReader` consulta Teamwork Graph `asUser` como el reviewer.
-- W4: probar señales y tiempos en el site (query de objetivos sin ejecutar; límite 25 s); doble autoguardado sin índice único puede duplicar respuestas; `listTeamMembers` pide 25 sin paginar; un participante sin nombre hace fallar listado y detalle.
-- W4 (visual): el radio de la escala va al lado del número, no encima (wireframe 07); un comentario sin nota se pierde al salir.
+- R1: add scopes `read:jira-work`, `search:confluence`, `read:graph:goal:atlassian` (not verified with the Forge MCP); `read:graph:{worker,position}:external` are no longer used.
+- R1: the `answer` use cases do not catch adapter exceptions; the resolvers must. `ParticipantNameReader` queries Teamwork Graph `asUser` as the reviewer.
+- W4: test signals and timings on the site (goals query not executed; 25 s limit); a double autosave without a unique index can duplicate answers; `listTeamMembers` requests 25 with no pagination; a participant without a name makes both the list and the detail fail.
+- W4 (visual): the scale radio goes next to the number, not above it (wireframe 07); a comment without a score is lost on leaving.
 
-## Riesgos y huecos
+## Risks and gaps
 
-- La asignación se ejecuta en `saveDraftReview` (no en launch): con REST/CQL puede superar los 25 s del resolver. Medir en W4.
-- FV-3 «evidencias opcionales con URL» no se cumple en el bloque 1; llega en el bloque 2.
-- Hasta el bloque 2, una evaluación Peer con 1 o 5 se puede enviar sin evidencia (FV-4).
-- `sqlReviewPeopleRepository` usa hoy el accountId como nombre si falta (`?? participant.accountId`): A-I debe revisarlo sin inventar texto.
+- Assignment runs in `saveDraftReview` (not in launch): with REST/CQL it can exceed the resolver's 25 s. Measure in W4.
+- FV-3 "optional evidence with URL" is not met in block 1; it arrives in block 2.
+- Until block 2, a Peer evaluation with 1 or 5 can be submitted without evidence (FV-4).
+- `sqlReviewPeopleRepository` today uses the accountId as the name if it is missing (`?? participant.accountId`): A-I must review it without inventing text.

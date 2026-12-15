@@ -1,63 +1,63 @@
-# Plan: Improvements v3 + reunión 2026-12-14
+# Plan: Improvements v3 + meeting of 2026-12-14
 
-**Fuentes**: Confluence [Improvements v3](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/22085636/Improvements+v3) (Leo, 2026-12-14; capturas en el scratchpad, se copiarán a `docs/wireframes/v4/`) y reunión del 2026-12-14 (mensajes del usuario).
-**Complejidad**: Media-alta (lo que más pesa: sample data, la tarjeta del punto 00 y la referencia de empresa).
-**Estado**: decisiones en curso; no se ha escrito código.
+**Sources**: Confluence [Improvements v3](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/22085636/Improvements+v3) (Leo, 2026-12-14; screenshots in the scratchpad, to be copied to `docs/wireframes/v4/`) and the meeting of 2026-12-14 (the user's messages).
+**Complexity**: Medium-high (the heaviest parts: sample data, the card for point 00 and the company reference).
+**Status**: decisions in progress; no code has been written.
 
-## Decisiones tomadas (registrar en `docs/DECISIONS.md` al implementar)
+## Decisions made (record in `docs/DECISIONS.md` when implementing)
 
 ### Improvements v3 (Leo)
-| # | Decisión | Fuente |
+| # | Decision | Source |
 |---|---|---|
-| 01 | `Themes over time` → `Recommended focus areas`: **solo cambia el título**; el contenido (temas Rising/Falling de Rovo) se queda igual | Usuario, 2026-12-14 |
-| 03 | `Teams over time` → `Teams vs. Company Average`. La referencia de cada celda se calcula **sobre toda la empresa para todos los roles**, no sobre el alcance del que mira (hoy `aggregateAcrossReviews.ts:106`) | Usuario, 2026-12-14 |
-| 06 | Jira ahora dice «Space», no «Project»: **cambiar todos los textos de la UI** (título `Spaces and clients`, columna, subtítulo, filtro `Project` de Insights, tooltips y textos accesibles). Los nombres internos (tipos, campos, SQL) se quedan | Usuario, 2026-12-14 |
-| 07 | Quitar `Peer rating distribution` (UI y campo `distribution` del DTO); `Recurring themes` ocupa la fila | Página |
+| 01 | `Themes over time` → `Recommended focus areas`: **only the title changes**; the content (Rovo's Rising/Falling themes) stays the same | User, 2026-12-14 |
+| 03 | `Teams over time` → `Teams vs. Company Average`. The reference of each cell is calculated **over the whole company for all roles**, not over the viewer's scope (today `aggregateAcrossReviews.ts:106`) | User, 2026-12-14 |
+| 06 | Jira now says "Space", not "Project": **change all UI texts** (title `Spaces and clients`, column, subtitle, the Insights `Project` filter, tooltips and accessible texts). Internal names (types, fields, SQL) stay | User, 2026-12-14 |
+| 07 | Remove `Peer rating distribution` (UI and the DTO's `distribution` field); `Recurring themes` takes up the row | Page |
 
-### Reunión
-| Tema | Decisión |
+### Meeting
+| Topic | Decision |
 |---|---|
-| Modal de Rovo | Título y botón: `Suggest questions with Rovo`. `Ask for changes` va encima de las sugerencias |
-| Estilo de IA | Borde Rovo de 4 colores (`color.rovo.border.blue/purple/saffron/lime`, colores planos, en sentido horario) **solo mientras Rovo genera** (spinners de temas, focus areas, resumen y modal). El contenido terminado conserva `Card tone="rovo"` |
-| Icono | Cambiar `RovoSparkle` por `@atlaskit/icon/core/ai-sparkle` en todas partes (`RovoLabel`, `SummaryByRovo`, `EvidenceSourceLabel`, título del modal) |
-| Etiquetas de periodo | `Q2 '26` en ejes y cabeceras; `Q2 2026` en tooltips y textos. Review anual: `2025` en ejes y `Year 2025` en tooltips |
-| Gráficos | Que ocupen más de la tarjeta (MiniBars más altas, gráficas con más alto y menos margen). Se comprueba en el navegador |
-| Sample: evidencias | En cada review, cada pregunta tiene al menos una respuesta con evidencia. Objetivo en rampa por review: 40–50 % en la más antigua y 80–90 % en la última. Los links se pueden repetir entre reviews (se acepta que una review tenga evidencias de fuera de su periodo; antes D-07 lo evitaba) |
-| Sample: calendario | Año pasado: 1 review **anual** solo con el equipo A y 3 trimestrales (Q2–Q4 2025), una por trimestre con los equipos B–E juntos. Este año: 4 trimestrales con los 5 equipos. Más la Open actual. En total 8 Closed y 1 Open |
-| Sample: tamaño | Hasta 5 equipos (antes 3, D-07 punto 15) y 20 personas (antes 12). Medir que el Add cabe en 25 s; si no, partirlo |
+| Rovo modal | Title and button: `Suggest questions with Rovo`. `Ask for changes` goes above the suggestions |
+| AI style | 4-color Rovo border (`color.rovo.border.blue/purple/saffron/lime`, flat colors, clockwise) **only while Rovo is generating** (spinners for themes, focus areas, summary and modal). Finished content keeps `Card tone="rovo"` |
+| Icon | Replace `RovoSparkle` with `@atlaskit/icon/core/ai-sparkle` everywhere (`RovoLabel`, `SummaryByRovo`, `EvidenceSourceLabel`, modal title) |
+| Period labels | `Q2 '26` on axes and headers; `Q2 2026` in tooltips and texts. Annual review: `2025` on axes and `Year 2025` in tooltips |
+| Charts | They should fill more of the card (taller MiniBars, charts with more height and less margin). Checked in the browser |
+| Sample: evidence | In each review, every question has at least one answer with evidence. Target ramp per review: 40–50% in the oldest and 80–90% in the latest. Links may be repeated between reviews (it is accepted that a review has evidence from outside its period; D-07 used to prevent this) |
+| Sample: calendar | Last year: 1 **annual** review with team A only and 3 quarterly ones (Q2–Q4 2025), one per quarter with teams B–E together. This year: 4 quarterly with the 5 teams. Plus the current Open one. In total 8 Closed and 1 Open |
+| Sample: size | Up to 5 teams (before 3, D-07 point 15) and 20 people (before 12). Measure that the Add fits in 25 s; if not, split it |
 
-## Pendiente de respuesta
+## Pending an answer
 - **Leo**
-  - 00: qué tarjeta sustituye, qué es «tu media», si se agrupa por trimestre o por review, y qué quiere decir la captura de −100…100.
-  - 02: qué pasa con la gráfica grande de evidencias.
-  - 04: si se ordena por |gap| de mayor a menor, si el aviso salta con |gap| > 1 y qué se hace con el texto «No rankings».
-  - 05: dónde va «AVG».
+  - 00: which card it replaces, what "your average" is, whether it is grouped by quarter or by review, and what the −100…100 screenshot means.
+  - 02: what happens with the big evidence chart.
+  - 04: whether it is sorted by |gap| from largest to smallest, whether the warning triggers at |gap| > 1 and what to do with the text "No rankings".
+  - 05: where "AVG" goes.
 
-## Decisiones añadidas (2026-12-14)
-- **F**: el rango de las tarjetas KPI dice `Last 3 reviews · Q2 '26 → Q4 '26`, según el rango elegido. Se revisará al verlo.
-- **06**: se mantiene el título de Leo, `Spaces and clients`, aunque D-13 diga que el concepto «cliente» no existe. Se deja anotado.
-- **Media de empresa**: el manager compara su equipo con la empresa, igual que en las encuestas de las empresas grandes. Se mantiene la guarda «personas fuera del alcance 0 o ≥ 3», que en una empresa grande no oculta nada.
+## Decisions added (2026-12-14)
+- **F**: the range of the KPI cards reads `Last 3 reviews · Q2 '26 → Q4 '26`, according to the chosen range. It will be reviewed once seen.
+- **06**: Leo's title, `Spaces and clients`, is kept, even though D-13 says the concept "client" does not exist. Noted.
+- **Company average**: the manager compares their team with the company, as in large companies' surveys. The guard "people outside the scope 0 or ≥ 3" is kept, which in a large company hides nothing.
 
-## Respuestas de Leo (comentarios de la página, 2026-12-14)
-- **00:** `Average peer rating` se sustituye por la tarjeta «tu media frente a la de la empresa» y `Ratings with evidence` pasa a la izquierda. «Tu media» es siempre la de tu equipo. La de empresa, sobre todo (lo que ves y lo que no); ya se calcula así, con la guarda de 1–2 personas.
-- **02:** dejar solo una de evidencias, la pequeña: se quita la gráfica `Ratings with evidence by review`.
-- **04:** `Ratings by user` al final, ordenada por gap; aviso solo cuando la persona se valora por encima de sus compañeros y la diferencia es grande (gap > +1).
-- **05:** `AVG` junto al valor.
-- **Sin responder:** la captura de −100 a 100 y el texto «No rankings».
-- **Usuario (2026-12-14):** HR admin sin filtro de equipo ve solo la media de empresa; la captura se toma como inspiración y se le enseñará a Leo. 00, 02, 04 y 05 implementados.
+## Leo's answers (page comments, 2026-12-14)
+- **00:** `Average peer rating` is replaced by the card "your average versus the company's" and `Ratings with evidence` moves to the left. "Your average" is always that of your team. The company one, over everything (what you see and what you do not); it is already calculated this way, with the guard for 1–2 people.
+- **02:** keep only one evidence chart, the small one: the `Ratings with evidence by review` chart is removed.
+- **04:** `Ratings by user` at the end, sorted by gap; the warning only when the person rates themselves above their peers and the difference is large (gap > +1).
+- **05:** `AVG` next to the value.
+- **Unanswered:** the −100 to 100 screenshot and the text "No rankings".
+- **User (2026-12-14):** an HR admin without a team filter sees only the company average; the screenshot is taken as inspiration and will be shown to Leo. 00, 02, 04 and 05 implemented.
 
-## Riesgos
-| Riesgo | Mitigación |
+## Risks
+| Risk | Mitigation |
 |---|---|
-| Media de empresa visible para managers (03, y quizá 00): si fuera de su alcance quedan 1–2 personas, la media de esas personas se puede deducir de la de empresa (rompe el umbral de 3, D-15) | Dar la referencia solo si las personas fuera del alcance son 0 o ≥ 3. Revisar con el agente `security` |
-| Add de sample data por encima de 25 s con unas 10 reviews | Medir en `david-dev`; si hace falta, partirlo en fases |
-| `Review rules` (D-11) desactualizado | Revisar los textos del acordeón: alcance de la referencia (03) y evidencias |
-| Reviews anuales y trimestrales mezcladas en Insights generales | Etiquetas por review (`2025` / `Q1 '26`); el punto 00 por trimestre depende de Leo |
+| Company average visible to managers (03, and perhaps 00): if 1–2 people remain outside their scope, the average of those people can be deduced from the company's (breaks the threshold of 3, D-15) | Give the reference only if the people outside the scope are 0 or ≥ 3. Review with the `security` agent |
+| Sample data Add above 25 s with about 10 reviews | Measure on `david-dev`; if needed, split it into phases |
+| `Review rules` (D-11) out of date | Review the accordion texts: scope of the reference (03) and evidence |
+| Annual and quarterly reviews mixed in general Insights | Labels per review (`2025` / `Q1 '26`); point 00 per quarter depends on Leo |
 
-## Fases
-1. **Docs:** decisiones en `DECISIONS.md`, capturas en `docs/wireframes/v4/` y tarea en `SLICES.md`.
-2. **Sin dudas pendientes:** modal, icono `ai-sparkle`, borde mientras genera, etiquetas con año, tamaño de gráficos, 01 (título), 06 (Spaces), 07.
-3. **Backend:** 03 (referencia de empresa con su guarda), con tests.
-4. **Sample data:** calendario, equipos y personas, rampa de evidencias, con tests y medida del Add.
-5. **Cuando conteste Leo:** 00, 02, 04 y 05.
-6. **Validación:** `npm run validate` y `forge lint`; Playwright en `david-dev` como HR admin y como manager; agentes `reviewer` y `security`.
+## Phases
+1. **Docs:** decisions in `DECISIONS.md`, screenshots in `docs/wireframes/v4/` and task in `SLICES.md`.
+2. **No pending doubts:** modal, `ai-sparkle` icon, border while generating, labels with the year, chart size, 01 (title), 06 (Spaces), 07.
+3. **Backend:** 03 (company reference with its guard), with tests.
+4. **Sample data:** calendar, teams and people, evidence ramp, with tests and measurement of the Add.
+5. **When Leo answers:** 00, 02, 04 and 05.
+6. **Validation:** `npm run validate` and `forge lint`; Playwright on `david-dev` as HR admin and as manager; `reviewer` and `security` agents.

@@ -1,15 +1,15 @@
-# Contrato bloque 6: manager elegido a mano (F3, D-04)
+# Block 6 contract: manager chosen by hand (F3, D-04)
 
-Aprobado por el usuario el 2026-12-01 (diseño y textos `Select a manager`, `—`, `Reviews with your team`, `Review`, `Period`, `Status`, `Your manager never reviews you as a peer.`). Cualquier otro texto: ver «Preguntas abiertas». `saveReviewWithPeople.ts` y `listTeams.ts` tienen cambios de formato sin commitear ajenos a esta tarea: se editan encima, sin revertirlos.
+Approved by the user on 2026-12-01 (design and texts `Select a manager`, `—`, `Reviews with your team`, `Review`, `Period`, `Status`, `Your manager never reviews you as a peer.`). Any other text: see "Open questions". `saveReviewWithPeople.ts` and `listTeams.ts` have uncommitted formatting changes unrelated to this task: edit on top of them, without reverting them.
 
-**Por qué `accountId` viaja en `searchUsers`/`setManager`:** es el id de un candidato a manager (no autor peer, D-03), el mismo que Jira ya muestra al HR admin en su buscador; vive solo en ese par de llamadas y ningún otro DTO (ni `ReviewPersonView`) lo lleva. El hook `guard.mjs` pedirá confirmación en esos ficheros: es esperado.
+**Why `accountId` travels in `searchUsers`/`setManager`:** it is the id of a manager candidate (not a peer author, D-03), the same one Jira already shows the HR admin in its picker; it lives only in that pair of calls and no other DTO (not even `ReviewPersonView`) carries it. The `guard.mjs` hook will ask for confirmation on those files: this is expected.
 
-## Tipos (`src/shared/types`, los escribe backend primero; frontend depende solo de esto)
+## Types (`src/shared/types`, written by the backend first; the frontend depends only on this)
 
 ```ts
-// domain.ts: ReviewPersonView gana un campo; nada más cambia.
-readonly personKey?: string; // Solo en Draft. Mismo valor que sha256PersonKeyProvider.keyFor(reviewId, accountId).
-// managerName sigue siendo el nombre del manager o ausente.
+// domain.ts: ReviewPersonView gains one field; nothing else changes.
+readonly personKey?: string; // Draft only. Same value as sha256PersonKeyProvider.keyFor(reviewId, accountId).
+// managerName remains the manager's name or absent.
 
 export interface UserCandidateView { readonly accountId: string; readonly displayName: string }
 export type TeamReviewStatus = Exclude<ReviewStatus, 'DRAFT'>;
@@ -23,7 +23,7 @@ export interface SearchUsersRequest { readonly query: string }
 export interface SearchUsersResponse { readonly users: readonly UserCandidateView[] }
 export interface SetManagerRequest {
   readonly reviewId: string; readonly personKey: string;
-  readonly managerAccountId: string | null; // null = quitar manager (P1)
+  readonly managerAccountId: string | null; // null = remove manager (P1)
 }
 export interface SetManagerResponse { readonly review: ReviewDetailView; readonly recalculated: boolean }
 export type ListTeamReviewsRequest = EmptyRequest;
@@ -32,60 +32,60 @@ export type ListTeamReviewsResponse = readonly TeamReviewView[];
 
 ## Resolvers
 
-| `functionKey` | Permiso (backend) | Errores |
+| `functionKey` | Permission (backend) | Errors |
 |---|---|---|
-| `searchUsers` | `guardHrAdmin` | `FORBIDDEN`; `VALIDATION_ERROR` si `query` no es string; `INTERNAL_ERROR` si Jira falla |
-| `setManager` | `guardHrAdmin`; review `DRAFT` | `NOT_FOUND` (review o `personKey` desconocidos); `VALIDATION_ERROR` (no Draft; manager = la propia persona; usuario inexistente o inactivo); `INTERNAL_ERROR` (señales TWG fallan: no se escribe nada) |
-| `listTeamReviews` | `guardInsightViewer`; solo reviews `OPEN`/`CLOSED` con algún participante cuyo `manager_account_id` = actor (también para HR admin) | `INTERNAL_ERROR` |
+| `searchUsers` | `guardHrAdmin` | `FORBIDDEN`; `VALIDATION_ERROR` if `query` is not a string; `INTERNAL_ERROR` if Jira fails |
+| `setManager` | `guardHrAdmin`; review `DRAFT` | `NOT_FOUND` (unknown review or `personKey`); `VALIDATION_ERROR` (not Draft; manager = the person themselves; nonexistent or inactive user); `INTERNAL_ERROR` (TWG signals fail: nothing is written) |
+| `listTeamReviews` | `guardInsightViewer`; only `OPEN`/`CLOSED` reviews with some participant whose `manager_account_id` = actor (also for HR admin) | `INTERNAL_ERROR` |
 
-- `searchUsers`: con texto, `GET /rest/api/3/user/search?query=…&maxResults=20` con `asUser()`; orden de Jira. *(Cambiado el 2026-12-02, ver D-04 en `docs/DECISIONS.md`.)* Con `query.trim()` vacío → `UserSearch.listUsers()`: `GET /rest/api/3/users/search?startAt=…&maxResults=100` con `asUser()`, hasta 100 personas y como mucho 5 páginas, ordenadas por nombre. En ambos casos, solo `accountType === 'atlassian'` y `active`.
-- `setManager`: resuelve la persona por `personKey` entre los participantes; valida el manager con `UserNameReader` (debe tener nombre). Guarda `manager_account_id`. **Recálculo:** solo si el manager elegido es hoy un peer activo (no retirado) de esa persona → `assignPeers` de toda la review con los participantes actualizados (managers excluidos), escrito igual que en `saveReviewWithPeople` (vaciar, participantes, no-SELF, SELF al final). Si no, no toca asignaciones. Devuelve `buildDetail` y `recalculated`.
-- Todos: `Result<T>`, sin excepciones, `logError` sin ids de persona; `assertNoPeerAuthorLeak` en `listTeamReviews`. Registrar en `src/app/resolvers.ts`. Sin cambios en `manifest.yml` (`read:jira-user` ya está).
+- `searchUsers`: with text, `GET /rest/api/3/user/search?query=…&maxResults=20` with `asUser()`; Jira's order. *(Changed on 2026-12-02, see D-04 in `docs/DECISIONS.md`.)* With an empty `query.trim()` → `UserSearch.listUsers()`: `GET /rest/api/3/users/search?startAt=…&maxResults=100` with `asUser()`, up to 100 people and at most 5 pages, sorted by name. In both cases, only `accountType === 'atlassian'` and `active`.
+- `setManager`: resolves the person by `personKey` among the participants; validates the manager with `UserNameReader` (must have a name). Saves `manager_account_id`. **Recalculation:** only if the chosen manager is today an active (not removed) peer of that person → `assignPeers` for the whole review with the updated participants (managers excluded), written the same way as in `saveReviewWithPeople` (clear, participants, non-SELF, SELF last). Otherwise it does not touch assignments. Returns `buildDetail` and `recalculated`.
+- All: `Result<T>`, no exceptions, `logError` without person ids; `assertNoPeerAuthorLeak` in `listTeamReviews`. Register in `src/app/resolvers.ts`. No changes to `manifest.yml` (`read:jira-user` is already there).
 
-## Backend (`domain-impl`): posee `src/**`
+## Backend (`domain-impl`): owns `src/**`
 
-- `src/shared/types/{domain,api}.ts`, lo primero; `ui-impl` empieza después.
-- `src/participant/domain/ports.ts`: `UserSearch.searchUsers(query)` y `UserSearch.listUsers()`, ambos `Promise<readonly { accountId: string; displayName: string }[]>`; `ParticipantRepository.setManager(reviewId, accountId, managerAccountId?)`.
+- `src/shared/types/{domain,api}.ts`, first; `ui-impl` starts afterwards.
+- `src/participant/domain/ports.ts`: `UserSearch.searchUsers(query)` and `UserSearch.listUsers()`, both `Promise<readonly { accountId: string; displayName: string }[]>`; `ParticipantRepository.setManager(reviewId, accountId, managerAccountId?)`.
 - `src/participant/infrastructure/{jiraUserSearch.ts, sqlParticipantRepository.ts}`, `src/participant/domain/services/searchUsers.ts`, `src/participant/resolvers/searchUsers.ts`.
-- `src/review/domain/services/setParticipantManager.ts` (+ helper opcional `replaceReviewAssignments.ts`, compartido con `saveReviewWithPeople.ts`), `src/review/resolvers/setManager.ts`, `src/review/infrastructure/dependencies.ts`.
-- `saveReviewWithPeople.ts`: deja de usar `directory.listManagers`; con `input.id` conserva el `managerAccountId` guardado de cada miembro que sigue en la review y se lo pasa a `assignPeers`.
-- `sqlReviewPeopleRepository.ts`: nombre del manager con `UserNameReader.listDisplayNames(managerIds)` (sin nombre → ausente, no error). `reviewViewBuilder.ts`: `personKey` solo en Draft.
-- `src/insight/domain/services/listTeamReviews.ts`; `InsightReviewRepository.listReviewsManagedBy(accountId)` (SQL con `JOIN participants`, `DISTINCT`, `OPEN`/`CLOSED`, mismo orden que `listReviews`); `src/insight/resolvers/listTeamReviews.ts`.
-- `loadInsightContext.ts`: no HR + review `DRAFT` → `FORBIDDEN` (hoy pasa el scope y responde `VALIDATION_ERROR`, lo que revela que existe).
-- `sqlParticipantRoleRepository.ts`: `MANAGER` solo si gestiona a alguien en una review no `DRAFT` (JOIN `reviews`); si no, una Draft daría `Insights` en el menú.
+- `src/review/domain/services/setParticipantManager.ts` (+ optional helper `replaceReviewAssignments.ts`, shared with `saveReviewWithPeople.ts`), `src/review/resolvers/setManager.ts`, `src/review/infrastructure/dependencies.ts`.
+- `saveReviewWithPeople.ts`: stops using `directory.listManagers`; with `input.id` it keeps the saved `managerAccountId` of each member who stays in the review and passes it to `assignPeers`.
+- `sqlReviewPeopleRepository.ts`: manager name with `UserNameReader.listDisplayNames(managerIds)` (no name → absent, not an error). `reviewViewBuilder.ts`: `personKey` only in Draft.
+- `src/insight/domain/services/listTeamReviews.ts`; `InsightReviewRepository.listReviewsManagedBy(accountId)` (SQL with `JOIN participants`, `DISTINCT`, `OPEN`/`CLOSED`, same order as `listReviews`); `src/insight/resolvers/listTeamReviews.ts`.
+- `loadInsightContext.ts`: non-HR + `DRAFT` review → `FORBIDDEN` (today it passes the scope and answers `VALIDATION_ERROR`, which reveals that it exists).
+- `sqlParticipantRoleRepository.ts`: `MANAGER` only if they manage someone in a non-`DRAFT` review (JOIN `reviews`); otherwise a Draft would show `Insights` in the menu.
 
-**Tests (AGENTS.md §7):** `setParticipantManager`: la propia persona → error; no Draft → error; manager que no es peer → sin recálculo, asignaciones intactas; manager peer activo → recálculo completo y no es peer de esa persona; peer retirado no cuenta; fallo de señales → nada escrito. `saveReviewWithPeople`: re-guardar conserva managers manuales; miembro nuevo sin manager; el recálculo excluye al manager. `assignPeers`: manager nunca peer (comprobar el existente). Permisos: `searchUsers`/`setManager` rechazan a quien no es HR; `getReview`/`removePeer`/`launchReview`/`closeReview` siguen rechazando al manager; rol `MANAGER` ignora Drafts. `listTeamReviews`: sin Drafts, sin reviews ajenas, sin `accountId`. Manager en `getInsights`/`getPersonAnswers`/`getReviewThemes`: solo sus reportes, `calibration` ausente, persona ajena → `NOT_FOUND`, Draft → `FORBIDDEN`. `ReviewPersonView` nunca lleva `accountId` ni id del manager.
+**Tests (AGENTS.md §7):** `setParticipantManager`: the person themselves → error; not Draft → error; manager who is not a peer → no recalculation, assignments intact; active peer manager → full recalculation and they are not a peer of that person; a removed peer does not count; signal failure → nothing written. `saveReviewWithPeople`: re-saving keeps manual managers; new member without a manager; the recalculation excludes the manager. `assignPeers`: a manager is never a peer (check the existing one). Permissions: `searchUsers`/`setManager` reject non-HR users; `getReview`/`removePeer`/`launchReview`/`closeReview` still reject the manager; the `MANAGER` role ignores Drafts. `listTeamReviews`: no Drafts, no other people's reviews, no `accountId`. Manager in `getInsights`/`getPersonAnswers`/`getReviewThemes`: only their reports, `calibration` absent, someone else's person → `NOT_FOUND`, Draft → `FORBIDDEN`. `ReviewPersonView` never carries `accountId` or the manager's id.
 
-## Frontend (`ui-impl`): posee `static/frontend/**` y la fila D-11 de `docs/DECISIONS.md`
+## Frontend (`ui-impl`): owns `static/frontend/**` and the D-11 row of `docs/DECISIONS.md`
 
 - `ports/FairviewApi.ts` + `adapters/forgeBridgeFairviewApi.ts`: `searchUsers`, `setManager`. `ports/InsightsApi.ts` + `adapters/forgeBridgeInsightsApi.ts`: `listTeamReviews`.
-- `PeopleTab.tsx`, en Draft: columna `Manager` = `AsyncSelect` de `@atlaskit/select` (como `HrGroupForm`), placeholder `Select a manager`, valor `managerName`, `isClearable` solo si se aprueba P1. Fuera de Draft: `managerName ?? '—'`. Clave de fila: `personKey ?? displayName`. Cablear en `ReviewDetail.tsx` / `useReviewDetail.ts` (la vista se sustituye por `response.review`).
-- Rutas `/insights/reviews/<id>` y `/insights/reviews/<id>/people/<personKey>`. `types/personRoute.ts`: `PersonRoute.base: 'reviews' | 'insights'`, parsea ambos patrones. `types/reviewRoute.ts`: `parseTeamReviewId`, `toTeamReviewPath`. `usePersonRoute.ts` recibe el `menu`: `base 'reviews'` exige `reviews`, `base 'insights'` exige `insights`; las vueltas atrás van a la ruta de su base. `App.tsx`, `SectionContent.tsx`: pasan `teamReviewId`.
-- `CrossPeriodInsightsPage.tsx`: encima de lo actual, bloque `Reviews with your team` con `DataTable` `Review` (`TextLink`), `Period` (`formatPeriod`), `Status` (`StatusLozenge`); solo si la lista no está vacía (sin texto de vacío).
-- `pages/TeamReviewInsightsPage.tsx` (nueva): cabecera con nombre y estado (de `getInsights`) + `InsightsTab`; sin pestañas ni Share/Launch/Close/Edit. Comprobar que nada bajo `InsightsTab` llama a resolvers solo HR.
-- `PersonAnswers.tsx`: con `base 'insights'`, la miga raíz lleva a `/insights` (texto: P2).
-- `reviewRulesTopics.ts`: `Your manager never reviews you as a peer.` como tercera regla de `Who reviews whom`. D-11: fila «El manager nunca evalúa como compañero | La elección del manager (D-04) o `assignPeers`» y quitar «la exclusión del manager» de la nota final.
-- `Anonymity` sigue siendo cierto; el usuario aprobó (P4) añadir al final `Managers see the results of the people who report to them, with the same rules.` Aplicarlo y reflejarlo en la tabla D-11.
-- `PeopleTab`: `isClearable` activo (P1). Mensaje de error y aviso de recálculo: ver «Resueltas».
+- `PeopleTab.tsx`, in Draft: `Manager` column = `AsyncSelect` from `@atlaskit/select` (like `HrGroupForm`), placeholder `Select a manager`, value `managerName`, `isClearable` only if P1 is approved. Outside Draft: `managerName ?? '—'`. Row key: `personKey ?? displayName`. Wire it in `ReviewDetail.tsx` / `useReviewDetail.ts` (the view is replaced by `response.review`).
+- Routes `/insights/reviews/<id>` and `/insights/reviews/<id>/people/<personKey>`. `types/personRoute.ts`: `PersonRoute.base: 'reviews' | 'insights'`, parses both patterns. `types/reviewRoute.ts`: `parseTeamReviewId`, `toTeamReviewPath`. `usePersonRoute.ts` receives the `menu`: `base 'reviews'` requires `reviews`, `base 'insights'` requires `insights`; back navigation goes to the route of its base. `App.tsx`, `SectionContent.tsx`: pass `teamReviewId`.
+- `CrossPeriodInsightsPage.tsx`: above the current content, a `Reviews with your team` block with a `DataTable` `Review` (`TextLink`), `Period` (`formatPeriod`), `Status` (`StatusLozenge`); only if the list is not empty (no empty-state text).
+- `pages/TeamReviewInsightsPage.tsx` (new): header with name and status (from `getInsights`) + `InsightsTab`; no tabs and no Share/Launch/Close/Edit. Check that nothing under `InsightsTab` calls HR-only resolvers.
+- `PersonAnswers.tsx`: with `base 'insights'`, the root breadcrumb leads to `/insights` (text: P2).
+- `reviewRulesTopics.ts`: `Your manager never reviews you as a peer.` as the third rule of `Who reviews whom`. D-11: row "A manager never reviews as a peer | The manager choice (D-04) or `assignPeers`" and remove "the manager exclusion" from the final note.
+- `Anonymity` is still true; the user approved (P4) adding at the end `Managers see the results of the people who report to them, with the same rules.` Apply it and reflect it in the D-11 table.
+- `PeopleTab`: `isClearable` active (P1). Error message and recalculation notice: see "Resolved".
 
-## Verificación manual en david-dev (tras `forge deploy`, con confirmación)
+## Manual verification in david-dev (after `forge deploy`, with confirmation)
 
-1. HR admin, Draft → People: elegir manager en `Select a manager`; recargar: sigue. Re-guardar en el wizard: sigue.
-2. Manager = peer asignado de esa persona: sale de sus peers y se recalcula la asignación. Manager no peer: los peers no cambian.
-3. Manager = la propia persona: error. Usuario no HR: `searchUsers`/`setManager` → `FORBIDDEN`.
-4. Lanzar. Como el manager: menú `Insights`, bloque `Reviews with your team` sin Drafts; al abrir, solo sus reportes, sin calibración ni pestañas; `View answers` en `/insights/reviews/.../people/...` y vuelta atrás.
-5. Manager solo en una Draft: sin `Insights`. `/reviews/<id>` como manager: no abre el detalle.
-6. DevTools: ninguna respuesta salvo `searchUsers` contiene `accountId`.
+1. HR admin, Draft → People: choose a manager in `Select a manager`; reload: it persists. Re-save in the wizard: it persists.
+2. Manager = an assigned peer of that person: they leave their peers and the assignment is recalculated. Manager not a peer: the peers do not change.
+3. Manager = the person themselves: error. Non-HR user: `searchUsers`/`setManager` → `FORBIDDEN`.
+4. Launch. As the manager: `Insights` menu, `Reviews with your team` block without Drafts; on opening, only their reports, no calibration or tabs; `View answers` at `/insights/reviews/.../people/...` and back navigation.
+5. Manager only in a Draft: no `Insights`. `/reviews/<id>` as a manager: does not open the detail.
+6. DevTools: no response except `searchUsers` contains `accountId`.
 
-## Resueltas (usuario, 2026-12-01: «me valen», todas las propuestas aceptadas)
+## Resolved (user, 2026-12-01: "me valen", all proposals accepted)
 
-P1 sí, quitar manager (`managerAccountId: null`, sin recálculo). P2 miga `Insights` > nombre de la review. P3 error `A person can't be their own manager.` y aviso tras recalcular `Peers were reassigned because the manager was one of them.` (el backend lo señala con `recalculated: true`; el frontend lo pinta). P4 aplicar la frase de `Anonymity`. P5 aceptado. P6 `No options` por defecto. Textos adicionales: ninguno; si hace falta otro, no inventarlo: preguntar a quien te lanzó.
+P1 yes, remove manager (`managerAccountId: null`, no recalculation). P2 breadcrumb `Insights` > review name. P3 error `A person can't be their own manager.` and notice after recalculating `Peers were reassigned because the manager was one of them.` (the backend flags it with `recalculated: true`; the frontend draws it). P4 apply the `Anonymity` sentence. P5 accepted. P6 `No options` by default. Additional texts: none; if another is needed, do not invent it: ask whoever launched you.
 
-## Preguntas abiertas (histórico, ya resueltas arriba)
+## Open questions (historical, already resolved above)
 
-- P1. ¿Se puede quitar un manager? Propuesta: sí (`managerAccountId: null`, sin recálculo).
-- P2. Miga raíz en la página de review y de persona desde Insights: propuesta `Insights` > nombre de la review.
-- P3. Error al elegir a la propia persona: propuesta `A person can't be their own manager.` ¿Avisar del recálculo? Propuesta: `Peers were reassigned because the manager was one of them.`; sin aprobación, no se muestra nada.
-- P4. `Anonymity` no dice que el manager vea resultados. Propuesta (no aplicar): `Managers see the results of the people who report to them, with the same rules.`
-- P5. HR admin que además es manager: ve el bloque y, al abrir, su alcance de HR (todo). Propuesta: aceptarlo.
-- P6. Búsqueda sin resultados: `AsyncSelect` muestra su texto por defecto (`No options`). ¿Vale?
+- P1. Can a manager be removed? Proposal: yes (`managerAccountId: null`, no recalculation).
+- P2. Root breadcrumb on the review and person page from Insights: proposal `Insights` > review name.
+- P3. Error when choosing the person themselves: proposal `A person can't be their own manager.` Warn about the recalculation? Proposal: `Peers were reassigned because the manager was one of them.`; without approval, nothing is shown.
+- P4. `Anonymity` does not say that the manager sees results. Proposal (do not apply): `Managers see the results of the people who report to them, with the same rules.`
+- P5. An HR admin who is also a manager: sees the block and, on opening, their HR scope (everything). Proposal: accept it.
+- P6. Search with no results: `AsyncSelect` shows its default text (`No options`). OK?

@@ -1,24 +1,24 @@
-# Spike D-16 (P0 de W10): resultado en `david-dev` (2026-11-30)
+# Spike D-16 (P0 of W10): result in `david-dev` (2026-11-30)
 
-Sonda temporal en una copia de `f901d8d`, sin commit. Solo registraba recuentos, tiempos y claves de proyecto.
+Temporary probe in a copy of `f901d8d`, not committed. It only logged counts, timings and project keys.
 
-| Prueba | Resultado |
+| Test | Result |
 |---|---|
-| `asApp` `/rest/api/3/user/bulk` | 6 de 6 con `displayName` |
-| `asApp` JQL del periodo | Los mismos 7 proyectos y 72 incidencias que `asUser` |
-| JQL D-13 frente a solapado (`created` <= fin, `updated` >= inicio) | Mismo resultado con los datos actuales; se mantiene D-13 |
-| `chat()` en consumer | OK, ~1,2 s |
-| `push` desde resolver | OK |
-| `push` desde `scheduledTrigger` | OK (11:00 UTC; el consumer lo procesó) |
-| Reintento | Devolver `InvocationError` rompió el runtime (`TypeError ERR_INVALID_ARG_TYPE`); el reintento llegó como `FUNCTION_ERROR_HOSTED_APP_CODE` a los ~12-30 s |
+| `asApp` `/rest/api/3/user/bulk` | 6 of 6 with `displayName` |
+| `asApp` period JQL | The same 7 projects and 72 issues as `asUser` |
+| D-13 JQL versus overlapping (`created` <= end, `updated` >= start) | Same result with the current data; D-13 is kept |
+| `chat()` in consumer | OK, ~1.2 s |
+| `push` from resolver | OK |
+| `push` from `scheduledTrigger` | OK (11:00 UTC; the consumer processed it) |
+| Retry | Returning `InvocationError` broke the runtime (`TypeError ERR_INVALID_ARG_TYPE`); the retry arrived as `FUNCTION_ERROR_HOSTED_APP_CODE` after ~12-30 s |
 
-**Consecuencias:** se pueden escribir `appRedactionNameReader` y `appProjectMembershipReader`. Para reintentar, propuesta (sin confirmar): el consumer lanza y corta con `retryContext.retryCount` >= 2.
+**Consequences:** `appRedactionNameReader` and `appProjectMembershipReader` can be written. For retries, proposal (unconfirmed): the consumer throws and stops at `retryContext.retryCount` >= 2.
 
-## Fallo encontrado al probar (en código de `HEAD`; la sonda no toca esas rutas)
+## Failure found while testing (in `HEAD` code; the probe does not touch those paths)
 
-`getReview` y `getMyAssignments` fallan: la consulta `Fairview_ListTeamMembers` (`asUser().requestTeamworkGraph`) devuelve HTTP 200 con `User is not permitted to query this organization` y un error de no nulo en `/graphStore/cypherQueryV2`.
+`getReview` and `getMyAssignments` fail: the `Fairview_ListTeamMembers` query (`asUser().requestTeamworkGraph`) returns HTTP 200 with `User is not permitted to query this organization` and a non-null error on `/graphStore/cypherQueryV2`.
 
-- Informes de la comunidad (no oficiales): fallos intermitentes y, en otro caso, resuelto al autorizar una vez el sitio en el Teamwork Graph query builder.
-- Confirmado que es intermitente: la misma consulta funcionó y falló con 4 s de diferencia.
-- Aceptado por el usuario (2026-11-30): los nombres de participantes guardados se leen por REST de Jira (`jiraUserNameReader`, `asUser`) y las consultas de Teamwork Graph reintentan ese error (`sendWithRetry`). Probado en `david-dev` (versión 11.3.0): el usuario vio las páginas bien y los logs de la visita no tienen errores.
-- **Para R3:** `names` de Insights es `participantNameReader` (ya por REST). `teamworkGraphTeamNameReader` sigue en Teamwork Graph: si falla, Insights no debe caerse entero.
+- Community reports (unofficial): intermittent failures and, in another case, resolved by authorizing the site once in the Teamwork Graph query builder.
+- Confirmed to be intermittent: the same query worked and failed 4 s apart.
+- Accepted by the user (2026-11-30): stored participant names are read through the Jira REST API (`jiraUserNameReader`, `asUser`) and the Teamwork Graph queries retry that error (`sendWithRetry`). Tested in `david-dev` (version 11.3.0): the user saw the pages render fine and the logs of the visit have no errors.
+- **For R3:** Insights `names` is `participantNameReader` (already via REST). `teamworkGraphTeamNameReader` still uses Teamwork Graph: if it fails, Insights must not fall over entirely.

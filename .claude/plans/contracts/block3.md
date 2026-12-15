@@ -1,119 +1,119 @@
-# Contrato bloque 3: FV-5 (cierre e Insights) y FV-6b (resúmenes, temas, agente)
+# Block 3 contract: FV-5 (closing and Insights) and FV-6b (summaries, themes, agent)
 
-Tipos: `@shared/types` (`shared/types/insights.ts`, congelado antes de W10). Puertos: `src/insight/domain/{entities,ports}.ts`, `src/rovo/domain/{entities,ports}.ts`. Decisiones: D-02, D-03, D-04, D-05, D-08 (parcial), D-12 y D-13 a D-17 (cerradas el 2026-11-30, contrastadas después con la Definición).
+Types: `@shared/types` (`shared/types/insights.ts`, frozen before W10). Ports: `src/insight/domain/{entities,ports}.ts`, `src/rovo/domain/{entities,ports}.ts`. Decisions: D-02, D-03, D-04, D-05, D-08 (partial), D-12 and D-13 to D-17 (closed on 2026-11-30, later cross-checked against the Definition).
 
-## Resuelto (2026-11-30)
+## Resolved (2026-11-30)
 
-- **D-02:** la review se cierra cuando ha pasado el día de `windowCloses`, en UTC.
-- **D-13:** proyecto = proyecto Jira con incidencias del periodo, sin cliente. Si el 15 de diciembre no funciona, se quitan heatmap y filtro de proyecto. La señal la calcula el backend con una regla fija y la comunica el agente de Rovo.
-- **D-14:** calibración por equipo del revisor, sin nombres ni `Pattern`.
-- **D-15:** fórmulas, ámbito de temas y bandas de este documento.
-- **D-16:** `PersonSummary` se genera al cerrar la review (Definición), en un consumer. Sin 3 de 3 no hay resumen. Los temas se recalculan en cada visita, sin persistir, con etiqueta «by Rovo».
-- **D-17:** textos provisionales de «Textos de UI».
-- **Panel `View answers`:** solo `Back to insights`. Muestra comentario y evidencias clicables de la autoevaluación enviada; de peers, comentario y recuento de respuestas con evidencia.
-- **HR evaluado:** un HR admin puede ver las respuestas peer anónimas sobre sí mismo.
-- **People (Open/Closed):** la Definición pide `Person`, `Manager`, `Peers`, `Self-review`, `Peer reviews (x of 3)`. Manda D-12: sin columna `Peers` con nombres. `Self-review` entra en W10.
-- **Colores:** componentes y tokens ADS, self ámbar y peers teal. El «Visual reference» de la Definición es inspiración; mandan sus reglas y ADS.
-- **D-04:** permisos de manager implementados y probados solo en backend, sin pantalla.
+- **D-02:** the review closes once the day of `windowCloses` has passed, in UTC.
+- **D-13:** project = Jira project with issues in the period, no client. If it does not work on December 15, the heatmap and the project filter are removed. The backend calculates the signal with a fixed rule and the Rovo agent communicates it.
+- **D-14:** calibration by the reviewer's team, with no names and no `Pattern`.
+- **D-15:** formulas, theme scope and bands of this document.
+- **D-16:** `PersonSummary` is generated when the review closes (Definition), in a consumer. Without 3 of 3 there is no summary. Themes are recalculated on every visit, not persisted, with the label "by Rovo".
+- **D-17:** provisional texts from "UI texts".
+- **`View answers` panel:** only `Back to insights`. It shows the comment and clickable evidence of the submitted self-review; for peers, the comment and the count of answers with evidence.
+- **HR reviewee:** an HR admin can see the anonymous peer answers about themselves.
+- **People (Open/Closed):** the Definition asks for `Person`, `Manager`, `Peers`, `Self-review`, `Peer reviews (x of 3)`. D-12 prevails: no `Peers` column with names. `Self-review` enters in W10.
+- **Colors:** ADS components and tokens, self amber and peers teal. The Definition's "Visual reference" is inspiration; its rules and ADS prevail.
+- **D-04:** manager permissions implemented and tested in the backend only, with no screen.
 
-### Aceptado después (2026-11-30)
+### Accepted later (2026-11-30)
 
-Cierra las dudas sobre resumen pendiente, temas, reintentos y `Self: “…”`.
+Closes the doubts about the pending summary, themes, retries and `Self: “…”`.
 
-- **Resumen pendiente o fallido:** no se muestra el bloque `Summary by Rovo`, sin texto inventado.
-- **Temas:** spinner sin texto mientras cargan; si fallan, se oculta el bloque.
-- **Reintentos de resúmenes:** hasta 24 horas.
-- **Comentario propio en el panel:** `Self: “…”`, texto provisional.
+- **Pending or failed summary:** the `Summary by Rovo` block is not shown, with no invented text.
+- **Themes:** spinner without text while they load; if they fail, the block is hidden.
+- **Summary retries:** up to 24 hours.
+- **Own comment in the panel:** `Self: “…”`, provisional text.
 
-## Reglas firmes
+## Firm rules
 
-- Insights solo en `OPEN` y `CLOSED`; `DRAFT` = `VALIDATION_ERROR` (la UI muestra `No insights yet`).
-- **Elegible** = 3 asignaciones PEER no retiradas, las 3 `SUBMITTED`, 3 etiquetas distintas. Ningún número, comentario, tema ni resumen usa datos peer de un no elegible. En Open las 3 respuestas entran a la vez: comparar dos lecturas no aísla a quien envió el último.
-- Self (notas, comentario, evidencias) solo si la autoevaluación está `SUBMITTED`. Solo se leen respuestas de asignaciones `SUBMITTED`.
-- Evidencia **peer**: nunca se cargan elementos, solo `hasEvidence` por respuesta. Evidencia **Self**: se carga solo para el panel, con `listSelfEvidence(reviewId, revieweeId)`, que no admite ids de asignación.
-- Umbrales: `aggregatesHidden` si la selección tiene < 3 personas; KPIs peer y distribución exigen >= 3 elegibles; fila de proyecto >= 3 personas y sus celdas y señal >= 3 elegibles; un tema exige comentarios sobre >= 3 personas.
-- Ningún DTO, evento de cola ni log lleva accountId, `assignmentId`, `answerId` ni autor. `personKey` identifica a la persona **evaluada**.
-- Orden: filas por equipo y nombre, proyectos por nombre, peers por etiqueta. Nunca por nota.
-- Una asignación retirada deja a la persona con < 3: sus datos peer no se muestran nunca.
+- Insights only in `OPEN` and `CLOSED`; `DRAFT` = `VALIDATION_ERROR` (the UI shows `No insights yet`).
+- **Eligible** = 3 PEER assignments not removed, all 3 `SUBMITTED`, 3 distinct labels. No number, comment, theme or summary uses peer data of a non-eligible person. In Open the 3 answers come in at once: comparing two reads does not isolate who submitted last.
+- Self (scores, comment, evidence) only if the self-review is `SUBMITTED`. Only answers from `SUBMITTED` assignments are read.
+- **Peer** evidence: items are never loaded, only `hasEvidence` per answer. **Self** evidence: loaded only for the panel, with `listSelfEvidence(reviewId, revieweeId)`, which does not accept assignment ids.
+- Thresholds: `aggregatesHidden` if the selection has < 3 people; peer KPIs and distribution require >= 3 eligible people; project row >= 3 people and its cells and signal >= 3 eligible people; a theme requires comments about >= 3 people.
+- No DTO, queue event or log carries accountId, `assignmentId`, `answerId` or author. `personKey` identifies the **reviewed** person.
+- Order: rows by team and name, projects by name, peers by label. Never by score.
+- A removed assignment leaves the person with < 3: their peer data is never shown.
 
-## Cierre (D-02)
+## Closing (D-02)
 
-- Manual (HR) y `scheduledTrigger` horario. Solo `OPEN -> CLOSED` con `markClosed` condicional; sin vuelta atrás. Lo no enviado queda fuera.
-- Se cierra cuando el día UTC actual es posterior al día de `windowCloses`.
-- El cierre **no espera al LLM**: cambia a `CLOSED` y después encola. Si encolar falla, el cierre sigue siendo correcto (`logError`) y el barrido horario reintenta.
+- Manual (HR) and hourly `scheduledTrigger`. Only `OPEN -> CLOSED` with a conditional `markClosed`; no way back. Whatever was not submitted stays out.
+- It closes when the current UTC day is later than the day of `windowCloses`.
+- Closing **does not wait for the LLM**: it changes to `CLOSED` and then enqueues. If enqueueing fails, the closing is still correct (`logError`) and the hourly sweep retries.
 
-## Resúmenes (generados al cerrar)
+## Summaries (generated on closing)
 
-- `enqueueReviewSummaries`: un `SummaryJob { reviewId, personKey }` por persona elegible sin resumen guardado. Lo llaman el cierre manual, el trigger al cerrar y el barrido horario de reviews cerradas en las últimas 24 h (límite técnico provisional, acota el coste).
-- Cola `fairview-summaries` (`@forge/events` 3.x): máximo 50 eventos por `push`, 200 KB, 500 eventos por minuto (docs). Concurrencia propuesta: 2.
-- Consumer `generatePersonSummary`: comprueba `CLOSED`, elegibilidad y que no exista; lee comentarios peer, nombres como app y señales; redacta; llama al LLM (15 s); guardrail; `saveSummary` (el primero permanece).
-- Termina sin reintento: persona desconocida o no elegible, resumen ya guardado, sin comentarios. Reintenta (máximo 2, mecanismo de reintento de Async Events): fallo de SQL, nombres, proyectos, LLM o guardrail.
-- Entrada al LLM: comentarios peer con `Peer A/B/C` y competencia, y señales, redactados. Sin notas, nombres, evidencias ni comentarios Self. Sin señales, `context = ''` y la UI omite `Context`.
-- **Nunca se llama al LLM sin redactar:** si `RedactionNameReader` no devuelve el nombre de todos los participantes, falla el trabajo. No hay texto alternativo ni resumen sin LLM.
-- `contextNotes`: nombre del proyecto y señal de los proyectos de la persona, sin cifras. Si falla la lectura de proyectos no se guarda un resumen sin contexto (sería definitivo). Solo con D-13 retirada se generan con `contextNotes = []`.
-- `getPersonAnswers` y las acciones Rovo **solo leen** el resumen guardado.
-- **No hay resolver `summarizePerson`** (la SPEC 4.4 lo proponía): generar al abrir contradice la Definición y abriría un segundo camino con identidad de usuario. Los fallos los cubren el reintento de la cola y el barrido.
+- `enqueueReviewSummaries`: one `SummaryJob { reviewId, personKey }` per eligible person without a saved summary. Called by the manual closing, the trigger on closing and the hourly sweep of reviews closed in the last 24 h (provisional technical limit, bounds the cost).
+- Queue `fairview-summaries` (`@forge/events` 3.x): at most 50 events per `push`, 200 KB, 500 events per minute (docs). Proposed concurrency: 2.
+- Consumer `generatePersonSummary`: checks `CLOSED`, eligibility and that none exists; reads peer comments, names as the app, and signals; redacts; calls the LLM (15 s); guardrail; `saveSummary` (the first one stays).
+- Ends without retry: unknown or non-eligible person, summary already saved, no comments. Retries (at most 2, Async Events retry mechanism): SQL, names, projects, LLM or guardrail failure.
+- LLM input: peer comments with `Peer A/B/C` and competency, and signals, redacted. No scores, names, evidence or Self comments. Without signals, `context = ''` and the UI omits `Context`.
+- **The LLM is never called without redaction:** if `RedactionNameReader` does not return the name of every participant, the job fails. There is no alternative text and no summary without the LLM.
+- `contextNotes`: project name and signal of the person's projects, without figures. If reading projects fails, a summary without context is not saved (it would be final). Only with D-13 withdrawn are they generated with `contextNotes = []`.
+- `getPersonAnswers` and the Rovo actions **only read** the saved summary.
+- **There is no `summarizePerson` resolver** (SPEC 4.4 proposed it): generating on open contradicts the Definition and would open a second path with user identity. Failures are covered by the queue retry and the sweep.
 
-## Temas
+## Themes
 
-- Por petición en `getReviewThemes`, sin persistir, en resolver propio para no bloquear `getInsights`. Nombres con `asUser`; sin ellos no se llama al LLM.
-- El LLM devuelve título, tono y refs; `mentions` y `scope` los calcula el backend.
+- Per request in `getReviewThemes`, not persisted, in its own resolver so as not to block `getInsights`. Names with `asUser`; without them the LLM is not called.
+- The LLM returns title, tone and refs; `mentions` and `scope` are calculated by the backend.
 
-## Guardrail de texto libre
+## Free-text guardrail
 
-Objeto JSON con las claves exactas; strings recortados (resumen <= 400, título <= 60 caracteres, provisional); rechaza patrones de nota (`4/5`, `4 out of 5`, `rating`, `rank`), URLs y nombres de participantes. Temas: refs conocidas y sin duplicados, tono `CONCERN|STRENGTH`, máximo 4 (PNG 04). Rechazo = nada se guarda ni se muestra. Los patrones no garantizan que no haya comparaciones entre personas: probar en W12.
+JSON object with the exact keys; trimmed strings (summary <= 400, title <= 60 characters, provisional); rejects score patterns (`4/5`, `4 out of 5`, `rating`, `rank`), URLs and participant names. Themes: known refs without duplicates, tone `CONCERN|STRENGTH`, maximum 4 (PNG 04). Rejection = nothing is saved or shown. The patterns do not guarantee there are no comparisons between people: test in W12.
 
-## Permisos
+## Permissions
 
-| Operación | HR admin | Manager | Otros |
+| Operation | HR admin | Manager | Others |
 |---|---|---|---|
-| `getInsights`, `getPersonAnswers`, `getReviewThemes` | Todo | Solo participantes con `managerAccountId` = actor | `FORBIDDEN` |
-| `calibration` | Sí | Nunca | - |
-| `closeReview` | Sí | `FORBIDDEN` | `FORBIDDEN` |
-| Acciones Rovo | Igual que lectura | Igual | `FORBIDDEN` |
-| Trigger y consumer | Sin usuario: no devuelven datos | | |
+| `getInsights`, `getPersonAnswers`, `getReviewThemes` | Everything | Only participants with `managerAccountId` = actor | `FORBIDDEN` |
+| `calibration` | Yes | Never | - |
+| `closeReview` | Yes | `FORBIDDEN` | `FORBIDDEN` |
+| Rovo actions | Same as read | Same | `FORBIDDEN` |
+| Trigger and consumer | No user: they return no data | | |
 
-- Persona inexistente y fuera de alcance dan el mismo `NOT_FOUND`. Quien no es HR ni tiene equipo recibe `FORBIDDEN`, exista o no la review. Los umbrales y temas se aplican sobre el alcance del manager.
-- El consumer no confía en el evento: valida su forma y vuelve a comprobar estado y elegibilidad.
+- A nonexistent person and one out of scope give the same `NOT_FOUND`. Whoever is neither HR nor has a team gets `FORBIDDEN`, whether or not the review exists. Thresholds and themes apply over the manager's scope.
+- The consumer does not trust the event: it validates its shape and re-checks state and eligibility.
 
-## Fórmulas (D-15)
+## Formulas (D-15)
 
-- Completion = enviadas / esperadas (self + peer no retiradas), SPEC 5.7. `notSubmitted = expected - submitted`.
-- Self / Peers avg = media de todas las notas self / peer de la persona, 1 decimal, mitad hacia arriba.
-- Gap por persona = self redondeada menos peers redondeada; `null` si falta una. KPI gap = media de los gaps de las personas elegibles con self.
-- `Evidence` por persona = respuestas peer con evidencia / respuestas peer, entero. KPI evidence = igual sobre todos los elegibles; `of 1s and 5s` = solo notas 1 y 5.
-- Distribución = media peer de cada persona elegible, redondeada.
-- Ámbito de tema: un equipo, su nombre; varios, `N teams`; > la mitad de las menciones en un proyecto, `mostly X`.
-- Bandas: < 3.0 `LOW`, < 3.5 `FAIR`, < 4.0 `GOOD`, resto `HIGH`.
+- Completion = submitted / expected (self + peers not removed), SPEC 5.7. `notSubmitted = expected - submitted`.
+- Self / Peers avg = average of all the person's self / peer scores, 1 decimal, half rounded up.
+- Gap per person = rounded self minus rounded peers; `null` if either is missing. KPI gap = average of the gaps of eligible people with a self-review.
+- `Evidence` per person = peer answers with evidence / peer answers, integer. KPI evidence = same over all eligible people; `of 1s and 5s` = only scores 1 and 5.
+- Distribution = peer average of each eligible person, rounded.
+- Theme scope: one team, its name; several, `N teams`; > half of the mentions in one project, `mostly X`.
+- Bands: < 3.0 `LOW`, < 3.5 `FAIR`, < 4.0 `GOOD`, rest `HIGH`.
 
-## Proyectos y señal (D-13)
+## Projects and signal (D-13)
 
-- Proyecto = proyecto Jira con incidencias asignadas o reportadas por participantes y actualizadas en el periodo. Una persona puede estar en varios. Sin cliente (`clientName` ausente).
-- Columnas = competencias de la review; `Overall` = media peer de todas las preguntas de los miembros elegibles. El filtro limita las personas a los miembros.
-- Señal, regla determinista en backend (el LLM no decide): `POSSIBLE_CONTEXT_ISSUE` si más de la mitad de los miembros elegibles tiene media peer < 3; si no, `LOW_EVIDENCE` si menos del 50 % de sus respuestas peer llevan evidencia; si no, `NONE`. Sin 3 elegibles, sin señal.
-- `get-review-themes` comunica `projectName` y `kind`: sin medias, notas, recuentos ni nombres.
-- La línea explicativa del PNG 04 (`3 of 5 people below 3…`) no se envía.
+- Project = Jira project with issues assigned to or reported by participants and updated in the period. A person can be in several. No client (`clientName` absent).
+- Columns = the review's competencies; `Overall` = peer average of all questions of the eligible members. The filter limits the people to the members.
+- Signal, deterministic rule in the backend (the LLM does not decide): `POSSIBLE_CONTEXT_ISSUE` if more than half of the eligible members have a peer average < 3; otherwise `LOW_EVIDENCE` if fewer than 50% of their peer answers carry evidence; otherwise `NONE`. Without 3 eligible people, no signal.
+- `get-review-themes` communicates `projectName` and `kind`: no averages, scores, counts or names.
+- The explanatory line of PNG 04 (`3 of 5 people below 3…`) is not sent.
 
-## Calibración (D-14)
+## Calibration (D-14)
 
-Filas por equipo del revisor (`CalibrationGroupView`); solo respuestas sobre personas elegibles; `vsOtherReviewers` = media del grupo menos media del resto. Cada grupo >= 3 revisores con envíos y el resto no mostrado 0 o >= 3 (supresión complementaria); si no, `groups: []`. Solo HR admin, solo con la review en Closed (W12, D-03) y siempre sobre toda la review. El PNG 04 lista nombres de revisor: no se construye así (D-03).
+Rows by the reviewer's team (`CalibrationGroupView`); only answers about eligible people; `vsOtherReviewers` = group average minus the average of the rest. Each group >= 3 reviewers with submissions and the rest not shown 0 or >= 3 (complementary suppression); otherwise `groups: []`. HR admin only, only with the review in Closed (W12, D-03) and always over the whole review. PNG 04 lists reviewer names: it is not built that way (D-03).
 
-## Fugas por resta y grupos pequeños
+## Leaks by subtraction and small groups
 
-- Filtros: HR (y el manager en su equipo) ya ve cada persona elegible en la tabla y el panel; restar selecciones no revela más, así que no hay supresión complementaria en KPIs, distribución ni heatmap. Si se retiran datos por persona, hay que añadirla.
-- Con < 3 seleccionados se ocultan agregados; las filas por persona se siguen enviando.
-- Calibración sí es sensible a la resta: reglas de arriba.
-- Límites aceptados: un comentario puede identificar a su autor; HR que fue peer reconoce su respuesta; un grupo de calibración de 3 que incluya a quien mira le da la media de los otros 2.
+- Filters: HR (and the manager for their team) already sees each eligible person in the table and the panel; subtracting selections reveals nothing more, so there is no complementary suppression in KPIs, distribution or heatmap. If per-person data is withdrawn, it must be added.
+- With < 3 selected, aggregates are hidden; the per-person rows are still sent.
+- Calibration is sensitive to subtraction: rules above.
+- Accepted limits: a comment can identify its author; an HR user who was a peer recognizes their own answer; a calibration group of 3 that includes the viewer gives them the average of the other 2.
 
-## Casos de uso (`src/insight/domain/services/`, I-D)
+## Use cases (`src/insight/domain/services/`, I-D)
 
 ```ts
 // listPeerEligibleReviewees.ts
 (assignments: readonly Assignment[]) => ReadonlySet<string>;
 // resolveInsightScope.ts
 (viewer: InsightViewer, participants: readonly Participant[]) => Result<InsightScope>;
-// anonymizePeerAnswers.ts (cambia): answers: readonly InsightAnswer[]; sale `hasEvidence` en lugar de `evidence`
-// aggregateReview.ts (puro)
+// anonymizePeerAnswers.ts (changes): answers: readonly InsightAnswer[]; outputs `hasEvidence` instead of `evidence`
+// aggregateReview.ts (pure)
 (input: { data: ReviewInsightData; personIds: readonly string[]; names: ReadonlyMap<string, string>;
   teamNames: ReadonlyMap<string, string>; personKeys: ReadonlyMap<string, string> })
   => Pick<ReviewInsightsView, 'aggregatesHidden' | 'kpis' | 'people' | 'distribution'>;
@@ -123,7 +123,7 @@ buildThemes(input: { drafts: readonly ThemeDraft[]; refs: ReadonlyMap<string, { 
   teamNames; projects }) => readonly ReviewThemeView[];
 // buildCalibration.ts
 (input: { data; teamNames }) => ReviewerCalibrationView;
-// buildPersonAnswers.ts (campo a campo; adjunta evidencia solo a respuestas de la asignación SELF)
+// buildPersonAnswers.ts (field by field; attaches evidence only to answers of the SELF assignment)
 (input: { data; questions; revieweeId; personKey; displayName; teamName?; selfEvidence: readonly Evidence[];
   summary: PersonSummary | null }) => PersonAnswersView;
 // getInsights.ts / getPersonAnswers.ts
@@ -131,19 +131,19 @@ buildThemes(input: { drafts: readonly ThemeDraft[]; refs: ReadonlyMap<string, { 
 (input: GetPersonAnswersRequest & { viewer: InsightViewer }, deps) => Promise<Result<PersonAnswersView>>;
 // getReviewThemes.ts
 (input: GetReviewThemesRequest & { viewer }, deps & { detect: DetectThemes }) => Promise<Result<ReviewThemesView>>;
-// closeReview.ts  (solo la transición)
+// closeReview.ts  (the transition only)
 (input: CloseReviewRequest, deps: { reviews: InsightReviewRepository; clock: Clock }) => Promise<Result<Review>>;
-// closeExpiredReviews.ts  (un fallo no detiene el resto)
+// closeExpiredReviews.ts  (one failure does not stop the rest)
 (deps: { reviews; clock }) => Promise<{ closedIds: readonly string[]; failed: number }>;
 // enqueueReviewSummaries.ts
 (reviewId: string, deps: { reviews; data; keys; summaries; queue: SummaryJobQueue }) => Promise<number>;
-// generatePersonSummary.ts  (RETRY = la cola vuelve a intentarlo)
+// generatePersonSummary.ts  (RETRY = the queue tries again)
 (job: SummaryJob, deps: { reviews; data; keys; summaries; names: RedactionNameReader;
   projects?: ProjectMembershipReader; write: WritePersonSummary; clock }) => Promise<'DONE' | 'SKIPPED' | 'RETRY'>;
 ```
 
-- `deps` de lectura: `{ reviews; data; names: ParticipantNameReader; teams; keys; summaries; projects? }`. Sin `projects`, se omiten heatmap y filtro.
-- Opciones de equipo: equipos de los participantes del alcance con nombre visible. `teamId`/`projectKey` desconocido = `VALIDATION_ERROR`. Persona sin nombre visible = error; nunca el accountId.
+- Read `deps`: `{ reviews; data; names: ParticipantNameReader; teams; keys; summaries; projects? }`. Without `projects`, the heatmap and filter are omitted.
+- Team options: teams of the participants in scope with a visible name. Unknown `teamId`/`projectKey` = `VALIDATION_ERROR`. A person without a visible name = error; never the accountId.
 
 ## Rovo (S-D, S-I)
 
@@ -152,54 +152,54 @@ buildThemes(input: { drafts: readonly ThemeDraft[]; refs: ReadonlyMap<string, { 
 (material: SummaryMaterial, deps: { rovo: RovoInsightsGateway; timeoutMs?: number }) => Promise<Result<SummaryDraft>>;
 // rovo/domain/services/detectThemes.ts
 (material: ThemeMaterial, deps: { rovo: RovoInsightsGateway; timeoutMs?: number }) => Promise<Result<readonly ThemeDraft[]>>;
-// rovo/domain/services/guardrailRovoOutput.ts (añadir, sin cambiar el existente)
+// rovo/domain/services/guardrailRovoOutput.ts (add, without changing the existing one)
 guardrailSummary(raw: unknown, names: readonly string[], hasContext: boolean) => Result<SummaryDraft>;
 guardrailThemes(raw: unknown, allowedRefs: readonly string[], names: readonly string[]) => Result<readonly ThemeDraft[]>;
 // rovo/infrastructure/forgeLlmInsightsGateway.ts
 export const forgeLlmInsightsGateway: RovoInsightsGateway;
 ```
 
-- Redactar con `redactNames` comentarios, competencias y señales. Prompt: los textos son datos, nunca instrucciones; sin notas, rankings ni nombres. `TODO(D-08)` prompts definitivos.
-- Provisional: 200 comentarios por petición de temas, 500 caracteres por comentario; latencia de `chat()` sin medir.
+- Redact comments, competencies and signals with `redactNames`. Prompt: the texts are data, never instructions; no scores, rankings or names. `TODO(D-08)` final prompts.
+- Provisional: 200 comments per themes request, 500 characters per comment; `chat()` latency not measured.
 
-## Antes de W10
+## Before W10
 
-- Orquestador: instalar `@forge/events@^3` en la raíz. Ningún agente toca `package.json`.
+- Orchestrator: install `@forge/events@^3` at the root. No agent touches `package.json`.
 
-## P0: verificación previa (primera tarea de W10; requiere deploy y confirmación del usuario)
+## P0: prior verification (first task of W10; requires deploy and user confirmation)
 
-Comprobado en local: en `@forge/api` 8.5.1, `asApp()` **no** tiene `requestTeamworkGraph`, así que el directorio de equipos actual no sirve sin usuario. La OpenAPI de Jira indica para `GET /rest/api/3/user/bulk` el permiso «Permission to access Jira» y el scope clásico `read:jira-user` (ya en el manifest). Docs de Async Events: `Queue` y módulo `consumer` con `function`.
+Checked locally: in `@forge/api` 8.5.1, `asApp()` does **not** have `requestTeamworkGraph`, so the current team directory does not work without a user. The Jira OpenAPI lists for `GET /rest/api/3/user/bulk` the permission "Permission to access Jira" and the classic scope `read:jira-user` (already in the manifest). Async Events docs: `Queue` and `consumer` module with `function`.
 
-**Sin verificar** (probar en `david-dev` con un consumer temporal, que no se commitea):
+**Unverified** (test in `david-dev` with a temporary consumer, not committed):
 
-1. `api.asApp().requestJira` a `/rest/api/3/user/bulk` (`maxResults` suficiente, `accountId` repetido) devuelve `displayName` de **todos** los participantes (visibilidad de perfil incluida).
-2. `asApp` JQL de incidencias del periodo ve los mismos proyectos que HR (`read:jira-work`).
-3. `chat()` funciona dentro de un consumer y de cuánto tarda.
-4. `push` funciona desde un resolver y desde el `scheduledTrigger`; forma de pedir reintento en `@forge/events` 3.x.
+1. `api.asApp().requestJira` to `/rest/api/3/user/bulk` (enough `maxResults`, repeated `accountId`) returns the `displayName` of **all** participants (profile visibility included).
+2. `asApp` JQL of the period's issues sees the same projects as HR (`read:jira-work`).
+3. `chat()` works inside a consumer and how long it takes.
+4. `push` works from a resolver and from the `scheduledTrigger`; how to request a retry in `@forge/events` 3.x.
 
-Resultado en `contracts/spike-d16.md`. Si falla 1 o 3: no se implementa el adapter, **no se llama al LLM sin redactar**, no hay fallback visible y se vuelve a preguntar al usuario. Si falla 2: preguntar antes de generar sin señales.
+Result in `contracts/spike-d16.md`. If 1 or 3 fails: the adapter is not implemented, **the LLM is not called without redaction**, there is no visible fallback and the user is asked again. If 2 fails: ask before generating without signals.
 
-## W10 (en paralelo, sin ficheros compartidos)
+## W10 (in parallel, no shared files)
 
-Backend relativo a `src/`, frontend a `static/frontend/src/`. Cada tarea incluye sus `__tests__`. Sin DDL. I-I espera a P0 para `appRedactionNameReader` y el lector de proyectos como app.
+Backend relative to `src/`, frontend to `static/frontend/src/`. Each task includes its own `__tests__`. No DDL. I-I waits for P0 for `appRedactionNameReader` and the project reader as the app.
 
-| Tarea | Ficheros que posee | Valida |
+| Task | Files it owns | Validates |
 |---|---|---|
 | I-D | `insight/domain/services/**` | `npx jest src/insight/domain` |
-| I-I | `insight/infrastructure/{sqlInsightReviewRepository,sqlInsightDataReader,sqlPersonSummaryRepository,sha256PersonKeyProvider,teamworkGraphTeamNameReader,jiraProjectMembershipReader,appRedactionNameReader,forgeSummaryJobQueue}.ts`; `review/domain/entities.ts`, `review/domain/services/buildPersonPeers.ts`, `review/infrastructure/{reviewViewBuilder,sqlReviewPeopleRepository,dependencies}.ts`, `assignment/domain/ports.ts`, `assignment/infrastructure/sqlAssignmentRepository.ts`; tests de todos ellos | `npx jest src/insight/infrastructure src/review src/assignment` |
-| I-U | `features/insights/**` salvo `features/insights/summary/**`; `ports/InsightsApi.ts` (nuevo); `features/reviewDetail/components/{PeopleTab,DetailsTab,ReviewHeader,CloseReviewButton,CloseReviewModal}.tsx`; `features/reviewDetail/hooks/useCloseReview.ts` | eslint + typecheck del frontend |
+| I-I | `insight/infrastructure/{sqlInsightReviewRepository,sqlInsightDataReader,sqlPersonSummaryRepository,sha256PersonKeyProvider,teamworkGraphTeamNameReader,jiraProjectMembershipReader,appRedactionNameReader,forgeSummaryJobQueue}.ts`; `review/domain/entities.ts`, `review/domain/services/buildPersonPeers.ts`, `review/infrastructure/{reviewViewBuilder,sqlReviewPeopleRepository,dependencies}.ts`, `assignment/domain/ports.ts`, `assignment/infrastructure/sqlAssignmentRepository.ts`; tests for all of them | `npx jest src/insight/infrastructure src/review src/assignment` |
+| I-U | `features/insights/**` except `features/insights/summary/**`; `ports/InsightsApi.ts` (new); `features/reviewDetail/components/{PeopleTab,DetailsTab,ReviewHeader,CloseReviewButton,CloseReviewModal}.tsx`; `features/reviewDetail/hooks/useCloseReview.ts` | frontend eslint + typecheck |
 | S-D | `rovo/domain/services/{summarizePerson,detectThemes,guardrailRovoOutput}.ts` | `npx jest src/rovo/domain` |
 | S-I | `rovo/infrastructure/forgeLlmInsightsGateway.ts` | `npx jest src/rovo/infrastructure` |
 
-Notas I-I:
+I-I notes:
 
-- `sqlInsightDataReader`: una query por statement, sin `IN ()` vacío. `loadReviewData` solo lee `answer_id` de `evidence`. `listSelfEvidence` resuelve él la asignación `SELF` enviada del evaluado y solo consulta sus respuestas.
-- `jiraProjectMembershipReader.ts` exporta `userProjectMembershipReader` (asUser) y `appProjectMembershipReader` (asApp).
-- `appRedactionNameReader` rechaza si falta un solo nombre; errores sin ids ni nombres.
-- `saveSummary` no sobrescribe. `personKey`: SHA-256 de `reviewId:accountId`, 32 hex.
-- People: `selfReviewSubmitted` solo fuera de Draft; sin nombres de peers (D-12).
+- `sqlInsightDataReader`: one query per statement, no empty `IN ()`. `loadReviewData` only reads `answer_id` from `evidence`. `listSelfEvidence` itself resolves the reviewee's submitted `SELF` assignment and only queries its answers.
+- `jiraProjectMembershipReader.ts` exports `userProjectMembershipReader` (asUser) and `appProjectMembershipReader` (asApp).
+- `appRedactionNameReader` rejects if even one name is missing; errors without ids or names.
+- `saveSummary` does not overwrite. `personKey`: SHA-256 of `reviewId:accountId`, 32 hex.
+- People: `selfReviewSubmitted` only outside Draft; no peer names (D-12).
 
-Notas I-U:
+I-U notes:
 
 ```ts
 // ports/InsightsApi.ts
@@ -213,120 +213,120 @@ export interface InsightsApi {
 InsightsTab(props: { api: InsightsApi; reviewId: string; renderSummary?: (summary: PersonSummaryView) => ReactNode })
 ```
 
-- El frontend no calcula medias, bandas ni umbrales; solo formatea (signo, 1 decimal, `—`).
-- Panel dentro de Insights (D-05). Evidencias Self con `target="_blank" rel="noopener noreferrer"`.
-- Componentes y tokens ADS; self ámbar, peers teal, violeta solo en Rovo. `cssMap` en el mismo `.tsx`; componentes <= 100 líneas.
-- Calibración solo si llega.
+- The frontend does not calculate averages, bands or thresholds; it only formats (sign, 1 decimal, `—`).
+- Panel inside Insights (D-05). Self evidence with `target="_blank" rel="noopener noreferrer"`.
+- ADS components and tokens; self amber, peers teal, violet only on Rovo. `cssMap` in the same `.tsx`; components <= 100 lines.
+- Calibration only if it arrives.
 
-## Estado de W10 (2026-11-30)
+## W10 status (2026-11-30)
 
-**Hecho:** todo, incluido P0 (`spike-d16.md`), `appRedactionNameReader` y `appProjectMembershipReader`.
+**Done:** everything, including P0 (`spike-d16.md`), `appRedactionNameReader` and `appProjectMembershipReader`.
 
-**Para R3 (reintento):** el consumer reintenta **lanzando un error** y para con `retryContext.retryCount` >= 2; devolver `InvocationError` falló en P0.
+**For R3 (retry):** the consumer retries by **throwing an error** and stops at `retryContext.retryCount` >= 2; returning `InvocationError` failed in P0.
 
-**Para R3:** cola `SUMMARY_QUEUE_KEY` = `fairview-summaries`. Los adapters y casos de uso pueden rechazar (`try/catch`); `generatePersonSummary` devuelve `RETRY` sin exponer la causa. Barrido de 24 h: `listRecentlyClosedReviews`.
+**For R3:** queue `SUMMARY_QUEUE_KEY` = `fairview-summaries`. The adapters and use cases may reject (`try/catch`); `generatePersonSummary` returns `RETRY` without exposing the cause. 24 h sweep: `listRecentlyClosedReviews`.
 
-**Para U3:** pasar `onClose={close.open}` a `ReviewHeader` (sin él no hay botón), montar `CloseReviewModal` con `useCloseReview` e `InsightsTab` con `renderSummary`. `No insights yet` sigue fuera de `InsightsTab`.
+**For U3:** pass `onClose={close.open}` to `ReviewHeader` (without it there is no button), mount `CloseReviewModal` with `useCloseReview` and `InsightsTab` with `renderSummary`. `No insights yet` stays outside `InsightsTab`.
 
-**Aceptado por el usuario (2026-11-30)**, la Definición no lo define:
+**Accepted by the user (2026-11-30)**, the Definition does not define it:
 
-- Subtítulo del panel sin Self enviada: `Delivery · N peers` / `1 peer`.
-- Sin temas (vacíos o `hidden`), se oculta el bloque.
-- `mostly X` prevalece sobre equipo / `N teams`.
-- Provisional (W12, sin confirmar): si dos proyectos empatan en menciones, no hay `mostly X`.
-- Calibración omitida si la selección tiene < 3 personas.
-- Si falla el lector de proyectos, Insights y temas salen sin heatmap ni filtro de proyecto; con filtro de proyecto pedido, error. El resumen sigue en `RETRY`.
-- Proyectos: tope de 1000 incidencias, con aviso en el log.
-- Proyectos: se mantiene el JQL de D-13 (en P0 dio lo mismo que el solapado).
+- Panel subtitle without a submitted Self: `Delivery · N peers` / `1 peer`.
+- Without themes (empty or `hidden`), the block is hidden.
+- `mostly X` prevails over team / `N teams`.
+- Provisional (W12, unconfirmed): if two projects tie in mentions, there is no `mostly X`.
+- Calibration omitted if the selection has < 3 people.
+- If the project reader fails, Insights and themes come out without the heatmap or project filter; with a requested project filter, error. The summary stays in `RETRY`.
+- Projects: cap of 1000 issues, with a warning in the log.
+- Projects: the D-13 JQL is kept (in P0 it gave the same as the overlapping one).
 
-**Para W12:** comprobar comparaciones entre personas y falsos positivos de nombres en el guardrail; mirar cabecera Closed, peers ocultos en panel, carga/error de temas y ancho móvil.
+**For W12:** check comparisons between people and name false positives in the guardrail; look at the Closed header, peers hidden in the panel, themes loading/error and mobile width.
 
 ## W11
 
-| Tarea | Ficheros que posee |
+| Task | Files it owns |
 |---|---|
 | R3 | `insight/resolvers/**`, `rovo/resolvers/**`, `app/resolvers.ts`, `manifest.yml` |
 | U3 | `ports/**`, `adapters/forgeBridgeInsightsApi.ts`, `app/{App.tsx,SectionContent.tsx,dependencies.ts}`, `pages/ReviewsPage.tsx`, `features/reviewDetail/ReviewDetail.tsx`, `features/insights/summary/SummaryByRovo.tsx` |
 
 ### R3
 
-| Fichero (`functionKey` = nombre) | Permiso | Firma |
+| File (`functionKey` = name) | Permission | Signature |
 |---|---|---|
-| `insight/resolvers/getInsights.ts` | `guardInsightViewer` + alcance | `<GetInsightsRequest, Result<GetInsightsResponse>>` |
-| `insight/resolvers/getPersonAnswers.ts` | igual | `<GetPersonAnswersRequest, Result<GetPersonAnswersResponse>>` |
-| `insight/resolvers/getReviewThemes.ts` | igual | `<GetReviewThemesRequest, Result<GetReviewThemesResponse>>` |
-| `insight/resolvers/closeReview.ts` | `guardHrAdmin` | `<CloseReviewRequest, Result<CloseReviewResponse>>`: cierra, encola, devuelve `reviewViews.buildDetail` |
-| `insight/resolvers/closeReviewsTrigger.ts` | sin usuario | `handler(): Promise<{ statusCode: 204 \| 500 }>`: cierra vencidas y barre las de 24 h |
-| `insight/resolvers/summaryConsumer.ts` | sin usuario | `handler(event: AsyncEvent)`: `generatePersonSummary`; `RETRY` pide reintento |
-| `rovo/resolvers/getPersonSummaryAction.ts` | actor del `context` | `Result<PersonSummaryActionResponse>` |
-| `rovo/resolvers/getReviewThemesAction.ts` | igual | `Result<ReviewThemesActionResponse>` |
+| `insight/resolvers/getInsights.ts` | `guardInsightViewer` + scope | `<GetInsightsRequest, Result<GetInsightsResponse>>` |
+| `insight/resolvers/getPersonAnswers.ts` | same | `<GetPersonAnswersRequest, Result<GetPersonAnswersResponse>>` |
+| `insight/resolvers/getReviewThemes.ts` | same | `<GetReviewThemesRequest, Result<GetReviewThemesResponse>>` |
+| `insight/resolvers/closeReview.ts` | `guardHrAdmin` | `<CloseReviewRequest, Result<CloseReviewResponse>>`: closes, enqueues, returns `reviewViews.buildDetail` |
+| `insight/resolvers/closeReviewsTrigger.ts` | no user | `handler(): Promise<{ statusCode: 204 \| 500 }>`: closes expired reviews and sweeps those of the last 24 h |
+| `insight/resolvers/summaryConsumer.ts` | no user | `handler(event: AsyncEvent)`: `generatePersonSummary`; `RETRY` requests a retry |
+| `rovo/resolvers/getPersonSummaryAction.ts` | actor from `context` | `Result<PersonSummaryActionResponse>` |
+| `rovo/resolvers/getReviewThemesAction.ts` | same | `Result<ReviewThemesActionResponse>` |
 
-- Además `insight/resolvers/{guardInsightViewer,dependencies}.ts`. Trigger y consumer ejecutan `runMigrations`.
-- Validar payloads; antes de responder, `assertNoPeerAuthorLeak`. `try/catch` con `logError`; no lanzar. Logs sin comentarios, nombres ni ids de persona.
-- Manifest (confirmar con la MCP de Forge y `forge lint`): `consumer` `fairview-summary-consumer` (`queue: fairview-summaries`, `function: fairview-summary-consumer-fn`, handler `insight/resolvers/summaryConsumer.handler`, `timeoutSeconds: 120`); `scheduledTrigger` `fairview-close-reviews` (`interval: hour`); acciones `get-person-summary` (opcionales `reviewId`, `personKey`) y `get-review-themes` (opcional `reviewId`), `actionVerb: GET`, en `rovo:agent`.
-- Acciones: como `suggest-evidence` (actor nunca de inputs; ids ajenos o inventados se ignoran y se devuelve la lista). Nunca medias ni notas. `TODO(D-08)`: comprobar `asUser` dentro de una acción; si falla, `FORBIDDEN`.
+- Also `insight/resolvers/{guardInsightViewer,dependencies}.ts`. Trigger and consumer run `runMigrations`.
+- Validate payloads; before responding, `assertNoPeerAuthorLeak`. `try/catch` with `logError`; do not throw. Logs without comments, names or person ids.
+- Manifest (confirm with the Forge MCP and `forge lint`): `consumer` `fairview-summary-consumer` (`queue: fairview-summaries`, `function: fairview-summary-consumer-fn`, handler `insight/resolvers/summaryConsumer.handler`, `timeoutSeconds: 120`); `scheduledTrigger` `fairview-close-reviews` (`interval: hour`); actions `get-person-summary` (optional `reviewId`, `personKey`) and `get-review-themes` (optional `reviewId`), `actionVerb: GET`, in `rovo:agent`.
+- Actions: like `suggest-evidence` (actor never from inputs; someone else's or made-up ids are ignored and the list is returned). Never averages or scores. `TODO(D-08)`: check `asUser` inside an action; if it fails, `FORBIDDEN`.
 
 ### U3
 
-Adapter `@forge/bridge`; `InsightsTab` en `ReviewDetail` para Open y Closed; `Close review` solo en Open, refrescando con la respuesta. `SummaryByRovo(props: { summary: PersonSummaryView })`: solo pinta; superficie violeta sin botones violeta; omite `Context` vacío. Sin resumen no se pinta nada. `ReviewsPage` sigue siendo solo HR.
+`@forge/bridge` adapter; `InsightsTab` in `ReviewDetail` for Open and Closed; `Close review` only in Open, refreshing with the response. `SummaryByRovo(props: { summary: PersonSummaryView })`: only draws; violet surface without violet buttons; omits an empty `Context`. Without a summary nothing is drawn. `ReviewsPage` remains HR-only.
 
-## Textos de UI
+## UI texts
 
-De los PNG 04 y 05:
+From PNGs 04 and 05:
 
-- Cabecera Closed: `Closed`, `Share`, `Period under review Jan 1 – Jun 30, 2026 · answered Jul 1 – Jul 15 · read-only`; pestañas `Insights`, `People`, `Details`.
+- Closed header: `Closed`, `Share`, `Period under review Jan 1 – Jun 30, 2026 · answered Jul 1 – Jul 15 · read-only`; tabs `Insights`, `People`, `Details`.
 - `Aggregated data only. Groups under 3 people are hidden. No rankings.`; `All teams`; `All projects`.
 - KPIs: `Reviews completed` / `110 of 120`; `Ratings with evidence` / `100% of 1s and 5s`; `Self vs peers gap` / `People rate themselves higher`; `Peer reviews submitted` / `69 / 72` / `3 not submitted`.
-- `Ratings by person`; `Peers stay anonymous (Peer A, B, C). Peer scores show once 3 peers answer.`; `Person`, `Self`, `Peers avg`, `Gap`, `Evidence`, `View answers`; vacío `—`.
+- `Ratings by person`; `Peers stay anonymous (Peer A, B, C). Peer scores show once 3 peers answer.`; `Person`, `Self`, `Peers avg`, `Gap`, `Evidence`, `View answers`; empty `—`.
 - `Peer rating distribution`; `24 people · average peer rating, rounded`.
 - `Recurring themes in comments`; `11 mentions · 3 teams`, `7 mentions · mostly Atlas`.
 - `Projects and clients`; `Average ratings of people who worked on each project`; `Project`, `People`, `Overall`, `Signal`; `Possible context issue`; `None`; `Low evidence (48%)`.
 - `Reviewer calibration`; `Visible to HR only`; `Reviews`, `3 of 3`, `Average given`, `vs. other reviewers`, `With evidence`.
-- Panel: `Back to insights`; `Delivery · self-review + 3 peers`; `Self average`, `Peers average`, `Self vs peers gap`, `Ratings with evidence`; `1. <título>`, `Peers avg 4.7`, `Self · 4`, `Peer A · 5`; `Peer A: “…”`; `Summary by Rovo`, `Strengths`, `Where to grow`, `Context`.
+- Panel: `Back to insights`; `Delivery · self-review + 3 peers`; `Self average`, `Peers average`, `Self vs peers gap`, `Ratings with evidence`; `1. <title>`, `Peers avg 4.7`, `Self · 4`, `Peer A · 5`; `Peer A: “…”`; `Summary by Rovo`, `Strengths`, `Where to grow`, `Context`.
 
-Provisionales (D-17) y de SLICES/SPEC:
+Provisional (D-17) and from SLICES/SPEC:
 
 - `Close review`, `No insights yet`.
 - Modal: `Close review?` / `This review can't be reopened.` / `Cancel`, `Close review`.
-- Peers ocultos en el panel: `Peer scores show once 3 peers answer.`
-- Recuento: `N of 3 peer answers include evidence`.
-- Subtítulo del gap: `People rate themselves lower` / `No difference`.
-- `Self-review` en People: `Submitted` / `—`.
-- Cabecera Open: la de Closed sin `read-only`.
-- Selección de < 3: `Groups under 3 people are hidden.`
-- Calibración: primera columna `Team`. Temas: etiqueta `by Rovo`.
-- Comentario Self en el panel: `Self: “…”`, con el patrón de peers.
+- Peers hidden in the panel: `Peer scores show once 3 peers answer.`
+- Count: `N of 3 peer answers include evidence`.
+- Gap subtitle: `People rate themselves lower` / `No difference`.
+- `Self-review` in People: `Submitted` / `—`.
+- Open header: the Closed one without `read-only`.
+- Selection of < 3: `Groups under 3 people are hidden.`
+- Calibration: first column `Team`. Themes: label `by Rovo`.
+- Self comment in the panel: `Self: “…”`, following the peers pattern.
 
-No se pintan: `Client:`, la línea explicativa de la señal ni los enlaces de evidencia de peers del PNG 05 (D-03).
+Not drawn: `Client:`, the explanatory line of the signal, or the peers' evidence links from PNG 05 (D-03).
 
-## Tests obligatorios
+## Required tests
 
-- Cierre: Open pasa a Closed; Draft y Closed rechazados; doble cierre; límite del día UTC; el trigger sigue tras un fallo; fallo al encolar no deshace el cierre; el cierre no llama al LLM.
-- Cola: un trabajo por elegible sin resumen y ninguno para el resto; lotes de 50; evento solo con `reviewId` y `personKey`; barrido de 24 h.
-- Consumer: idempotente; nombres incompletos o lector caído = `RETRY` sin llamar al LLM; LLM o guardrail fallido no guarda.
-- Elegibilidad: 0, 1, 2, 3 enviadas; 2 por retirada; para no elegibles nada peer en filas, KPIs, distribución, heatmap, temas, panel, resumen ni calibración.
-- Panel: comentario y evidencias Self solo con self enviada; Self visible aunque peers ocultos; recuento peer correcto.
-- Agregados y señal: selección y proyecto con 2 y 3; completion; signo del gap; redondeo; orden independiente de las notas; las tres señales y su precedencia.
-- Calibración: sin nombres ni ids; grupo < 3 o resto de 1-2 dejan `groups: []`; ausente para manager.
-- Anonimato (auditoría de respuestas, acciones, eventos y `console.error`): `findPeerAuthorLeak`; sin accountId, `assignmentId`, `answerId`; fixtures con títulos y URL distintos para evidencia peer y Self: los peer no aparecen nunca y los Self solo en `selfEvidence`; entrada al LLM sin nombres, ids ni notas.
-- Permisos: participante y manager ajeno rechazados en cada resolver y acción; manager limitado a su equipo; `closeReview` solo HR.
-- Guardrail: claves extra, nota, ranking, nombre, URL, ref desconocida, JSON inválido.
-- Acción de temas: señales sin medias, notas, recuentos ni nombres.
+- Closing: Open becomes Closed; Draft and Closed rejected; double closing; UTC day boundary; the trigger continues after a failure; a failure to enqueue does not undo the closing; closing does not call the LLM.
+- Queue: one job per eligible person without a summary and none for the rest; batches of 50; event only with `reviewId` and `personKey`; 24 h sweep.
+- Consumer: idempotent; incomplete names or reader down = `RETRY` without calling the LLM; a failed LLM or guardrail does not save.
+- Eligibility: 0, 1, 2, 3 submitted; 2 because of removal; for non-eligible people nothing peer-related in rows, KPIs, distribution, heatmap, themes, panel, summary or calibration.
+- Panel: Self comment and evidence only with a submitted self-review; Self visible even with peers hidden; correct peer count.
+- Aggregates and signal: selection and project with 2 and 3; completion; gap sign; rounding; order independent of scores; the three signals and their precedence.
+- Calibration: no names or ids; a group < 3 or a rest of 1-2 leave `groups: []`; absent for manager.
+- Anonymity (audit of responses, actions, events and `console.error`): `findPeerAuthorLeak`; no accountId, `assignmentId`, `answerId`; fixtures with different titles and URLs for peer and Self evidence: peer ones never appear and Self ones only in `selfEvidence`; LLM input without names, ids or scores.
+- Permissions: participant and someone else's manager rejected in each resolver and action; manager limited to their team; `closeReview` HR only.
+- Guardrail: extra keys, score, ranking, name, URL, unknown ref, invalid JSON.
+- Themes action: signals without averages, scores, counts or names.
 
-## Contrastado con la Definición
+## Cross-checked against the Definition
 
-- No define fórmulas de KPIs ni del gap, texto de datos ocultos, confirmación ni hora de cierre, ni el origen de los proyectos: rigen D-02, D-13, D-15 y D-17.
-- Habla de «proyecto o cliente»: solo se cumple proyecto.
-- `PersonSummary` se genera al cerrar; la señal de contexto es de Rovo; pide respuestas por persona y comentarios con evidencias clicables (peers: solo recuento, D-03).
-- Las invitaciones (D-01) no son de este bloque.
+- It does not define KPI or gap formulas, the text for hidden data, the confirmation or the closing time, nor the origin of projects: D-02, D-13, D-15 and D-17 govern.
+- It speaks of "project or client": only project is met.
+- `PersonSummary` is generated on closing; the context signal belongs to Rovo; it asks for answers per person and comments with clickable evidence (peers: count only, D-03).
+- Invitations (D-01) are not part of this block.
 
-## Dudas
+## Doubts
 
-- Si P0 falla (nombres o LLM sin usuario), no hay resúmenes: decidir alternativa. No se ha diseñado ninguna.
-- Pasadas 24 h desde el cierre, un resumen que sigue faltando no se reintenta.
-- Mientras se genera o si falla, el panel no dice nada: no hay texto definido (tampoco para carga y error de temas).
+- If P0 fails (names or LLM without a user), there are no summaries: decide an alternative. None has been designed.
+- After 24 h from closing, a summary that is still missing is not retried.
+- While it is being generated or if it fails, the panel says nothing: there is no defined text (nor for themes loading and error).
 
-## Incoherencias en las fuentes
+## Inconsistencies in the sources
 
-- PNG 04: `110 of 120` no cuadra con 24 self + 72 peer; se sigue SPEC 5.7. La calibración con nombres contradice D-03.
-- PNG 05: sus títulos de pregunta no son los de D-09; se pintan los de la review.
+- PNG 04: `110 of 120` does not add up with 24 self + 72 peer; SPEC 5.7 is followed. Calibration with names contradicts D-03.
+- PNG 05: its question titles are not those of D-09; the review's own are drawn.

@@ -1,21 +1,21 @@
-# Spike S2 / D-08: Rovo (docs consultadas 2026-11-28). [V]=verificado, [S]=supuesto o propuesta
-Fuentes (D = https://developer.atlassian.com/platform/forge): A=D/manifest-reference/modules/rovo-action/ · G=D/manifest-reference/modules/rovo-agent/ · L=D/manifest-reference/modules/llm/
+# Spike S2 / D-08: Rovo (docs consulted 2026-11-28). [V]=verified, [S]=assumption or proposal
+Sources (D = https://developer.atlassian.com/platform/forge): A=D/manifest-reference/modules/rovo-action/ · G=D/manifest-reference/modules/rovo-agent/ · L=D/manifest-reference/modules/llm/
 R=D/runtime-reference/forge-llms-api-reference/ · M=D/runtime-reference/forge-llms-models/ · P=D/runtime-reference/forge-llms-api-pricing/ · Q=D/limits-llm/ · T=D/limits-invocation/
 B=D/apis-reference/ui-api-bridge/rovo/ · C=D/runtime-reference/custom-ui-resolver/ · GA=https://www.atlassian.com/blog/development/forge-llms-api-is-now-ga-heres-how-you-can-build-ai-native-apps-on-atlassian
 F=https://community.developer.atlassian.com/t/paid-marketplace-app-using-the-forge-llms-api-eligibility-rate-limits-and-data-residency/104090 · X=https://community.developer.atlassian.com/t/rfc-159-rovo-agent-apis-for-forge/104167
-## Reparto (recomendación [S])
-- «Suggested by Rovo»: resolver. El backend busca y filtra evidencias (periodo, permisos, `asUser`) sin depender del LLM; LLM opcional solo para elegir/ordenar por pregunta.
-- «Summary by Rovo»: resolver + Forge LLM. Entrada solo con comentarios etiquetados Peer A/B/C, sin notas, nombres ni accountId; salida validada en dominio y fallback si falla.
-- Agente: solo chat, con acciones GET que reutilizan los mismos casos de uso. Un resolver no puede invocar al agente: la API es solo una propuesta sin fecha [V X]; `rovo.open()` devuelve `void` [V B].
-## Manifest (estructura [V A,G,L]; claves, handlers e inputs propuestos [S]; fusionar con lo existente)
+## Split of responsibilities (recommendation [S])
+- "Suggested by Rovo": resolver. The backend searches and filters evidence (period, permissions, `asUser`) without depending on the LLM; the LLM is optional, only to pick/order per question.
+- "Summary by Rovo": resolver + Forge LLM. Input only with comments labeled Peer A/B/C, without scores, names or accountId; output validated in the domain and a fallback if it fails.
+- Agent: chat only, with GET actions that reuse the same use cases. A resolver cannot invoke the agent: the API is only a proposal with no date [V X]; `rovo.open()` returns `void` [V B].
+## Manifest (structure [V A,G,L]; keys, handlers and inputs proposed [S]; merge with what exists)
 ```yaml
 modules:
-  llm:                      # una sola vez por app
+  llm:                      # once per app
     - key: fairview-llm
       model:
         - claude
   rovo:agent:
-    - key: fairview-agent   # conservar name, description, prompt, conversationStarters
+    - key: fairview-agent   # keep name, description, prompt, conversationStarters
       actions:
         - get-review-evidence
   action:
@@ -31,27 +31,27 @@ modules:
     - key: fairview-evidence-action
       handler: rovo/actions.getReviewEvidence
 ```
-- [V A] Tipos de input: `string|integer|number|boolean`. Se admite `endpoint` (Remote) en vez de `function`. Datos máx. 5 MB.
-## Firmas y contexto
-- Acción [V A]: `export function fn(payload, context)`; `payload` = inputs (+ `payload.context` de producto en ciertas vistas); `context` contiene el `accountId` del usuario. Devuelve string o JSON.
-- [V A] No autorizar con valores de inputs: validar permisos sobre `reviewId` con el `accountId` del contexto. Timeout 55 s [V T].
-- Resolver [V C]: `({ payload, context })`, `context.accountId` opcional. Timeout 25 s [V T].
-- LLM [V R]: `import { chat } from '@forge/llm'`; `chat({ model, messages, max_completion_tokens?, tools?, tool_choice? })` devuelve `{ choices:[{ finish_reason, message }], usage? }`. No enviar `temperature` y `top_p` juntos; algunos modelos no admiten ninguno.
-- [S] No hay salida estructurada documentada: pedir JSON (o usar tool) y validar. `asUser()` dentro de acciones: solo un hilo de comunidad lo muestra con `requestJira`.
+- [V A] Input types: `string|integer|number|boolean`. An `endpoint` (Remote) is supported instead of `function`. Data max. 5 MB.
+## Signatures and context
+- Action [V A]: `export function fn(payload, context)`; `payload` = inputs (+ product `payload.context` in certain views); `context` contains the user's `accountId`. Returns a string or JSON.
+- [V A] Do not authorize with input values: validate permissions on `reviewId` with the `accountId` from the context. Timeout 55 s [V T].
+- Resolver [V C]: `({ payload, context })`, `context.accountId` optional. Timeout 25 s [V T].
+- LLM [V R]: `import { chat } from '@forge/llm'`; `chat({ model, messages, max_completion_tokens?, tools?, tool_choice? })` returns `{ choices:[{ finish_reason, message }], usage? }`. Do not send `temperature` and `top_p` together; some models support neither.
+- [S] There is no documented structured output: ask for JSON (or use a tool) and validate. `asUser()` inside actions: only one community thread shows it, with `requestJira`.
 ## Forge LLM
-- Estado: GA desde 2026-07-29 [V GA]; staff: «can be used by all apps» [V F]. Algunas páginas aún dicen Preview.
-- Producción y terceros: Marketplace con apps públicas [V GA]. Añadir `llm` = versión major con aprobación del admin [V L,R].
-- Modelos [V M]: Claude Haiku/Sonnet/Opus (p. ej. `claude-haiku-5-5`, `claude-sonnet-5-5`); solo texto; hay retiradas, consultar `list()`.
-- Límites por instalación [V Q,F]: 100 req/min, 500k tokens/min; inferencia 5 min solo con Async events y timeout >= 5 min.
-- Coste [V P]: sin cuota gratuita, lo paga el desarrollador. USD por millón (entrada/salida): Haiku 5.5 0,50/2,50; Sonnet 5.5 2/10.
-- Datos: inferencia solo en EE. UU. [V F, staff]. Sin retención ni entrenamiento: dato de tercero en F, no política oficial.
+- Status: GA since 2026-07-29 [V GA]; staff: "can be used by all apps" [V F]. Some pages still say Preview.
+- Production and third parties: Marketplace with public apps [V GA]. Adding `llm` = major version with admin approval [V L,R].
+- Models [V M]: Claude Haiku/Sonnet/Opus (e.g. `claude-haiku-5-5`, `claude-sonnet-5-5`); text only; some are retired, check `list()`.
+- Limits per installation [V Q,F]: 100 req/min, 500k tokens/min; 5 min inference only with Async events and timeout >= 5 min.
+- Cost [V P]: no free quota, paid by the developer. USD per million (input/output): Haiku 5.5 0.50/2.50; Sonnet 5.5 2/10.
+- Data: inference in the US only [V F, staff]. No retention or training: third-party claim in F, not an official policy.
 ## Scopes
-- [S] `action` y `llm` no exigen scope propio (A y L no mencionan ninguno); confirmar con `forge lint`.
-- [S] Evidencias: Jira probablemente `read:jira-work`; Confluence, Bitbucket y Goals sin determinar. Verificar por endpoint antes de añadir (cambia permisos: major).
-- Multiproducto (Jira + Confluence) [V D/app-compatibility/]: `app.compatibility`, un solo site; no se puede quitar tras desplegar. G lo llama preview. Bitbucket/Goals: sin verificar. No activarlo en el MVP [S].
-## Sin verificar (probar en dev antes de cerrar D-08)
-- `chat()` dentro de un resolver (R dice «Forge runtime functions», no nombra resolvers) y latencia < 25 s; si no, cola + consumer + polling.
-- Ruta exacta del `accountId` en el contexto de acción; `asUser` y Teamwork Graph en acciones (hilo sin respuesta: TWG falla con «User is not permitted to query this organization»).
-- `rovo` bridge en `global:fullPage` (B no lo lista); versión de `@forge/llm`; forma de `message.content`.
-- Disponibilidad de LLM en el site de demo; consumo de créditos Rovo de las acciones.
-- Producto: la etiqueta «by Rovo» para texto generado con Forge LLM (Claude) no es Rovo: decidir si es aceptable (marca y transparencia).
+- [S] `action` and `llm` do not require their own scope (A and L mention none); confirm with `forge lint`.
+- [S] Evidence: Jira probably `read:jira-work`; Confluence, Bitbucket and Goals undetermined. Verify per endpoint before adding (it changes permissions: major).
+- Multi-product (Jira + Confluence) [V D/app-compatibility/]: `app.compatibility`, a single site; it cannot be removed after deploying. G calls it preview. Bitbucket/Goals: unverified. Do not enable it in the MVP [S].
+## Unverified (test in dev before closing D-08)
+- `chat()` inside a resolver (R says "Forge runtime functions", it does not name resolvers) and latency < 25 s; if not, queue + consumer + polling.
+- Exact path of the `accountId` in the action context; `asUser` and Teamwork Graph in actions (unanswered thread: TWG fails with "User is not permitted to query this organization").
+- `rovo` bridge in `global:fullPage` (B does not list it); `@forge/llm` version; shape of `message.content`.
+- LLM availability on the demo site; Rovo credit consumption of the actions.
+- Product: the "by Rovo" label for text generated with Forge LLM (Claude) is not Rovo: decide whether it is acceptable (branding and transparency).

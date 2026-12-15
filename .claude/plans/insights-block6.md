@@ -1,21 +1,21 @@
-# Bloque 06 "Insights de una review" y "Insights generales" (plan de contrato)
+# Block 06 "Insights of one review" and "General Insights" (contract plan)
 
-Fuente: Confluence "Propuestas de mejora" bloque 06 (y 10 para colores). Decisiones del usuario 2026-12-04 incluidas.
-Alcance: la pestaña Insights de una review (Draft / Open / Closed) y la página Insights entre periodos.
-Reglas que no cambian: cálculos en backend; sin accountId/personKey de peers (D-03); mínimos de 3; resolvers sin excepciones; sin `any`; cssMap en el mismo .tsx; UI en inglés.
+Source: Confluence "Propuestas de mejora" (improvement proposals) block 06 (and 10 for colors). The user's decisions of 2026-12-04 are included.
+Scope: the Insights tab of a review (Draft / Open / Closed) and the cross-period Insights page.
+Rules that do not change: calculations in the backend; no accountId/personKey of peers (D-03); minimums of 3; resolvers without exceptions; no `any`; cssMap in the same .tsx; UI in English.
 
-## 0. Fase 0 (la haces tú antes de lanzar a los agentes)
+## 0. Phase 0 (you do it before launching the agents)
 
-Ningún agente toca estos ficheros.
+No agent touches these files.
 
-1. `src/shared/types/insights.ts` y `src/shared/types/crossPeriod.ts`: cambios de la sección 1.
-2. `src/insight/domain/entities.ts`: re-exportar los tipos nuevos (`RelativeHeatBand`, `RelativeHeatCellView`, `CompetencyPairView`, `HiddenPeopleView`) y añadir a `PeriodSlice` el campo `readonly scopePersonIds: readonly string[]` (accountIds en alcance del visor ANTES del filtro de equipo; solo backend).
-3. `static/frontend/package.json` (+ lock): `recharts`, `@atlaskit/empty-state`, y `@atlaskit/visually-hidden` si la MCP de ADS lo confirma. Instalar solo en `static/frontend`.
-4. `docs/DECISIONS.md`: nota fechada 2026-12-04 que (a) sustituye la regla de señal de D-13 y las bandas de D-15 para el heatmap por el esquema relativo de la sección 2; (b) mantiene `LOW_EVIDENCE` (ver DUDA 1); (c) registra que `Review rules` (D-11) no afirma nada que cambie (los mínimos de 3 siguen).
-5. Commit de `static/frontend/src/assets/fairview-empty-review.svg` (está sin seguir en git).
-Hasta que los agentes terminen, `typecheck` estará en rojo: los campos de `ProjectRowView.overall/cells` y `TeamTrendRowView.cells` cambian de tipo a propósito. `HeatBand` y `HeatCellView` antiguos se borran al final (fase 3).
+1. `src/shared/types/insights.ts` and `src/shared/types/crossPeriod.ts`: changes from section 1.
+2. `src/insight/domain/entities.ts`: re-export the new types (`RelativeHeatBand`, `RelativeHeatCellView`, `CompetencyPairView`, `HiddenPeopleView`) and add to `PeriodSlice` the field `readonly scopePersonIds: readonly string[]` (accountIds in the viewer's scope BEFORE the team filter; backend only).
+3. `static/frontend/package.json` (+ lock): `recharts`, `@atlaskit/empty-state`, and `@atlaskit/visually-hidden` if the ADS MCP confirms it. Install only in `static/frontend`.
+4. `docs/DECISIONS.md`: a note dated 2026-12-04 that (a) replaces D-13's signal rule and D-15's bands for the heatmap with the relative scheme of section 2; (b) keeps `LOW_EVIDENCE` (see OPEN QUESTION 1); (c) records that `Review rules` (D-11) states nothing that changes (the minimums of 3 stay).
+5. Commit `static/frontend/src/assets/fairview-empty-review.svg` (it is untracked in git).
+Until the agents finish, `typecheck` will be red: the fields `ProjectRowView.overall/cells` and `TeamTrendRowView.cells` change type on purpose. The old `HeatBand` and `HeatCellView` are deleted at the end (phase 3).
 
-## 1. Cambios de DTOs (exactos)
+## 1. DTO changes (exact)
 
 ### `src/shared/types/insights.ts`
 
@@ -49,170 +49,170 @@ export interface CompetencyPairView {
 }
 ```
 
-Cambios en tipos existentes:
-- `GapKpiView`: añadir `readonly reading: string | null;` (frase con el número, p. ej. `Peers rate 1.2 points lower than self-reviews`; null si `value` es null).
-- `RatingDistributionView`: sin cambios. Nuevo campo en `ReviewInsightsView`: `readonly hiddenPeople?: HiddenPeopleView;` (presente si `!aggregatesHidden` y count >= 1; la distribución puede faltar y la nota seguir).
-- `ReviewInsightsView`: añadir `readonly competencies?: readonly CompetencyPairView[];` (presente si `!aggregatesHidden`; orden de pregunta).
-- `HeatmapColumnView`: añadir `readonly reviewAverage: number | null;` (media de la review en esa competencia; null si < 3 usuarios elegibles en el alcance).
-- `ProjectHeatmapView`: añadir `readonly reviewAverage: number | null;` (Overall de la review).
-- `ProjectRowView`: `overall: RelativeHeatCellView | null; cells: readonly (RelativeHeatCellView | null)[];` (signal sin cambio de forma).
-- `ContextSignalKind` y `ContextSignalView`: sin cambio.
-- Fase 3: borrar `HeatBand` y `HeatCellView` si nada los usa.
+Changes to existing types:
+- `GapKpiView`: add `readonly reading: string | null;` (a sentence with the number, e.g. `Peers rate 1.2 points lower than self-reviews`; null if `value` is null).
+- `RatingDistributionView`: no changes. New field in `ReviewInsightsView`: `readonly hiddenPeople?: HiddenPeopleView;` (present if `!aggregatesHidden` and count >= 1; the distribution may be missing and the note remain).
+- `ReviewInsightsView`: add `readonly competencies?: readonly CompetencyPairView[];` (present if `!aggregatesHidden`; question order).
+- `HeatmapColumnView`: add `readonly reviewAverage: number | null;` (the review's average in that competency; null if < 3 eligible users in scope).
+- `ProjectHeatmapView`: add `readonly reviewAverage: number | null;` (the review's Overall).
+- `ProjectRowView`: `overall: RelativeHeatCellView | null; cells: readonly (RelativeHeatCellView | null)[];` (signal unchanged in shape).
+- `ContextSignalKind` and `ContextSignalView`: no change.
+- Phase 3: delete `HeatBand` and `HeatCellView` if nothing uses them.
 
 ### `src/shared/types/crossPeriod.ts`
 
-- `TeamTrendRowView.cells: readonly (RelativeHeatCellView | null)[]` (importar de `./insights`; quitar `HeatCellView`).
-- `CrossPeriodInsightsView`: añadir `readonly notEnoughReviews: boolean;` (true si hay menos de 2 reviews cerradas con respuestas en el alcance del visor, contadas ANTES del rango; con true, `reviews`, `competencies`, `evidenceByReview` y `teams` van vacíos y no hay `kpis`).
-- `PeriodKpiView`, `CrossPeriodThemeView`, `ThemeTrend`: sin cambios (la tendencia UP/STABLE/DOWN ya existe en `classifyThemeTrends`).
+- `TeamTrendRowView.cells: readonly (RelativeHeatCellView | null)[]` (import from `./insights`; remove `HeatCellView`).
+- `CrossPeriodInsightsView`: add `readonly notEnoughReviews: boolean;` (true if there are fewer than 2 closed reviews with answers in the viewer's scope, counted BEFORE the range; with true, `reviews`, `competencies`, `evidenceByReview` and `teams` are empty and there are no `kpis`).
+- `PeriodKpiView`, `CrossPeriodThemeView`, `ThemeTrend`: no changes (the UP/STABLE/DOWN trend already exists in `classifyThemeTrends`).
 
-Sin DTO nuevo con accountId, personKey, assignmentId ni autores. Los recuentos nuevos (hiddenPeople.count) ya se deducen de `peersHidden` por fila que hoy viaja en `people`.
+No new DTO with accountId, personKey, assignmentId or authors. The new counts (hiddenPeople.count) can already be deduced from `peersHidden` per row, which today travels in `people`.
 
-## 2. Reglas de cálculo
+## 2. Calculation rules
 
-Todas en `src/insight/domain/services/`. Un solo sitio para las bandas: `relativeHeat.ts`.
+All in `src/insight/domain/services/`. A single place for the bands: `relativeHeat.ts`.
 
-R1. Redondeo: medias a un decimal con `averageOf`; delta con `differenceOf` (décimas enteras, sin ruido de coma flotante). La banda se decide sobre el delta ya redondeado, para que lo mostrado y la banda no discrepen.
-R2. Bandas sobre el delta redondeado (décimas): `<= -0.5` CLEARLY_LOWER; `> -0.5 y <= -0.2` SLIGHTLY_LOWER; `> -0.2` SIMILAR_OR_HIGHER. (Particion cerrada: -0.5 es Clearly, -0.2 es Slightly.)
-R3. Referencia por competencia (review): media de todas las respuestas peer de los usuarios con peerEligible del ALCANCE del visor (HR: toda la review; manager: sus reportes), sin aplicar los filtros de equipo/proyecto. Es null si hay menos de 3 usuarios elegibles; entonces todas las celdas son null. Overall usa la media global de esas mismas respuestas. Se usa el alcance y no "toda la review" a secas para no filtrar datos de fuera del alcance del manager.
-R4. Celda de proyecto: se mantiene el mínimo de 3 miembros en la fila y 3 miembros elegibles para tener celdas y señal (D-03, igual que hoy). Celda = media de las respuestas peer de los elegibles del proyecto en esa pregunta; delta = celda - referencia de la columna. Overall igual.
-R5. Señal: `POSSIBLE_CONTEXT_ISSUE` solo si `overall.band === 'CLEARLY_LOWER'`. Sustituye la regla "más de la mitad con media < 3". `LOW_EVIDENCE` se conserva con la fórmula actual (menos del 50 % de respuestas con evidencia, `evidencePercentage`) y solo sale si no hay contexto; si no, `NONE`. Ver DUDA 1.
-R6. `generatePersonSummary` usa `buildHeatmap` con los proyectos del usuario: debe recibir la referencia de TODA la review (`data` completo). Así el `Context` del resumen sigue el nuevo criterio. No cambia el prompt ni D-19.
-R7. Mapa de equipos (cruzado): por review (columna), celda de equipo = media peer de los usuarios elegibles del equipo (mínimo 3 elegibles, como hoy) menos la media peer de TODOS los elegibles del alcance de esa review (`scopePersonIds`, sin filtro de equipo; mínimo 3). "Media del periodo" = la de esa review; nunca se mezclan reviews (D-18).
-R8. Frase del KPI de brecha: `value` es self menos peers. SELF_HIGHER: `Peers rate {abs} points lower than self-reviews` (abs a un decimal; `point` si abs = 1.0). PEERS_HIGHER y EQUAL: ver DUDA 2. Null si `value` null. El resto de KPIs de la review no llevan frase (DUDA 2).
-R9. `hiddenPeople`: count = usuarios de la selección con `peersHidden`; text singular/plural: `1 user hidden: fewer than 3 peer answers`, `N users hidden: fewer than 3 peer answers` (el plural es derivado, DUDA 2). Solo si `!aggregatesHidden`.
-R10. `competencies` (self vs peers): por pregunta (orden de pregunta, título actual). `selfAverage` = media de las respuestas SELF enviadas de la selección (hay >= 3 personas seleccionadas); `peersAverage` = media de peers de los elegibles de la selección, null si hay menos de 3 elegibles.
-R11. Cruzado, "solo reviews cerradas con respuestas": una review entra si tiene al menos una asignación SUBMITTED no retirada (consulta única `IN (...) GROUP BY review_id`, sin una consulta por review). Se aplica ANTES de seleccionar el rango (así "últimas 3" son 3 con respuestas). Es global por review, no por alcance del visor (DUDA 3).
-R12. `notEnoughReviews` = reviews elegibles (cerradas, con respuestas, con gente en el alcance, filtro de equipo aplicado) < 2, antes del rango. Con true, el backend devuelve vistas vacías (R en sección 1).
-R13. Tendencia de temas: ya existe (`classifyThemeTrends`, ±10 puntos, dos últimas reviews). No se toca.
-R14. Distribución, calibración, filtros, KPIs de completitud/evidencia y umbrales 3/3: sin cambios.
+R1. Rounding: averages to one decimal with `averageOf`; delta with `differenceOf` (whole tenths, no floating-point noise). The band is decided on the already-rounded delta, so that what is shown and the band do not disagree.
+R2. Bands on the rounded delta (tenths): `<= -0.5` CLEARLY_LOWER; `> -0.5 and <= -0.2` SLIGHTLY_LOWER; `> -0.2` SIMILAR_OR_HIGHER. (Closed partition: -0.5 is Clearly, -0.2 is Slightly.)
+R3. Reference per competency (review): average of all peer answers of users with peerEligible in the viewer's SCOPE (HR: the whole review; manager: their reports), without applying the team/project filters. It is null if there are fewer than 3 eligible users; then all cells are null. Overall uses the global average of those same answers. The scope is used and not simply "the whole review" so as not to leak data from outside the manager's scope.
+R4. Project cell: the minimum of 3 members in the row and 3 eligible members to have cells and signal is kept (D-03, as today). Cell = average of the peer answers of the project's eligible people on that question; delta = cell - column reference. Overall likewise.
+R5. Signal: `POSSIBLE_CONTEXT_ISSUE` only if `overall.band === 'CLEARLY_LOWER'`. It replaces the rule "more than half with average < 3". `LOW_EVIDENCE` is kept with the current formula (fewer than 50% of answers with evidence, `evidencePercentage`) and only appears if there is no context; otherwise `NONE`. See OPEN QUESTION 1.
+R6. `generatePersonSummary` uses `buildHeatmap` with the user's projects: it must receive the reference of the WHOLE review (complete `data`). This way the summary's `Context` follows the new criterion. The prompt and D-19 do not change.
+R7. Team map (cross-period): per review (column), team cell = peer average of the team's eligible users (minimum 3 eligible, as today) minus the peer average of ALL eligible people in the scope of that review (`scopePersonIds`, no team filter; minimum 3). "Period average" = that of that review; reviews are never mixed (D-18).
+R8. Gap KPI sentence: `value` is self minus peers. SELF_HIGHER: `Peers rate {abs} points lower than self-reviews` (abs to one decimal; `point` if abs = 1.0). PEERS_HIGHER and EQUAL: see OPEN QUESTION 2. Null if `value` is null. The other KPIs of the review carry no sentence (OPEN QUESTION 2).
+R9. `hiddenPeople`: count = users of the selection with `peersHidden`; singular/plural text: `1 user hidden: fewer than 3 peer answers`, `N users hidden: fewer than 3 peer answers` (the plural is derived, OPEN QUESTION 2). Only if `!aggregatesHidden`.
+R10. `competencies` (self vs peers): per question (question order, current title). `selfAverage` = average of the submitted SELF answers of the selection (there are >= 3 selected people); `peersAverage` = peer average of the eligible people of the selection, null if there are fewer than 3 eligible.
+R11. Cross-period, "only closed reviews with answers": a review qualifies if it has at least one non-removed SUBMITTED assignment (a single query `IN (...) GROUP BY review_id`, no per-review query). It is applied BEFORE selecting the range (so "last 3" are 3 with answers). It is global per review, not per the viewer's scope (OPEN QUESTION 3).
+R12. `notEnoughReviews` = eligible reviews (closed, with answers, with people in scope, team filter applied) < 2, before the range. With true, the backend returns empty views (see section 1).
+R13. Theme trend: already exists (`classifyThemeTrends`, ±10 points, last two reviews). Not touched.
+R14. Distribution, calibration, filters, completion/evidence KPIs and 3/3 thresholds: no changes.
 
-## 3. Tests de dominio obligatorios (AGENTS.md sección 7: uno por regla nueva)
+## 3. Required domain tests (AGENTS.md section 7: one per new rule)
 
 backend-review (`src/insight/domain/services/__tests__/`):
-- `relativeHeat.test.ts` (nuevo): fronteras -0.5 (CLEARLY), -0.49 y -0.2 (SLIGHTLY), -0.19 (SIMILAR), delta positivo y 0; delta calculado sobre valores redondeados (p. ej. 3.04 y 3.55); referencia null => celda null.
-- `heatmapThemesCalibration.test.ts` (modificar): referencia = alcance sin filtros; celda y overall con delta; `POSSIBLE_CONTEXT_ISSUE` solo con overall CLEARLY_LOWER (y no sale si solo una competencia lo está); `LOW_EVIDENCE` solo sin contexto; fila con < 3 elegibles => sin celdas ni señal; referencia con < 3 elegibles => todo null; un manager no usa datos fuera de su alcance en la referencia; la salida no contiene accountId.
-- `insightViews.test.ts` (modificar): `reading` de brecha (SELF_HIGHER, singular/plural, null sin valor); `hiddenPeople` (0 => ausente, 1, 2; ausente con aggregatesHidden); `competencies` (self con peers ocultos => peersAverage null, títulos nuevos tras renombrar); JSON de la vista sin `accountId`.
-- Test de `generatePersonSummary` existente (`closeAndSummaries.test.ts`): actualizar el caso de señales al criterio relativo.
+- `relativeHeat.test.ts` (new): boundaries -0.5 (CLEARLY), -0.49 and -0.2 (SLIGHTLY), -0.19 (SIMILAR), positive delta and 0; delta calculated on rounded values (e.g. 3.04 and 3.55); null reference => null cell.
+- `heatmapThemesCalibration.test.ts` (modify): reference = scope without filters; cell and overall with delta; `POSSIBLE_CONTEXT_ISSUE` only with overall CLEARLY_LOWER (and it does not appear if only one competency is); `LOW_EVIDENCE` only without context; row with < 3 eligible => no cells or signal; reference with < 3 eligible => all null; a manager does not use data from outside their scope in the reference; the output contains no accountId.
+- `insightViews.test.ts` (modify): gap `reading` (SELF_HIGHER, singular/plural, null without a value); `hiddenPeople` (0 => absent, 1, 2; absent with aggregatesHidden); `competencies` (self with hidden peers => peersAverage null, new titles after renaming); the view's JSON without `accountId`.
+- Existing `generatePersonSummary` test (`closeAndSummaries.test.ts`): update the signals case to the relative criterion.
 
 backend-cross:
-- `crossPeriodInsights.test.ts` (modificar): celda de equipo relativa a la media de esa review (no de otra); referencia sin filtro de equipo; equipo con < 3 elegibles => null; review sin asignaciones enviadas excluida (caso "Test 2": no aparece ni afecta a `change` de completitud); `LAST_3_REVIEWS` se calcula tras excluir vacías; `notEnoughReviews` con 0, 1 y 2 reviews; con true no hay kpis ni filas; la consulta de presencia se hace una sola vez para N reviews (fake que cuenta llamadas).
-- Test de infraestructura del nuevo lector SQL (`infrastructure/__tests__/sqlSubmissionPresenceReader.test.ts`): una query con `IN` y `GROUP BY`, lista vacía sin query.
+- `crossPeriodInsights.test.ts` (modify): team cell relative to that review's average (not another's); reference without team filter; team with < 3 eligible => null; review with no submitted assignments excluded ("Test 2" case: it neither appears nor affects the completion `change`); `LAST_3_REVIEWS` is calculated after excluding empty ones; `notEnoughReviews` with 0, 1 and 2 reviews; with true there are no kpis or rows; the presence query is made only once for N reviews (a fake that counts calls).
+- Infrastructure test of the new SQL reader (`infrastructure/__tests__/sqlSubmissionPresenceReader.test.ts`): one query with `IN` and `GROUP BY`, empty list without a query.
 
-## 4. Textos de UI literales (del bloque; inglés)
+## 4. Literal UI texts (from the block; English)
 
-Draft empty state (EmptyState de Atlaskit, ilustración `fairview-empty-review.svg` centrada):
-- Título: `Fair reviews start with real work`
-- Texto: `Launch this review and Fairview turns self-reviews, peer reviews and evidence from the Teamwork Graph into insights you can trust. No rankings, no guesswork.`
-- Botón primario: `Launch review` (el actual `LaunchReviewButton`).
+Draft empty state (Atlaskit EmptyState, illustration `fairview-empty-review.svg` centered):
+- Title: `Fair reviews start with real work`
+- Text: `Launch this review and Fairview turns self-reviews, peer reviews and evidence from the Teamwork Graph into insights you can trust. No rankings, no guesswork.`
+- Primary button: `Launch review` (the current `LaunchReviewButton`).
 
 Open/Closed:
-- `Ratings by user` (antes `Ratings by person`; también el `label` accesible de la tabla y la cabecera de columna `Person` => `User`). Los tipos y campos mantienen sus nombres.
-- `Projects and clients` (sin cambio de título).
-- KPI de brecha: la frase que llega en `selfPeersGap.reading`, p. ej. `Peers rate 1.2 points lower than self-reviews`.
-- Distribución: `hiddenPeople.text`, p. ej. `1 user hidden: fewer than 3 peer answers`.
-- Heatmap: bandas `Clearly lower`, `Slightly lower`, `Similar or higher` (leyenda y tooltip de celda); señal `Possible context issue` con tooltip `Everyone on this project scored lower. It may be a project problem, not a people problem.`
-- Leyenda de barras emparejadas: `Self`, `Peers`.
-- Temas: `Generated by Rovo · may contain mistakes` en el bloque de Rovo (sustituye el Lozenge `by Rovo` de este bloque, ver DUDA 5).
-- Ratings by user: búsqueda y ordenación por columna; el texto del campo de búsqueda: DUDA 4.
+- `Ratings by user` (before `Ratings by person`; also the table's accessible `label` and the column header `Person` => `User`). Types and fields keep their names.
+- `Projects and clients` (title unchanged).
+- Gap KPI: the sentence that arrives in `selfPeersGap.reading`, e.g. `Peers rate 1.2 points lower than self-reviews`.
+- Distribution: `hiddenPeople.text`, e.g. `1 user hidden: fewer than 3 peer answers`.
+- Heatmap: bands `Clearly lower`, `Slightly lower`, `Similar or higher` (legend and cell tooltip); signal `Possible context issue` with tooltip `Everyone on this project scored lower. It may be a project problem, not a people problem.`
+- Paired bars legend: `Self`, `Peers`.
+- Themes: `Generated by Rovo · may contain mistakes` in the Rovo block (replaces the `by Rovo` Lozenge in this block, see OPEN QUESTION 5).
+- Ratings by user: search and sorting by column; the text of the search field: OPEN QUESTION 4.
 
-Insights generales:
-- Empty state: `Insights across reviews appear after your second closed review.` (cuando `notEnoughReviews`; sustituye `No closed reviews yet`).
-- Contenedores colapsables; flechas de tendencia de temas (UP/STABLE/DOWN) con texto accesible.
-- Títulos de contenedores existentes (`Peer rating by competency`, `Ratings with evidence by review`, `Themes over time`, equipos): se mantienen; el título del mapa de equipos no está en el bloque (DUDA 4).
+General Insights:
+- Empty state: `Insights across reviews appear after your second closed review.` (when `notEnoughReviews`; replaces `No closed reviews yet`).
+- Collapsible containers; theme trend arrows (UP/STABLE/DOWN) with accessible text.
+- Titles of existing containers (`Peer rating by competency`, `Ratings with evidence by review`, `Themes over time`, teams): kept; the title of the team map is not in the block (OPEN QUESTION 4).
 
-## 5. Reglas de frontend comunes
+## 5. Common frontend rules
 
-- Recharts solo para gráficos nuevos: barras emparejadas Self/Peers, líneas por competencia, barras de % evidencia. La distribución actual (`DistributionBar`) se mantiene en CSS y cambia solo su nota de ocultos.
-- Colores: tokens ADS, nunca rojo ni verde en gráficos. Self `color.chart.orange.bold`, Peers `color.chart.teal.bold`, Rovo `color.chart.purple.bold` (ya hay precedente en `features/myReviews/components/RatingBar.tsx`). Heatmap: Clearly lower = teal fuerte, Slightly lower = teal suave, Similar or higher = gris neutro; los nombres exactos de token salen de `ads_search_tokens`, no se adivinan. Recharts recibe `token('...')` como string en `fill`/`stroke` (`var(--ds-...)`); comprobar en el navegador que el atributo SVG lo resuelve; si no, aplicarlo a través de `style` solo dentro del wrapper del gráfico (DUDA 6).
-- Accesibilidad: cada gráfico lleva `role="img"` con `aria-label` y una tabla equivalente solo para lectores de pantalla; en el heatmap el color nunca es la única señal: se imprime el delta con signo y la banda va en texto/tooltip.
-- Estado abierto/cerrado de cada contenedor recordado por contenedor (DUDA 7: dónde se guarda). Por defecto abiertos.
-- Los componentes no leen storage directamente: hook `useRememberedToggle`.
-- Sin cálculos: nada de medias, deltas, bandas o plurales en el frontend; solo se formatea el signo y los decimales (`formatSigned`, ya existe).
-- Orden por columna en Ratings by user: ordenación del lado cliente por orden del visor, orden por defecto sigue siendo el alfabético del backend; no altera el paginador de `View answers` (DUDA 8: tensión con "No rankings").
+- Recharts only for new charts: paired Self/Peers bars, lines per competency, evidence % bars. The current distribution (`DistributionBar`) stays in CSS and only its hidden-people note changes.
+- Colors: ADS tokens, never red or green in charts. Self `color.chart.orange.bold`, Peers `color.chart.teal.bold`, Rovo `color.chart.purple.bold` (there is already a precedent in `features/myReviews/components/RatingBar.tsx`). Heatmap: Clearly lower = strong teal, Slightly lower = soft teal, Similar or higher = neutral gray; the exact token names come from `ads_search_tokens`, they are not guessed. Recharts receives `token('...')` as a string in `fill`/`stroke` (`var(--ds-...)`); check in the browser that the SVG attribute resolves it; if not, apply it through `style` only inside the chart wrapper (OPEN QUESTION 6).
+- Accessibility: each chart carries `role="img"` with `aria-label` and an equivalent table for screen readers only; in the heatmap color is never the only signal: the signed delta is printed and the band goes in text/tooltip.
+- Open/closed state of each container remembered per container (OPEN QUESTION 7: where it is stored). Open by default.
+- Components do not read storage directly: hook `useRememberedToggle`.
+- No calculations: no averages, deltas, bands or plurals in the frontend; only the sign and decimals are formatted (`formatSigned`, already exists).
+- Column sorting in Ratings by user: client-side sorting by the viewer's order, the default order remains the backend's alphabetical one; it does not alter the `View answers` paginator (OPEN QUESTION 8: tension with "No rankings").
 
-## 6. Asignación de ficheros por agente (ninguno en dos agentes)
+## 6. File assignment per agent (none in two agents)
 
-### backend-review (src/insight, vista de una review)
-Crear:
-- `src/insight/domain/services/relativeHeat.ts`: exporta `bandOfDelta(delta: number): RelativeHeatBand`, `referenceAverageOf(answers: readonly InsightAnswer[]): number | null`, `relativeCellOf(answers: readonly InsightAnswer[], reference: number | null): RelativeHeatCellView | null`. Primer entregable: backend-cross lo importa.
-- `src/insight/domain/services/buildCompetencyPairs.ts` (R10) y `buildGapReading.ts` (R8, R9 si se prefiere separar).
+### backend-review (src/insight, single-review view)
+Create:
+- `src/insight/domain/services/relativeHeat.ts`: exports `bandOfDelta(delta: number): RelativeHeatBand`, `referenceAverageOf(answers: readonly InsightAnswer[]): number | null`, `relativeCellOf(answers: readonly InsightAnswer[], reference: number | null): RelativeHeatCellView | null`. First deliverable: backend-cross imports it.
+- `src/insight/domain/services/buildCompetencyPairs.ts` (R10) and `buildGapReading.ts` (R8, R9 if you prefer to separate).
 - `src/insight/domain/services/__tests__/relativeHeat.test.ts`
-Modificar:
-- `src/insight/domain/services/buildThemesAndHeatmap.ts` (buildHeatmap con `reference: ReviewInsightData`, R3-R5; borrar `cellOf` y `bandOf` antiguos; `buildThemes` intacto)
+Modify:
+- `src/insight/domain/services/buildThemesAndHeatmap.ts` (buildHeatmap with `reference: ReviewInsightData`, R3-R5; delete the old `cellOf` and `bandOf`; `buildThemes` intact)
 - `src/insight/domain/services/aggregateReview.ts` (gap `reading`, `hiddenPeople`)
-- `src/insight/domain/services/getInsights.ts` (pasa `reference: data`, añade `competencies`)
+- `src/insight/domain/services/getInsights.ts` (passes `reference: data`, adds `competencies`)
 - `src/insight/domain/services/generatePersonSummary.ts` (R6)
 - `src/insight/domain/services/__tests__/heatmapThemesCalibration.test.ts`, `insightViews.test.ts`, `closeAndSummaries.test.ts`
 - `src/insight/domain/services/__fixtures__/insightFakes.ts`
-Resolvers: ninguno cambia (misma ruta `getInsights`, mismo permiso en `guardInsightViewer`).
+Resolvers: none changes (same `getInsights` route, same permission in `guardInsightViewer`).
 
-### backend-cross (src/insight, entre periodos)
-Crear:
-- `src/insight/infrastructure/sqlSubmissionPresenceReader.ts` y `infrastructure/__tests__/sqlSubmissionPresenceReader.test.ts`
-Modificar:
-- `src/insight/domain/ports.ts`: nuevo puerto
+### backend-cross (src/insight, cross-period)
+Create:
+- `src/insight/infrastructure/sqlSubmissionPresenceReader.ts` and `infrastructure/__tests__/sqlSubmissionPresenceReader.test.ts`
+Modify:
+- `src/insight/domain/ports.ts`: new port
   ```ts
   export interface SubmissionPresenceReader {
     /** Review ids with at least one non-removed SUBMITTED assignment. One query for all ids. */
     listReviewIdsWithSubmissions(reviewIds: readonly string[]): Promise<ReadonlySet<string>>;
   }
   ```
-- `src/insight/domain/services/loadCrossPeriodContext.ts` (añade `presence: SubmissionPresenceReader` a `CrossPeriodDependencies`, R11, R12, `scopePersonIds` en cada slice, `notEnoughReviews` en el contexto)
-- `src/insight/domain/services/aggregateAcrossReviews.ts` (R7; deja de importar `cellOf`)
-- `src/insight/domain/services/getCrossPeriodInsights.ts` (propaga `notEnoughReviews`)
-- `src/insight/domain/services/getCrossPeriodThemes.ts` (solo si el nuevo contexto lo exige)
-- `src/insight/resolvers/crossPeriodDependencies.ts` (cablea el lector SQL)
+- `src/insight/domain/services/loadCrossPeriodContext.ts` (adds `presence: SubmissionPresenceReader` to `CrossPeriodDependencies`, R11, R12, `scopePersonIds` in each slice, `notEnoughReviews` in the context)
+- `src/insight/domain/services/aggregateAcrossReviews.ts` (R7; stops importing `cellOf`)
+- `src/insight/domain/services/getCrossPeriodInsights.ts` (propagates `notEnoughReviews`)
+- `src/insight/domain/services/getCrossPeriodThemes.ts` (only if the new context requires it)
+- `src/insight/resolvers/crossPeriodDependencies.ts` (wires the SQL reader)
 - `src/insight/domain/services/__tests__/crossPeriodInsights.test.ts`, `crossPeriodThemes.test.ts`
 - `src/insight/domain/services/__fixtures__/crossPeriodFakes.ts`
-- `src/insight/resolvers/__tests__/crossPeriodEntryPoints.test.ts` si el cableado lo rompe
+- `src/insight/resolvers/__tests__/crossPeriodEntryPoints.test.ts` if the wiring breaks it
 
-Dependencia única entre backends: backend-cross importa `relativeHeat.ts` de backend-review. Ambos pueden empezar con la firma de arriba; si backend-cross termina antes, espera ese fichero para el typecheck. `ports.ts` solo lo toca backend-cross (el puerto es nuevo y separado para que `insightFakes.ts` no se rompa).
+The only dependency between backends: backend-cross imports `relativeHeat.ts` from backend-review. Both can start with the signature above; if backend-cross finishes first, it waits for that file for the typecheck. `ports.ts` is touched only by backend-cross (the port is new and separate so that `insightFakes.ts` does not break).
 
-### frontend-review (static/frontend/src: pestaña de una review)
-Paso 1, kit compartido (entregar primero; frontend-cross lo consume):
+### frontend-review (static/frontend/src: a review's tab)
+Step 1, shared kit (deliver first; frontend-cross consumes it):
 - `components/CollapsibleCard.tsx`: props `{ title: string; storageKey: string; aside?: ReactNode; defaultOpen?: boolean; children: ReactNode }`
 - `hooks/useRememberedToggle.ts`: `(key: string, initial: boolean) => readonly [boolean, (open: boolean) => void]`
-- `components/RelativeHeatCell.tsx`: props `{ cell: RelativeHeatCellView | null }` (imprime delta con signo, banda en tooltip y texto accesible; estilos con cssMap en el mismo fichero)
-- `components/chartTokens.ts`: `chartColors = { self, peers, rovo, grid }` con `token(...)`
+- `components/RelativeHeatCell.tsx`: props `{ cell: RelativeHeatCellView | null }` (prints the signed delta, band in tooltip and accessible text; styles with cssMap in the same file)
+- `components/chartTokens.ts`: `chartColors = { self, peers, rovo, grid }` with `token(...)`
 - `components/ChartLegend.tsx`: props `{ items: readonly { label: string; color: string }[] }`
-Paso 2, la pestaña:
-- `features/insights/components/SectionCard.tsx` (prop opcional `collapseKey`, aditiva: la usan también los componentes de cross sin cambios)
-- `InsightKpis.tsx`, `KpiCard.tsx` (frase de lectura), `RatingsByPerson.tsx` (título, cabecera `User`, búsqueda, orden) + nuevo `hooks/useRatingsTable.ts`, `PersonRatingRow.tsx` (solo si hace falta), `RatingDistribution.tsx`, `DistributionBar.tsx` (nota de ocultos), nuevo `CompetencyPairsChart.tsx` (barras emparejadas), `ProjectHeatmap.tsx`, `HeatCell.tsx` (se elimina; sustituido por `RelativeHeatCell`), `ContextSignal.tsx` (tooltip), `RecurringThemes.tsx`, `ThemeRow.tsx` (icono de tono y bloque de IA), `InsightsContent.tsx`, `InsightsOverview.tsx` si hace falta, `utils/format.ts`
-- `features/reviewDetail/components/DraftInsights.tsx` (empty state; es el único fichero de `reviewDetail` que se toca). Importa el SVG con `import illustration from '../../../assets/fairview-empty-review.svg'`; comprobar `vite-env.d.ts`/CSP de imágenes (DUDA 6).
-No toca: `ReviewDetail.tsx`, `ReviewsPage.tsx`, ni el resto de `features/reviewDetail/**`.
+Step 2, the tab:
+- `features/insights/components/SectionCard.tsx` (optional prop `collapseKey`, additive: the cross-period components also use it unchanged)
+- `InsightKpis.tsx`, `KpiCard.tsx` (reading sentence), `RatingsByPerson.tsx` (title, `User` header, search, order) + new `hooks/useRatingsTable.ts`, `PersonRatingRow.tsx` (only if needed), `RatingDistribution.tsx`, `DistributionBar.tsx` (hidden-people note), new `CompetencyPairsChart.tsx` (paired bars), `ProjectHeatmap.tsx`, `HeatCell.tsx` (removed; replaced by `RelativeHeatCell`), `ContextSignal.tsx` (tooltip), `RecurringThemes.tsx`, `ThemeRow.tsx` (tone icon and AI block), `InsightsContent.tsx`, `InsightsOverview.tsx` if needed, `utils/format.ts`
+- `features/reviewDetail/components/DraftInsights.tsx` (empty state; it is the only `reviewDetail` file touched). Imports the SVG with `import illustration from '../../../assets/fairview-empty-review.svg'`; check `vite-env.d.ts`/image CSP (OPEN QUESTION 6).
+It does not touch: `ReviewDetail.tsx`, `ReviewsPage.tsx`, or the rest of `features/reviewDetail/**`.
 
-### frontend-cross (static/frontend/src: Insights generales)
-- `features/crossPeriod/components/CrossPeriodContent.tsx` (empty state por `notEnoughReviews`, contenedores colapsables con `CollapsibleCard`)
-- `CompetencyTrend.tsx` (líneas, Recharts), `EvidenceTrend.tsx` (barras), `TeamTrend.tsx` (usa `RelativeHeatCell`), `ThemesOverTime.tsx` y `TrendThemeRow.tsx` (flechas y estilo de IA), `CrossPeriodKpis.tsx` (solo si el cambio de completitud lo pide)
-- `features/crossPeriod/utils/format.ts`, `hooks/useCrossPeriodInsights.ts` (solo si hace falta)
-- `pages/CrossPeriodInsightsPage.tsx` (no pertenece al agente anterior ni a `ReviewsPage.tsx`)
-Consume sin modificar: `SectionCard`, `KpiCard`, `KpiRow`, `FilterSelect` de `features/insights/components`.
+### frontend-cross (static/frontend/src: General Insights)
+- `features/crossPeriod/components/CrossPeriodContent.tsx` (empty state by `notEnoughReviews`, collapsible containers with `CollapsibleCard`)
+- `CompetencyTrend.tsx` (lines, Recharts), `EvidenceTrend.tsx` (bars), `TeamTrend.tsx` (uses `RelativeHeatCell`), `ThemesOverTime.tsx` and `TrendThemeRow.tsx` (arrows and AI style), `CrossPeriodKpis.tsx` (only if the completion change requires it)
+- `features/crossPeriod/utils/format.ts`, `hooks/useCrossPeriodInsights.ts` (only if needed)
+- `pages/CrossPeriodInsightsPage.tsx` (it belongs neither to the previous agent nor to `ReviewsPage.tsx`)
+Consumes without modifying: `SectionCard`, `KpiCard`, `KpiRow`, `FilterSelect` from `features/insights/components`.
 
-Comprobación cruzada de solapes: cada fichero aparece en un único agente; los de `shared/types`, `entities.ts`, `package.json` y `docs/DECISIONS.md` son de la fase 0.
+Cross-check for overlaps: each file appears in a single agent; those in `shared/types`, `entities.ts`, `package.json` and `docs/DECISIONS.md` belong to phase 0.
 
-## 7. Orden
+## 7. Order
 
-1. Fase 0 (tú). 2. En paralelo: backend-review, backend-cross, frontend-review (paso 1 primero), frontend-cross (empieza contra el contrato; typecheck cuando frontend-review entregue el kit). 3. Limpieza: borrar `HeatBand`/`HeatCellView`, `npm run validate`, `forge lint`. 4. `reviewer` y `security` sobre el mismo diff. 5. Comprobar en el navegador contra los PNG de `docs/wireframes/` y el bloque 06 (Recharts y colores no los detecta `typecheck`).
+1. Phase 0 (you). 2. In parallel: backend-review, backend-cross, frontend-review (step 1 first), frontend-cross (starts against the contract; typecheck when frontend-review delivers the kit). 3. Cleanup: delete `HeatBand`/`HeatCellView`, `npm run validate`, `forge lint`. 4. `reviewer` and `security` over the same diff. 5. Check in the browser against the PNGs in `docs/wireframes/` and block 06 (`typecheck` does not detect Recharts or colors).
 
-## 8. Riesgos de anonimato y permisos
+## 8. Anonymity and permission risks
 
-- Ningún resolver nuevo; los campos viajan en `getInsights` y `getCrossPeriodInsights`, con los mismos `guardInsightViewer`/permisos. El rol se sigue comprobando en backend.
-- Delta = media del grupo menos media de referencia: ambas son agregados de >= 3 usuarios; la resta ya está aceptada (D-18). Caso límite: si el grupo es todo el alcance, delta = 0 y no revela nada. No se envía el recuento de usuarios elegibles.
-- La referencia usa el alcance del visor, no la review entera: un manager no recibe información de personas fuera de su equipo.
-- `hiddenPeople.count` y `notEnoughReviews` solo cuentan lo que ya se deduce de `peersHidden`/reviews visibles.
-- Cruzado: no se mezclan reviews; no hay recuentos de personas ni de comentarios por review.
-- Test de no-fuga: serializar `ReviewInsightsView` y `CrossPeriodInsightsView` y comprobar que no contienen ningún accountId de las fixtures.
-- Orden y búsqueda en Ratings by user ocurren en el cliente sobre filas ya autorizadas; no añaden datos.
+- No new resolver; the fields travel in `getInsights` and `getCrossPeriodInsights`, with the same `guardInsightViewer`/permissions. The role is still checked in the backend.
+- Delta = group average minus reference average: both are aggregates of >= 3 users; the subtraction is already accepted (D-18). Edge case: if the group is the whole scope, delta = 0 and reveals nothing. The count of eligible users is not sent.
+- The reference uses the viewer's scope, not the whole review: a manager receives no information about people outside their team.
+- `hiddenPeople.count` and `notEnoughReviews` only count what can already be deduced from `peersHidden`/visible reviews.
+- Cross-period: reviews are not mixed; there are no counts of people or comments per review.
+- Non-leak test: serialize `ReviewInsightsView` and `CrossPeriodInsightsView` and check that they contain no accountId from the fixtures.
+- Sorting and search in Ratings by user happen on the client over already-authorized rows; they add no data.
 
-## 9. DUDAS (no resueltas con las fuentes; no se han inventado)
+## 9. OPEN QUESTIONS (not resolved with the sources; nothing was invented)
 
-1. `LOW_EVIDENCE`: el bloque y la decisión del 2026-12-04 solo redefinen `POSSIBLE_CONTEXT_ISSUE`. Propuesta: mantener `LOW_EVIDENCE` como está (D-13, menos del 50 % con evidencia), sin precedencia sobre el contexto. Alternativa: retirarlo. Confirmar.
-2. Frases de lectura: solo hay una de ejemplo (brecha, `Peers rate 1.2 points lower than self-reviews`). Faltan: variantes PEERS_HIGHER/EQUAL (propuesta `Peers rate {n} points higher than self-reviews` / `Peers rate the same as self-reviews`), singular `1.0 point`, plural `N users hidden: ...`, y frase para los otros 3 KPIs (completitud, evidencia, peer reviews submitted). Confluence no las da.
-3. Reviews "con respuestas" en cruzado: propuesta = al menos una asignación SUBMITTED en la review (global, no por alcance). Si se quiere por alcance del visor, hay que cargar datos de todas las cerradas antes del rango (coste).
-4. Textos no dados por el bloque: campo de búsqueda de Ratings by user, título del mapa de equipos, textos accesibles de gráficos/flechas, leyenda del heatmap más allá de los nombres de banda. Hay que pedirlos o copiarlos de la Definición.
-5. "Bloque de Rovo con estilo de IA": entendido como el de Recurring themes y el de Themes over time; si debe afectar también a `Summary by Rovo` de la página de respuestas, queda fuera de esta tanda. Confirmar si ADS ofrece un componente de IA (`ads_search_components`); no se asume.
-6. Recharts + `var(--ds-...)` en atributos SVG, y que el CSP de Forge deje cargar el SVG importado por Vite (puede inlinar como data URI). Verificar en el navegador antes de dar por bueno.
-7. Persistencia del estado abierto/cerrado: propuesta `localStorage` por clave dentro del iframe (por navegador, no por usuario ni sincronizado). Alternativa: tabla Forge SQL por usuario (más trabajo, otra migración). Confirmar.
-8. "Ordenación por columna" en Ratings by user choca con "No rankings" de la propia UI. Se implementa por petición del bloque; el orden por defecto sigue siendo alfabético y no cambia el paginador.
-9. El tooltip dice "Everyone on this project scored lower", pero la regla usa la media del Overall (Clearly lower), no que todos puntúen menos. Texto literal del bloque; el usuario decide si se mantiene.
-10. `Test 2 con 0 %`: la caída de `change` de completitud depende de excluir la review sin respuestas; se cubre con test, no hay más datos de la Confluence.
+1. `LOW_EVIDENCE`: the block and the decision of 2026-12-04 only redefine `POSSIBLE_CONTEXT_ISSUE`. Proposal: keep `LOW_EVIDENCE` as it is (D-13, fewer than 50% with evidence), without precedence over context. Alternative: withdraw it. Confirm.
+2. Reading sentences: there is only one example (gap, `Peers rate 1.2 points lower than self-reviews`). Missing: PEERS_HIGHER/EQUAL variants (proposal `Peers rate {n} points higher than self-reviews` / `Peers rate the same as self-reviews`), singular `1.0 point`, plural `N users hidden: ...`, and a sentence for the other 3 KPIs (completion, evidence, peer reviews submitted). Confluence does not give them.
+3. Reviews "with answers" in cross-period: proposal = at least one SUBMITTED assignment in the review (global, not per scope). If it should be per the viewer's scope, data from all closed reviews has to be loaded before the range (cost).
+4. Texts not given by the block: Ratings by user search field, title of the team map, accessible texts of charts/arrows, heatmap legend beyond the band names. They must be requested or copied from the Definition.
+5. "Rovo block with AI style": understood as that of Recurring themes and that of Themes over time; whether it should also affect `Summary by Rovo` on the answers page is left out of this batch. Confirm whether ADS offers an AI component (`ads_search_components`); it is not assumed.
+6. Recharts + `var(--ds-...)` in SVG attributes, and whether Forge's CSP lets the SVG imported by Vite load (it may inline it as a data URI). Verify in the browser before accepting.
+7. Persistence of the open/closed state: proposal `localStorage` per key inside the iframe (per browser, not per user nor synchronized). Alternative: a Forge SQL table per user (more work, another migration). Confirm.
+8. "Sorting by column" in Ratings by user conflicts with the UI's own "No rankings". It is implemented at the block's request; the default order remains alphabetical and does not change the paginator.
+9. The tooltip says "Everyone on this project scored lower", but the rule uses the Overall average (Clearly lower), not that everyone scores lower. Literal text from the block; the user decides whether it stays.
+10. `Test 2 with 0%`: the drop in completion `change` depends on excluding the review without answers; it is covered with a test, there is no more data from Confluence.
