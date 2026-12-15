@@ -2,79 +2,110 @@ import { MIN_PEOPLE } from '../../../insight/domain/thresholds';
 import type { TeamMemberEntry } from '../../../participant/domain/ports';
 
 /**
- * Sample data only (DECISIONS.md, 2026-12-15): a team with 1 or 2 people is always hidden in
- * Insights (fewer than `MIN_PEOPLE`), so its row would be empty in every review. Starting from
- * `assignMembersToTeams`, people who also belong to a short team move into it from a team that
- * can spare them. A team that still cannot reach `MIN_PEOPLE` is left out: its shared people go to
- * another of their chosen teams and the people who are only in it are not used. Real reviews keep
- * `assignMembersToTeams` as it is.
+ * Sample data only (DECISIONS.md, 2026-12-15): puts every person in ONE chosen team so that every
+ * kept team has at least `MIN_PEOPLE` people. A team with 1 or 2 people is always hidden in
+ * Insights, so its row would be empty in every review. People often belong to several teams, so
+ * the plain one-team rule of real reviews (`assignMembersToTeams`) can leave most teams short.
  *
- * Returns the people of each kept team, by team id, in the order of `teamIds`.
+ * Every subset of the chosen teams is tried (at most 31 for 5 teams). A subset works when each of
+ * its teams can get `MIN_PEOPLE` different members of its own (a bipartite matching). The best one
+ * keeps the most teams, then uses the most people, then keeps the teams chosen first. Its other
+ * members go to the smallest of their kept teams. People only in left-out teams are not used.
+ *
+ * Returns the people of each kept team, by team id, in the order of `teamIds`; empty when no team
+ * can reach `MIN_PEOPLE`.
  */
 export const balanceSampleTeams = (
-  placed: readonly TeamMemberEntry[],
   members: readonly TeamMemberEntry[],
   teamIds: readonly string[],
 ): ReadonlyMap<string, readonly string[]> => {
-  const chosen = new Set(teamIds);
+  const chosen = [...new Set(teamIds)];
   const teamsOf = new Map<string, Set<string>>();
   for (const { accountId, teamId } of members) {
-    if (!chosen.has(teamId)) continue;
+    if (!chosen.includes(teamId)) continue;
     teamsOf.set(accountId, (teamsOf.get(accountId) ?? new Set<string>()).add(teamId));
   }
-  const teamOf = new Map(placed.map((entry) => [entry.accountId, entry.teamId]));
-  const dropped = new Set<string>();
+  const people = [...teamsOf.keys()].sort((left, right) => left.localeCompare(right));
 
-  const peopleIn = (teamId: string): string[] =>
-    [...teamOf].filter(([, team]) => team === teamId).map(([accountId]) => accountId);
-  const sizeOf = (teamId: string): number => peopleIn(teamId).length;
-  const isShort = (teamId: string): boolean => {
-    const size = sizeOf(teamId);
-    return size > 0 && size < MIN_PEOPLE;
-  };
-  const live = (): string[] => teamIds.filter((id) => !dropped.has(id));
-
-  // Fill a short team from teams that keep MIN_PEOPLE after giving one person away.
-  const fill = (teamId: string): void => {
-    const candidates = [...teamOf.keys()]
-      .filter((accountId) => {
-        const current = teamOf.get(accountId) as string;
-        return current !== teamId && teamsOf.get(accountId)?.has(teamId) === true;
-      })
-      .sort();
-    for (const accountId of candidates) {
-      if (sizeOf(teamId) >= MIN_PEOPLE) return;
-      if (sizeOf(teamOf.get(accountId) as string) > MIN_PEOPLE) teamOf.set(accountId, teamId);
-    }
-  };
-
-  // Each pass leaves out one team, so the loop ends.
-  for (;;) {
-    for (const teamId of live()) if (isShort(teamId)) fill(teamId);
-    const short = live().filter(isShort);
-    if (short.length === 0) break;
-    // Leave out the shortest team (the last chosen on a tie).
-    const leaving = short.reduce((worst, id) => (sizeOf(id) <= sizeOf(worst) ? id : worst));
-    dropped.add(leaving);
-    for (const accountId of peopleIn(leaving).sort()) {
-      const options = live().filter((id) => teamsOf.get(accountId)?.has(id));
-      if (options.length === 0) {
-        teamOf.delete(accountId);
-        continue;
-      }
-      // Prefer the fullest short team this person helps reach MIN_PEOPLE, else the smallest.
-      const target = [...options].sort(
-        (left, right) =>
-          Number(isShort(right)) - Number(isShort(left)) ||
-          (isShort(left) ? sizeOf(right) - sizeOf(left) : sizeOf(left) - sizeOf(right)),
-      )[0] as string;
-      teamOf.set(accountId, target);
+  let best: { readonly kept: readonly string[]; readonly teamOf: Map<string, string> } | undefined;
+  let bestScore: readonly number[] = [];
+  for (let mask = 1; mask < 1 << chosen.length; mask += 1) {
+    const kept = chosen.filter((_, index) => (mask >> index) & 1);
+    const teamOf = seat(kept, people, teamsOf);
+    if (!teamOf) continue;
+    // Bits of the teams chosen first weigh the most.
+    const order = chosen.reduce(
+      (sum, _, index) => sum + (((mask >> index) & 1) << (chosen.length - 1 - index)),
+      0,
+    );
+    const score = [kept.length, teamOf.size, order];
+    if (!best || isGreater(score, bestScore)) {
+      best = { kept, teamOf };
+      bestScore = score;
     }
   }
+  if (!best) return new Map();
 
+  const { kept, teamOf } = best;
   return new Map(
-    live()
-      .map((teamId) => [teamId, peopleIn(teamId).sort()] as const)
-      .filter(([, people]) => people.length > 0),
+    kept.map((teamId) => [
+      teamId,
+      people.filter((accountId) => teamOf.get(accountId) === teamId),
+    ]),
   );
+};
+
+const isGreater = (left: readonly number[], right: readonly number[]): boolean => {
+  for (let index = 0; index < left.length; index += 1) {
+    const difference = (left[index] ?? 0) - (right[index] ?? 0);
+    if (difference !== 0) return difference > 0;
+  }
+  return false;
+};
+
+/**
+ * Gives each kept team `MIN_PEOPLE` different members (augmenting paths), then every other member
+ * of a kept team to the smallest of their kept teams. Undefined when some team cannot get them.
+ */
+const seat = (
+  kept: readonly string[],
+  people: readonly string[],
+  teamsOf: ReadonlyMap<string, ReadonlySet<string>>,
+): Map<string, string> | undefined => {
+  const slots = kept.flatMap((teamId) => Array<string>(MIN_PEOPLE).fill(teamId));
+  const slotOf = new Map<string, number>();
+  const assign = (slot: number, seen: Set<string>): boolean => {
+    const teamId = slots[slot] as string;
+    for (const accountId of people) {
+      if (seen.has(accountId) || !teamsOf.get(accountId)?.has(teamId)) continue;
+      seen.add(accountId);
+      const current = slotOf.get(accountId);
+      if (current === undefined || assign(current, seen)) {
+        slotOf.set(accountId, slot);
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let slot = 0; slot < slots.length; slot += 1) {
+    if (!assign(slot, new Set())) return undefined;
+  }
+
+  const teamOf = new Map([...slotOf].map(([accountId, slot]) => [accountId, slots[slot] as string]));
+  const sizes = new Map(kept.map((teamId) => [teamId, MIN_PEOPLE]));
+  for (const accountId of people) {
+    if (teamOf.has(accountId)) continue;
+    const options = kept.filter((teamId) => teamsOf.get(accountId)?.has(teamId));
+    const target = options.reduce<string | undefined>(
+      (smallest, teamId) =>
+        smallest === undefined || (sizes.get(teamId) ?? 0) < (sizes.get(smallest) ?? 0)
+          ? teamId
+          : smallest,
+      undefined,
+    );
+    if (target === undefined) continue;
+    teamOf.set(accountId, target);
+    sizes.set(target, (sizes.get(target) ?? 0) + 1);
+  }
+  return teamOf;
 };

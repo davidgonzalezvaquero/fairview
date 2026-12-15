@@ -173,6 +173,16 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       ['one team of 12', { t1: names('a', 12) }, ['t1']],
       ['two teams of 6', { t1: names('a', 6), t2: names('b', 6) }, ['t1', 't2']],
       ['three teams', TEAMS, ['t1', 't2', 't3']],
+      [
+        'four overlapping teams of 9 people, as on a small site',
+        {
+          t1: ['p1', 'p2', 'p3', 'p4'],
+          t2: ['p4', 'p5', 'p6', 'p7'],
+          t3: ['p1', 'p2', 'p5', 'p6', 'p7', 'p8', 'p9'],
+          t4: ['p3', 'p4', 'p8', 'p9'],
+        },
+        ['t1', 't2', 't3', 't4'],
+      ],
     ];
 
     it.each(layouts)(
@@ -188,10 +198,10 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
             const people = participantsOf(data, review.id);
             const present = new Set(people.map((p) => p.accountId));
             expect(people.length).toBe(present.size);
-            // Every team of the review keeps at least 3 people with a row (the heatmap rule) and 4 here.
+            // Every team of the review keeps at least 3 people with a row (the heatmap rule).
             const byTeam = new Map<string, number>();
             for (const p of people) byTeam.set(p.teamId, (byTeam.get(p.teamId) ?? 0) + 1);
-            for (const count of byTeam.values()) expect(count).toBeGreaterThanOrEqual(4);
+            for (const count of byTeam.values()) expect(count).toBeGreaterThanOrEqual(3);
             const assignments = data.assignments.filter((a) => a.reviewId === review.id);
             for (const accountId of present) {
               const peers = assignments.filter(

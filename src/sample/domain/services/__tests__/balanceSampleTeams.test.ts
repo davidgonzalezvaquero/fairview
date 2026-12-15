@@ -1,4 +1,3 @@
-import { assignMembersToTeams } from '../../../../participant/domain/services/assignMembersToTeams';
 import type { TeamMemberEntry } from '../../../../participant/domain/ports';
 import { balanceSampleTeams } from '../balanceSampleTeams';
 
@@ -9,7 +8,7 @@ const membersOf = (teams: Record<string, readonly string[]>): TeamMemberEntry[] 
 
 const balance = (teams: Record<string, readonly string[]>, teamIds = Object.keys(teams)) => {
   const members = membersOf(teams);
-  return balanceSampleTeams(assignMembersToTeams(members, teamIds), members, teamIds);
+  return balanceSampleTeams(members, teamIds);
 };
 
 const sizes = (result: ReadonlyMap<string, readonly string[]>) =>
@@ -43,7 +42,9 @@ describe('balanceSampleTeams', () => {
     const result = balance(teams);
     const kept = sizes(result);
     expect(Object.values(kept).every((size) => size >= 3)).toBe(true);
-    expect(Object.keys(kept).length).toBeGreaterThanOrEqual(2);
+    // 9 people cannot give 4 teams 3 each; 3 teams can, and use all 9.
+    expect(Object.keys(kept)).toHaveLength(3);
+    expect(Object.values(kept).reduce((sum, size) => sum + size, 0)).toBe(9);
     const all = [...result.values()].flat();
     expect(new Set(all).size).toBe(all.length);
     for (const [teamId, people] of result) {
@@ -67,5 +68,34 @@ describe('balanceSampleTeams', () => {
     const result = balance({ a: same, b: same, c: same });
     expect(Object.values(sizes(result)).reduce((sum, size) => sum + size, 0)).toBe(4);
     expect(Object.values(sizes(result)).every((size) => size >= 3)).toBe(true);
+  });
+
+  it('over many random overlapping selections: kept teams have 3+, own members only, each person once', () => {
+    let seed = 7;
+    const next = (): number => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let run = 0; run < 300; run += 1) {
+      const pool = Array.from({ length: 4 + Math.floor(next() * 20) }, (_, i) => `p${i}`);
+      const teamCount = 1 + Math.floor(next() * 5);
+      const teams = Object.fromEntries(
+        Array.from({ length: teamCount }, (_, t) => [`t${t}`, pool.filter(() => next() < 0.35)]),
+      );
+      const result = balance(teams);
+      const all = [...result.values()].flat();
+      expect(new Set(all).size).toBe(all.length);
+      for (const [teamId, people] of result) {
+        expect(people.length).toBeGreaterThanOrEqual(3);
+        for (const person of people) expect(teams[teamId]).toContain(person);
+      }
+      // A team with 3+ members of its own that nobody else claims is never left out.
+      for (const [teamId, people] of Object.entries(teams)) {
+        const own = people.filter((p) =>
+          Object.entries(teams).every(([id, ps]) => id === teamId || !ps.includes(p)),
+        );
+        if (own.length >= 3) expect(result.has(teamId)).toBe(true);
+      }
+    }
   });
 });

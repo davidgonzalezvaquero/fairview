@@ -54,7 +54,7 @@ export const resolveSampleTeams = async (
   // hidden in Insights. If rebalancing leaves too few people, the plain rule is kept.
   const members = await directory.listTeamMembers(chosen);
   const placed = assignMembersToTeams(members, chosen);
-  const balanced = balanceSampleTeams(placed, members, chosen);
+  const balanced = balanceSampleTeams(members, chosen);
   const balancedCount = [...balanced.values()].reduce((sum, people) => sum + people.length, 0);
   const assigned: ReadonlyMap<string, readonly string[]> =
     balancedCount >= SAMPLE_MIN_TEAM_SIZE
@@ -82,8 +82,6 @@ export const resolveSampleTeams = async (
         name: known.get(id)?.name ?? '',
         accountIds: [...(assigned.get(id) ?? [])].sort((a, b) => a.localeCompare(b)),
       })),
-    leftOutNames: chosen
-      .filter((id) => !assigned.has(id))
-      .map((id) => known.get(id)?.name ?? ''),
+    leftOutNames: chosen.filter((id) => !assigned.has(id)).map((id) => known.get(id)?.name ?? ''),
   });
 };
