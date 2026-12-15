@@ -33,7 +33,7 @@ import {
   gatherSampleEvidence,
   type GatherSampleEvidenceDependencies,
 } from './gatherSampleEvidence';
-import { pickAnnualTeams, planSampleCalendar } from './planSampleCalendar';
+import { planSampleCalendar } from './planSampleCalendar';
 import { resolveSampleTeams } from './resolveSampleTeams';
 import { selectSamplePeople } from './selectSamplePeople';
 import { splitEvidenceByPeriod } from './splitEvidenceByPeriod';
@@ -66,8 +66,8 @@ const timed = async <T>(phase: string, work: () => Promise<T>): Promise<T> => {
 };
 
 /**
- * Loads one set of sample data from one to five real teams (D-07): up to eight Closed
- * reviews (7 quarters and the previous year, `planSampleCalendar`; those whose teams have fewer
+ * Loads one set of sample data from one to five real teams (D-07): up to seven Closed
+ * reviews (7 quarters, `planSampleCalendar`; those whose teams have fewer
  * than 4 people are left out), with made-up answers that follow random stories of people, teams
  * and projects and the person's real Jira evidence, and an Open one with real tasks for the
  * person who loads it. Signals are read once per person
@@ -101,16 +101,7 @@ export const addSampleData = async (
   // The loader joins the first team when they are in none (D-07); no manager (D-04).
   const people = selectSamplePeople(teams, actorAccountId);
   const plans: readonly SamplePersonPlan[] = assignSampleStories(people, actorAccountId, random);
-  // The position of the year depends on the dates alone, so its teams are picked first.
-  const annualSlot = planSampleCalendar(now, chosenTeams).findIndex((slot) => slot.annual);
-  const peopleOf = (teamId: string): number =>
-    plans.filter((plan) => plan.teamId === teamId && plan.periods[annualSlot]?.present === true)
-      .length;
-  const calendar = planSampleCalendar(
-    now,
-    chosenTeams,
-    pickAnnualTeams(chosenTeams, peopleOf, SAMPLE_MIN_TEAM_SIZE),
-  );
+  const calendar = planSampleCalendar(now, chosenTeams);
   const presentIn = (slot: number): readonly SamplePersonPlan[] =>
     plans.filter(
       (plan) =>

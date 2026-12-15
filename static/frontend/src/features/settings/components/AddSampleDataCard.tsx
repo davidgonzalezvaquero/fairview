@@ -42,10 +42,9 @@ export const AddSampleDataCard = ({
         </Heading>
         <Text color="color.text.subtle">
           Load example reviews built from up to five real teams and their Jira work: closed reviews
-          for this year and last year (quarterly ones and one annual review) and one open review you
-          can answer. Ratings and comments are made up and marked as Sample. Sample reviews also
-          count in Insights across reviews, together with real ones, until you remove them. Nothing
-          is sent to anyone.
+          from the last seven quarters and one open review you can answer. Ratings and comments are
+          made up and marked as Sample. Sample reviews also count in Insights across reviews,
+          together with real ones, until you remove them. Nothing is sent to anyone.
         </Text>
         {message}
         {noTeams && (

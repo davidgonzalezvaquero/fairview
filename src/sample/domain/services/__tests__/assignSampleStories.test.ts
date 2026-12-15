@@ -1,3 +1,4 @@
+import { SAMPLE_CLOSED_REVIEWS } from '../../sampleConstants';
 import type { SamplePersonPlan } from '../../sampleStories';
 import { assignSampleStories } from '../assignSampleStories';
 import type { SamplePerson } from '../selectSamplePeople';
@@ -54,7 +55,7 @@ describe('assignSampleStories', () => {
     for (const seed of SEEDS) {
       const plans = assignSampleStories(peopleOf({ a: 6, b: 6 }), 'a-0', lcg(seed));
       expect(plans.filter((p) => p.story === 'NEW_JOINER').length).toBeLessThanOrEqual(3);
-      for (let k = 0; k < 8; k += 1) {
+      for (let k = 0; k < SAMPLE_CLOSED_REVIEWS; k += 1) {
         for (const teamId of ['a', 'b']) {
           const present = plans.filter((p) => p.teamId === teamId && p.periods[k]?.present).length;
           expect(present).toBeGreaterThanOrEqual(4);
@@ -71,8 +72,8 @@ describe('assignSampleStories', () => {
         seen += 1;
         const present = plan.periods.map((p) => p.present);
         expect([
-          [true, ...Array<boolean>(7).fill(false)],
-          [true, true, ...Array<boolean>(6).fill(false)],
+          [true, ...Array<boolean>(SAMPLE_CLOSED_REVIEWS - 1).fill(false)],
+          [true, true, ...Array<boolean>(SAMPLE_CLOSED_REVIEWS - 2).fill(false)],
         ]).toContainEqual(present);
       }
       for (const plan of plans.filter((p) => p.story !== 'NEW_JOINER')) {

@@ -83,7 +83,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
 
   it('uses several teams, each person in ONE team, with the loader outside in the first one', async () => {
     const { result, set } = await run(TEAMS, ['t1', 't2', 't3']);
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 9, peopleCount: 16 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 16 } });
     const open = set!.reviews.find((r) => r.status === 'OPEN')!;
     const inOpen = participantsOf(set!, open.id);
     expect(inOpen).toHaveLength(16);
@@ -96,19 +96,16 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
     }
   });
 
-  it('gives the annual review to another team when the first one has under 4 people', async () => {
+  it('creates no annual review, and the older quarters leave out the first team', async () => {
     const teams = { t1: names('a', 3), t2: names('b', 9) };
     const { set } = await run(teams, ['t1', 't2'], 1, {}, 'b00');
-    const annual = set!.reviews.filter(
-      (review) => review.periodTo.endsWith('-12-31') && review.periodFrom.endsWith('-01-01'),
-    );
-    expect(annual).toHaveLength(1);
-    expect(annual[0]!.teamIds).toEqual(['t2']);
-    // Never the same team in the year and in the older quarters (the 4 newest have every team).
-    const older = set!.reviews.filter(
-      (review) => review !== annual[0] && review.periodTo < '2026-05-01',
-    );
-    expect(older.flatMap((review) => review.teamIds)).not.toContain('t2');
+    const closed = set!.reviews.filter((review) => review.status === 'CLOSED');
+    expect(closed.some((review) => review.name.startsWith('Sample – Year'))).toBe(false);
+    // The 4 newest have every team; the older quarters every team but the first.
+    expect(closed.map((review) => review.teamIds.join())).toEqual([
+      ...Array<string>(4).fill('t1,t2'),
+      ...Array<string>(3).fill('t2'),
+    ]);
   });
 
   it('does not exceed the cap of 20, loader included', async () => {
@@ -190,7 +187,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
           expect(result.ok).toBe(true);
           const data = set!;
           const closed = data.reviews.filter((r) => r.status === 'CLOSED');
-          expect(closed).toHaveLength(teamIds.length === 1 ? 5 : 8);
+          expect(closed).toHaveLength(teamIds.length === 1 ? 4 : 7);
           for (const review of data.reviews) {
             const people = participantsOf(data, review.id);
             const present = new Set(people.map((p) => p.accountId));
@@ -281,12 +278,12 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       Object.fromEntries(
         [...TEAMS.t1, LOADER].map((id) => [
           id,
-          [...many, candidate('OLD-1', '2026-02-15T00:00:00.000Z')],
+          [...many, candidate('OLD-1', '2026-05-15T00:00:00.000Z')],
         ]),
       ),
     );
     const { set } = await run({ t1: TEAMS.t1 }, ['t1'], 1, { reader });
-    const oldest = set!.reviews.find((r) => r.periodFrom === '2026-01-01')!;
+    const oldest = set!.reviews.find((r) => r.periodFrom === '2026-04-03')!;
     const assignmentIds = new Set(
       set!.assignments.filter((a) => a.reviewId === oldest.id).map((a) => a.id),
     );
@@ -308,7 +305,7 @@ describe('addSampleData with several teams (D-07 point 15)', () => {
       dependencies,
     );
     expect(result).toMatchObject({ ok: false, error: { code: 'INTERNAL_ERROR' } });
-    expect(samples.removed[0]).toHaveLength(9);
+    expect(samples.removed[0]).toHaveLength(8);
     expect(JSON.stringify(result)).not.toContain('acc-secret');
   });
 });

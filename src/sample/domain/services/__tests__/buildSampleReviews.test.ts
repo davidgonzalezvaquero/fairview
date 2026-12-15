@@ -24,14 +24,14 @@ const build = () =>
 describe('buildSampleReviews', () => {
   it('builds one Closed review per slot, with its teams, and 1 Open one with all of them', () => {
     const { closed, open } = build();
-    expect(closed).toHaveLength(8);
+    expect(closed).toHaveLength(7);
     expect(closed.every((review) => review.status === 'CLOSED')).toBe(true);
     expect(open).toMatchObject({ status: 'OPEN', teamIds: TEAMS });
     for (const review of [...closed, open]) {
       expect(review).toMatchObject({ isSample: true, createdBy: 'loader' });
     }
-    expect(closed.map((review) => review.teamIds.length)).toEqual([2, 2, 1, 2, 2, 1, 1, 1]);
-    expect(new Set([...closed, open].map((review) => review.id)).size).toBe(9);
+    expect(closed.map((review) => review.teamIds.length)).toEqual([2, 2, 2, 2, 1, 1, 1]);
+    expect(new Set([...closed, open].map((review) => review.id)).size).toBe(8);
   });
 
   it('only the Closed ones count as born Closed for Insights across reviews, even once the Open one closes', () => {
@@ -46,9 +46,7 @@ describe('buildSampleReviews', () => {
     expect(closed.map((review) => [review.periodFrom, review.periodTo])).toEqual(
       planSampleCalendar(NOW, TEAMS).map((slot) => [slot.periodFrom, slot.periodTo]),
     );
-    for (const review of closed.filter(
-      (r) => !r.periodFrom.endsWith('-01-01') || r.periodTo !== '2026-12-31',
-    )) {
+    for (const review of closed) {
       expect(daysBetween(review.periodFrom, review.periodTo)).toBe(90);
     }
   });
@@ -69,7 +67,6 @@ describe('buildSampleReviews', () => {
     expect(closed.map((review) => review.name)).toEqual(
       labelReviewPeriods(closed).map(({ label }) => `Sample – ${label}`),
     );
-    expect(closed.map((review) => review.name)).toContain('Sample – Year 2026');
     expect(open.name).toBe('Sample – In progress');
   });
 

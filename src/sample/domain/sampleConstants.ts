@@ -18,11 +18,11 @@ export const SAMPLE_QUARTERLY_PERIODS = 7;
 export const SAMPLE_ALL_TEAMS_QUARTERS = 4;
 
 /**
- * Slots of the Closed sample reviews: the quarters and the previous calendar year, sorted by
- * period end, slot 0 the most recent (`planSampleCalendar`). Stories and evidence are indexed
- * by slot; a slot whose teams are too small gets no review.
+ * Slots of the Closed sample reviews: the quarters, slot 0 the most recent
+ * (`planSampleCalendar`). Stories and evidence are indexed by slot; a slot whose teams are too
+ * small gets no review. No annual review (2026-12-15).
  */
-export const SAMPLE_CLOSED_REVIEWS = SAMPLE_QUARTERLY_PERIODS + 1;
+export const SAMPLE_CLOSED_REVIEWS = SAMPLE_QUARTERLY_PERIODS;
 
 /** `periodFrom = periodTo - 90 days`. */
 export const SAMPLE_PERIOD_DAYS = 90;

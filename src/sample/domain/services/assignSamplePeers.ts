@@ -34,7 +34,7 @@ export const countPeopleWithoutThreePeers = (assignments: readonly Assignment[])
 };
 
 /**
- * Runs `assignPeers` (and tops up whoever is short, `repairShortPeers`) once per DISTINCT set of participants (with new joiners and the annual and other-team reviews: all, without
+ * Runs `assignPeers` (and tops up whoever is short, `repairShortPeers`) once per DISTINCT set of participants (with new joiners and the reviews without the first team: all, without
  * the later ones, without any), so that whoever is absent from an old review is not anybody's peer
  * there and every person present keeps 3 peers. Signals are read once per person for all the sets
  * (`createSignalsSnapshot`). Result: the assignments of each set by its key, with ids of their own.

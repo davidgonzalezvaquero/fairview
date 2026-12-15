@@ -68,26 +68,26 @@ export type PerPeriod = readonly number[];
 
 /** Peer shift of RECOVERS_AFTER_DIP by the period `T` of the dip (1 or 2). */
 export const RECOVERS_PEER_SHIFT: Readonly<Record<1 | 2, PerPeriod>> = {
-  1: [0.2, -1.4, 0, 0, 0, 0, 0, 0],
-  2: [0.4, -0.4, -1.4, 0, 0, 0, 0, 0],
+  1: [0.2, -1.4, 0, 0, 0, 0, 0],
+  2: [0.4, -0.4, -1.4, 0, 0, 0, 0],
 };
 
-export const INFLATED_PEER_SHIFT: PerPeriod = [0, -0.2, -0.3, -0.3, -0.3, -0.3, -0.3, -0.3];
-export const INFLATED_SELF_SHIFT: PerPeriod = [0.4, 0.9, 1.3, 1.6, 1.7, 1.8, 1.9, 2];
+export const INFLATED_PEER_SHIFT: PerPeriod = [0, -0.2, -0.3, -0.3, -0.3, -0.3, -0.3];
+export const INFLATED_SELF_SHIFT: PerPeriod = [0.4, 0.9, 1.3, 1.6, 1.7, 1.8, 1.9];
 
 export const STEADY_PEER_SHIFT = 0.7;
 export const STEADY_SELF_SHIFT = 0.5;
 
-export const UNDERRATES_PEER_SHIFT: PerPeriod = [0.4, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3];
-export const UNDERRATES_SELF_SHIFT: PerPeriod = [-0.1, -0.6, -1.0, -1.3, -1.4, -1.5, -1.6, -1.7];
+export const UNDERRATES_PEER_SHIFT: PerPeriod = [0.4, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3];
+export const UNDERRATES_SELF_SHIFT: PerPeriod = [-0.1, -0.6, -1.0, -1.3, -1.4, -1.5, -1.6];
 
 export const DISAGREE_SELF_SHIFT = 0.3;
 
 export const NEW_JOINER_SELF_SHIFT = 0.3;
 /** Peer shift of the new joiner by the first period `J` in which they are present (0 or 1). */
 export const NEW_JOINER_PEER_SHIFT: Readonly<Record<0 | 1, PerPeriod>> = {
-  0: [-0.4, 0, 0, 0, 0, 0, 0, 0],
-  1: [0.1, -0.4, 0, 0, 0, 0, 0, 0],
+  0: [-0.4, 0, 0, 0, 0, 0, 0],
+  1: [0.1, -0.4, 0, 0, 0, 0, 0],
 };
 
 /** Team dip: the whole team goes down at `kd` (1 or 2) and is half back the period after. */

@@ -88,10 +88,10 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it('with 5 teams: 8 Closed and 1 Open, each with the teams of its period', async () => {
+  it('with 5 teams: 7 Closed and 1 Open, each with the teams of its period', async () => {
     const { result, set } = await run(FIVE);
     // 21 distinct people: 20 of the cap, and the 4 per team minimum fills it, plus the loader.
-    expect(result).toEqual({ ok: true, value: { reviewsCreated: 9, peopleCount: 21 } });
+    expect(result).toEqual({ ok: true, value: { reviewsCreated: 8, peopleCount: 21 } });
     const teamsOf = (reviewId: string) =>
       [...new Set(set.participants.filter((p) => p.reviewId === reviewId).map((p) => p.teamId))]
         .sort()
@@ -99,30 +99,25 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
     const closed = closedOf(set);
     expect(closed.map((r) => r.teamIds.join())).toEqual([
       ...Array<string>(4).fill('t1,t2,t3,t4,t5'),
-      't1',
       ...Array<string>(3).fill('t2,t3,t4,t5'),
     ]);
     for (const review of closed) expect(teamsOf(review.id)).toBe(review.teamIds.join());
     expect(set.reviews.find((r) => r.status === 'OPEN')!.teamIds).toHaveLength(5);
   });
 
-  it('names every Closed review with the label of its period, the annual one included', async () => {
+  it('names every Closed review with the label of its period, with no annual one', async () => {
     const { set } = await run(FIVE);
     const closed = closedOf(set);
     expect(closed.map((r) => r.name)).toEqual(
       labelReviewPeriods(closed).map(({ label }) => `Sample – ${label}`),
     );
-    expect(closed[4]).toMatchObject({
-      name: 'Sample – Year 2025',
-      periodFrom: '2025-01-01',
-      periodTo: '2025-12-31',
-    });
+    expect(closed.some((review) => review.name.startsWith('Sample – Year'))).toBe(false);
   });
 
   it('keeps every window inside its period and over, also early in a year', async () => {
     for (const today of [TODAY, '2027-01-01T08:00:00.000Z', '2027-04-02T08:00:00.000Z']) {
       const { set } = await run(FIVE, 1, today);
-      expect(closedOf(set)).toHaveLength(8);
+      expect(closedOf(set)).toHaveLength(7);
       for (const review of closedOf(set)) {
         expect(review.windowOpens >= review.periodFrom).toBe(true);
         expect(review.windowCloses < review.periodTo).toBe(true);
@@ -131,29 +126,25 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
     }
   });
 
-  it('with one team: the year and the 4 current quarters', async () => {
+  it('with one team: the 4 current quarters', async () => {
     const { result, set } = await run({ t1: names('a', 6) });
-    expect(result.ok && result.value.reviewsCreated).toBe(6);
-    expect(closedOf(set).map((r) => r.periodFrom)).toContain('2025-01-01');
+    expect(result.ok && result.value.reviewsCreated).toBe(5);
+    expect(closedOf(set)).toHaveLength(4);
   });
 
   it('leaves out the reviews whose teams have fewer than 4 people', async () => {
-    // The loader joins team 1: 3 + 1 make the year; team 2 alone has the older quarters.
+    // Team 2 alone has the older quarters.
     const enough = await run({ t1: names('a', 3), t2: names('b', 5) });
-    expect(enough.result.ok && enough.result.value.reviewsCreated).toBe(9);
+    expect(enough.result.ok && enough.result.value.reviewsCreated).toBe(8);
     // Team 2 is too small for the older quarters.
     const smallRest = await run({ t1: names('a', 8), t2: names('b', 2) });
-    expect(smallRest.result.ok && smallRest.result.value.reviewsCreated).toBe(6);
-    expect(closedOf(smallRest.set).map((r) => r.teamIds.join())).toEqual([
-      ...Array<string>(4).fill('t1,t2'),
-      't1',
-    ]);
-    // The first team is too small for the year: another team takes it.
+    expect(smallRest.result.ok && smallRest.result.value.reviewsCreated).toBe(5);
+    expect(closedOf(smallRest.set).map((r) => r.teamIds.join())).toEqual(
+      Array<string>(4).fill('t1,t2'),
+    );
+    // A small first team only affects the current quarters, which have every team.
     const smallFirst = await run({ t1: names('a', 2), t2: names('b', 6) });
-    expect(smallFirst.result.ok && smallFirst.result.value.reviewsCreated).toBe(6);
-    expect(closedOf(smallFirst.set).find((r) => r.periodFrom === '2025-01-01')?.teamIds).toEqual([
-      't2',
-    ]);
+    expect(smallFirst.result.ok && smallFirst.result.value.reviewsCreated).toBe(8);
   });
 
   it.each([TODAY, EARLY])(
@@ -190,7 +181,7 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
   it.each([TODAY, EARLY])(
     'over many loads the average rises and the Self-Peers gap closes (%s)',
     async (today) => {
-      const totals = Array.from({ length: 8 }, () => ({ average: 0, gap: 0 }));
+      const totals = Array.from({ length: 7 }, () => ({ average: 0, gap: 0 }));
       for (const seed of SEEDS) {
         const { set } = await run(FIVE, seed, today);
         closedOf(set).forEach((review, index) => {
@@ -199,8 +190,8 @@ describe('addSampleData calendar (D-07, 2026-12-14)', () => {
           totals[index]!.gap += stats.gap / SEEDS.length;
         });
       }
-      expect(totals[0]!.average - totals[7]!.average).toBeGreaterThan(0.2);
-      expect(totals[7]!.gap).toBeGreaterThan(totals[0]!.gap);
+      expect(totals[0]!.average - totals[6]!.average).toBeGreaterThan(0.2);
+      expect(totals[6]!.gap).toBeGreaterThan(totals[0]!.gap);
     },
   );
 });
