@@ -18,7 +18,8 @@ const MIN_BAR_HEIGHT = 3;
 const styles = cssMap({
   row: { display: 'flex', alignItems: 'flex-start', gap: token('space.100') },
   column: { flexGrow: 1, flexBasis: '0%', minWidth: '0px' },
-  caption: { textAlign: 'center', whiteSpace: 'nowrap' },
+  // A narrow column breaks `Q4 '26 (2)` before the suffix instead of overlapping its neighbour.
+  caption: { textAlign: 'center', overflowWrap: 'anywhere' },
 });
 
 export interface MiniBarsProps {

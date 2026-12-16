@@ -1,14 +1,12 @@
-import { formatPeriodRange } from './formatPeriodRange';
-
 export interface PeriodToLabel {
   readonly periodFrom: string;
   readonly periodTo: string;
 }
 
 export interface PeriodLabels {
-  /** `Q4 2026`, `Year 2025` or, for a repeated quarter, the month range. Unique in the list. */
+  /** `Q4 2026` or `Year 2025`, with ` (1)`, ` (2)` when repeated. Unique in the list. */
   readonly label: string;
-  /** `Q4 '26`, `2025` or `Jul–Oct '26`: always with the year. Unique in the list. */
+  /** `Q4 '26` or `2025`, with the same suffix: always with the year. Unique in the list. */
   readonly shortLabel: string;
 }
 
@@ -42,13 +40,6 @@ const quarterOf = (period: PeriodToLabel): Core => {
   return { text, short: shortenYear(text) };
 };
 
-/** A range across two years carries both and is never shortened. */
-const rangeOf = (period: PeriodToLabel): Core => {
-  const text = formatPeriodRange(period.periodFrom, period.periodTo);
-  const crossesYear = yearOf(period.periodFrom) !== yearOf(period.periodTo);
-  return { text, short: crossesYear ? text : shortenYear(text) };
-};
-
 const countBy = (values: readonly string[]): ReadonlyMap<string, number> => {
   const counts = new Map<string, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
@@ -60,18 +51,11 @@ const countBy = (values: readonly string[]): ReadonlyMap<string, number> => {
  * `Insights across reviews`, so both always agree (D-07 point 15):
  * 1. A period of 330 days or more is a year: `Year 2025`, the year of `periodTo` (UTC).
  * 2. Otherwise the calendar quarter of `periodTo`: `Q4 2026`.
- * 3. Only periods that would repeat a quarter use the month range instead (`Jul–Oct 2026`).
- * 4. Whatever still repeats gets ` (1)`, ` (2)`... in the order received.
+ * 3. Whatever repeats gets ` (1)`, ` (2)`... in the order received. Every label keeps the same
+ *    short form, so the charts never mix quarters and month ranges (user, 2026-12-16).
  */
 export const labelReviewPeriods = (periods: readonly PeriodToLabel[]): readonly PeriodLabels[] => {
-  const firstChoices = periods.map((period) =>
-    isAnnual(period) ? annualOf(period) : quarterOf(period),
-  );
-  const firstCounts = countBy(firstChoices.map((core) => core.text));
-  const cores = periods.map((period, index) => {
-    const first = firstChoices[index] as Core;
-    return !isAnnual(period) && (firstCounts.get(first.text) ?? 0) > 1 ? rangeOf(period) : first;
-  });
+  const cores = periods.map((period) => (isAnnual(period) ? annualOf(period) : quarterOf(period)));
 
   const coreCounts = countBy(cores.map((core) => core.text));
   const seen = new Map<string, number>();
