@@ -1,8 +1,8 @@
 # Technical specification and task breakdown — Fairview
 
-> **Status (2026-12-08):** `FV-0`…`FV-6`, `FV-8` and `FV-9` implemented and deployed in `david-dev`; `FV-7` (seed data, install link and video) in progress. The status of each slice is in [`SLICES.md`](SLICES.md) and what is missing is in [`PENDING.md`](PENDING.md). The sections below describe the original design and may not reflect later decisions; where they differ, [`DECISIONS.md`](DECISIONS.md) and the Definition prevail.
+> **Status (2026-12-16):** `FV-0`…`FV-6`, `FV-8`, `FV-9` and `FV-10` implemented and deployed in `david-dev`; `FV-7` in progress (sample data and install link done, video missing). The status of each slice is in [`SLICES.md`](SLICES.md) and what is missing is in [`PENDING.md`](PENDING.md). The sections below describe the original design and may not reflect later decisions; where they differ, [`DECISIONS.md`](DECISIONS.md) and the Definition prevail.
 >
-> **Sources of truth:** [functional Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) (scope, rules, screens, criteria, data model), [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26), [Brand image and logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo), [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) and their [local copy in `docs/wireframes`](wireframes/README.md), [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals) and their images in [`docs/wireframes/v2`](wireframes/v2/README.md), [`SLICES.md`](SLICES.md), [`DECISIONS.md`](DECISIONS.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
+> **Sources of truth:** [functional Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) (scope, rules, screens, criteria, data model), [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26), [Brand image and logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo), [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv), [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals), [`SLICES.md`](SLICES.md), [`DECISIONS.md`](DECISIONS.md) and [`ARCHITECTURE.md`](ARCHITECTURE.md).
 >
 > **Golden rule:** do not invent fields, states, screens, UI texts or rules. If something is missing, write `TODO(D-xx)` with a link to `DECISIONS.md` and ask. The UI is in English and the texts are copied from the Definition/wireframes.
 
@@ -189,8 +189,8 @@ No way back. When opening from the list: Draft → People tab (editable); Open/C
 ### 5.5 Anonymity
 
 - Labels `Peer A`, `Peer B`, `Peer C` stable per person, random order per person.
-- A person's peer ratings and comments only if **3 of 3** have answered; otherwise a hidden-data message (exact text not yet legible in [`05-person-answers.png`](wireframes/05-person-answers.png): **do not invent**).
-- Team or project aggregates only with **≥3 people**. The wireframe [`04-insights-open.png`](wireframes/04-insights-open.png) states: `Aggregated data only. Groups under 3 people are hidden. No rankings.`
+- A person's peer ratings and comments only if **3 of 3** have answered; otherwise a hidden-data message (exact text not yet legible in wireframe `05-person-answers`: **do not invent**).
+- Team or project aggregates only with **≥3 people**. The wireframe `04-insights-open` states: `Aggregated data only. Groups under 3 people are hidden. No rankings.`
 - The `accountId` of the author of a peer answer **never** appears in the API or the UI (except the person themselves in `My reviews`).
 
 ### 5.6 Rovo
@@ -211,18 +211,18 @@ The guardrails prompt is already in `manifest.yml`. The actions are added in FV-
 
 ## 6. Navigation and screens (texts in English)
 
-### 6.0 Local copy of the wireframes
+### 6.0 Texts in the wireframes
 
-The 7 PNGs are in [`docs/wireframes/`](wireframes/README.md) with an OCR transcription next to them. The screens redesigned in [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (Insights of a review, general Insights, Pending reviews, logo and illustration) are in [`docs/wireframes/v2/`](wireframes/v2/README.md) and prevail over v1. The following table collects the texts that can already be read in them; **the PNG prevails** and the OCR may have errors.
+The 7 wireframes are in the [Wireframes artifact](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv); the local copy was removed from the repository on 2026-12-16. The screens redesigned in [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (Insights of a review, general Insights, Pending reviews, logo and illustration) prevail over v1. The following table collects the texts read from them by OCR; **the wireframe prevails** and the OCR may have errors.
 
 | Wireframe | Visible texts |
 | --- | --- |
-| [`02-new-review-wizard`](wireframes/02-new-review-wizard.png) | `New performance review`, `Review name`, `Teams to review`, `Period under review`, `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`, `Review window`, `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.`, `From`, `To`, `Opens`, `Closes`, `Review rules` |
-| [`03-review-detail-draft`](wireframes/03-review-detail-draft.png) | `Launch email each person their self-review, plus one for every peer review they were assigned.`, `Reviews completed`, `Self-reviews`, `Peer reviews`, `Ratings with evidence`, `Person`, `Manager`, `Peers from Teamwork Graph`, `Showing 5 of 24 people` |
-| [`04-insights-open`](wireframes/04-insights-open.png) | `Aggregated data only. Groups under 3 people are hidden. No rankings.`, `All teams`, `All projects`, `Ratings by person`, `Peer rating distribution`, `Recurring themes in comments`, `Projects and clients`, `Potential context issue`, `Reviewer calibration`, `Visible to HR only`, `Average given`, `vs. other reviews`, `With evidence` |
-| [`05-person-answers`](wireframes/05-person-answers.png) | `Review of Lucia Martin`, `You review as: Peer`, `Anonymous to Lucia`, `Back to insights`, `Self average`, `Peers average`, `Gap`, `Ratings with evidence`, chips `Self` / `Peer A` / `Peer B` / `Peer C`, `Summary by Rovo`, `Strengths`, `Where to grow`, `Context` |
-| [`06-my-reviews`](wireframes/06-my-reviews.png) | `Your work from Jul 1 - Dec 31, 2026 - answer by Jan 15, 2027`, `Self-review`, `About you - evidence optional`, `Peer review - anonymous`, `Not started`, `2 of 5 answered`, `Continue`, `Start`, `My results`, `Review`, `Self`, `Peers avg`, `Evidence`, `View` |
-| [`07-peer-answer-form`](wireframes/07-peer-answer-form.png) | `Question 1 of 5`, `Execution`, `Delivers quality work on time`, `Think about what Lucia delivered in this period: quality, deadlines and how reliable her work was for others.`, `Your rating`, `Far below`, `Far above`, `Comment`, `Suggested by Rovo from Teamwork Graph`, `Evidence for this question`, `Tick what supports your rating. Open items in a new tab to check.`, `+ Add evidence by link`, `Previous`, `Save & continue`. Green confirmation (partial OCR): `... needs evidence. 2 items attached — you can submit this answer.` |
+| `02-new-review-wizard` | `New performance review`, `Review name`, `Teams to review`, `Period under review`, `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`, `Review window`, `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.`, `From`, `To`, `Opens`, `Closes`, `Review rules` |
+| `03-review-detail-draft` | `Launch email each person their self-review, plus one for every peer review they were assigned.`, `Reviews completed`, `Self-reviews`, `Peer reviews`, `Ratings with evidence`, `Person`, `Manager`, `Peers from Teamwork Graph`, `Showing 5 of 24 people` |
+| `04-insights-open` | `Aggregated data only. Groups under 3 people are hidden. No rankings.`, `All teams`, `All projects`, `Ratings by person`, `Peer rating distribution`, `Recurring themes in comments`, `Projects and clients`, `Potential context issue`, `Reviewer calibration`, `Visible to HR only`, `Average given`, `vs. other reviews`, `With evidence` |
+| `05-person-answers` | `Review of Lucia Martin`, `You review as: Peer`, `Anonymous to Lucia`, `Back to insights`, `Self average`, `Peers average`, `Gap`, `Ratings with evidence`, chips `Self` / `Peer A` / `Peer B` / `Peer C`, `Summary by Rovo`, `Strengths`, `Where to grow`, `Context` |
+| `06-my-reviews` | `Your work from Jul 1 - Dec 31, 2026 - answer by Jan 15, 2027`, `Self-review`, `About you - evidence optional`, `Peer review - anonymous`, `Not started`, `2 of 5 answered`, `Continue`, `Start`, `My results`, `Review`, `Self`, `Peers avg`, `Evidence`, `View` |
+| `07-peer-answer-form` | `Question 1 of 5`, `Execution`, `Delivers quality work on time`, `Think about what Lucia delivered in this period: quality, deadlines and how reliable her work was for others.`, `Your rating`, `Far below`, `Far above`, `Comment`, `Suggested by Rovo from Teamwork Graph`, `Evidence for this question`, `Tick what supports your rating. Open items in a new tab to check.`, `+ Add evidence by link`, `Previous`, `Save & continue`. Green confirmation (partial OCR): `... needs evidence. 2 items attached — you can submit this answer.` |
 
 ### 6.1 Navigation
 

@@ -4,15 +4,17 @@ The backend is no longer organized in global layers (`src/backend/...`). The fir
 
 ```text
 src/
-├── shared/                 # cross-cutting: types, Result, SQL migration, health resolver
-├── identity/               # current user and roles
+├── app/                    # resolvers.ts: the single resolver entry point for the UI
+├── shared/                 # cross-cutting: types, Result, SQL migration, Teamwork Graph client, health resolver
+├── identity/               # current user, roles and HR admin settings
 ├── review/                 # Review + Question
-├── participant/            # Participant, manager and team
+├── participant/            # Participant, manager and teams from Teamwork Graph
 ├── assignment/             # SELF/PEER assignments and collaboration signals
 ├── answer/                 # Answer and the 1–5 scale
 ├── evidence/               # Evidence and evidence validation on 1/5
-├── insight/                # aggregates, 3/3 and ≥3 thresholds, PersonSummary
-└── rovo/                   # RovoGateway, prompts and actions
+├── insight/                # aggregates, 3/3 and ≥3 thresholds, summaries, closing
+├── rovo/                   # evidence sources, Forge LLM gateways and Rovo actions
+└── sample/                 # sample data (Settings → Add sample data, D-07)
 ```
 
 ## Structure inside each entity
@@ -36,4 +38,4 @@ src/<entity>/
 - Shared types live in `src/shared/types`. Entities re-export them so the domain has names of its own.
 - SQL migrations are cross-cutting and live in `src/shared/infrastructure/sql`.
 
-Empty directories with `.gitkeep` are the planned entry points for FV-1…FV-7. No use cases are invented until the corresponding slice is active.
+How the entities use the Teamwork Graph and Forge LLM is described in [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).

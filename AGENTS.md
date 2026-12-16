@@ -10,9 +10,11 @@
 | [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26)                                                        | Original idea, context and the form attachment.                                                                                |
 | [Functional Definition (Definición)](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n) | MVP scope, business rules, screens, acceptance criteria, data model, guide to developing with AI. **Mandatory**.               |
 | [Brand image and logo (Imagen de marca y logo)](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo) | Colors, teal/amber/violet semantics, typography, logo.                                                    |
-| [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) and `docs/wireframes/`                              | Source of the English UI copy and visual reference; the 7 PNGs are in the repo, with an approximate OCR transcription.         |
-| [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals) and `docs/wireframes/v2/` | Design, UX and copy changes made after the Definition, chart colors (block 10), logo and illustrations; on the screens they cover, they override the v1 wireframes. |
-| [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2), its Figma and `docs/wireframes/v3/` | Second round of design, UX and copy (Elena Bastida). Where they apply, they override Propuestas de mejora and v2, with the exceptions listed in `DECISIONS.md` ("Improvements v2"). |
+| [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) | Source of the English UI copy and visual reference (7 screens). Their texts are transcribed in `docs/SPECIFICATION.md` §6.0. |
+| [Propuestas de mejora](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/12582913/Propuestas+de+mejora) (improvement proposals) | Design, UX and copy changes made after the Definition, chart colors (block 10), logo and illustrations; on the screens they cover, they override the v1 wireframes. |
+| [Improvements v2](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/19628033/Improvements+v2) and its Figma | Second round of design, UX and copy (Elena Bastida). Where they apply, they override Propuestas de mejora, with the exceptions listed in `DECISIONS.md` ("Improvements v2"). |
+| [Improvements v3](https://one-atlas-aklz.atlassian.net/wiki/spaces/FVD/pages/22085636/Improvements+v3) | Third round (Leo Díaz, 2026-12-14), with screenshots of the current app. Where it applies, it overrides Improvements v2; decisions in `DECISIONS.md` ("Improvements v3 and meeting"). |
+| `docs/ARCHITECTURE.md` | Layers, Teamwork Graph, Forge LLM, Rovo, Forge SQL and runtime limits. |
 | `docs/SPECIFICATION.md`                                                                                             | Detailed specification, contracts and task breakdown per slice.                                                                |
 | `docs/SLICES.md`                                                                                                    | Agreed vertical split and build order.                                                                                         |
 | `docs/DECISIONS.md`                                                                                                 | Open decisions; never resolve them by inventing.                                                                               |
@@ -52,7 +54,9 @@
 - The only UI Kit exception (D-20, 2026-12-01): the `global:ui` shell in `static/shell/`, which only renders the native menu and the `Frame` hosting the Custom UI. It has its own `package.json`; it contains no screens or business rules, and calls `getCurrentUser` directly for the menu.
 - **Atlassian Design System / Atlaskit** for every component. No other UI libraries.
 - **Forge SQL** for persistence. MySQL-compatible, ANSI SQL, no foreign keys.
-- **Rovo Agent** (`rovo:agent`) for suggestions and summaries; actions added in FV-6.
+- **Teamwork Graph** as the source of teams, collaboration signals and evidence; always read as the current user.
+- **Forge LLM** (`llm` module, Claude) to pick evidence, write summaries and themes, and draft questions; its output is validated in the backend.
+- **Rovo agent** (`rovo:agent`) with three actions: `suggest-evidence`, `get-person-summary`, `get-review-themes`.
 - Jest + ts-jest for tests; ESLint flat config + Prettier.
 
 ## 4. Hexagonal architecture
@@ -63,15 +67,17 @@ The backend does **not** use `src/backend/...`. The first folder inside `src/` i
 
 ```text
 src/
-├── shared/                 # cross-cutting: types, Result, SQL migration, health resolver
-├── identity/               # current user and roles
+├── app/                    # resolvers.ts: the single resolver entry point for the UI
+├── shared/                 # cross-cutting: types, Result, SQL migration, Teamwork Graph client, health resolver
+├── identity/               # current user, roles and HR admin settings
 ├── review/                 # Review + Question
-├── participant/            # Participant, manager and team
-├── assignment/             # SELF/PEER and Teamwork Graph signals
+├── participant/            # Participant, manager and teams from Teamwork Graph
+├── assignment/             # SELF/PEER assignments and collaboration signals
 ├── answer/                 # Answer and the 1–5 scale
 ├── evidence/               # Evidence and its validation on scores 1/5
-├── insight/                # aggregates, 3/3 and ≥3 thresholds, PersonSummary
-└── rovo/                   # RovoGateway, prompts and actions
+├── insight/                # aggregates, 3/3 and ≥3 thresholds, summaries, closing
+├── rovo/                   # evidence sources, Forge LLM gateways and Rovo actions
+└── sample/                 # sample data (Settings → Add sample data, D-07)
 
 src/<entity>/
 ├── domain/
@@ -171,18 +177,19 @@ npm install
 npm run typecheck
 npm run lint
 npm test
-npm run validate            # includes the frontend validate
+npm run validate            # includes the frontend validate and the shell typecheck
 
-# frontend: dependencies and bundle
+# frontend and shell: dependencies and bundle
 npm --prefix static/frontend install
+npm --prefix static/shell install
 npm --prefix static/frontend run dev
 npm run build:frontend      # generates static/frontend/build
 
 # Forge
 forge lint
-forge deploy -e development
-forge install --demo-site --product jira
-forge tunnel
+forge deploy -e david-dev   # development environment of this project
+forge install --product jira -e david-dev
+forge tunnel -e david-dev
 ```
 
 ## 11. MCP usage

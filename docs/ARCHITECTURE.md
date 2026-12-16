@@ -20,15 +20,17 @@ The backend does **not** use `src/backend/...`. The first folder inside `src/` i
 
 ```text
 src/
-├── shared/                 # cross-cutting: types, Result, SQL migration, health resolver
-├── identity/               # current user and roles
+├── app/                    # resolvers.ts: the single resolver entry point for the UI
+├── shared/                 # cross-cutting: types, Result, SQL migration, Teamwork Graph client, health resolver
+├── identity/               # current user, roles and HR admin settings
 ├── review/                 # Review + Question
-├── participant/            # Participant, manager and team
+├── participant/            # Participant, manager and teams from Teamwork Graph
 ├── assignment/             # SELF/PEER assignments and collaboration signals
 ├── answer/                 # Answer and the 1–5 scale
 ├── evidence/               # Evidence and validation on 1/5 ratings
-├── insight/                # aggregates, 3/3 and ≥3 thresholds, PersonSummary
-└── rovo/                   # RovoGateway, prompts and actions
+├── insight/                # aggregates, 3/3 and ≥3 thresholds, summaries, closing
+├── rovo/                   # evidence sources, Forge LLM gateways and Rovo actions
+└── sample/                 # sample data (Settings → Add sample data, D-07)
 ```
 
 Inside each entity:
@@ -52,16 +54,21 @@ src/<entity>/
 | Resolvers      | `<entity>/resolvers`                    | Validate payload, check permissions, call the use case, return `Result` | Computing averages, anonymizing, running SQL directly |
 | Cross-cutting  | `src/shared`                            | DTOs, `Result`, SQL migration, `health` resolver                        | Rules of a specific entity                            |
 
-Planned use case names (created when the slice is active): `createDraftReview.ts`, `assignPeers.ts`, `validateEvidence.ts`, `anonymizePeerAnswers.ts`, `aggregateReview.ts`, `closeReview.ts`.
+Use cases are named with a verb, for example `assignPeers.ts`, `anonymizePeerAnswers.ts`, `aggregateReview.ts`, `closeReview.ts` or `suggestEvidence.ts`.
 
-### Initial ports
+### Main ports
 
-| Port                   | Entity       | Contract                                        |
-| ---------------------- | ------------ | ----------------------------------------------- |
-| `ReviewRepository`     | `review`     | `listReviews`, `getReview`, `saveDraft`         |
-| `TeamworkGraphGateway` | `assignment` | `findCollaborators` with signals for the period |
-| `RovoGateway`          | `rovo`       | `suggestEvidence`, `summarizePerson`            |
-| `IdentityProvider`     | `identity`   | `getCurrentUser`                                |
+Each entity declares its ports in `domain/ports.ts`. The ones that hide external services:
+
+| Port                                                          | Entity             | Implemented with                                            |
+| ------------------------------------------------------------- | ------------------ | ----------------------------------------------------------- |
+| `TeamDirectoryGateway`                                        | `participant`      | Teamwork Graph (teams and members)                          |
+| `CollaborationSignalsGateway`                                 | `assignment`       | Teamwork Graph (collaboration signals in the period)        |
+| `RovoEvidenceGateway`                                         | `rovo`             | Teamwork Graph evidence sources + Forge LLM (pick evidence) |
+| `RovoInsightsGateway`                                         | `insight` / `rovo` | Forge LLM (person summaries and comment themes)             |
+| `RovoAuthoringGateway`                                        | `rovo`             | Forge LLM (draft review questions)                          |
+| `IdentityProvider`                                            | `identity`         | Jira REST (current user, groups, `ADMINISTER` permission)   |
+| `ReviewRepository`, `AnswerRepository`, `EvidenceRepository`… | each entity        | Forge SQL                                                   |
 
 ### Resolver rules
 
@@ -78,17 +85,24 @@ The `health` resolver is cross-cutting and lives in `src/shared/resolvers/health
 
 ## Forge SQL
 
-One database per installation. The DDL is in `src/shared/infrastructure/sql` because it spans all entities. Tables that map the Definition's data model:
+One database per installation. The DDL is in `src/shared/infrastructure/sql` because it spans all entities. Tables (the first seven map the Definition's data model):
 
-| Table              | PK                        | Main columns                                                                                                                               |
-| ------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reviews`          | `id`                      | `name`, `status`, `period_from`, `period_to`, `window_opens`, `window_closes`, `team_ids` (JSON), `created_by`, `launched_at`, `closed_at` |
-| `questions`        | `id`                      | `review_id`, `order_index` (model: `order`), `title`, `help_text`, `competency`, `scale_min`, `scale_max`                                  |
-| `participants`     | `review_id`, `account_id` | `team_id`, `manager_account_id`                                                                                                            |
-| `assignments`      | `id`                      | `review_id`, `reviewee_id`, `reviewer_id`, `type`, `peer_label`, `collaboration_score`, `reason`, `status`, `removed_at`                   |
-| `answers`          | `id`                      | `assignment_id`, `question_id`, `rating`, `comment`, `updated_at`                                                                          |
-| `evidence`         | `id`                      | `answer_id`, `type`, `external_id`, `title`, `url`, `suggested_by_rovo`                                                                    |
-| `person_summaries` | `review_id`, `account_id` | `strengths`, `where_to_grow`, `context`, `generated_at`                                                                                    |
+| Table                   | PK                            | Main columns                                                                                                                               |
+| ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reviews`               | `id`                          | `name`, `status`, `period_from`, `period_to`, `window_opens`, `window_closes`, `team_ids` (JSON), `created_by`, `launched_at`, `closed_at` |
+| `questions`             | `id`                          | `review_id`, `order_index` (model: `order`), `title`, `help_text`, `competency`, `scale_min`, `scale_max`                                  |
+| `participants`          | `review_id`, `account_id`     | `team_id`, `manager_account_id`                                                                                                            |
+| `assignments`           | `id`                          | `review_id`, `reviewee_id`, `reviewer_id`, `type`, `peer_label`, `collaboration_score`, `reason`, `status`, `removed_at`                   |
+| `answers`               | `id`                          | `assignment_id`, `question_id`, `rating`, `comment`, `updated_at`                                                                          |
+| `evidence`              | `id`                          | `answer_id`, `type`, `external_id`, `title`, `url`, `suggested_by_rovo`                                                                    |
+| `person_summaries`      | `review_id`, `account_id`     | `strengths`, `where_to_grow`, `context`, `generated_at`                                                                                    |
+| `review_themes`         | `review_id`                   | `themes` (JSON), `generated_at`                                                                                                            |
+| `cross_period_themes`   | `cache_key`                   | `themes` (JSON), `generated_at`                                                                                                            |
+| `evidence_collection`   | reviewer, reviewee and period | `payload` (JSON), `fetched_at`, `fresh_for_ms`                                                                                             |
+| `closed_review_notices` | `account_id`, `review_id`     | `seen_at`                                                                                                                                  |
+| `app_config`            | `config_key`                  | `config_value` (HR admin groups)                                                                                                           |
+
+`reviews` also has `is_sample`, which marks sample data (D-07).
 
 Constraints confirmed with the Forge MCP:
 
@@ -199,7 +213,20 @@ Summaries run in the `fairview-summaries` queue (`consumer`), which is filled wh
 
 ## Rovo
 
-`rovo:agent` with a guardrails prompt in `manifest.yml`. The actions (`action` modules) will be added in FV-6 and will always go through `RovoGateway` in `src/rovo`. The agent has no automatic access to data from other apps: the app's compatibility must include the products whose data is needed.
+The `rovo:agent` module (`fairview-agent`) has a guardrails prompt in `manifest.yml`: no ratings, rankings or authors, only what its actions return, and titles and comments are treated as data. It has three `action` modules, each with its own Forge function:
+
+| Action               | Function                  | Handler                                        | What it returns                                                                                                              |
+| -------------------- | ------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `suggest-evidence`   | `fairview-suggest-action` | `src/rovo/resolvers/suggestEvidenceAction.ts`  | Evidence for one of the user's pending questions, from the same pipeline as the form (Teamwork Graph collection + Forge LLM) |
+| `get-person-summary` | `fairview-summary-action` | `src/rovo/resolvers/getPersonSummaryAction.ts` | The stored summary of a reviewed person the user may see                                                                     |
+| `get-review-themes`  | `fairview-themes-action`  | `src/rovo/resolvers/getReviewThemesAction.ts`  | Comment themes and project signals of a review                                                                               |
+
+Rules shared by the three actions:
+
+- The user comes from the invocation context (`resolveActionViewer.ts`); inputs are optional (`readActionInput.ts`). When several reviews, questions or people match, the action returns the list to choose from (`selectSuggestionTarget.ts`, `listVisibleReviews.ts`) instead of picking one.
+- Permissions follow the same rule as the UI: participants see their own tasks, managers their reports, HR admins everything. `get-person-summary` and `get-review-themes` never read sample reviews; in `suggest-evidence`, a sample review only counts for whoever loaded it (D-07).
+- The output never carries `accountId`, `assignmentId` or peer authors; people are identified by `personKey`.
+- The agent has no automatic access to data from other apps: the app's compatibility must include the products whose data is needed.
 
 ## Runtime limits
 

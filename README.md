@@ -269,7 +269,6 @@ For a full end-to-end run with real people (create → assign → launch → ans
 | **Teamwork Graph** (Best Teamwork Graph integration) | It is the core of the app. Teams, peer assignment and evidence from five products all come from the graph. See [The Teamwork Graph at the core](#the-teamwork-graph-at-the-core)                       |
 | **Rovo agent** (Best Agents)                         | Three actions that bring evidence, summaries and themes into Rovo chat, with permissions checked in the backend and guardrails that forbid ratings and rankings. See [The Rovo agent](#the-rovo-agent) |
 | **Forge LLM**                                        | Picks evidence, summarizes and drafts questions, and the backend checks every answer before anyone sees it. See [Forge LLM](#forge-llm-reading-the-evidence)                                           |
-| **Design**                                           | Atlassian Design System throughout, following the wireframes in [`docs/wireframes/`](docs/wireframes/README.md)                                                                                        |
 | **Engineering**                                      | Hexagonal backend, 1,500+ tests and no egress. The technical detail is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                                                               |
 
 The quickest path: install the app, go to `Settings` → `Add sample data`, open a peer review in `Pending reviews` to see the Teamwork Graph evidence, then look at `Insights` and the Rovo agent.
@@ -387,7 +386,6 @@ Measured on 2026-12-16.
 | [`docs/PENDING.md`](docs/PENDING.md)             | What is left                                                   |
 | [`docs/DEMO.md`](docs/DEMO.md)                   | How to access the app, verification and video script           |
 | [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Environment setup and troubleshooting                          |
-| [`docs/wireframes/`](docs/wireframes/README.md)  | Wireframes v1–v4 (later versions override earlier ones)        |
 
 ---
 

@@ -42,7 +42,7 @@ npx forge logs -e david-dev -f fairview-resolver -g -n 20
 
 ## Demo video script (under 5 minutes)
 
-Deliverable: install link + video of under 5 minutes, before 2026-12-22 12:00 PST. The link comes out after `forge deploy -e production` (task D3, pending). Planned script duration: **4:35**. The narration is in English; in the tables, whatever is written in `code` is literal UI text or `manifest.yml` names.
+Deliverable: install link + video of under 5 minutes, before 2026-12-22 12:00 PST. The `production` install link is in [`README.md`](../README.md#install-it-on-your-site). Planned script duration: **4:35**. The narration is in English; in the tables, whatever is written in `code` is literal UI text or `manifest.yml` names.
 
 Judging criteria (20% each) and where they show: technical implementation (scenes 2, 5, 7 and 8), design (all of them, with Atlaskit), impact (1 and 7), innovation (5 and 8), presentation (pacing and ending). Extra prizes: **Best Agents** (scene 8, `rovo:agent` + `action`) and **Best Teamwork Graph integration** (scenes 1 and 5).
 

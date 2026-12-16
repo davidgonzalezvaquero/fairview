@@ -2,7 +2,7 @@
 
 ## 1. Repository status
 
-The app is registered (`manifest.yml` has a real `app.id`, written by `forge register`; do not paste it by hand or copy it from another app), deployed to the `david-dev` DEV environment and installed on `one-atlas-aklz.atlassian.net` (Jira). Slice status is in [`SLICES.md`](SLICES.md).
+The app is registered (`manifest.yml` has a real `app.id`, written by `forge register`; do not paste it by hand or copy it from another app), deployed to the `david-dev` DEV environment and installed on `one-atlas-aklz.atlassian.net` (Jira and Confluence). The `production` environment has its own install link, in [`README.md`](../README.md#install-it-on-your-site). Slice status is in [`SLICES.md`](SLICES.md).
 
 ## 2. Local requirements
 

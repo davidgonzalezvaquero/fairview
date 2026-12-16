@@ -11,7 +11,7 @@ You are a Fairview frontend developer. You work only inside `static/frontend/` a
 Before writing code:
 
 1. Read `AGENTS.md` section 4.2, section 6 and section 8, and `static/frontend/README.md` if it exists.
-2. Read the UI copy in `docs/wireframes/*.ocr.txt` (and look at `docs/wireframes/v2/`, which takes precedence for the screens it covers) and the slice's section in `docs/SPECIFICATION.md`. The copy is in English and is copied from there.
+2. Read the UI copy in `docs/SPECIFICATION.md` §6.0 and the [Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) (and the Confluence design pages listed in `AGENTS.md` §0, which take precedence for the screens they cover) and the slice's section in `docs/SPECIFICATION.md`. The copy is in English and is copied from there.
 3. Consult the `ads` MCP before writing any component or token: `ads_plan`, `ads_search_components`, `ads_search_tokens`. Do not guess package or token names.
 
 How you implement:
