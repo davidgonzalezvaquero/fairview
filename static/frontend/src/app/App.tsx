@@ -12,7 +12,11 @@ import type { ReactElement } from 'react';
 import { ExternalLinkProvider } from '../components/ExternalLink';
 import { AppHrefProvider, useAppHref } from '../hooks/useAppHref';
 import { PageLoading } from '../components/PageLoading';
-import { NOT_READY_MESSAGE, useCurrentUser } from '../features/identity/hooks/useCurrentUser';
+import {
+  JIRA_UNAVAILABLE_TITLE,
+  NOT_READY_MESSAGE,
+  useCurrentUser,
+} from '../features/identity/hooks/useCurrentUser';
 import { PersonAnswersPage } from '../pages/PersonAnswersPage';
 import { sectionOfPath } from '../types/sectionPaths';
 import type { AppDependencies } from './dependencies';
@@ -44,7 +48,9 @@ const defaultSection = (menu: readonly MenuKey[] | undefined): MenuKey | undefin
   menu?.find((key) => ADMIN_ENTRIES.includes(key)) ?? menu?.[0];
 
 export const App = (props: AppProps): ReactElement => {
-  const { user, error, isLoading, isPreparing, retry } = useCurrentUser(props.api);
+  const { user, error, isJiraUnavailable, isLoading, isPreparing, retry } = useCurrentUser(
+    props.api,
+  );
   const person = usePersonRoute(props.navigationPort, user?.menu ?? NO_MENU);
   const { route, visit } = person;
   const appHref = useAppHref(props.navigationPort);
@@ -68,9 +74,10 @@ export const App = (props: AppProps): ReactElement => {
             )}
             {error && (
               <SectionMessage
-                appearance="error"
+                appearance={isJiraUnavailable ? 'warning' : 'error'}
+                title={isJiraUnavailable ? JIRA_UNAVAILABLE_TITLE : undefined}
                 actions={
-                  error === NOT_READY_MESSAGE
+                  error === NOT_READY_MESSAGE || isJiraUnavailable
                     ? [
                         <SectionMessageAction key="retry" onClick={retry}>
                           Try again

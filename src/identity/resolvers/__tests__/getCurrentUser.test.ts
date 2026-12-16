@@ -1,14 +1,20 @@
 import { runMigrations } from '../../../shared/infrastructure/sql/migration';
-import { jiraIdentityProvider } from '../../infrastructure/jiraIdentityProvider';
+import {
+  JiraUnavailableError,
+  jiraIdentityProvider,
+} from '../../infrastructure/jiraIdentityProvider';
 import { sqlPendingWorkRepository } from '../../../answer/infrastructure/sqlPendingWorkRepository';
 import { handler } from '../getCurrentUser';
 
 jest.mock('../../../shared/infrastructure/sql/migration', () => ({
   runMigrations: jest.fn(async () => undefined),
 }));
-jest.mock('../../infrastructure/jiraIdentityProvider', () => ({
-  jiraIdentityProvider: { getCurrentIdentity: jest.fn() },
-}));
+jest.mock('../../infrastructure/jiraIdentityProvider', () => {
+  class JiraUnavailableError extends Error {
+    readonly code = 'JIRA_HTTP_404';
+  }
+  return { JiraUnavailableError, jiraIdentityProvider: { getCurrentIdentity: jest.fn() } };
+});
 jest.mock('../../../answer/infrastructure/sqlPendingWorkRepository', () => ({
   sqlPendingWorkRepository: { countPending: jest.fn(async () => 3) },
 }));
@@ -81,6 +87,21 @@ describe('getCurrentUser resolver', () => {
     await expect(invoke()).resolves.toMatchObject({
       ok: false,
       error: { code: 'INTERNAL_ERROR' },
+    });
+  });
+
+  it('answers JIRA_UNAVAILABLE with the approved text when Jira does not answer', async () => {
+    jest.mocked(jiraIdentityProvider.getCurrentIdentity).mockRejectedValueOnce(
+      new JiraUnavailableError(),
+    );
+
+    await expect(invoke()).resolves.toEqual({
+      ok: false,
+      error: {
+        code: 'JIRA_UNAVAILABLE',
+        message:
+          'Fairview needs to be installed in Jira on this site. Ask a site admin to install it in Jira, then try again.',
+      },
     });
   });
 });

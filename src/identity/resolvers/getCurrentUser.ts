@@ -6,7 +6,7 @@ import type { EmptyRequest, GetCurrentUserResponse, Result } from '../../shared/
 import { countMyPendingReviews } from '../../answer/domain/services/countMyPendingReviews';
 import { sqlPendingWorkRepository } from '../../answer/infrastructure/sqlPendingWorkRepository';
 import { resolveCurrentUser } from '../domain/services/resolveCurrentUser';
-import { jiraIdentityProvider } from '../infrastructure/jiraIdentityProvider';
+import { JiraUnavailableError, jiraIdentityProvider } from '../infrastructure/jiraIdentityProvider';
 import { sqlAppConfigStore } from '../infrastructure/sqlAppConfigStore';
 import { sqlParticipantRoleRepository } from '../infrastructure/sqlParticipantRoleRepository';
 
@@ -42,6 +42,12 @@ resolver.define<EmptyRequest, Result<GetCurrentUserResponse>>('getCurrentUser', 
     return ok({ ...user, pendingCount: await pendingCountOf(identity.accountId) });
   } catch (error) {
     logError('getCurrentUser failed', error);
+    if (error instanceof JiraUnavailableError) {
+      return err(
+        'JIRA_UNAVAILABLE',
+        'Fairview needs to be installed in Jira on this site. Ask a site admin to install it in Jira, then try again.',
+      );
+    }
     return err('INTERNAL_ERROR', 'Unable to resolve the current user');
   }
 });

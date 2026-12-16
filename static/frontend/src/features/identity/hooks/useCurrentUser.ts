@@ -8,9 +8,14 @@ const RETRY_DELAYS_MS = [2000, 4000, 8000, 8000, 8000] as const;
 
 export const NOT_READY_MESSAGE = 'Fairview is taking longer than usual to get ready.';
 
+/** Shown when the backend answers `JIRA_UNAVAILABLE`; the text comes from the backend. */
+export const JIRA_UNAVAILABLE_TITLE = "Fairview can't reach Jira";
+
 export interface CurrentUserState {
   readonly user?: CurrentUserView;
   readonly error?: string;
+  /** Jira did not answer for this user, e.g. the app is not installed in Jira on the site. */
+  readonly isJiraUnavailable?: boolean;
   readonly isLoading: boolean;
   /** The database is still being set up after an install or upgrade: retrying. */
   readonly isPreparing: boolean;
@@ -46,7 +51,12 @@ export const useCurrentUser = (api: FairviewApi): CurrentUserState => {
             return;
           }
           if (result.error.code !== 'NOT_READY') {
-            setState({ error: result.error.message, isLoading: false, isPreparing: false });
+            setState({
+              error: result.error.message,
+              isJiraUnavailable: result.error.code === 'JIRA_UNAVAILABLE',
+              isLoading: false,
+              isPreparing: false,
+            });
             return;
           }
           const delay = RETRY_DELAYS_MS[index];

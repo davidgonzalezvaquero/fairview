@@ -25,7 +25,7 @@ Legend: 🔴 blocks delivery or the demo · 🟠 important · 🟡 minor.
 | 🟠 | **Seed data** (D-07) | Done as sample data inside the app (`Settings` → `Add sample data`; 4 Closed + 1 Open; `Add` takes 8–9 s). Creating it automatically **on install** is wanted but blocked, see §7. |
 | ✅ | **Persisted teams query on another site** (D-06) | Checked 2026-12-15 on `david-deiser-market` (clean site, production): New review → People lists its only team, `Prueba` (1 person). The persisted query is registered per app, not per site, so it works there. |
 | ✅ | **HR admin on a clean installation** (D-06) | Checked 2026-12-15 on `david-deiser-market` through the install link: the Jira administrator gets the Admin menu (Insights, Performance reviews, Settings). |
-| 🟠 | **Install link** | Tested 2026-12-15 on `david-deiser-market` (production, version 2): the first Jira install failed, the second worked, and the app loads. Still to do: deploy the latest version to `production` before the final link, and give a clear message when Jira is not installed (today: "Unable to resolve the current user"). |
+| 🟠 | **Install link** | Tested 2026-12-15 on `david-deiser-market` (production, version 2): the first Jira install failed, the second worked, and the app loads. Latest version deployed to `production` (2.2.0, 2026-12-16, `49a547e`). Clear message when Jira does not answer, done 2026-12-16 (copy approved by the user): `getCurrentUser` returns `JIRA_UNAVAILABLE` and the app shows a warning `Fairview can't reach Jira` · `Fairview needs to be installed in Jira on this site. Ask a site admin to install it in Jira, then try again.` with `Try again`; the log keeps only the HTTP status (`JIRA_HTTP_<status>` or `JIRA_REQUEST_FAILED`). Not seen on screen: it needs a site where the app is not installed in Jira. |
 | 🟡 | **Video < 5 min** | A teammate makes it, following [DEMO.md](DEMO.md). |
 
 ## 2. Anonymity of assigned peers
@@ -114,7 +114,7 @@ The user leaves this for later. Goal: evidence related to each question, searche
 - **Evidence search and Loom** (2026-12-15): verified by the user on `david-dev` as a peer in a sample review: search box, type filters with counts (All, Jira, Confluence, Loom, Goals) and a Loom video as a suggestion.
 
 - **Automatic closing at `windowCloses`** (FV-5): the only unchecked criterion of the slice.
-- **Summary with the real LLM** on a closed review with 3 of 3 peer answers.
+- ✅ **Summary with the real LLM** on a closed review with 3 of 3 peer answers: checked on `david-dev` (2026-12-16), `Sample – Q4 2026` › Alana Grant shows `Summary by Rovo`. Right after `Add sample data` the queue logs a few minutes of `Summary not generated` retries while the burst of jobs runs; they complete without `gave up`, and since `10797fd` each retry logs its reason (`Summary retry …`).
 - **Manager and participant without the HR role:**
   - Menu.
   - `Reviews with your team`.

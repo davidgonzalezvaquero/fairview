@@ -1,4 +1,4 @@
-import api, { route } from '@forge/api';
+import api, { route, type APIResponse } from '@forge/api';
 import { logError } from '../../shared/logError';
 import type { JiraIdentity } from '../../shared/types';
 import type { IdentityProvider } from '../domain/ports';
@@ -39,6 +39,29 @@ const readIsJiraAdmin = async (): Promise<boolean> => {
   }
 };
 
+/**
+ * Jira did not answer `/myself`: the app may not be installed in Jira on this site. The code
+ * carries only the HTTP status, so the log tells the causes apart without any id.
+ */
+export class JiraUnavailableError extends Error {
+  readonly code: string;
+
+  constructor(status?: number) {
+    super('Jira did not answer for the current user');
+    this.name = 'JiraUnavailableError';
+    this.code = status === undefined ? 'JIRA_REQUEST_FAILED' : `JIRA_HTTP_${status}`;
+  }
+}
+
+const readMyself = async (): Promise<APIResponse> => {
+  try {
+    return await api.asUser().requestJira(route`/rest/api/3/myself?expand=groups`);
+  } catch {
+    // The raw error is not kept: it could carry the site or the user.
+    throw new JiraUnavailableError();
+  }
+};
+
 const parseIdentity = (body: unknown): JiraIdentity => {
   if (body === null || typeof body !== 'object') {
     throw new Error('Unexpected Jira response for /myself');
@@ -55,13 +78,8 @@ const parseIdentity = (body: unknown): JiraIdentity => {
 
 export const jiraIdentityProvider: IdentityProvider = {
   async getCurrentIdentity(): Promise<JiraIdentity> {
-    const [response, isJiraAdmin] = await Promise.all([
-      api.asUser().requestJira(route`/rest/api/3/myself?expand=groups`),
-      readIsJiraAdmin(),
-    ]);
-    if (!response.ok) {
-      throw new Error(`Jira /myself failed with status ${response.status}`);
-    }
+    const [response, isJiraAdmin] = await Promise.all([readMyself(), readIsJiraAdmin()]);
+    if (!response.ok) throw new JiraUnavailableError(response.status);
     const identity = parseIdentity(await response.json());
     return { ...identity, isJiraAdmin };
   },
