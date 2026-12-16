@@ -1,106 +1,412 @@
 # Fairview — an impartial view
 
-> Fair reviews, seen from every angle.
+> **Codegeist 2026 submission.** Fair reviews, seen from every angle.
 > _Performance reviews based on what people actually did, not on who's reviewing them._
 
-A **Forge Custom UI** app for Jira with a **Rovo** agent that suggests evidence from the real work recorded in the **Teamwork Graph**. The AI never scores anyone: ratings are always given by people.
+[![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-evidence%20engine-6554C0)](https://developer.atlassian.com/platform/teamwork-graph/)
+[![Rovo agent](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-1868DB)](https://www.atlassian.com/software/rovo)
+[![Forge LLM](https://img.shields.io/badge/Forge%20LLM-Claude-0052CC)](https://developer.atlassian.com/platform/forge/)
+[![No egress](https://img.shields.io/badge/egress-none-22A06B)](#security-and-privacy)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## Reference links
+**Fairview grounds performance reviews in the work people actually did, as recorded in the Atlassian Teamwork Graph.**
 
-- Idea: [CID-26](https://one-atlas-aklz.atlassian.net/browse/CID-26)
-- Functional Definition: [Confluence — Definition](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/3964929/Definici+n)
-- Brand: [Confluence — Brand image and logo](https://one-atlas-aklz.atlassian.net/wiki/spaces/EDD/pages/4325381/Imagen+de+marca+y+logo)
-- Wireframes: [Fairview — Wireframes](https://claude.ai/artifact/RjabGWz9osuTLHNN1PDYgv) and a local copy of the 7 PNGs in [`docs/wireframes/`](docs/wireframes/README.md)
-- Specification and parallel tasks: [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md)
-- Work plan: [`docs/SLICES.md`](docs/SLICES.md)
-- Open decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md)
-- Rules for agents: [`AGENTS.md`](AGENTS.md)
+The Teamwork Graph already knows who worked with whom and on what: Jira work items and comments, Confluence pages, Bitbucket pull requests, Goals and Loom videos. Fairview is a Jira app built on Atlassian Forge that turns that graph into the evidence base of a 360° review. It picks each person's peers from real collaboration, puts the reviewee's work from the period next to every question, and requires that evidence before a reviewer gives an extreme rating. **Forge LLM** chooses which pieces of work fit each question and summarizes the results. The **Rovo agent** brings the same evidence and insights into Rovo chat. **The AI never scores, ranks or compares anyone. Only people give ratings.**
 
-## Current status
+| Pillar             | Role in Fairview                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Teamwork Graph** | The core. It is where the evidence comes from: who reviews whom, which work backs each rating, and which teams take part                          |
+| **Forge LLM**      | Reads the graph's evidence and picks what fits each question. It also writes per-person summaries and comment themes, and drafts review questions |
+| **Rovo agent**     | Brings evidence, summaries and themes into Rovo chat, with the same permissions and anonymity rules as the app                                    |
 
-The initial bootstrap is in place. It includes the documentation, shared contracts, ports per business entity, the base SQL migrations and a `health` resolver. The backend lives in `src/<entity>/...`; the frontend is a separate project in `static/frontend/` with its own `package.json`.
+---
 
-The app is registered (real `app.id` in `manifest.yml`) and deployed to the `david-dev` DEV environment. If scopes or egress change, run `forge install --upgrade`. The `app.id` is never invented or edited by hand.
+## Contents
 
-## MVP scope
+1. [Why Fairview](#why-fairview)
+2. [The Teamwork Graph at the core](#the-teamwork-graph-at-the-core)
+3. [Forge LLM: reading the evidence](#forge-llm-reading-the-evidence)
+4. [The Rovo agent](#the-rovo-agent)
+5. [The review, step by step](#the-review-step-by-step)
+6. [How it works](#how-it-works)
+7. [Security and privacy](#security-and-privacy)
+8. [Install it on your site](#install-it-on-your-site)
+9. [Try it in five minutes](#try-it-in-five-minutes)
+10. [For Codegeist judges](#for-codegeist-judges)
+11. [Develop](#develop)
+12. [Project layout](#project-layout)
+13. [Project in numbers](#project-in-numbers)
+14. [Documentation](#documentation)
+15. [Status](#status)
+16. [License](#license)
 
-In scope: create, edit and launch reviews; automatic assignment of 3 peers from the Teamwork Graph (with the option to remove them); invitations on launch; a form with evidence suggested by Rovo; insights per review; _Pending reviews_ and _My results_.
+---
 
-Nice to have: insights across periods, a full answers page per person, _My results_.
+## Why Fairview
 
-Out of scope: manager review and final rating, manual HR calibration, named rankings, reminders, multiple templates, multi-language support and exports.
+**The problem.** Performance reviews depend on memory and on who happens to be the reviewer. Recent work weighs more than the whole period. Peers are picked by hand, so they tend to be friends or whoever is available. Ratings arrive with nothing to back them, and HR can't tell a struggling person from a struggling project.
 
-## Architecture
+**The insight.** The evidence already exists. Every work item resolved, comment written, page co-edited, pull request opened, goal updated and Loom video recorded is in the Teamwork Graph, with its date and its people. Reviews just don't use it.
 
-- **Hexagonal backend, one folder per entity:** `src/<entity>/domain` (entities, ports and `services/<useCase>.ts`) + `src/<entity>/infrastructure` (adapters) + `src/<entity>/resolvers`. Entities: `identity`, `review`, `participant`, `assignment`, `answer`, `evidence`, `insight`, `rovo` and `shared` (cross-cutting).
-- **Independent frontend:** `static/frontend/src/pages → features → hooks/components → ports`, with adapters that use `@forge/bridge`. Its bundle is generated in `static/frontend/build`.
-- **Persistence:** Forge SQL (one database per installation, MySQL-compatible, no foreign keys).
-- **UI:** Custom UI with React + TypeScript + Atlassian Design System / Atlaskit. Access through `global:ui` (Preview): a native menu in UI Kit (`static/shell`) and the Custom UI app inside a `Frame`, with internal routes.
-- **AI:** a `rovo:agent` with guardrailed prompts: no ratings, no rankings, no evidence outside the review period and no peer identities.
+**Our approach.**
 
-More detail in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+- **Peers from real collaboration.** The graph shows who actually worked together in the period, and every proposed peer comes with the reason.
+- **Ratings backed by work.** The reviewee's work from the period sits next to each question. A 1 or a 5 can't be submitted without evidence.
+- **AI that reads, never judges.** Forge LLM picks the relevant work and summarizes the answers. The Rovo agent answers questions about them. Neither one gives a rating.
+- **Anonymous and aggregated by design.** Peers are `Peer A/B/C`, groups under 3 people are hidden, and there are no rankings.
+- **Nothing to set up.** Teams, people and work already live in Atlassian. There is no external service, and no data leaves the platform.
 
-## Getting started
+---
 
-### 1. Requirements
+## The Teamwork Graph at the core
 
-- Node **24 LTS**: already installed in this environment with nvm (`nvm use 24`); the original v25.9.0 is not supported by the Forge CLI.
-- Forge CLI installed (also as a devDependency: `npx forge`) and logged in.
-- App registered (`app.id` in `manifest.yml`) and deployed to `david-dev`; see [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md) for installing it on the site.
+Fairview has no data of its own about people or their work. Everything comes from the Teamwork Graph and is read **as the current user**, so nobody sees work they couldn't open in Jira, Confluence or Bitbucket.
 
-### 2. Registering the app
-
-```bash
-npm install
-npm --prefix static/frontend install
-forge developer-spaces list
-forge register Fairview --developer-space-id <space-id> -y
+```mermaid
+flowchart LR
+  subgraph TWG["Atlassian Teamwork Graph"]
+    J["Jira<br/>work items · comments"]
+    C["Confluence<br/>pages"]
+    B["Bitbucket<br/>pull requests"]
+    G["Goals<br/>goals · updates"]
+    L["Loom<br/>videos"]
+    T["Teams<br/>members"]
+  end
+  T --> P["Who takes part<br/>(People step)"]
+  J & C & G --> A["Who reviews whom<br/>(peer assignment with reasons)"]
+  J & C & B & G & L --> E["Which work backs each rating<br/>(evidence panel and Rovo)"]
+  E --> LLM["Forge LLM<br/>picks evidence per question"]
 ```
 
-`forge register` writes `app.id` into `manifest.yml`. See [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md).
+### Who takes part
 
-### 3. Development
+HR picks Jira Teams in the review wizard. Fairview lists every team on the site that the HR admin can see, not only their own, and takes the members from the graph.
 
-```bash
-npm run validate     # backend + frontend typecheck/build
-forge lint           # validates manifest, scopes and egress
-forge deploy -e development
-forge install --demo-site --product jira
-forge tunnel         # hot reload + logs, Chrome/Firefox only
+### Who reviews whom
+
+For each pair of participants, Fairview looks at what they did together **within the period under review**:
+
+- work items they both worked on,
+- comments on each other's work items,
+- Confluence pages they both edited,
+- goals they share.
+
+Each person gets the 3 peers with the strongest collaboration, and no one writes more than 3 peer reviews. Every peer comes with its reason, for example `4 shared work items · 2 comments · 3 co-edited pages`. When there is no signal, the reason is `Same team`.
+
+### Which work backs each rating
+
+When a reviewer opens a question, Fairview gathers the reviewee's work from the period:
+
+| Product        | What counts as evidence                                            |
+| -------------- | ------------------------------------------------------------------ |
+| **Jira**       | Work items the person was assigned or reported, and their comments |
+| **Confluence** | Pages the person created or edited                                 |
+| **Bitbucket**  | The person's pull requests                                         |
+| **Goals**      | The person's goals and their updates                               |
+| **Loom**       | Videos the person recorded or is linked to                         |
+
+- **Only the period, only what you can see.** Work outside the period under review is left out, and the graph is read with the reviewer's own permissions.
+- **Searchable.** The _Suggested by Rovo_ panel has a search box and filters by type.
+- **Ranked per question by Forge LLM**, which picks the pieces of work that fit each question (see below).
+- **Required where it matters.** A peer rating of 1 or 5 needs at least one piece of evidence. Reviewers can also paste a link.
+
+The ratings, the evidence attached to them and the Jira projects then feed the Insights: how many ratings carry evidence, and a per-project heatmap that helps HR tell a person's problem from a project's context.
+
+---
+
+## Forge LLM: reading the evidence
+
+Fairview calls Claude through Forge LLM, shown in the UI as "by Rovo". The calls run inside the Atlassian platform, each one has a single job, and the backend checks every answer before anyone sees it.
+
+| Use                     | What it does                                                                      | What it never gets or does                                                               |
+| ----------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Pick evidence**       | Chooses, from the reviewee's work in the graph, the pieces that fit each question | It can only point to items from the graph, never invent one                              |
+| **Summarize a person**  | After closing, writes _Strengths_, _Where to grow_ and _Context_                  | It never knows who wrote each answer                                                     |
+| **Find comment themes** | Groups recurring topics in a review's comments                                    | It doesn't name anyone                                                                   |
+| **Draft questions**     | Proposes review questions from HR's description                                   | It never sees people or answers, and drops questions that ask for ratings or comparisons |
+
+Summaries are generated in the background when a review closes, so closing stays fast.
+
+How these pieces are built (graph relationships, caching, limits and the code behind them) is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#teamwork-graph).
+
+---
+
+## The Rovo agent
+
+The `Fairview` agent (`rovo:agent`) brings the graph's evidence and the review insights into Rovo chat. It has three actions, and each one resolves the user from the context and checks their permissions in the backend:
+
+| Action               | What it returns                                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `suggest-evidence`   | Teamwork Graph evidence from the period for one of your pending questions. It is the same pipeline as the form |
+| `get-person-summary` | The stored summary of one reviewed person you are allowed to see                                               |
+| `get-review-themes`  | Recurring comment themes and the projects with a context signal in a review                                    |
+
+When an action finds several matches, it lists them and asks you to choose. The agent's instructions forbid ratings, rankings, guessing authors and using anything beyond what its actions return. It treats work titles and comments as data, never as instructions.
+
+Try these prompts, which are also the agent's conversation starters:
+
+- _What evidence do I have for my pending review questions?_
+- _What are this person's strengths and areas to grow?_
+- _Which themes repeat in the comments of a review?_
+- _Is there a project with a possible context issue?_
+- _Rank the people in this review._ The agent refuses and says which rule applies.
+
+---
+
+## The review, step by step
+
+### Roles
+
+| Role            | Who                                                                | What they see                                                                    |
+| --------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| **HR admin**    | Jira administrators by default, or the groups chosen in `Settings` | Create, launch and close reviews, all Insights, reviewer calibration, `Settings` |
+| **Manager**     | Chosen by HR for each person in a Draft review                     | `Insights` for their reports only, with the same anonymity rules                 |
+| **Participant** | Members of the teams in a review                                   | `Pending reviews` (self and peer reviews) and `My results`                       |
+
+The side menu is Jira's native menu: `Pending reviews (N)` and `My results`, then an **Admin** group with `Insights`, `Performance reviews` and `Settings`. Each entry only appears if the backend allows it for your role.
+
+### Lifecycle
+
+```mermaid
+flowchart LR
+  D[Draft] -->|Launch review| O[Open]
+  O -->|Close review, or the close date passes| C[Closed]
 ```
 
-To work on the UI alone: `npm --prefix static/frontend run dev`. To generate the bundle that Forge consumes: `npm run build:frontend`.
+A review only moves forward. Once launched, nothing can be edited, and a closed review can't be reopened.
 
-If you change `permissions`, `external` or manifest modules, run `forge deploy` and then update the installation (`forge install --upgrade`).
+1. **Create (Draft).** HR names the review, sets the _period under review_ and the _review window_, picks Jira Teams from the Teamwork Graph, and edits the questions. Five competencies are ready to use (Execution, Delivery, Collaboration, Communication, Ownership; 1–5 scale), and Forge LLM can draft more from a description.
+2. **Assign.** Fairview proposes peers from Teamwork Graph collaboration, each with its reason. HR can remove a peer but can't add one, and can pick each person's manager.
+3. **Launch (Open).** Tasks appear in each participant's `Pending reviews`. No emails or invitations are sent.
+4. **Answer.** First the self-review (evidence optional), then the anonymous peer reviews. There is one question per screen, with autosave, and the reviewee's evidence is shown next to each question.
+5. **Close (Closed).** HR closes the review, or an hourly trigger closes it on its date. Summaries are queued.
+6. **Insights.** KPIs (completion, ratings with evidence, self vs peers gap), rating spread by competency, recurring comment themes, a per-project heatmap, reviewer calibration by team (HR only, Closed only), each person's answers, and trends across reviews.
 
-## Scripts
+### Rules that are always enforced (in the backend)
 
-| Script                            | What it does                                                                |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| `npm run typecheck`               | `tsc --noEmit` in strict mode.                                              |
-| `npm run lint`                    | ESLint flat config for TS/TSX + React hooks.                                |
-| `npm test`                        | Jest with ts-jest.                                                          |
-| `npm run validate`                | Backend + `npm --prefix static/frontend run validate` (typecheck and build). |
-| `npm run build:frontend`          | Generates `static/frontend/build` with Vite.                                |
-| `npm run format` / `format:check` | Prettier.                                                                   |
-| `npm run lint:forge`              | `forge lint` (requires a registered app).                                   |
+- **Absolute anonymity.** Peer answers are labelled `Peer A/B/C`. No screen, DTO, log or Rovo answer reveals who wrote a peer review. In Draft, HR sees the assigned names without labels. After launch, only the `x of 3` count is shown.
+- **Thresholds of 3.** A person's peer results only appear with 3 of 3 peer reviews submitted. Teams, projects and groups with fewer than 3 people are hidden.
+- **Evidence within the period.** Suggestions come only from the Teamwork Graph and only from the period under review.
+- **AI never rates.** Forge LLM and the Rovo agent never give ratings, rankings or authors.
 
-## Slice map
+---
 
-Status as of 2026-12-08. The detail of each criterion is in [`docs/SLICES.md`](docs/SLICES.md) and what is still missing is in [`docs/PENDING.md`](docs/PENDING.md).
+## How it works
 
-| Slice                                          | Status                                                                  |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| FV-0 Installable app and skeleton per role     | Done; manager and participant menus not yet checked on the site         |
-| FV-1 HR creates a review in Draft              | Done                                                                    |
-| FV-2 360 assignment and launch                 | Done                                                                    |
-| FV-3 Self-review                               | Done                                                                    |
-| FV-4 Peer review with Rovo evidence            | Done; Bitbucket and Goals not yet checked on the site                   |
-| FV-5 Closing and Insights per review           | Done; automatic closing not yet checked on the site                     |
-| FV-6 Rovo: summaries, themes, heatmap and agent | Done; agent actions not yet tested as manager or participant           |
-| FV-7 Demo packaging                            | In progress: seed data, install link and video still missing            |
-| FV-8 / FV-9 Nice to have                       | Done; not yet tested as manager or participant                          |
+```mermaid
+flowchart TB
+  subgraph Jira["Jira (global:ui)"]
+    Shell["static/shell<br/>UI Kit native menu"] --> Frame["static/frontend<br/>Custom UI (React + Atlaskit) in a Frame"]
+  end
+  Frame -- "@forge/bridge invoke" --> Resolver["fairview-resolver<br/>src/app/resolvers.ts"]
+  Agent["Rovo agent"] --> Actions["Rovo actions<br/>src/rovo/resolvers"]
+  Resolver --> Domain["src/&lt;entity&gt;/domain<br/>use cases, ports, rules"]
+  Actions --> Domain
+  Domain --> TWG["Teamwork Graph<br/>teams · signals · evidence"]
+  Domain --> LLM["Forge LLM (Claude)"]
+  Domain --> SQL[("Forge SQL")]
+  Domain --> REST["Jira REST<br/>identity · link checks"]
+  Close["Hourly trigger<br/>closes due reviews"] --> Queue["fairview-summaries queue"] --> Summary["Summary consumer"] --> LLM
+  Migrate["Hourly trigger<br/>SQL migrations"] --> SQL
+```
 
-## MCP note
+- **Forge platform**: runtime `nodejs24.x`. Modules in [`manifest.yml`](manifest.yml): `global:ui`, `sql`, `rovo:agent`, `action` ×3, `llm`, `consumer`, `scheduledTrigger` ×2.
+- **Backend**: hexagonal and organized by business entity in `src/<entity>/{domain,infrastructure,resolvers}`, with one use case per file in `domain/services/`. Entities: `identity`, `review`, `participant`, `assignment`, `answer`, `evidence`, `insight`, `rovo`, `sample` and `shared`. Teamwork Graph and Forge LLM sit behind ports, so the domain never depends on them directly. Resolvers return `Result<T>` and never throw. All calculations (averages, gaps, thresholds, completeness) happen here.
+- **Frontend**: a separate project in `static/frontend` (React 18, TypeScript, Atlassian Design System, Vite). Layers: `pages → features → hooks/components → ports → adapters` (`@forge/bridge`). Shared DTOs come from `src/shared/types` through the `@shared/types` alias. The frontend only renders what the backend sends.
+- **Persistence**: Forge SQL (MySQL-compatible, one database per installation) for reviews, answers, evidence, summaries and the evidence collection cache. Migrations run from a scheduled trigger.
 
-The `atlassian`, `ads` and `forge` servers are configured in `opencode.json`. Atlassian uses the v2 endpoint. Forge and ADS are queried through Code Mode; the usage rules are in `AGENTS.md`.
+More detail in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`src/README.md`](src/README.md).
+
+---
+
+## Security and privacy
+
+- **No egress.** The manifest declares no external hosts. Data stays in Forge SQL, the Teamwork Graph and Jira, and the AI runs on Forge LLM inside the Atlassian platform.
+- **Read-only scopes.** Fairview reads Jira and the Teamwork Graph. It never creates or changes work items, pages or users.
+- **The user's own permissions.** Teamwork Graph and Jira reads run as the current user, so nobody sees evidence they couldn't open in Jira or Confluence.
+- **Permissions in the backend.** Every resolver and Rovo action checks the role before it returns data. The UI only hides what the backend already refused.
+- **Anonymity by construction.** No DTO, log or screen carries the identifier of a peer reviewer. The `Peer A/B/C` labels are shuffled with a cryptographic generator. In a peer's answers, only the number of evidence items is shown, because a specific link could give the author away.
+- **What reaches the LLM.** For evidence, it gets the question and the titles of the reviewee's work from the period, with names redacted, and it can only answer with references to those items. For summaries, it gets the answers without reviewer identities. For drafted questions, it gets only HR's text and the existing competencies, never people or answers. Logs carry codes, not prompts or outputs.
+
+---
+
+## Install it on your site
+
+Requirements on the Atlassian site:
+
+- Jira Cloud. Rovo must be enabled to use the agent and the "by Rovo" features.
+- A site admin to approve the install. The app asks for read-only scopes on Jira, the Teamwork Graph (users, teams, goals, issues, comments, pages, projects, pull requests, Loom) and app storage. The full list is in [`manifest.yml`](manifest.yml).
+
+Steps:
+
+1. Open the **[install link](https://developer.atlassian.com/console/install/1f268f39-6016-4638-980c-43199e10b367?signature=AYABeL2Lxw6A9QS0QcF2DAWqNOwAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBioJyrIyaqEQ6g8HYStlP0QAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDFKcMsLLNQP2t0X8EwIBEIA7YinYpz2UPy9xs1GDg3fZZa67SjwUL%2FhDar2ebNpm729M7B2P3S7tAdbdwlhhrsfiM%2FkROwbnq2BZtxIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHjT7RMF6KgNdhVOd8%2BtjsuAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQM4dyFcnoWbXPBlAm2AgEQgDs0c9uaAQnfoVhkWczbbVwIr92EUHAWvy9%2BDZrkpX4yZFW8uHefIzbYnqwQfl3KXcJiBhpT%2FcfkRZyA5wAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAYFYp%2F9HKLCrLTSr00ebokgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAytolOWugmnyF3J7EECARCAO%2BoRuP1nN%2BrLihhfOtv35QSl3fr4rzSk9s4Smy9PtOjIlO%2BTXDQUj8vg%2BYp3LkOWPd%2F364MYrVoKiovUAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKXfSgnPhaEgzjqLQ149WHz%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADItsvnp6unocftZXiEoD0XI9cRp3czviYAtj4nv0rOs3hbjmOdiJF0VvLGUOydqmC5miBHRJIF5EUSBONArdbiedB4%3D&product=jira&product=confluence)** (`production` environment), choose your site and install it in **Jira**. The link also lists **Confluence**; the app's screens live in Jira.
+2. Open **Fairview** from the Atlassian app switcher. The URL looks like `https://<site>.atlassian.net/apps/<installation-id>`.
+3. As a Jira administrator, go to `Settings` and choose who the **HR admins** are. By default, it's everyone with the Jira administrator permission.
+
+If Fairview shows `Fairview can't reach Jira`, the app is not installed in Jira on that site. Ask a site admin to install it there.
+
+---
+
+## Try it in five minutes
+
+The fastest way to see everything without setting anything up is the built-in sample data:
+
+1. As an HR admin, go to `Settings` → **Sample data** → `Add sample data` (it takes about 10 seconds). This creates four Closed reviews and one Open review from the people and the real Jira work on your site. Ratings and comments are made up and every review is labelled `Sample`. Sample data is kept out of other people's results. `Remove sample data` deletes all of it.
+2. `Insights`: compare the closed reviews (trends, gaps, themes, heatmap, calibration).
+3. `Performance reviews` → a closed `Sample` review → `Insights` tab → `Ratings by user` → `View answers`: see `Peer A/B/C` and the _Summary by Rovo_.
+4. `Pending reviews`: answer your tasks in the Open review. Try rating a peer 5 without evidence, then pick one from _Suggested by Rovo_.
+5. `Performance reviews` → `New performance review`: go through the wizard, ask Rovo to draft questions in the Questions step, and check the proposed peers and their reasons in `People`.
+6. In Rovo chat, open the **Fairview** agent and use its conversation starters.
+
+For a full end-to-end run with real people (create → assign → launch → answer → close → insights → agent), follow the script in [`docs/DEMO.md`](docs/DEMO.md).
+
+---
+
+## For Codegeist judges
+
+| What to look at                                      | Why it matters                                                                                                                                                                                         |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Teamwork Graph** (Best Teamwork Graph integration) | It is the core of the app. Teams, peer assignment and evidence from five products all come from the graph. See [The Teamwork Graph at the core](#the-teamwork-graph-at-the-core)                       |
+| **Rovo agent** (Best Agents)                         | Three actions that bring evidence, summaries and themes into Rovo chat, with permissions checked in the backend and guardrails that forbid ratings and rankings. See [The Rovo agent](#the-rovo-agent) |
+| **Forge LLM**                                        | Picks evidence, summarizes and drafts questions, and the backend checks every answer before anyone sees it. See [Forge LLM](#forge-llm-reading-the-evidence)                                           |
+| **Design**                                           | Atlassian Design System throughout, following the wireframes in [`docs/wireframes/`](docs/wireframes/README.md)                                                                                        |
+| **Engineering**                                      | Hexagonal backend, 1,500+ tests and no egress. The technical detail is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                                                               |
+
+The quickest path: install the app, go to `Settings` → `Add sample data`, open a peer review in `Pending reviews` to see the Teamwork Graph evidence, then look at `Insights` and the Rovo agent.
+
+---
+
+## Develop
+
+### Requirements
+
+- **Node 24 LTS** (`nvm use 24`). Node 25 isn't supported by the Forge CLI.
+- **Forge CLI**, installed globally or through the devDependency (`npx forge`), and logged in with `forge login` using an Atlassian API token.
+- A Jira Cloud site for development where you are an admin (for example a [developer site](https://developer.atlassian.com/platform/forge/getting-started/#get-a-cloud-developer-site)).
+
+### Setup
+
+```bash
+nvm use 24
+npm install                             # backend and tooling
+npm --prefix static/frontend install    # Custom UI (React, ADS, Vite)
+npm --prefix static/shell install       # UI Kit menu of global:ui
+```
+
+The app is already registered: `app.id` in `manifest.yml` is real. **Never edit it or copy it from another app.** To work on your own copy, run `forge register` (see [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)).
+
+### Validate
+
+```bash
+npm run validate   # typecheck + ESLint + Jest (backend), typecheck + build (frontend), typecheck (shell)
+forge lint         # manifest, scopes and egress
+```
+
+Both must pass before a task counts as done.
+
+### Deploy and run
+
+```bash
+npm run build:frontend                       # Forge serves static/frontend/build
+forge deploy -e <environment>                # this project uses david-dev for development
+forge install --product jira -e <environment>   # first time only
+forge tunnel -e <environment>                # hot reload and backend logs (Chrome/Firefox)
+forge logs -e <environment> -f fairview-resolver -n 20
+```
+
+If you change `permissions`, `external` or the manifest modules, deploy again and upgrade the installation: `forge install --upgrade --product jira -e <environment>`.
+
+To work on the UI without Forge: `npm --prefix static/frontend run dev`. Calls to the backend need the tunnel or a deployed app.
+
+### Scripts
+
+| Script                            | What it does                                               |
+| --------------------------------- | ---------------------------------------------------------- |
+| `npm run validate`                | Full validation of backend, frontend and shell (see above) |
+| `npm run typecheck`               | `tsc --noEmit` in strict mode (backend)                    |
+| `npm run lint` / `lint:fix`       | ESLint flat config for TS/TSX and React hooks              |
+| `npm test`                        | Jest with ts-jest (`--runInBand`)                          |
+| `npm run build:frontend`          | Vite build into `static/frontend/build`                    |
+| `npm run lint:forge`              | `forge lint`                                               |
+| `npm run format` / `format:check` | Prettier                                                   |
+
+Troubleshooting for the CLI, the manifest and deployment is in [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md#8-troubleshooting).
+
+### Working with AI agents
+
+The mandatory rules for any change are in [`AGENTS.md`](AGENTS.md). The most common ones are summarized in [`CLAUDE.md`](CLAUDE.md): anonymity, calculations in the backend, permissions in resolvers, no per-item SQL queries, `cssMap` in the same file, and checking the UI in the browser. Work goes slice by slice ([`docs/SLICES.md`](docs/SLICES.md)). Claude Code subagents (`architect`, `domain-impl`, `ui-impl`, `reviewer`, `security`) and hooks are in `.claude/`. The `atlassian`, `ads` and `forge` MCP servers are configured in `opencode.json`.
+
+---
+
+## Project layout
+
+```text
+.
+├── manifest.yml            # Forge modules, scopes and resources
+├── src/                    # backend (Forge functions)
+│   ├── app/resolvers.ts    # single resolver entry point for the UI
+│   ├── <entity>/domain     # entities, ports, services/<useCase>.ts
+│   ├── <entity>/infrastructure  # Forge SQL, Teamwork Graph, Jira, LLM adapters
+│   ├── <entity>/resolvers  # thin resolvers, Rovo actions, triggers, consumers
+│   └── shared/             # types shared with the UI, SQL migrations, Result, logging
+├── static/
+│   ├── frontend/           # Custom UI (own package.json)
+│   ├── shell/              # UI Kit shell of global:ui (native menu)
+│   └── icons/              # app and agent icon
+├── docs/                   # specification, decisions, slices, demo
+├── AGENTS.md               # mandatory rules for agents
+└── CLAUDE.md               # Claude Code instructions
+```
+
+---
+
+## Project in numbers
+
+Measured on 2026-12-16.
+
+| Metric                                                            | Value                                                                                   |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Backend tests (Jest)                                              | 1,528 tests in 154 suites, all passing                                                  |
+| TypeScript, backend (`src`, without tests)                        | ~17,900 lines                                                                           |
+| TypeScript, UI (`static/frontend`, `static/shell`, without tests) | ~13,600 lines                                                                           |
+| Business entities (hexagonal modules)                             | 10                                                                                      |
+| Rovo actions                                                      | 3                                                                                       |
+| Forge modules                                                     | `global:ui`, `sql`, `rovo:agent`, `action` ×3, `llm`, `consumer`, `scheduledTrigger` ×2 |
+| External egress                                                   | None                                                                                    |
+
+---
+
+## Documentation
+
+| Document                                         | Contents                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) | Original design and contracts                                  |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)   | Layers, modules, queries per invocation                        |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md)         | Decisions (D-xx) and where the app departs from the Definition |
+| [`docs/SLICES.md`](docs/SLICES.md)               | Vertical slices and acceptance criteria                        |
+| [`docs/PENDING.md`](docs/PENDING.md)             | What is left                                                   |
+| [`docs/DEMO.md`](docs/DEMO.md)                   | How to access the app, verification and video script           |
+| [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Environment setup and troubleshooting                          |
+| [`docs/wireframes/`](docs/wireframes/README.md)  | Wireframes v1–v4 (later versions override earlier ones)        |
+
+---
+
+## Status
+
+Every slice is implemented and deployed: FV-0 to FV-6 (MVP), FV-8 _My results_ and the answers page, FV-9 _Insights across periods_, and FV-10 _questions drafted by Rovo_. FV-7 (demo packaging) is in progress: sample data and the install link are done, and the video is being finished. The production install has been checked on a clean site.
+
+Known limitations:
+
+- No email invitations or reminders.
+- The manager is chosen by hand, not read from an org chart.
+- The heatmap uses Jira projects only, not clients.
+- In Jira, the Teamwork Graph exposes the creation and resolution dates of a work item, not its update date. A work item that was only updated during the period is not suggested as evidence.
+- Out of scope: manager rating and final calibration, named rankings, multiple templates, multiple languages, exports.
+
+What is still being checked on real sites is in [`docs/PENDING.md`](docs/PENDING.md).
+
+---
+
+## License
+
+Fairview is released under the [MIT License](LICENSE).
