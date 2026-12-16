@@ -60,9 +60,10 @@ export const summarizePerson = async (
         ? withTimeout(() => deps.rovo.describeContext(notes), timeoutMs)
         : Promise.resolve(undefined),
     ]);
-  } catch {
-    // The error is not passed on: it could quote the prompt.
-    return err('INTERNAL_ERROR', 'Rovo unavailable');
+  } catch (error) {
+    // Only whether it timed out is passed on: the error itself could quote the prompt.
+    const timedOut = error instanceof Error && error.name === 'TimeoutError';
+    return err('INTERNAL_ERROR', timedOut ? 'Rovo timed out' : 'Rovo unavailable');
   }
   const summary = guardrailSummary(raw, material.redactedNames);
   if (!summary.ok) return summary;

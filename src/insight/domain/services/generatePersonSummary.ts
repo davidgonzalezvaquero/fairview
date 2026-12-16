@@ -32,7 +32,14 @@ export interface GeneratePersonSummaryDependencies {
   readonly projects?: ProjectMembershipReader;
   readonly write: WritePersonSummary;
   readonly clock: Clock;
+  /**
+   * Why a retry was requested: a fixed reason and, for `WRITE`, the fixed message of the
+   * failed result. Never ids or text (D-03).
+   */
+  readonly onRetry?: (reason: SummaryRetryReason, detail?: string) => void;
 }
+
+export type SummaryRetryReason = 'NAMES' | 'WRITE' | 'EXCEPTION';
 
 /** Name and signal of the person's projects, without any figure. `NONE` is not a signal. */
 const buildContextNotes = async (
@@ -86,7 +93,10 @@ const generate = async (
       ...data.assignments.flatMap((a) => [a.revieweeId, a.reviewerId]),
     ]),
   ]);
-  if (redactedNames.length === 0 || redactedNames.some((name) => !name.trim())) return 'RETRY';
+  if (redactedNames.length === 0 || redactedNames.some((name) => !name.trim())) {
+    dependencies.onRetry?.('NAMES');
+    return 'RETRY';
+  }
   const { periodFrom, periodTo } = review;
   const contextNotes = dependencies.projects
     ? await buildContextNotes(
@@ -96,7 +106,10 @@ const generate = async (
     : [];
 
   const draft = await dependencies.write({ comments, redactedNames, contextNotes });
-  if (!draft.ok) return 'RETRY';
+  if (!draft.ok) {
+    dependencies.onRetry?.('WRITE', draft.error.message);
+    return 'RETRY';
+  }
   const { strengths, whereToGrow, context } = draft.value;
   await dependencies.summaries.saveSummary({
     reviewId: review.id,
@@ -116,8 +129,9 @@ export const generatePersonSummary = async (
 ): Promise<Outcome> => {
   try {
     return await generate(job, dependencies);
-  } catch {
-    // Raw errors may carry accountIds or comment text, so they are not propagated (D-03).
+  } catch (error) {
+    // Raw errors may carry accountIds or comment text: only the error's name is passed (D-03).
+    dependencies.onRetry?.('EXCEPTION', error instanceof Error ? error.name : undefined);
     return 'RETRY';
   }
 };

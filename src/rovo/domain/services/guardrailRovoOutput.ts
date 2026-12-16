@@ -71,18 +71,34 @@ const withExactKeys = <K extends string>(
   return value as Record<K, unknown>;
 };
 
+/** Why a text is not safe. Fixed tokens only: they are logged, the text never is. */
+type TextProblem = 'NOT_TEXT' | 'TOO_LONG' | 'FORBIDDEN' | 'NAME';
+
+const checkText = (
+  value: unknown,
+  maxLength: number,
+  names: readonly string[],
+): { readonly text: string } | { readonly problem: TextProblem } => {
+  if (typeof value !== 'string') return { problem: 'NOT_TEXT' };
+  const text = value.trim().normalize('NFC');
+  if (text.length > maxLength) return { problem: 'TOO_LONG' };
+  if (FORBIDDEN_TEXT.some((pattern) => pattern.test(text))) return { problem: 'FORBIDDEN' };
+  return redactNames(text, names) === text ? { text } : { problem: 'NAME' };
+};
+
 /** The trimmed text, or `undefined` when it is not safe to store or show. May be empty. */
 const safeText = (
   value: unknown,
   maxLength: number,
   names: readonly string[],
 ): string | undefined => {
-  if (typeof value !== 'string') return undefined;
-  const text = value.trim().normalize('NFC');
-  if (text.length > maxLength) return undefined;
-  if (FORBIDDEN_TEXT.some((pattern) => pattern.test(text))) return undefined;
-  return redactNames(text, names) === text ? text : undefined;
+  const checked = checkText(value, maxLength, names);
+  return 'text' in checked ? checked.text : undefined;
 };
+
+/** The message names the field and the problem, so a rejection can be told apart in the logs. */
+const rejectedField = <T>(field: string, problem: TextProblem | 'SHAPE'): Result<T> =>
+  err('VALIDATION_ERROR', `Rovo output rejected: ${field} ${problem}`);
 
 /** Only `{ strengths, whereToGrow }` passes. */
 export const guardrailSummary = (
@@ -90,18 +106,22 @@ export const guardrailSummary = (
   names: readonly string[],
 ): Result<Omit<SummaryDraft, 'context'>> => {
   const value = withExactKeys(parseJson(raw), ['strengths', 'whereToGrow']);
-  if (!value) return rejectedText();
-  const strengths = safeText(value.strengths, MAX_SUMMARY_LENGTH, names);
-  const whereToGrow = safeText(value.whereToGrow, MAX_SUMMARY_LENGTH, names);
-  if (!strengths || !whereToGrow) return rejectedText();
-  return ok({ strengths, whereToGrow });
+  if (!value) return rejectedField('summary', 'SHAPE');
+  const strengths = checkText(value.strengths, MAX_SUMMARY_LENGTH, names);
+  if (!('text' in strengths)) return rejectedField('strengths', strengths.problem);
+  const whereToGrow = checkText(value.whereToGrow, MAX_SUMMARY_LENGTH, names);
+  if (!('text' in whereToGrow)) return rejectedField('whereToGrow', whereToGrow.problem);
+  if (!strengths.text) return rejectedField('strengths', 'NOT_TEXT');
+  if (!whereToGrow.text) return rejectedField('whereToGrow', 'NOT_TEXT');
+  return ok({ strengths: strengths.text, whereToGrow: whereToGrow.text });
 };
 
 /** Only `{ context }` passes. May be empty. */
 export const guardrailContext = (raw: unknown, names: readonly string[]): Result<string> => {
   const value = withExactKeys(parseJson(raw), ['context']);
-  const context = value ? safeText(value.context, MAX_SUMMARY_LENGTH, names) : undefined;
-  return context === undefined ? rejectedText() : ok(context);
+  if (!value) return rejectedField('context', 'SHAPE');
+  const context = checkText(value.context, MAX_SUMMARY_LENGTH, names);
+  return 'text' in context ? ok(context.text) : rejectedField('context', context.problem);
 };
 
 const toThemeDraft = (

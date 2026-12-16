@@ -133,3 +133,27 @@ describe('guardrailThemes', () => {
     expect(check(raw).ok).toBe(false);
   });
 });
+
+describe('rejection reasons', () => {
+  const reason = (result: { ok: boolean; error?: { message: string } }): string | undefined =>
+    result.ok ? undefined : result.error?.message;
+
+  it('names the field and the problem, never the text', () => {
+    const long = 'x'.repeat(401);
+    expect(reason(guardrailSummary({ strengths: long, whereToGrow: 'G' }, ['Ana']))).toBe(
+      'Rovo output rejected: strengths TOO_LONG',
+    );
+    expect(reason(guardrailSummary({ strengths: 'S', whereToGrow: 'Rated well' }, ['Ana']))).toBe(
+      'Rovo output rejected: whereToGrow FORBIDDEN',
+    );
+    expect(reason(guardrailSummary({ strengths: 'Ana helps', whereToGrow: 'G' }, ['Ana']))).toBe(
+      'Rovo output rejected: strengths NAME',
+    );
+    expect(reason(guardrailSummary({ strengths: 'S' }, ['Ana']))).toBe(
+      'Rovo output rejected: summary SHAPE',
+    );
+    expect(reason(guardrailContext({ context: long }, ['Ana']))).toBe(
+      'Rovo output rejected: context TOO_LONG',
+    );
+  });
+});

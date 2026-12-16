@@ -96,4 +96,5 @@ export const summaryDependencies: GeneratePersonSummaryDependencies = {
   projects: appProjectMembershipReader,
   write: (material) => summarizePerson(material, { rovo: forgeLlmInsightsGateway }),
   clock,
+  onRetry: (reason, detail) => console.warn('Summary retry', reason, detail ?? ''),
 };

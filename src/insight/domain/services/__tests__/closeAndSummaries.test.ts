@@ -254,4 +254,26 @@ describe('generatePersonSummary', () => {
     expect(await generatePersonSummary(job(1), deps)).toBe('RETRY');
     expect(deps.summaries.saveSummary).not.toHaveBeenCalled();
   });
+
+  it('reports why it asks for a retry, with fixed reasons only', async () => {
+    const onRetry = jest.fn();
+    const failedWrite = { ...setup(), onRetry };
+    failedWrite.write.mockResolvedValue({
+      ok: false,
+      error: { code: 'VALIDATION_ERROR', message: 'Rovo output rejected: strengths TOO_LONG' },
+    });
+    await generatePersonSummary(job(1), failedWrite);
+    expect(onRetry).toHaveBeenLastCalledWith('WRITE', 'Rovo output rejected: strengths TOO_LONG');
+
+    const noNames = { ...setup(), onRetry };
+    noNames.names.listRedactionNames.mockResolvedValue([]);
+    await generatePersonSummary(job(1), noNames);
+    expect(onRetry).toHaveBeenLastCalledWith('NAMES');
+
+    const broken = { ...setup(), onRetry };
+    broken.write.mockRejectedValue(new TypeError('acc-1 said something'));
+    await generatePersonSummary(job(1), broken);
+    expect(onRetry).toHaveBeenLastCalledWith('EXCEPTION', 'TypeError');
+    expect(JSON.stringify(onRetry.mock.calls)).not.toContain('acc-');
+  });
 });
