@@ -543,3 +543,28 @@ describe('getReviewThemes', () => {
     expect(detect).not.toHaveBeenCalled();
   });
 });
+
+describe('photos in Ratings by user', () => {
+  it('puts each reviewed person their own photo and leaves it out when there is none', async () => {
+    const deps = makeDependencies(dataset(...three));
+    const avatars = {
+      listAvatarUrls: jest.fn(
+        async () => new Map([[idOf(1), 'https://avatar.example/1.png']]),
+      ),
+    };
+
+    const view = unwrap(await getInsights(request, { ...deps, avatars }));
+
+    expect(avatars.listAvatarUrls).toHaveBeenCalledWith('r1');
+    expect(view.people.find((row) => row.personKey === keyOf(1))?.avatarUrl).toBe(
+      'https://avatar.example/1.png',
+    );
+    expect(view.people.find((row) => row.personKey === keyOf(2))).not.toHaveProperty('avatarUrl');
+    expectNoIdentifiers(view);
+  });
+
+  it('shows no photo without an avatar reader', async () => {
+    const view = unwrap(await getInsights(request, makeDependencies(dataset(...three))));
+    expect(view.people.every((row) => row.avatarUrl === undefined)).toBe(true);
+  });
+});

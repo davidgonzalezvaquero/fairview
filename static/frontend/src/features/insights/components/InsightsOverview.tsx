@@ -28,7 +28,8 @@ export const InsightsOverview = (props: InsightsOverviewProps): ReactElement => 
       </Inline>
       {insights.isLoading && <PageLoading label="Loading insights" />}
       {insights.error && <SectionMessage appearance="error">{insights.error}</SectionMessage>}
-      {view && !insights.error && (
+      {/* While a new filter loads, the previous selection's figures would read as the new one. */}
+      {view && !insights.isLoading && !insights.error && (
         <InsightsContent
           view={view}
           themes={themes}

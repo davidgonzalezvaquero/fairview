@@ -100,6 +100,7 @@ export const ReviewsPage = (props: ReviewsPageProps): ReactElement => {
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {hasNoReviews && (
         <AppEmptyState
+          illustration="reviews"
           title="Run your first fair review"
           description="Choose the teams and dates. Fairview suggests peers and evidence from the Teamwork Graph, and you can check everything before launching."
           primaryAction={newReviewButton}

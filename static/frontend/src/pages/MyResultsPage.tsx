@@ -22,6 +22,7 @@ export const MyResultsPage = (props: MyResultsPageProps): ReactElement =>
       asPageTitle
       emptyState={
         <AppEmptyState
+          illustration="myResults"
           title="Your results will show up here"
           description="When a review you took part in closes, you'll see your self-review next to your peers' ratings, with the evidence behind them."
         />

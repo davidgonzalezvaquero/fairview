@@ -5,6 +5,7 @@ import type { InsightViewer, Participant, Review, ReviewInsightData } from '../e
 import type {
   InsightDataReader,
   InsightReviewRepository,
+  ParticipantAvatarReader,
   PersonKeyProvider,
   PersonSummaryRepository,
   ProjectMembershipReader,
@@ -16,6 +17,8 @@ export interface InsightReadDependencies {
   readonly reviews: InsightReviewRepository;
   readonly data: InsightDataReader;
   readonly names: ParticipantNameReader;
+  /** Absent = `Ratings by user` shows the default avatar. */
+  readonly avatars?: ParticipantAvatarReader;
   readonly teams: TeamNameReader;
   readonly keys: PersonKeyProvider;
   readonly summaries: PersonSummaryRepository;

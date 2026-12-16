@@ -31,7 +31,10 @@ export const getInsights = async (
   if (!selection.ok) return selection;
   const { personIds, teamNames, projects, filters } = selection.value;
 
-  const names = await dependencies.names.listDisplayNames(review.id);
+  const [names, avatarUrls] = await Promise.all([
+    dependencies.names.listDisplayNames(review.id),
+    dependencies.avatars?.listAvatarUrls(review.id),
+  ]);
   if (!personIds.every((id) => names.get(id)?.trim())) {
     return err('INTERNAL_ERROR', 'Unable to load participant names');
   }
@@ -39,6 +42,7 @@ export const getInsights = async (
     data,
     personIds,
     names,
+    avatarUrls,
     teamNames,
     personKeys: new Map(personIds.map((id) => [id, dependencies.keys.keyFor(review.id, id)])),
   });

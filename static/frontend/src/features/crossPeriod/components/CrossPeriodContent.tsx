@@ -27,6 +27,7 @@ export const CrossPeriodContent = (props: CrossPeriodContentProps): ReactElement
   if (view.notEnoughReviews || reviews.length === 0) {
     return (
       <AppEmptyState
+        illustration="insights"
         title="Trends need more than one review"
         description="Insights across reviews appear after your second closed review. Until then, you can see each review's results in its Insights tab."
         secondaryAction={

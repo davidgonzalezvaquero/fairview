@@ -30,9 +30,9 @@ export const personRatingRow = (props: PersonRatingRowArgs): RowType => {
   // every cell carries the position, signed so that either direction keeps that order.
   const sortValue = props.sortOrder === 'ASC' ? props.position : -props.position;
   const contents = [
-    // The DTO carries no photo: the ADS default avatar shows. The name is next to it.
+    // Without a photo the ADS default avatar shows. The name is next to it.
     <Inline key="person" space="space.100" alignBlock="center">
-      <Avatar size="medium" />
+      <Avatar size="medium" src={person.avatarUrl} />
       <Stack>
         <Text weight="bold">{person.displayName}</Text>
         {person.teamName && (

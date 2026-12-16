@@ -94,6 +94,11 @@ export interface PersonKeyProvider {
   keyFor(reviewId: string, accountId: string): string;
 }
 
+/** Photos of a review's participants by accountId. A participant without a photo has no entry. */
+export interface ParticipantAvatarReader {
+  listAvatarUrls(reviewId: string): Promise<ReadonlyMap<string, string>>;
+}
+
 /** Team names visible to the current user. A team that is not visible has no entry. */
 export interface TeamNameReader {
   listTeamNames(actorAccountId: string): Promise<ReadonlyMap<string, string>>;

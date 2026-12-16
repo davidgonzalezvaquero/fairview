@@ -25,6 +25,8 @@ export interface AggregateReviewInput {
   /** accountIds of the selection (scope and filters already applied). */
   readonly personIds: readonly string[];
   readonly names: ReadonlyMap<string, string>;
+  /** Photos of the reviewed people; never of a reviewer. */
+  readonly avatarUrls?: ReadonlyMap<string, string>;
   readonly teamNames: ReadonlyMap<string, string>;
   readonly personKeys: ReadonlyMap<string, string>;
 }
@@ -50,9 +52,11 @@ const buildRow = (
   const selfAverage = averageOf(ratingsOf(group.selfAnswers));
   const peersAverage = averageOf(ratingsOf(group.peerAnswers));
   const gap = differenceOf(selfAverage, peersAverage);
+  const avatarUrl = input.avatarUrls?.get(accountId);
   return {
     personKey,
     displayName,
+    ...(avatarUrl ? { avatarUrl } : {}),
     teamName: teamId === undefined ? undefined : input.teamNames.get(teamId),
     selfAverage,
     peersHidden: !group.peerEligible,

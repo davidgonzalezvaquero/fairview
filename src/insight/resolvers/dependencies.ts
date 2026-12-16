@@ -4,12 +4,18 @@ import { summarizePerson } from '../../rovo/domain/services/summarizePerson';
 import { forgeLlmInsightsGateway } from '../../rovo/infrastructure/forgeLlmInsightsGateway';
 import { sqlParticipantListReader } from '../infrastructure/sqlParticipantListReader';
 import { logError } from '../../shared/logError';
-import type { Clock, DetectThemes, TeamNameReader } from '../domain/ports';
+import type {
+  Clock,
+  DetectThemes,
+  ParticipantAvatarReader,
+  TeamNameReader,
+} from '../domain/ports';
 import type { GeneratePersonSummaryDependencies } from '../domain/services/generatePersonSummary';
 import type { ReviewThemeDependencies } from '../domain/services/getReviewThemes';
 import type { InsightReadDependencies } from '../domain/services/loadInsightContext';
 import { appRedactionNameReader } from '../infrastructure/appRedactionNameReader';
 import { forgeSummaryJobQueue } from '../infrastructure/forgeSummaryJobQueue';
+import { jiraParticipantAvatarReader } from '../infrastructure/jiraParticipantAvatarReader';
 import {
   appProjectMembershipReader,
   userProjectMembershipReader,
@@ -37,6 +43,18 @@ const teams: TeamNameReader = {
   },
 };
 
+/** A photo is decoration: without it `Ratings by user` shows the default avatar. */
+const avatars: ParticipantAvatarReader = {
+  async listAvatarUrls(reviewId) {
+    try {
+      return await jiraParticipantAvatarReader.listAvatarUrls(reviewId);
+    } catch (error) {
+      logError('Avatar read failed', error);
+      return new Map<string, string>();
+    }
+  },
+};
+
 const stores = {
   reviews: sqlInsightReviewRepository,
   data: sqlInsightDataReader,
@@ -48,6 +66,7 @@ const stores = {
 export const insightReadDependencies: InsightReadDependencies = {
   ...stores,
   names: participantNameReader,
+  avatars,
   teams,
   projects: userProjectMembershipReader,
 };

@@ -29,6 +29,7 @@ export const PendingReviewsPage = (props: PendingReviewsPageProps): ReactElement
       {error && <SectionMessage appearance="error">{error}</SectionMessage>}
       {!isLoading && !error && reviews.length === 0 && (
         <AppEmptyState
+          illustration="pendingReviews"
           title="You're all caught up"
           description="When a review opens, the self-review and peer reviews you need to complete will appear here."
         />

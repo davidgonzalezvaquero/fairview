@@ -74,6 +74,8 @@ export interface PersonRatingRowView {
   /** Opaque key of the reviewed person inside this review. Not an accountId. */
   readonly personKey: string;
   readonly displayName: string;
+  /** Photo of the reviewed person from Jira; without it the ADS default avatar shows. */
+  readonly avatarUrl?: string;
   readonly teamName?: string;
   /** Null until the self-review is submitted. */
   readonly selfAverage: number | null;
