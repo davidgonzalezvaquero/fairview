@@ -2,7 +2,9 @@ import { participantNameReader } from '../../../answer/infrastructure/participan
 import { jiraIdentityProvider } from '../../../identity/infrastructure/jiraIdentityProvider';
 import { reviewViews } from '../../../review/infrastructure/dependencies';
 import { handler as getPersonSummaryAction } from '../../../rovo/resolvers/getPersonSummaryAction';
+import { handler as getProjectSignalsAction } from '../../../rovo/resolvers/getProjectSignalsAction';
 import { handler as getReviewThemesAction } from '../../../rovo/resolvers/getReviewThemesAction';
+import { handler as getTeamOverviewAction } from '../../../rovo/resolvers/getTeamOverviewAction';
 import { forgeLlmInsightsGateway } from '../../../rovo/infrastructure/forgeLlmInsightsGateway';
 import { findPeerAuthorLeak } from '../../../shared/anonymity';
 import type { Evidence, ReviewDetailView } from '../../../shared/types';
@@ -21,7 +23,9 @@ import { userProjectMembershipReader } from '../../infrastructure/jiraProjectMem
 import { sha256PersonKeyProvider } from '../../infrastructure/sha256PersonKeyProvider';
 import { sqlInsightDataReader } from '../../infrastructure/sqlInsightDataReader';
 import { sqlInsightReviewRepository } from '../../infrastructure/sqlInsightReviewRepository';
+import { sqlParticipantListReader } from '../../infrastructure/sqlParticipantListReader';
 import { sqlPersonSummaryRepository } from '../../infrastructure/sqlPersonSummaryRepository';
+import { sqlSubmissionPresenceReader } from '../../infrastructure/sqlSubmissionPresenceReader';
 import { teamworkGraphTeamNameReader } from '../../infrastructure/teamworkGraphTeamNameReader';
 import { handler as closeReview } from '../closeReview';
 import { handler as getInsights } from '../getInsights';
@@ -52,10 +56,27 @@ jest.mock('../../infrastructure/sqlInsightReviewRepository', () => ({
     listReviewsByStatus: jest.fn(),
     markClosed: jest.fn(),
     listReviewsManagedBy: jest.fn(),
+    listQuestionsByReviews: jest.fn(),
+  },
+}));
+jest.mock('../../infrastructure/sqlParticipantListReader', () => ({
+  sqlParticipantListReader: { listParticipants: jest.fn(), listParticipantsByReviews: jest.fn() },
+}));
+jest.mock('../../infrastructure/sqlSubmissionPresenceReader', () => ({
+  sqlSubmissionPresenceReader: { listReviewIdsWithSubmissions: jest.fn() },
+}));
+jest.mock('../../infrastructure/sqlCrossPeriodThemeRepository', () => ({
+  sqlCrossPeriodThemeRepository: {
+    findThemes: jest.fn(async () => null),
+    saveThemes: jest.fn(async () => undefined),
   },
 }));
 jest.mock('../../infrastructure/sqlInsightDataReader', () => ({
-  sqlInsightDataReader: { loadReviewData: jest.fn(), listSelfEvidence: jest.fn() },
+  sqlInsightDataReader: {
+    loadReviewData: jest.fn(),
+    loadReviewsData: jest.fn(),
+    listSelfEvidence: jest.fn(),
+  },
 }));
 jest.mock('../../infrastructure/sqlPersonSummaryRepository', () => ({
   sqlPersonSummaryRepository: {
@@ -161,6 +182,8 @@ const actionCalls = (context: { accountId: string }): readonly (() => Promise<un
   () => getPersonSummaryAction({}, context),
   () => getPersonSummaryAction({ reviewId: 'r1', personKey: keyFor(1) }, context),
   () => getReviewThemesAction({}, context),
+  () => getProjectSignalsAction({}, context),
+  () => getTeamOverviewAction({}, context),
 ];
 
 const PRIVATE = /acc-|asg-|ans-|reviewerId|accountId|assignmentId|answerId|peer-secret/;
@@ -176,6 +199,18 @@ beforeEach(() => {
   );
   reviews.markClosed.mockResolvedValue(true);
   jest.mocked(sqlInsightDataReader.loadReviewData).mockResolvedValue(data);
+  jest
+    .mocked(sqlInsightDataReader.loadReviewsData)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, data])));
+  jest
+    .mocked(sqlInsightReviewRepository.listQuestionsByReviews)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, questions])));
+  jest
+    .mocked(sqlParticipantListReader.listParticipantsByReviews)
+    .mockImplementation(async (ids) => new Map(ids.map((id) => [id, data.participants])));
+  jest
+    .mocked(sqlSubmissionPresenceReader.listReviewIdsWithSubmissions)
+    .mockImplementation(async (ids) => new Set(ids));
   jest
     .mocked(sqlInsightDataReader.listSelfEvidence)
     .mockResolvedValue([
@@ -349,6 +384,82 @@ describe('Rovo actions', () => {
       value: { choices: [{ reviewId: 'r1', reviewName: 'H2 review' }] },
     });
     expect(forgeLlmInsightsGateway.detectThemes).not.toHaveBeenCalled();
+  });
+
+  it('reads sample reviews like Insights: HR admin all, everyone else real only (D-07)', async () => {
+    const sample = { ...review, isSample: true };
+    jest
+      .mocked(sqlInsightReviewRepository.listReviewsByStatus)
+      .mockImplementation(async (status) => (status === 'CLOSED' ? [sample] : []));
+    jest.mocked(sqlInsightReviewRepository.getReview).mockResolvedValue(sample);
+
+    expect(await getReviewThemesAction({}, asHr())).toMatchObject({
+      ok: true,
+      value: { themes: [{ title: 'Estimates' }] },
+    });
+    expect(sqlInsightReviewRepository.listReviewsByStatus).toHaveBeenCalledWith('CLOSED', {
+      kind: 'ALL',
+    });
+    jest.mocked(sqlInsightReviewRepository.listReviewsByStatus).mockClear();
+    await getPersonSummaryAction({}, asManager());
+    expect(sqlInsightReviewRepository.listReviewsByStatus).toHaveBeenCalledWith('CLOSED', {
+      kind: 'NONE',
+    });
+  });
+
+  it('get-project-signals keeps the open-born sample out, as general Insights', async () => {
+    const openBorn = {
+      ...review,
+      isSample: true,
+      windowOpens: review.periodTo,
+    };
+    jest
+      .mocked(sqlInsightReviewRepository.listReviewsByStatus)
+      .mockImplementation(async (status) => (status === 'CLOSED' ? [openBorn] : []));
+    jest.mocked(sqlInsightReviewRepository.getReview).mockResolvedValue(openBorn);
+
+    expect(await getProjectSignalsAction({}, asHr())).toMatchObject({
+      ok: true,
+      value: { projects: [] },
+    });
+  });
+
+  it('get-project-signals answers HR admin with names and words only', async () => {
+    const result = await getProjectSignalsAction({}, asHr());
+
+    expect(result).toMatchObject({
+      ok: true,
+      value: { projects: [{ projectName: 'Atlas', reviewsCompared: 1 }] },
+    });
+    if (!result.ok) throw new Error('Expected ok');
+    expect(JSON.stringify(result.value)).not.toMatch(PRIVATE);
+    expect(JSON.stringify(result.value)).not.toMatch(/value"|delta|peopleCount|Person \d/);
+  });
+
+  it('get-project-signals takes the actor from the context only', async () => {
+    expect(await getProjectSignalsAction({ accountId: 'acc-hr' }, undefined)).toMatchObject({
+      ok: false,
+      error: { code: 'FORBIDDEN' },
+    });
+  });
+
+  it('get-team-overview answers a manager for their team only', async () => {
+    const other = await getTeamOverviewAction({ teamId: 't2' }, asManager());
+    expect(other).toEqual({ ok: true, value: { choices: [{ teamId: 't1', teamName: 'Atlas' }] } });
+
+    const result = await getTeamOverviewAction({}, asManager());
+
+    expect(result).toMatchObject({ ok: true, value: { teamName: 'Atlas' } });
+    if (!result.ok) throw new Error('Expected ok');
+    expect(JSON.stringify(result.value)).not.toMatch(PRIVATE);
+    expect(JSON.stringify(result.value)).not.toMatch(/t2|value"|delta|Average|Person \d/);
+  });
+
+  it('get-team-overview lets HR admin choose among the teams', async () => {
+    const result = await getTeamOverviewAction({}, asHr());
+
+    expect(result).toMatchObject({ ok: true, value: { choices: [{}, {}] } });
+    expect(JSON.stringify(result)).not.toMatch(PRIVATE);
   });
 
   it('returns project signals with name and kind only', async () => {

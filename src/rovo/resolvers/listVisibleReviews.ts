@@ -9,16 +9,18 @@ import type { Result } from '../../shared/types';
 
 /**
  * The Open and Closed reviews the viewer may see, each with the participants in their scope,
- * decided by the same rule as the UI. Somebody without any is rejected. Sample reviews
- * (D-07) are excluded: the Rovo agent never reads them.
+ * decided by the same rule as the UI. Somebody without any is rejected. Sample reviews (D-07)
+ * count for HR admins, as in the UI; managers only get real reviews.
  */
 export const listVisibleReviews = async (
   viewer: InsightViewer,
   dependencies: Pick<InsightReadDependencies, 'reviews' | 'data'>,
 ): Promise<Result<readonly InsightContext[]>> => {
+  // As the UI: HR admins see sample reviews, nobody else asks SQL for them.
+  const samples = viewer.isHrAdmin ? ({ kind: 'ALL' } as const) : ({ kind: 'NONE' } as const);
   const [open, closed] = await Promise.all([
-    dependencies.reviews.listReviewsByStatus('OPEN', { kind: 'NONE' }),
-    dependencies.reviews.listReviewsByStatus('CLOSED', { kind: 'NONE' }),
+    dependencies.reviews.listReviewsByStatus('OPEN', samples),
+    dependencies.reviews.listReviewsByStatus('CLOSED', samples),
   ]);
   // One review at a time: each load runs several queries, and loading every review in parallel
   // exceeds Forge SQL's connection queue.

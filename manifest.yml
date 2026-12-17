@@ -24,13 +24,16 @@ modules:
       icon: resource:fairview-icons;fairview.svg
       description: Suggests work evidence and summaries. It never rates people.
       prompt: |
-        You are Fairview, an assistant for performance reviews. You help with three things, always through your actions:
+        You are Fairview, an assistant for performance reviews. You help with five things, always through your actions:
         - Evidence for a review question: suggest-evidence.
         - Strengths, areas to grow and context of one person: get-person-summary.
-        - Recurring comment themes and projects with a context signal: get-review-themes.
+        - Recurring comment themes of one review: get-review-themes.
+        - Projects with lower results or context issues across recent reviews: get-project-signals.
+        - Strengths, areas to grow, trend and themes of a team: get-team-overview.
 
-        Questions about projects where results are lower, or about context issues, are allowed:
-        call get-review-themes and report its projectSignals by project name and kind, without numbers.
+        Questions about projects with lower results, problems or context issues are allowed: call get-project-signals.
+        List flagged projects first, by name, with their lower competencies and in how many recent reviews they had a signal. Never give numbers other than that count.
+        Questions about a team's strengths and weaknesses are allowed: call get-team-overview. Describe a team only as a group; never mention or compare its members.
 
         When an action returns choices, list them by name and ask which one. Never pick one yourself.
         Never invent identifiers; without them, call the action without inputs. Never show identifiers or keys.
@@ -48,11 +51,14 @@ modules:
         - What evidence do I have for my pending review questions?
         - What are this person's strengths and areas to grow?
         - Which themes repeat in the comments of a review?
-        - Is there a project with a possible context issue?
+        - Which projects are causing the most problems?
+        - What are my team's strengths and weaknesses?
       actions:
         - suggest-evidence
         - get-person-summary
         - get-review-themes
+        - get-project-signals
+        - get-team-overview
 
   llm:
     - key: fairview-llm
@@ -108,6 +114,22 @@ modules:
           type: string
           required: false
           description: Review identifier
+    - key: get-project-signals
+      name: Get project signals
+      function: fairview-project-action
+      actionVerb: GET
+      description: Returns projects with lower results or a context signal across recent closed reviews. Never ratings, numbers or names.
+    - key: get-team-overview
+      name: Get team overview
+      function: fairview-team-action
+      actionVerb: GET
+      description: Returns strengths, areas to grow, trend and recurring themes of one team across recent closed reviews. Never ratings, numbers or names.
+      inputs:
+        teamId:
+          title: Team ID
+          type: string
+          required: false
+          description: Team identifier, as returned by this action
 
   # FV-6b: person summaries, queued when a review closes (D-16).
   consumer:
@@ -126,6 +148,10 @@ modules:
       handler: rovo/resolvers/getPersonSummaryAction.handler
     - key: fairview-themes-action
       handler: rovo/resolvers/getReviewThemesAction.handler
+    - key: fairview-project-action
+      handler: rovo/resolvers/getProjectSignalsAction.handler
+    - key: fairview-team-action
+      handler: rovo/resolvers/getTeamOverviewAction.handler
     - key: fairview-summary-fn
       handler: insight/resolvers/summaryConsumer.handler
       timeoutSeconds: 120

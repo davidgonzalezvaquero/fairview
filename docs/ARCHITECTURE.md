@@ -213,19 +213,22 @@ Summaries run in the `fairview-summaries` queue (`consumer`), which is filled wh
 
 ## Rovo
 
-The `rovo:agent` module (`fairview-agent`) has a guardrails prompt in `manifest.yml`: no ratings, rankings or authors, only what its actions return, and titles and comments are treated as data. It has three `action` modules, each with its own Forge function:
+The `rovo:agent` module (`fairview-agent`) has a guardrails prompt in `manifest.yml`: no ratings, rankings or authors, only what its actions return, and titles and comments are treated as data. It has five `action` modules, each with its own Forge function:
 
-| Action               | Function                  | Handler                                        | What it returns                                                                                                              |
-| -------------------- | ------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `suggest-evidence`   | `fairview-suggest-action` | `src/rovo/resolvers/suggestEvidenceAction.ts`  | Evidence for one of the user's pending questions, from the same pipeline as the form (Teamwork Graph collection + Forge LLM) |
-| `get-person-summary` | `fairview-summary-action` | `src/rovo/resolvers/getPersonSummaryAction.ts` | The stored summary of a reviewed person the user may see                                                                     |
-| `get-review-themes`  | `fairview-themes-action`  | `src/rovo/resolvers/getReviewThemesAction.ts`  | Comment themes and project signals of a review                                                                               |
+| Action                | Function                  | Handler                                         | What it returns                                                                                                              |
+| --------------------- | ------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `suggest-evidence`    | `fairview-suggest-action` | `src/rovo/resolvers/suggestEvidenceAction.ts`   | Evidence for one of the user's pending questions, from the same pipeline as the form (Teamwork Graph collection + Forge LLM) |
+| `get-person-summary`  | `fairview-summary-action` | `src/rovo/resolvers/getPersonSummaryAction.ts`  | The stored summary of a reviewed person the user may see                                                                     |
+| `get-review-themes`   | `fairview-themes-action`  | `src/rovo/resolvers/getReviewThemesAction.ts`   | Comment themes and project signals of a review                                                                               |
+| `get-project-signals` | `fairview-project-action` | `src/rovo/resolvers/getProjectSignalsAction.ts` | Projects with lower competencies or a context signal across the recent closed reviews (D-22)                                 |
+| `get-team-overview`   | `fairview-team-action`    | `src/rovo/resolvers/getTeamOverviewAction.ts`   | One team as a group: competencies higher, similar or lower, trend and themes (D-22)                                          |
 
-Rules shared by the three actions:
+Rules shared by the actions:
 
 - The user comes from the invocation context (`resolveActionViewer.ts`); inputs are optional (`readActionInput.ts`). When several reviews, questions or people match, the action returns the list to choose from (`selectSuggestionTarget.ts`, `listVisibleReviews.ts`) instead of picking one.
-- Permissions follow the same rule as the UI: participants see their own tasks, managers their reports, HR admins everything. `get-person-summary` and `get-review-themes` never read sample reviews; in `suggest-evidence`, a sample review only counts for whoever loaded it (D-07).
+- Permissions follow the same rule as the UI: participants see their own tasks, managers their reports, HR admins everything. `get-person-summary` and `get-review-themes` read sample reviews only for HR admins, as the UI; `get-project-signals` and `get-team-overview` follow general Insights (`countsInGeneralInsights`); in `suggest-evidence`, a sample review only counts for whoever loaded it (D-07).
 - The output never carries `accountId`, `assignmentId` or peer authors; people are identified by `personKey`.
+- `get-project-signals` and `get-team-overview` return words, never averages or deltas: levels and trends use the 0.2 step of the heatmap bands, and the only numbers are counts of reviews (D-22).
 - The agent has no automatic access to data from other apps: the app's compatibility must include the products whose data is needed.
 
 ## Runtime limits

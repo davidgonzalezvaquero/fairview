@@ -202,3 +202,16 @@ Plan: [`improvements-v3.plan.md`](../.claude/plans/improvements-v3.plan.md). Dec
 - [x] Verified in `david-dev` with Playwright, without console errors.
 
 **Verified in the browser (2026-12-10):** as HR admin in `david-dev`, Generate returns 8 suggestions, Add 1 appends them to the end of the list and a change ("Add one about handling incidents and on-call") returns new questions without repeating the chosen ones. No app errors in the console (only host warnings). No review saved. During the test the following were fixed: the prompt contradicted HR's changes ("data, not instructions") and the model did not answer in JSON; the filter discarded help texts longer than 240 characters (raised to 400).
+
+## FV-11 — Rovo questions across projects and teams (D-22)
+
+**Includes:** actions `get-project-signals` and `get-team-overview`, prompt and conversation starters. Design: [`rovo-projects-teams.design.md`](../.claude/plans/rovo-projects-teams.design.md); plan: [`rovo-projects-teams.plan.md`](../.claude/plans/rovo-projects-teams.plan.md).
+
+**Acceptance criteria**
+
+- [x] Scope as general Insights: HR admin everything, manager their reports, participant `FORBIDDEN` (tests).
+- [x] Groups under 3 people never appear; no numbers, ids or names reach the agent (tests).
+- [x] Team choices when there is more than one or the team is unknown (tests).
+- [x] Themes failing or slow do not break the team answer (test).
+- [ ] Tried in `david-dev` with sample data as HR admin: both questions answered in the chat.
+

@@ -56,7 +56,7 @@
 - **Forge SQL** for persistence. MySQL-compatible, ANSI SQL, no foreign keys.
 - **Teamwork Graph** as the source of teams, collaboration signals and evidence; always read as the current user.
 - **Forge LLM** (`llm` module, Claude) to pick evidence, write summaries and themes, and draft questions; its output is validated in the backend.
-- **Rovo agent** (`rovo:agent`) with three actions: `suggest-evidence`, `get-person-summary`, `get-review-themes`.
+- **Rovo agent** (`rovo:agent`) with five actions: `suggest-evidence`, `get-person-summary`, `get-review-themes`, `get-project-signals`, `get-team-overview`.
 - Jest + ts-jest for tests; ESLint flat config + Prettier.
 
 ## 4. Hexagonal architecture

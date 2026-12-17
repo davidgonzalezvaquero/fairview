@@ -80,6 +80,10 @@ Draft comment for Elena about v2 §02 (**not published**):
 
 > Elena, in §02 we kept Jira's white background instead of `elevation.surface.sunken`, and the containers keep their border so they stand out on white. The rest of v2 is applied on that basis. Does that work for you?
 
+### Rovo questions across projects and teams (raised 2026-12-17, not designed)
+
+The user wants the agent to answer questions such as "which projects are causing the most problems?" or "what are my team's strengths and weaknesses?", useful for a project manager with several projects or HR looking by project or team. Today `get-review-themes` works on one review and only lists projects with a signal, and `get-person-summary` works person by person; no action aggregates by team or across reviews. In progress as FV-11 (D-22), design in `.claude/plans/rovo-projects-teams.design.md`. Open: a Project Manager role, `TODO(D-22)`.
+
 ### Parked: evidence from the whole Teamwork Graph (2026-12-12)
 
 The user leaves this for later. Goal: evidence related to each question, searched through the graph with all its relationships. This is what sets the app apart.

@@ -25,6 +25,7 @@
 | D-19 | **FV-8:** `evidence items` count, URL of the answers page, arrows and texts the Definition does not cover. | FV-8 | Closed (2026-11-30) |
 | D-20 | **Access point:** `global:ui` instead of `global:fullPage`. | FV-0, FV-7 | Closed (2026-12-01) |
 | D-21 | **Questions suggested by Rovo:** the Definition does not include drafting questions among what the AI does. | FV-10 | Closed (2026-12-10) |
+| D-22 | **Rovo questions across projects and teams:** which data the agent may give about projects and teams, and whether a Project Manager role exists. | FV-11 | Partial (2026-12-17): two actions decided; Project Manager role open |
 
 ## Closed decisions
 
@@ -53,6 +54,20 @@ Presentation chosen by the user (2026-12-01): an accordion closed by default wit
 | Automatic closing or `Close review`; each person sees their results | D-02, `Close review` or My results (D-19) |
 
 The text does not mention invitations (they are not sent, D-01): if that changes, consider adding it.
+
+### D-22 — Rovo questions across projects and teams (FV-11, 2026-12-17)
+
+**Source:** the Definition's "Role of AI" lists *"Detect recurring themes in comments"* and *"Flag possible context issues by project or customer"*, and forbids *"Rank people by performance"*; *"Team or project aggregates are only shown with 3 or more people"*; general insights show *"teams over time (heat map); themes over time"*. Roles are only HR admin, Manager and Participant.
+
+**Decided by the user:** option A of the design (`.claude/plans/rovo-projects-teams.design.md`): two new actions over the reviews of general Insights (`LAST_3_REVIEWS`, same scope).
+
+- `get-project-signals`: per project (3 or more people), lower competencies in the latest review, latest signal and in how many reviews it had one. Flagged projects first, then by name. With no cross-period comparison, up to 3 visible closed reviews.
+- `get-team-overview`: competencies `HIGHER` / `SIMILAR` / `LOWER` against everybody the viewer may see in the latest review (the whole review for HR admin, their reports for a manager), trend `RISING` / `STABLE` / `FALLING` from the team heatmap, and team themes with their trend. Themes get the time left of a 45 s budget (an action has 55 s); if none is left or they fail, the rest is answered. An unknown team always leads to the list of teams, even with only one.
+- Words only; the step is 0.2, the same as `Slightly lower`. The only numbers are counts of reviews.
+
+**Open:** `TODO(D-22)` a Project Manager role (for example a Jira project lead seeing the aggregates of their projects) is not in the Definition; to decide after the contest.
+
+`Review rules` (D-11) checked: the accordion already says what Rovo does and does not do; no change.
 
 ### D-21 — Questions suggested by Rovo (FV-10, 2026-12-10)
 
@@ -299,7 +314,7 @@ Confirmed by the user and cross-checked with the Definition on 2026-11-30. Fills
 
 5. **Empty manager and no editing.** The Definition only allows editing in Draft ("OPEN: Nothing is editable") and sample reviews are born Open or Closed. Replaces "HR can choose it later": no manager sees the sample data.
 6. **Team:** any real team of 4 or more people. If whoever loads it is not a member, they are added as a participant only in those sample reviews, without touching the real team. No team or group is created: Teamwork Graph is read-only, the Teams API requires an organization key and a Jira group requires being a site administrator, would not be deleted by `Remove` and participants come from teams (D-06).
-7. **Rovo:** the per-person summary and the themes of the sample Closed review are generated, as in a real review (they are marked `Sample`). The Rovo agent excludes sample reviews.
+7. **Rovo:** the per-person summary and the themes of the sample Closed review are generated, as in a real review (they are marked `Sample`). ~~The Rovo agent excludes sample reviews.~~ **Revised (user decision, 2026-12-17):** the agent's `get-review-themes` and `get-person-summary` read sample reviews with the same rule as the UI (HR admin: real and sample; anyone else: real only, as `listReviewsManagedBy` and general Insights), in `src/rovo/resolvers/listVisibleReviews.ts`. Why: with only sample data on a site the agent answered that there was no data while Insights showed it. `suggest-evidence` keeps working only on the Open sample of whoever loaded it. `Review rules` (D-11) reviewed: no change.
 8. **Window of the sample Open review:** `windowOpens` = load day, `windowCloses` = +30 days. After that it closes by itself, as the Definition says.
 9. **Anonymity in the sample Open review:** accepted. Only whoever loads it actually answers, so the `x of 3` reveals that that person wrote it. Ratings stay hidden without 3 of 3 and are sample data of whoever loaded them.
 10. **`Sample` label** everywhere a sample review appears: list, detail, My reviews card, My results row and a person's answers page.

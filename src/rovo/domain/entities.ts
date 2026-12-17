@@ -5,6 +5,7 @@ import type {
   SourcedEvidenceType,
   SuggestEvidenceResponse,
   ThemeTone,
+  ThemeTrend,
 } from '../../shared/types';
 
 export type { Evidence, PersonSummary } from '../../shared/types';
@@ -137,3 +138,52 @@ export interface QuestionDraftInput {
   readonly existingCompetencies: readonly string[];
   readonly count: number;
 }
+
+/** One project across recent closed reviews: words and a count of reviews, never figures (D-22). */
+export interface ProjectSignalSummary {
+  readonly projectName: string;
+  /** Competencies, column order, `Clearly lower` or `Slightly lower` in the latest review. */
+  readonly lowerCompetencies: readonly string[];
+  /** Signal of the latest review where the project appears; `NONE` when absent. */
+  readonly latestSignal: ContextSignalKind;
+  readonly reviewsWithSignal: number;
+  readonly reviewsCompared: number;
+}
+
+export interface ProjectSignalsActionResponse {
+  /** For example `Q3 and Q4 2026`; empty when the periods are not known. */
+  readonly periods: string;
+  readonly projects: readonly ProjectSignalSummary[];
+}
+
+export type CompetencyLevel = 'HIGHER' | 'SIMILAR' | 'LOWER';
+export type GroupTrend = 'RISING' | 'STABLE' | 'FALLING';
+
+export interface TeamChoice {
+  readonly teamId: string;
+  readonly teamName: string;
+}
+
+export interface TeamCompetencyView {
+  readonly competency: string;
+  readonly level: CompetencyLevel;
+}
+
+export interface TeamThemeView {
+  readonly title: string;
+  readonly tone: ThemeTone;
+  readonly trend: ThemeTrend;
+}
+
+/** One team as a group across recent closed reviews: words only, never figures (D-22). */
+export type TeamOverviewActionResponse =
+  | {
+      readonly teamName: string;
+      readonly periods: string;
+      /** Latest review, question order; a competency without both averages is left out. */
+      readonly competencies: readonly TeamCompetencyView[];
+      /** Null with fewer than two reviews with a value. */
+      readonly trend: GroupTrend | null;
+      readonly themes: readonly TeamThemeView[];
+    }
+  | { readonly choices: readonly TeamChoice[] };
