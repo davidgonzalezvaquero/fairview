@@ -58,7 +58,11 @@ const fakeCache = (): EvidenceCollectionCache & { puts: number } => {
       options?: { readonly partial?: boolean },
     ) => {
       cache.puts += 1;
-      store.set(id(k), { items, at: now, freshMs: options?.partial ? TWO_MINUTES : FIFTEEN_MINUTES });
+      store.set(id(k), {
+        items,
+        at: now,
+        freshMs: options?.partial ? TWO_MINUTES : FIFTEEN_MINUTES,
+      });
     },
   };
   return cache;

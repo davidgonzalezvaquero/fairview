@@ -128,9 +128,7 @@ const toResponse = (
   selectedByRovo,
   total: collection.length,
   counts: countByType(collection),
-  items: candidates
-    .slice(0, MAX_SUGGESTIONS)
-    .map(toSuggestionView),
+  items: candidates.slice(0, MAX_SUGGESTIONS).map(toSuggestionView),
 });
 
 /**

@@ -25,9 +25,7 @@ beforeEach(() => {
   jest
     .mocked(jiraIdentityProvider.getCurrentIdentity)
     .mockResolvedValue({ accountId: 'acc-me', groups: [] });
-  jest
-    .mocked(searchEvidence)
-    .mockResolvedValue(ok({ items: [], total: 0, counts: {} }));
+  jest.mocked(searchEvidence).mockResolvedValue(ok({ items: [], total: 0, counts: {} }));
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -44,7 +42,10 @@ describe('searchEvidence resolver', () => {
     ['a numeric text', { ...valid, text: 5 }],
     ['a missing assignment', { ...valid, assignmentId: undefined }],
     ['types that are not a list', { ...valid, types: 'JIRA' }],
-    ['more types than exist', { ...valid, types: ['JIRA', 'JIRA', 'JIRA', 'JIRA', 'JIRA', 'JIRA'] }],
+    [
+      'more types than exist',
+      { ...valid, types: ['JIRA', 'JIRA', 'JIRA', 'JIRA', 'JIRA', 'JIRA'] },
+    ],
     ['an unknown type', { ...valid, types: ['LINK'] }],
     ['a negative offset', { ...valid, offset: -1 }],
     ['a fractional offset', { ...valid, offset: 1.5 }],

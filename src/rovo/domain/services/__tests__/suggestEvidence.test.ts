@@ -252,7 +252,10 @@ describe('suggestEvidence collection', () => {
       detail: '1 min · Dec 10',
     };
     const { deps, suggest } = setup({
-      sources: [found('JIRA', item('JIRA', 'J-1'), item('JIRA', 'J-2')), found('LOOM', withDescription)],
+      sources: [
+        found('JIRA', item('JIRA', 'J-1'), item('JIRA', 'J-2')),
+        found('LOOM', withDescription),
+      ],
     });
     suggest.mockResolvedValue({ refs: ['e3'] });
     const result = await suggestEvidence(request, deps);

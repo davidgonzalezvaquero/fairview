@@ -39,7 +39,15 @@ resolver.define<SearchEvidenceRequest, Result<SearchEvidenceResponse>>(
       }
       // The text is never logged, here or in the use case.
       const result = await searchEvidence(
-        { actorAccountId: guard.value.accountId, reviewId, assignmentId, questionId, text, types, offset },
+        {
+          actorAccountId: guard.value.accountId,
+          reviewId,
+          assignmentId,
+          questionId,
+          text,
+          types,
+          offset,
+        },
         suggestEvidenceDependencies,
       );
       return logRejection('searchEvidence', result);

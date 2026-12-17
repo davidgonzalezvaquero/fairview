@@ -166,17 +166,22 @@ describe('searchEvidence', () => {
     expect(findPeerAuthorLeak(result)).toBeUndefined();
     if (!result.ok) throw new Error('unreachable');
     expect(Object.keys(result.value.items[0] ?? {}).sort()).toEqual(
-      ['detail', 'externalId', 'title', 'type', 'url'].filter((k) =>
-        k in (result.value.items[0] ?? {}),
+      ['detail', 'externalId', 'title', 'type', 'url'].filter(
+        (k) => k in (result.value.items[0] ?? {}),
       ),
     );
   });
 
   it('never logs the search text', async () => {
     const deps = setup([broken('JIRA'), sources()[1]!]);
-    const spies = [jest.spyOn(console, 'error'), jest.spyOn(console, 'warn'), jest.spyOn(console, 'log')];
+    const spies = [
+      jest.spyOn(console, 'error'),
+      jest.spyOn(console, 'warn'),
+      jest.spyOn(console, 'log'),
+    ];
     await searchEvidence({ ...request, text: 'confidential-term' }, deps);
-    for (const spy of spies) expect(JSON.stringify(spy.mock.calls)).not.toContain('confidential-term');
+    for (const spy of spies)
+      expect(JSON.stringify(spy.mock.calls)).not.toContain('confidential-term');
     expect(JSON.stringify((deps.onFailure as jest.Mock).mock.calls)).not.toContain(
       'confidential-term',
     );
