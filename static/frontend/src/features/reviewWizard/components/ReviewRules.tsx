@@ -24,9 +24,9 @@ const styles = cssMap({
   },
 });
 
-/** Accordion collapsed by default, as the Definition asks. */
+/** Accordion expanded by default so HR admins read the rules before launching; it can still be collapsed. */
 export const ReviewRules = (): ReactElement => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const Chevron = isExpanded ? ChevronDownIcon : ChevronRightIcon;
 
   return (

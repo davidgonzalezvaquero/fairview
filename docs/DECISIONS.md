@@ -35,6 +35,8 @@ Approved by the user; they do not come from the Definition (which only gives the
 
 Presentation chosen by the user (2026-12-01): an accordion closed by default with four headlines (`Who reviews whom`, `Anonymity`, `Evidence and AI`, `Timeline`), each with a topic icon on the left and, on the right, an icon-only button (outlined information icon) that opens its popup.
 
+> **2026-12-17, user decision (replaces "closed by default"):** the accordion starts **expanded** and can still be collapsed. This departs from the Definition and the wireframes, which show it closed; Improvements v3 does not mention it. In `ReviewRules.tsx` (`useState(true)`).
+
 **Review them whenever anything they state changes.** Such a change includes updating the text (with user approval) or confirming that it is still true:
 
 | The text states | Review if this changes |

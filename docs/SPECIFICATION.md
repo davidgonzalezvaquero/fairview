@@ -238,7 +238,7 @@ Table: `Review` (link), `Period`, `People`, `Completed` (bar + %, dash in Draft)
 
 ### 6.3 New review / edit wizard
 
-**Vertical** wizard on the left: `Details`, `People`, `Questions`. Below, a `Review rules` accordion closed by default.
+**Vertical** wizard on the left: `Details`, `People`, `Questions`. Below, a `Review rules` accordion expanded by default (user decision 2026-12-17, D-11; the Definition shows it closed).
 
 - `Details`: `Review name`; `Period under review` (From/To) with `The work people did between these dates is what gets reviewed. Rovo only suggests evidence from this period.`; `Review window` (Opens/Closes) with `When people can answer. Invitations are sent when you launch; the review closes automatically on the close date.` (`02-new-review-wizard`).
 - `People`: team selection (Jira Teams or groups) with number of people.
