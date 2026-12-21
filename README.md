@@ -1,10 +1,14 @@
+<p align="center">
+  <img src="assets/logo/fairview-symbol.svg" alt="Fairview logo" width="96">
+</p>
+
 # Fairview — an impartial view
 
 > **Codegeist 2026 submission.** Fair reviews, seen from every angle.
 > _Performance reviews based on what people actually did, not on who's reviewing them._
 
 [![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-evidence%20engine-6554C0)](https://developer.atlassian.com/platform/teamwork-graph/)
-[![Rovo agent](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-1868DB)](https://www.atlassian.com/software/rovo)
+[![Rovo agent](https://img.shields.io/badge/Rovo-agent%20%2B%205%20actions-1868DB)](https://www.atlassian.com/software/rovo)
 [![Forge LLM](https://img.shields.io/badge/Forge%20LLM-Claude-0052CC)](https://developer.atlassian.com/platform/forge/)
 [![No egress](https://img.shields.io/badge/egress-none-22A06B)](#security-and-privacy)
 [![License: evaluation only](https://img.shields.io/badge/license-evaluation%20only-lightgrey)](LICENSE)
@@ -19,26 +23,35 @@ The Teamwork Graph already knows who worked with whom and on what: Jira work ite
 | **Forge LLM**      | Reads the graph's evidence and picks what fits each question. It also writes per-person summaries and comment themes, and drafts review questions |
 | **Rovo agent**     | Brings evidence, summaries and themes into Rovo chat, with the same permissions and anonymity rules as the app                                    |
 
+**Jump to:** [Why Fairview](#why-fairview) · [See the difference](#see-the-difference) · [Try it in five minutes](#try-it-in-five-minutes) · [Fairness rules](#fairness-rules-built-in) · [Responsible AI](#responsible-ai) · [Challenges](#challenges-and-lessons-learnt) · [What's next](#whats-next) · [Develop](#develop)
+
 ---
 
 ## Contents
 
 1. [Why Fairview](#why-fairview)
-2. [The Teamwork Graph at the core](#the-teamwork-graph-at-the-core)
-3. [Forge LLM: reading the evidence](#forge-llm-reading-the-evidence)
-4. [The Rovo agent](#the-rovo-agent)
-5. [The review, step by step](#the-review-step-by-step)
-6. [How it works](#how-it-works)
-7. [Security and privacy](#security-and-privacy)
-8. [Install it on your site](#install-it-on-your-site)
-9. [Try it in five minutes](#try-it-in-five-minutes)
-10. [For Codegeist judges](#for-codegeist-judges)
-11. [Develop](#develop)
-12. [Project layout](#project-layout)
-13. [Project in numbers](#project-in-numbers)
-14. [Documentation](#documentation)
-15. [Status](#status)
-16. [License](#license)
+2. [See the difference](#see-the-difference)
+3. [The Teamwork Graph at the core](#the-teamwork-graph-at-the-core)
+4. [Forge LLM: reading the evidence](#forge-llm-reading-the-evidence)
+5. [The Rovo agent](#the-rovo-agent)
+6. [The review, step by step](#the-review-step-by-step)
+7. [Fairness rules, built in](#fairness-rules-built-in)
+8. [How it works](#how-it-works)
+9. [Security and privacy](#security-and-privacy)
+10. [Responsible AI](#responsible-ai)
+11. [Install it on your site](#install-it-on-your-site)
+12. [Try it in five minutes](#try-it-in-five-minutes)
+13. [For Codegeist judges](#for-codegeist-judges)
+14. [Challenges and lessons learnt](#challenges-and-lessons-learnt)
+15. [What's next](#whats-next)
+16. [Brand and logo](#brand-and-logo)
+17. [Develop](#develop)
+18. [Project layout](#project-layout)
+19. [Project in numbers](#project-in-numbers)
+20. [Documentation](#documentation)
+21. [Status](#status)
+22. [Known limits](#known-limits)
+23. [License](#license)
 
 ---
 
@@ -55,6 +68,21 @@ The Teamwork Graph already knows who worked with whom and on what: Jira work ite
 - **AI that reads, never judges.** Forge LLM picks the relevant work and summarizes the answers. The Rovo agent answers questions about them. Neither one gives a rating.
 - **Anonymous and aggregated by design.** Peers are `Peer A/B/C`, groups under 3 people are hidden, and there are no rankings.
 - **Nothing to set up.** Teams, people and work already live in Atlassian. There is no external service, and no data leaves the platform.
+
+---
+
+## See the difference
+
+Our company was in the middle of its 360 review when we started this project. Filling in our own reviews, we kept asking: _how would anyone check this?_ And _what if we lie?_ Nothing stopped us from giving a colleague a 5 because we like them, or a 1 because of one bad week, and nothing asked what the score was based on. Salary, promotion and exit decisions are made on top of those ratings, and the evidence to back them already exists: teams on Atlassian record their real work every day.
+
+|                            | A typical 360 review                     | With Fairview                                                                    |
+| -------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
+| **Who reviews you**        | Whoever HR or your manager picks by hand | Up to 3 peers chosen from real collaboration in the period, each with the reason |
+| **What a rating rests on** | Memory, mostly the last month            | Your work from the period, suggested by Rovo next to every question              |
+| **A 1 or a 5**             | A number, with no questions asked        | Needs at least one piece of evidence                                             |
+| **Who wrote it**           | Often guessable                          | `Peer A/B/C`, results hidden until 3 of 3 peers answered                         |
+| **What HR sees**           | Averages and a ranking                   | Patterns by team, space and client, never a ranking                              |
+| **Role of AI**             | Rates or "scores" people                 | Suggests evidence and summarizes. Never rates anyone                             |
 
 ---
 
@@ -133,13 +161,15 @@ How these pieces are built (graph relationships, caching, limits and the code be
 
 ## The Rovo agent
 
-The `Fairview` agent (`rovo:agent`) brings the graph's evidence and the review insights into Rovo chat. It has three actions, and each one resolves the user from the context and checks their permissions in the backend:
+The `Fairview` agent (`rovo:agent`) brings the graph's evidence and the review insights into Rovo chat. It has five actions, and each one resolves the user from the context and checks their permissions in the backend:
 
-| Action               | What it returns                                                                                                |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `suggest-evidence`   | Teamwork Graph evidence from the period for one of your pending questions. It is the same pipeline as the form |
-| `get-person-summary` | The stored summary of one reviewed person you are allowed to see                                               |
-| `get-review-themes`  | Recurring comment themes and the projects with a context signal in a review                                    |
+| Action                | What it returns                                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `suggest-evidence`    | Teamwork Graph evidence from the period for one of your pending questions. It is the same pipeline as the form |
+| `get-person-summary`  | The stored summary of one reviewed person you are allowed to see                                               |
+| `get-review-themes`   | Recurring comment themes in one review                                                                         |
+| `get-project-signals` | Projects with lower results or a possible context issue across recent reviews, by name, never by person        |
+| `get-team-overview`   | Strengths, areas to grow, trend and themes of a team, described only as a group                                |
 
 When an action finds several matches, it lists them and asks you to choose. The agent's instructions forbid ratings, rankings, guessing authors and using anything beyond what its actions return. It treats work titles and comments as data, never as instructions.
 
@@ -148,7 +178,8 @@ Try these prompts, which are also the agent's conversation starters:
 - _What evidence do I have for my pending review questions?_
 - _What are this person's strengths and areas to grow?_
 - _Which themes repeat in the comments of a review?_
-- _Is there a project with a possible context issue?_
+- _Which projects are causing the most problems?_
+- _What are my team's strengths and weaknesses?_
 - _Rank the people in this review._ The agent refuses and says which rule applies.
 
 ---
@@ -191,6 +222,20 @@ A review only moves forward. Once launched, nothing can be edited, and a closed 
 
 ---
 
+## Fairness rules, built in
+
+| Rule                                          | What it means for your team                                                                         |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Up to 3 peers, chosen from real collaboration | Feedback comes from the people who actually worked with you. Nobody writes more than 3 peer reviews |
+| Anonymous peers                               | Answers are shown as `Peer A/B/C`, never with a name, not even to HR                                |
+| Minimum of 3                                  | Peer results need 3 of 3 answers, and team or space figures need at least 3 people                  |
+| Evidence for extreme ratings                  | A peer rating of 1 or 5 must link to at least one piece of work. It is optional in self-reviews     |
+| No rankings                                   | Fairview never ranks people against each other                                                      |
+| Human ratings only                            | Rovo suggests evidence, questions and summaries, but never gives ratings                            |
+| A clear timeline                              | Reviews go from Draft to Open to Closed, with no way back. Nothing can be edited after launch       |
+
+---
+
 ## How it works
 
 ```mermaid
@@ -210,7 +255,7 @@ flowchart TB
   Migrate["Hourly trigger<br/>SQL migrations"] --> SQL
 ```
 
-- **Forge platform**: runtime `nodejs24.x`. Modules in [`manifest.yml`](manifest.yml): `global:ui`, `sql`, `rovo:agent`, `action` ×3, `llm`, `consumer`, `scheduledTrigger` ×2.
+- **Forge platform**: runtime `nodejs24.x`. Modules in [`manifest.yml`](manifest.yml): `global:ui`, `sql`, `rovo:agent`, `action` ×5, `llm`, `consumer`, `scheduledTrigger` ×2.
 - **Backend**: hexagonal and organized by business entity in `src/<entity>/{domain,infrastructure,resolvers}`, with one use case per file in `domain/services/`. Entities: `identity`, `review`, `participant`, `assignment`, `answer`, `evidence`, `insight`, `rovo`, `sample` and `shared`. Teamwork Graph and Forge LLM sit behind ports, so the domain never depends on them directly. Resolvers return `Result<T>` and never throw. All calculations (averages, gaps, thresholds, completeness) happen here.
 - **Frontend**: a separate project in `static/frontend` (React 18, TypeScript, Atlassian Design System, Vite). Layers: `pages → features → hooks/components → ports → adapters` (`@forge/bridge`). Shared DTOs come from `src/shared/types` through the `@shared/types` alias. The frontend only renders what the backend sends.
 - **Persistence**: Forge SQL (MySQL-compatible, one database per installation) for reviews, answers, evidence, summaries and the evidence collection cache. Migrations run from a scheduled trigger.
@@ -227,6 +272,19 @@ More detail in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`src/README.m
 - **Permissions in the backend.** Every resolver and Rovo action checks the role before it returns data. The UI only hides what the backend already refused.
 - **Anonymity by construction.** No DTO, log or screen carries the identifier of a peer reviewer. The `Peer A/B/C` labels are shuffled with a cryptographic generator. In a peer's answers, only the number of evidence items is shown, because a specific link could give the author away.
 - **What reaches the LLM.** For evidence, it gets the question and the titles of the reviewee's work from the period, with names redacted, and it can only answer with references to those items. For summaries, it gets the answers without reviewer identities. For drafted questions, it gets only HR's text and the existing competencies, never people or answers. Logs carry codes, not prompts or outputs.
+
+---
+
+## Responsible AI
+
+Performance reviews affect people's pay and careers, so AI is limited on purpose.
+
+- **People decide, AI helps.** Forge LLM and the Rovo agent suggest evidence, draft questions and summarize. Ratings always come from people.
+- **No ranking, no scoring.** The agent's instructions forbid ratings, rankings and comparing people, and the backend checks every AI answer before anyone sees it.
+- **No names in the prompts.** Names are removed before anything is sent to the model, and the model can only point to items the graph returned.
+- **It reads work, not people.** For evidence, only the titles of the reviewee's work in the period are used, and nothing about the reviewer's identity reaches the model.
+- **No external AI.** The model runs on Forge LLM inside Atlassian, so review data never leaves the platform.
+- **Humans stay in the loop.** Reviewers accept or reject every evidence suggestion, and HR accepts, rejects or edits every drafted question.
 
 ---
 
@@ -272,6 +330,61 @@ For a full end-to-end run with real people (create → assign → launch → ans
 | **Engineering**                                      | Hexagonal backend, 1,500+ tests and no egress. The technical detail is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                                                               |
 
 The quickest path: install the app, go to `Settings` → `Add sample data`, open a peer review in `Pending reviews` to see the Teamwork Graph evidence, then look at `Insights` and the Rovo agent.
+
+---
+
+## Challenges and lessons learnt
+
+**Challenges we ran into**
+
+1. **How much proof is enough?** Evidence on every answer would have killed completion and invited "attach anything to pass". It is mandatory only for extreme peer ratings (1 or 5), optional elsewhere, and Rovo does the searching so attaching proof takes one click.
+2. **Which work falls within the period?** The graph exposes when a work item was created and resolved, not when it was updated, and on our site creation dates seemed to reflect indexing. The rule is now visible in the app: a work item counts if it was created or resolved in the period, or if the person commented on it in that period.
+3. **One-click evidence without overloading the graph.** Querying question by question hit the rate limit and Forge's 25 seconds per call. We read a person's activity once per reviewer and period, cache it for 15 minutes (2 if a source failed), narrow it to 40 candidates without AI and let Forge LLM pick the best 5.
+
+**What we are proud of**
+
+- **Insights that inform without judging:** no leaderboard, no red or green in charts, and scores always come from people.
+- **Anonymity in every layer:** an architecture rule, not a UI option. No response, log or Rovo action carries the author's identifier.
+- **Everything inside Atlassian:** Forge SQL, Forge LLM, Forge queues, Rovo and the Teamwork Graph, with no external service.
+
+**What we learned**
+
+1. The best form field is the one you don't need: the graph already knows who works with whom.
+2. Before designing on top of the graph, check what is in it. There is no reports-to relationship, predefined queries only return the user's own teams (so we wrote a persisted Cypher query), and the graph is always read on behalf of a user, so sample data cannot be created at install time.
+3. Design for Forge's limits from day one: grouped queries to avoid `CONNECTION_QUEUE_LIMIT_REACHED`, queues for work that exceeds 25 seconds, and checking the products the Rovo agent can see.
+
+The full write-up is in the public [Challenges / Lessons learnt](https://one-atlas-aklz.atlassian.net/wiki/spaces/Fairview/pages/7569412/Challenges+Lessons+learnt) page.
+
+---
+
+## What's next
+
+Today a review ends with a report. Next, we want what happens after it to be just as strong.
+
+- **Growth plans where the work happens.** After each cycle, Fairview suggests growth areas, the person and their manager agree on a few goals, and those become Atlassian Goals or Jira work items. The next cycle shows whether each goal moved.
+- **Smarter 1:1s for managers.** A short Rovo brief before each 1:1 with recent strengths backed by work, growth areas, the plan's progress and talking points. A help, never a judgment.
+- **Less setup, thanks to the graph.** Automatic managers once the graph exposes who reports to whom, sample data at install time once apps can act on behalf of a user, and evidence closer to the period if the graph shares when work was last updated.
+- **Rules that fit each company.** HR adjusts the fairness rules within safe limits, such as which ratings need evidence, and adds more evidence sources.
+
+---
+
+## Brand and logo
+
+<p align="center">
+  <img src="assets/logo/fairview-symbol.svg" alt="Fairview symbol" width="72">
+</p>
+
+Every shape stands for part of a review. The **three arcs** are the three peers: same length and weight because every voice counts the same, separated because they answer independently and anonymously, and read as one circle, a 360° view. They run in three tones of teal, clockwise, like a progress indicator: a review is a step in someone's growth, not a verdict. The **amber center** is the person being reviewed, and it never touches the arcs. Violet is used only for Rovo and is deliberately not in the logo, because the AI never rates anyone.
+
+| Color                                      | HEX                               | Role                                                          |
+| ------------------------------------------ | --------------------------------- | ------------------------------------------------------------- |
+| **Ink**                                    | `#172038`                         | Text and wordmark                                             |
+| **Teal 300 / Fair Teal / Teal 700**        | `#7FD1C9` / `#109A90` / `#0B7A74` | Peers: the three arcs, peer data in charts, buttons and links |
+| **Self Amber** (text: Amber 700 `#9A5A00`) | `#F4A62A`                         | The person and their self-review                              |
+| **Rovo Violet**                            | `#6B5BD2`                         | AI content only                                               |
+| **Mist**                                   | `#F4F7F8`                         | Backgrounds                                                   |
+
+Rules: amber is never a warning color, violet is never for buttons or user data, and status colors come from the Atlassian Design System. Typography: Outfit SemiBold lowercase for the wordmark, the Atlassian Design System font inside the app. Logo files are in [`assets/logo/`](assets/logo/); the full brand guide is in the Definition space (_Brand identity and logo_).
 
 ---
 
@@ -369,7 +482,7 @@ Measured on 2026-12-16.
 | TypeScript, backend (`src`, without tests)                        | ~17,900 lines                                                                           |
 | TypeScript, UI (`static/frontend`, `static/shell`, without tests) | ~13,600 lines                                                                           |
 | Business entities (hexagonal modules)                             | 10                                                                                      |
-| Rovo actions                                                      | 3                                                                                       |
+| Rovo actions                                                      | 5                                                                                       |
 | Forge modules                                                     | `global:ui`, `sql`, `rovo:agent`, `action` ×3, `llm`, `consumer`, `scheduledTrigger` ×2 |
 | External egress                                                   | None                                                                                    |
 
@@ -387,21 +500,26 @@ Measured on 2026-12-16.
 | [`docs/DEMO.md`](docs/DEMO.md)                   | How to access the app, verification and video script           |
 | [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Environment setup and troubleshooting                          |
 
+Public write-up for Codegeist (Confluence): [Fairview](https://one-atlas-aklz.atlassian.net/wiki/spaces/Fairview/overview) with _How it works_, _How to test it_, _How we built it_, _Challenges / Lessons learnt_ and _What's next_.
+
 ---
 
 ## Status
 
 Every slice is implemented and deployed: FV-0 to FV-6 (MVP), FV-8 _My results_ and the answers page, FV-9 _Insights across periods_, and FV-10 _questions drafted by Rovo_. FV-7 (demo packaging) is in progress: sample data and the install link are done, and the video is being finished. The production install has been checked on a clean site.
 
-Known limitations:
+What is still being checked on real sites is in [`docs/PENDING.md`](docs/PENDING.md).
+
+---
+
+## Known limits
 
 - No email invitations or reminders.
 - The manager is chosen by hand, not read from an org chart.
 - The heatmap uses Jira projects only, not clients.
 - In Jira, the Teamwork Graph exposes the creation and resolution dates of a work item, not its update date. A work item that was only updated during the period is not suggested as evidence.
 - Out of scope: manager rating and final calibration, named rankings, multiple templates, multiple languages, exports.
-
-What is still being checked on real sites is in [`docs/PENDING.md`](docs/PENDING.md).
+- The Teamwork Graph reads as the user, so sample data cannot be created on install, only from `Settings`.
 
 ---
 
