@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Fairview">
+  <g fill="none" stroke-width="15" stroke-linecap="round">
+    <path d="M73.68 22.41A40 40 0 0 1 99.39 66.95" stroke="#7FD1C9"/>
+    <path d="M85.71 90.64A40 40 0 0 1 34.29 90.64" stroke="#109A90"/>
+    <path d="M20.61 66.95A40 40 0 0 1 46.32 22.41" stroke="#0B7A74"/>
+  </g>
+  <circle cx="60" cy="60" r="13" fill="#F4A62A"/>
+</svg>
