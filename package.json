@@ -2,6 +2,7 @@
   "name": "fairview-backend",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Fairview Forge backend and shared contracts, organised by business entity",
   "scripts": {
