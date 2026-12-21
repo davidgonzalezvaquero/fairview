@@ -334,7 +334,7 @@ Every new rule adds its unit test next to the service. Services are tested with 
 | `I` Infrastructure | SQL / Teamwork Graph / Rovo / identity adapters | `<entity>/infrastructure/**`, `src/shared/infrastructure/sql/**` | After `C` |
 | `R` Resolvers | Permissions, payload → use case → `Result` | `<entity>/resolvers/**`, `manifest.yml` if it adds a function | After `D` and `I` |
 | `U` UI | Pages, features, components, hooks, frontend adapters | `static/frontend/src/**` | After `C` (works against the port interface) |
-| `T` Tests/data | Integration tests, fixtures, seed data, demo script | `__tests__`, `docs/DEMO.md`, seed | In parallel with `D` except tests that require `I` |
+| `T` Tests/data | Integration tests, fixtures, seed data, demo script | `__tests__`, seed | In parallel with `D` except tests that require `I` |
 
 ### 9.2 Waves within a slice
 
@@ -382,7 +382,7 @@ Legend: `C` contracts · `D` domain · `I` infrastructure · `R` resolvers · `U
 | FV0-04 | R | `getCurrentUser`/`setHrGroup` resolvers with `Result`, permissions and the module's composition root | `src/identity/resolvers/**`, `src/app/resolvers.ts` | Done |
 | FV0-05 | U | Shell with `Insights`, `Reviews`, `Me > My reviews` navigation filtered by the menu returned by the backend | `static/frontend/src/app/**`, `components/`, `features/identity/**` | Done |
 | FV0-06 | T | Tests for role-based menu, HR configuration, admin check, anonymity and `health` | `__tests__` next to the services | Done (18 tests) |
-| FV0-07 | T | Verify the full page in `david-dev`: clean console, DDL created and data for non-HR roles | `docs/DEMO.md` | Partial: deploy/install done; visual verification pending (D-07) |
+| FV0-07 | T | Verify the full page in `david-dev`: clean console, DDL created and data for non-HR roles | — | Partial: deploy/install done; visual verification pending (D-07) |
 
 **Menu derived in the backend:** HR admin → `Insights`, `Reviews`, `My reviews`; manager → `Insights`, `My reviews`; participant → `My reviews`. The frontend does not compute roles or permissions.
 
@@ -508,9 +508,9 @@ Legend: `C` contracts · `D` domain · `I` infrastructure · `R` resolvers · `U
 
 | ID | Lane | Task | Files / output | Wave | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| FV7-01 | T | Define users, teams, work items, pages, PRs, goals and dates (D-07) | `docs/DEMO.md`, seed script | 1 | D-07 |
+| FV7-01 | T | Define users, teams, work items, pages, PRs, goals and dates (D-07) | seed script | 1 | D-07 |
 | FV7-02 | T | Create seed data in Jira/Confluence/Bitbucket/Goals | Demo environment | 2 | FV7-01 |
-| FV7-03 | T | Demo walkthrough without console errors; screenshots and script | `docs/DEMO.md` | 3 | FV0…FV6 |
+| FV7-03 | T | Demo walkthrough without console errors; screenshots and script | — | 3 | FV0…FV6 |
 | FV7-04 | T | Install link + video <5 min before 2026-12-22 12:00 PST | Deliverable | 4 | FV7-03 |
 
 ---
