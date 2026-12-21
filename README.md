@@ -7,7 +7,7 @@
 [![Rovo agent](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-1868DB)](https://www.atlassian.com/software/rovo)
 [![Forge LLM](https://img.shields.io/badge/Forge%20LLM-Claude-0052CC)](https://developer.atlassian.com/platform/forge/)
 [![No egress](https://img.shields.io/badge/egress-none-22A06B)](#security-and-privacy)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: evaluation only](https://img.shields.io/badge/license-evaluation%20only-lightgrey)](LICENSE)
 
 **Fairview grounds performance reviews in the work people actually did, as recorded in the Atlassian Teamwork Graph.**
 
@@ -407,4 +407,4 @@ What is still being checked on real sites is in [`docs/PENDING.md`](docs/PENDING
 
 ## License
 
-Fairview is released under the [MIT License](LICENSE).
+Copyright © 2026 the Fairview authors ([AUTHORS](AUTHORS)). All rights reserved. The code may be viewed, installed and run to evaluate it, including in Codegeist 2026; any other use needs the authors' written permission. See [LICENSE](LICENSE).
