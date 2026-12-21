@@ -26,7 +26,7 @@ Legend: 🔴 blocks delivery or the demo · 🟠 important · 🟡 minor.
 | ✅ | **Persisted teams query on another site** (D-06) | Checked 2026-12-15 on `david-deiser-market` (clean site, production): New review → People lists its only team, `Prueba` (1 person). The persisted query is registered per app, not per site, so it works there. |
 | ✅ | **HR admin on a clean installation** (D-06) | Checked 2026-12-15 on `david-deiser-market` through the install link: the Jira administrator gets the Admin menu (Insights, Performance reviews, Settings). |
 | ✅ | **Install link** | Published in `README.md` (2026-12-16). Tested 2026-12-15 on `david-deiser-market` (production, version 2): the first Jira install failed, the second worked, and the app loads. Latest version deployed to `production` (2.2.0, 2026-12-16, `49a547e`). Clear message when Jira does not answer, done 2026-12-16 (copy approved by the user): `getCurrentUser` returns `JIRA_UNAVAILABLE` and the app shows a warning `Fairview can't reach Jira` · `Fairview needs to be installed in Jira on this site. Ask a site admin to install it in Jira, then try again.` with `Try again`; the log keeps only the HTTP status (`JIRA_HTTP_<status>` or `JIRA_REQUEST_FAILED`). Not seen on screen: it needs a site where the app is not installed in Jira. |
-| 🟡 | **Video < 5 min** | A teammate makes it, following [DEMO.md](DEMO.md). |
+| 🔴 | **Video < 5 min** | Recorded ([YouTube](https://www.youtube.com/watch?v=pEg0Sl2pclU)) but still private: set it to public or unlisted before the deadline, or judges cannot open the README link. |
 
 ## 2. Anonymity of assigned peers
 
@@ -100,7 +100,7 @@ The user leaves this for later. Goal: evidence related to each question, searche
 
 | | Defect | Proposal |
 | --- | --- | --- |
-| 🟠 | **The demo cannot use the default period on `one-atlas-aklz`:** the wizard proposes the last full quarter (today, July–September 2026) and no assigned issue was created in those months, so it would show `Same team`. | In the video, set Oct 1 to Dec 31, 2026 by hand ([DEMO.md](DEMO.md)). From Jan 1, 2027 that is the default period. |
+| 🟠 | **The demo cannot use the default period on `one-atlas-aklz`:** the wizard proposes the last full quarter (today, July–September 2026) and no assigned issue was created in those months, so it would show `Same team`. | In the video, set Oct 1 to Dec 31, 2026 by hand. From Jan 1, 2027 that is the default period. |
 | 🟠 | **`Save review` takes close to the resolver limit:** about 20 s with 3 teams (7 people) and a past period, with the tunnel (2026-12-13; one measurement). The limit is 25 s. | Measure deployed and with a team of 10 or more before the video. |
 | 🟡 | **`personKey` can be computed from outside:** `sha256(reviewId:accountId)`, with no secret. | Proposed as an accepted risk, pending confirmation (see [DECISIONS.md](DECISIONS.md), "personKey without a secret"). It always travels together with the reviewee's name, never with a peer answer, so inverting it reveals nothing the screen does not already show. An HMAC would force the `PersonKeyProvider` port to become asynchronous in seven places and a secret to be stored. |
 | 🟡 | **Disabled `Next` and `Submit`** in the form (`FormActions.tsx`) receive no focus and do not say why. | `isDisabled` is kept, because the Definition asks that "Next is blocked" and it must look blocked. With the evidence notice already announced, a screen reader user hears the reason when choosing the rating. Pending confirmation (see [DECISIONS.md](DECISIONS.md)). |

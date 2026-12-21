@@ -23,6 +23,8 @@ The Teamwork Graph already knows who worked with whom and on what: Jira work ite
 | **Forge LLM**      | Reads the graph's evidence and picks what fits each question. It also writes per-person summaries and comment themes, and drafts review questions |
 | **Rovo agent**     | Brings evidence, summaries and themes into Rovo chat, with the same permissions and anonymity rules as the app                                    |
 
+**Demo video:** [watch it on YouTube](https://www.youtube.com/watch?v=pEg0Sl2pclU)
+
 **Jump to:** [Why Fairview](#why-fairview) · [See the difference](#see-the-difference) · [Try it in five minutes](#try-it-in-five-minutes) · [Fairness rules](#fairness-rules-built-in) · [Responsible AI](#responsible-ai) · [Challenges](#challenges-and-lessons-learnt) · [What's next](#whats-next) · [Develop](#develop)
 
 ---
@@ -316,7 +318,7 @@ The fastest way to see everything without setting anything up is the built-in sa
 5. `Performance reviews` → `New performance review`: go through the wizard, ask Rovo to draft questions in the Questions step, and check the proposed peers and their reasons in `People`.
 6. In Rovo chat, open the **Fairview** agent and use its conversation starters.
 
-For a full end-to-end run with real people (create → assign → launch → answer → close → insights → agent), follow the script in [`docs/DEMO.md`](docs/DEMO.md).
+Prefer to watch first? The [demo video](https://www.youtube.com/watch?v=pEg0Sl2pclU) shows the full cycle (create → assign → launch → answer → close → insights → agent).
 
 ---
 
@@ -497,7 +499,6 @@ Measured on 2026-12-16.
 | [`docs/DECISIONS.md`](docs/DECISIONS.md)         | Decisions (D-xx) and where the app departs from the Definition |
 | [`docs/SLICES.md`](docs/SLICES.md)               | Vertical slices and acceptance criteria                        |
 | [`docs/PENDING.md`](docs/PENDING.md)             | What is left                                                   |
-| [`docs/DEMO.md`](docs/DEMO.md)                   | How to access the app, verification and video script           |
 | [`docs/BOOTSTRAP.md`](docs/BOOTSTRAP.md)         | Environment setup and troubleshooting                          |
 
 Public write-up for Codegeist (Confluence): [Fairview](https://one-atlas-aklz.atlassian.net/wiki/spaces/Fairview/overview) with _How it works_, _How to test it_, _How we built it_, _Challenges / Lessons learnt_ and _What's next_.
