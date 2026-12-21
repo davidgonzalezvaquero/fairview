@@ -184,7 +184,7 @@ If the heatmap does not appear in the rehearsal, remove the sentence about proje
 
 Narration:
 
-> The same rules follow you into Rovo chat. The Fairview agent has three actions: suggest evidence, get a person summary, and get review themes. Each one checks your permissions in the backend. It answers with evidence and words, and it is instructed never to score, rank, or reveal a peer. Fairview: fair reviews, grounded in real work. Install it from the link below.
+> The same rules follow you into Rovo chat. The Fairview agent has five actions: suggest evidence, get a person summary, find review themes, flag projects with a context signal and give a team overview. Each one checks your permissions in the backend. It answers with evidence and words, and it is instructed never to score, rank, or reveal a peer. Fairview: fair reviews, grounded in real work. Install it from the link below.
 
 ### What not to say or show
 
@@ -199,7 +199,7 @@ Narration:
 
 ### Rehearsal checks
 
-- [ ] The agent's three actions return data (in W12 they were only seen without data).
+- [ ] The agent's five actions return data (in W12 they were only seen without data).
 - [ ] Peer suggestions show the reviewee's work.
 - [ ] `Summary by Rovo` appears in B after closing it; note how long it takes.
 - [ ] Themes, heatmap and calibration visible with B's data.
